@@ -6999,7 +6999,7 @@ html.dark #pref-map .leaflet-tooltip::before {
     border-color: #dc2626;
     box-shadow: 0 8px 32px rgba(185,28,28,0.5);
 }/* SNSごとの色 */
-.btn-x { color: #e0e0e0; }.btn-line { color: #06c755; }.btn-fb { color: #1877f2; }.btn-threads { color: #e0e0e0; }/* ダークモード基準（.action-card-btnの既定背景#111111）に合わせ、X同様の明色に。ライトモードでは下記の上書きで黒に戻す */
+.btn-x { color: #e0e0e0; }.btn-line { color: #06c755; }.btn-fb { color: #1877f2; }.btn-threads { color: #e0e0e0; }.btn-instagram { color: #f0508c; }.btn-tiktok { color: #e0e0e0; }.btn-bluesky { color: #1185fe; }/* ダークモード基準（.action-card-btnの既定背景#111111）に合わせ、X同様の明色に。ライトモードでは下記の上書きで黒に戻す */
 
 .btn-discord { color: #5865F2; }/* --- TENMEI Labs: グラス・コントロールパネルUI --- */
 
@@ -14793,6 +14793,9 @@ html.dark :is(#view-profile .account-settings-hero-mark,#view-auth .auth-passpor
                     html:not(.dark) .action-card-btn.btn-fb    { color: #1877f2 !important; }
                     html:not(.dark) .action-card-btn.btn-threads { color: #000000 !important; }
                     html:not(.dark) .action-card-btn.btn-discord { color: #5865F2 !important; }
+                    html:not(.dark) .action-card-btn.btn-instagram { color: #d62976 !important; }
+                    html:not(.dark) .action-card-btn.btn-tiktok { color: #000000 !important; }
+                    html:not(.dark) .action-card-btn.btn-bluesky { color: #0a6fdb !important; }
 
                     /* 天命の授与所 おみくじ棒：白い紙＋朱色の波線枠デザインは
                        ダーク/ライト共通（実物のおみくじ札を模しているため
@@ -16701,6 +16704,10 @@ html.dark :is(#view-profile .account-settings-hero-mark,#view-auth .auth-passpor
                             <button onclick="shareToFB()" class="action-card-btn btn-fb"><i class="bi bi-facebook"></i><span>Facebook</span></button>
                             <button onclick="shareToLine()" class="action-card-btn btn-line"><i class="bi bi-line"></i><span>LINE</span></button>
                             <button onclick="shareToThreads()" class="action-card-btn btn-threads"><i class="bi bi-threads" style="font-size:28px; margin-bottom:8px;"></i><span>Threads</span></button>
+                            <button type="button" onclick="shareToInstagram()" class="action-card-btn btn-instagram"><i class="bi bi-instagram" aria-hidden="true"></i><span>Instagram</span></button>
+                            <button type="button" onclick="shareToTikTok()" class="action-card-btn btn-tiktok"><i class="bi bi-tiktok" aria-hidden="true"></i><span>TikTok</span></button>
+                            <button type="button" onclick="shareToBluesky()" class="action-card-btn btn-bluesky"><i class="bi bi-bluesky" aria-hidden="true"></i><span>Bluesky</span></button>
+                            <button type="button" onclick="shareToOtherApps()" class="action-card-btn btn-other"><i class="bi bi-share" aria-hidden="true"></i><span>その他のアプリ</span></button>
                             <button onclick="shareToDiscord()" id="discord-share-btn" class="action-card-btn btn-discord grid-span-full"><i class="bi bi-discord" style="font-size:28px; margin-bottom:8px;"></i><span>参拝記録チャンネルへ</span><small>Discordで分かち合う</small></button>
                         </div>
                     </section>
@@ -30852,6 +30859,90 @@ ${getShareUrl()}`;
             // Threadsの投稿画面を開く (threads.net/intent/post?text=...)
             const intent = `https://www.threads.net/intent/post?text=${encodeURIComponent(fullText)}`;
             window.open(intent, '_blank', 'noopener,noreferrer');
+        }
+
+        // --- 画像と本文を扱う共有の共通処理 ---
+        function downloadShareImage() {
+            if (!currentState.lastImageBlob) return false;
+            const url = URL.createObjectURL(currentState.lastImageBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tenmei_omikuji_${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            return true;
+        }
+
+        // 端末の共有メニューを開く。処理が完了（利用者のキャンセルを含む）したら true
+        async function tryNativeShare(fullText) {
+            if (!navigator.share) return false;
+            const data = { text: fullText };
+            if (currentState.lastImageBlob) {
+                const file = new File([currentState.lastImageBlob], "tenmei_omikuji.png", { type: "image/png" });
+                if (!navigator.canShare || !navigator.canShare({ files: [file] })) return false;
+                data.files = [file];
+            }
+            try {
+                await navigator.share(data);
+                return true;
+            } catch (e) {
+                if (e.name === 'AbortError') return true;
+                console.log("Web Share API failed", e);
+                return false;
+            }
+        }
+
+        // 投稿文をURLで受け取れないサービス向け: 画像保存 + 本文コピー + サイトを開く
+        function shareByCopy(fullText, siteUrl, serviceName) {
+            const saved = downloadShareImage();
+            const copying = navigator.clipboard
+                ? navigator.clipboard.writeText(fullText)
+                : Promise.reject(new Error('clipboard unavailable'));
+            if (siteUrl) window.open(siteUrl, '_blank', 'noopener,noreferrer');
+            const imageNote = saved ? '画像を保存しました。' : '';
+            copying.then(
+                () => showToast(`${imageNote}本文をコピーしました。${serviceName}の投稿画面に貼り付けてください。`, 'success'),
+                () => showToast(`${imageNote}本文はコピーできませんでした。`, 'error')
+            );
+        }
+
+        async function shareToInstagram() {
+            if (!currentState.lastResult) return;
+            const fullText = generateUnifiedShareText(currentState.lastResult);
+            if (currentState.lastImageBlob && await tryNativeShare(fullText)) return;
+            shareByCopy(fullText, 'https://www.instagram.com/', 'Instagram');
+        }
+
+        async function shareToTikTok() {
+            if (!currentState.lastResult) return;
+            const fullText = generateUnifiedShareText(currentState.lastResult);
+            if (currentState.lastImageBlob && await tryNativeShare(fullText)) return;
+            shareByCopy(fullText, 'https://www.tiktok.com/upload', 'TikTok');
+        }
+
+        async function shareToBluesky() {
+            if (!currentState.lastResult) return;
+            let fullText = generateUnifiedShareText(currentState.lastResult);
+            // Blueskyは300文字（書記素）まで。超える場合は末尾のURLを残して本文を詰める
+            const chars = typeof Intl.Segmenter === 'function'
+                ? Array.from(new Intl.Segmenter('ja').segment(fullText), part => part.segment)
+                : Array.from(fullText);
+            if (chars.length > 300) {
+                const tail = `…\n${getShareUrl()}`;
+                fullText = chars.slice(0, 300 - Array.from(tail).length).join('') + tail;
+            }
+            // Web Intentは画像添付非対応のため、画像は保存して手動で添付してもらう
+            if (downloadShareImage()) showToast('画像を保存しました。投稿画面で添付してください。', 'info');
+            window.open(`https://bsky.app/intent/compose?text=${encodeURIComponent(fullText)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        async function shareToOtherApps() {
+            if (!currentState.lastResult) return;
+            const fullText = generateUnifiedShareText(currentState.lastResult);
+            if (await tryNativeShare(fullText)) return;
+            shareByCopy(fullText, null, 'お使いのアプリ');
         }
 
         // --- Discord参拝記録チャンネルへシェア（Worker経由） ---
