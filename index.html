@@ -30757,84 +30757,28 @@ ${getShareUrl()}`;
 
         // --- シェアアクション (アラート削除版) ---
         async function shareToX() {
-            if(!currentState.lastResult) return;
+            if (!currentState.lastResult) return;
             const fullText = generateUnifiedShareText(currentState.lastResult);
-
-            // 1. Web Share API (スマホアプリ連携) トライ
-            if (navigator.share && currentState.lastImageBlob) {
-                try {
-                    const file = new File([currentState.lastImageBlob], "tenmei_omikuji.png", { type: "image/png" });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        await navigator.share({
-                            text: fullText,
-                            files: [file]
-                        });
-                        return;
-                    }
-                } catch (e) {
-                    console.log("Web Share API failed", e);
-                }
-            }
-
-            // 2. PC/フォールバック: 画像ダウンロード + 投稿画面
-            if (currentState.lastImageBlob) {
-                // 画像をダウンロードさせる
-                const url = URL.createObjectURL(currentState.lastImageBlob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `tenmei_omikuji_${Date.now()}.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                
-                // 【削除】ここで alert を出していましたが、削除しました。
-            }
-
-            // Xの投稿画面を開く
+            if (currentState.lastImageBlob && await tryNativeShare(fullText)) return;
+            // PC/フォールバック: 画像保存 + 本文入りの投稿画面
+            downloadShareImage();
             const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(fullText)}`;
             window.open(intent, '_blank', 'noopener,noreferrer');
         }
 
         async function shareToFB() {
-            if(!currentState.lastResult) return;
+            if (!currentState.lastResult) return;
             const fullText = generateUnifiedShareText(currentState.lastResult);
-
-            if (navigator.share && currentState.lastImageBlob) {
-                try {
-                    const file = new File([currentState.lastImageBlob], "omikuji.png", { type: "image/png" });
-                    await navigator.share({
-                        text: fullText,
-                        files: [file]
-                    });
-                    return;
-                } catch (e) {
-                    console.log("Web Share API failed for FB", e);
-                }
-            }
-
-            const url = getShareUrl();
-            const intent = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-            window.open(intent, '_blank', 'noopener,noreferrer');
+            if (currentState.lastImageBlob && await tryNativeShare(fullText)) return;
+            // sharer.php は本文を受け取れないため、本文はコピーして貼り付けてもらう
+            const intent = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(getShareUrl())}&hashtag=${encodeURIComponent('#天命乃杜')}`;
+            shareByCopy(fullText, intent, 'Facebook');
         }
-        
+
         async function shareToLine() {
-            if(!currentState.lastResult) return;
+            if (!currentState.lastResult) return;
             const fullText = generateUnifiedShareText(currentState.lastResult);
-
-             if (navigator.share && currentState.lastImageBlob) {
-                try {
-                    const file = new File([currentState.lastImageBlob], "omikuji.png", { type: "image/png" });
-                    await navigator.share({
-                        text: fullText,
-                        files: [file]
-                    });
-                    return;
-                } catch(e) {
-                    console.log("Web Share API failed for LINE", e);
-                }
-            }
-
+            if (currentState.lastImageBlob && await tryNativeShare(fullText)) return;
             const intent = `https://social-plugins.line.me/lineit/share?text=${encodeURIComponent(fullText)}`;
             window.open(intent, '_blank', 'noopener,noreferrer');
         }
@@ -30856,8 +30800,8 @@ ${getShareUrl()}`;
                 URL.revokeObjectURL(url);
             }
 
-            // Threadsの投稿画面を開く (threads.net/intent/post?text=...)
-            const intent = `https://www.threads.net/intent/post?text=${encodeURIComponent(fullText)}`;
+            // Threadsの投稿画面を開く (threads.com/intent/post?text=...)
+            const intent = `https://www.threads.com/intent/post?text=${encodeURIComponent(fullText)}`;
             window.open(intent, '_blank', 'noopener,noreferrer');
         }
 
@@ -30875,6 +30819,17 @@ ${getShareUrl()}`;
             return true;
         }
 
+        // 本文をコピーして結果を通知する。利用者操作の権限が残るよう、呼び出し側では待たずに実行する
+        function copyShareText(fullText, successMessage, failureMessage) {
+            const copying = navigator.clipboard
+                ? navigator.clipboard.writeText(fullText)
+                : Promise.reject(new Error('clipboard unavailable'));
+            copying.then(
+                () => showToast(successMessage, 'success'),
+                () => showToast(failureMessage, 'error')
+            );
+        }
+
         // 端末の共有メニューを開く。処理が完了（利用者のキャンセルを含む）したら true
         async function tryNativeShare(fullText) {
             if (!navigator.share) return false;
@@ -30884,6 +30839,10 @@ ${getShareUrl()}`;
                 if (!navigator.canShare || !navigator.canShare({ files: [file] })) return false;
                 data.files = [file];
             }
+            // 共有先アプリが本文を受け取らない場合に備えて、先にコピーしておく
+            copyShareText(fullText,
+                '本文をコピーしました。投稿欄が空の場合は貼り付けてください。',
+                '本文はコピーできませんでした。');
             try {
                 await navigator.share(data);
                 return true;
@@ -30895,17 +30854,13 @@ ${getShareUrl()}`;
         }
 
         // 投稿文をURLで受け取れないサービス向け: 画像保存 + 本文コピー + サイトを開く
-        function shareByCopy(fullText, siteUrl, serviceName) {
+        function shareByCopy(fullText, intent, serviceName) {
             const saved = downloadShareImage();
-            const copying = navigator.clipboard
-                ? navigator.clipboard.writeText(fullText)
-                : Promise.reject(new Error('clipboard unavailable'));
-            if (siteUrl) window.open(siteUrl, '_blank', 'noopener,noreferrer');
             const imageNote = saved ? '画像を保存しました。' : '';
-            copying.then(
-                () => showToast(`${imageNote}本文をコピーしました。${serviceName}の投稿画面に貼り付けてください。`, 'success'),
-                () => showToast(`${imageNote}本文はコピーできませんでした。`, 'error')
-            );
+            copyShareText(fullText,
+                `${imageNote}本文をコピーしました。${serviceName}の投稿画面に貼り付けてください。`,
+                `${imageNote}本文はコピーできませんでした。`);
+            if (intent) window.open(intent, '_blank', 'noopener,noreferrer');
         }
 
         async function shareToInstagram() {
