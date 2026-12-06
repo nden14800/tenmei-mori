@@ -815,6 +815,12 @@ export default {
 
                 let { email, password, username, code } = await request.json();
                 email = email.toLowerCase().trim();
+                // メールアドレス単位の検証回数上限（確認コードの総当たり対策）。コードの有効期間と同じ5分間に5回まで。
+                const emailRate = await checkRateLimit(email, 'auth_code_email', 5, 300);
+                if (!emailRate.allowed) {
+                    const remainingSec = Math.max(0, emailRate.resetTime - Math.floor(Date.now() / 1000));
+                    return new Response(JSON.stringify({ error: "Too Many Requests", message: "確認コードの入力回数が多すぎます。解除まで: あと" + remainingSec + "秒" }), { status: 429, headers: corsHeaders });
+                }
                 const isLogin = url.pathname.includes("login");
 
                 const codes = await runSQL("SELECT * FROM auth_codes WHERE email = ?", [email]);
