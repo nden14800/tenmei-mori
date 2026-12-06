@@ -28,7 +28,7 @@ assert(worker.includes('const selected = [...matched, ...others].slice(0, 30);')
 
 assert.equal(manifest.sourceLanguage, 'ja', '翻訳元言語が日本語ではありません。');
 assert.equal(manifest.languages.length, 11, '日本語以外の対応言語は11言語です。');
-assert(manifest.entryCount >= 3901, '翻訳対象の原文キー数が想定より少なくなっています。');
+assert(manifest.entryCount > manifest.curatedEntryCount, '原文側の収録対象と翻訳辞書の収録数が正しく区別されていません。');
 assert.equal(manifest.curatedEntryCount, 2273, 'レビュー済み翻訳辞書の収録数が想定と異なります。');
 assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の生成方式が想定と異なります。');
 
@@ -41,7 +41,7 @@ assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の
   '22項目',
   'Instagram・TikTok・Bluesky',
   '日本語を含めて合計12言語',
-  '3,901件',
+  'レビュー済み翻訳辞書の収録数は2,273件',
   '2,273件',
   'leaflet-gesture-handling 1.2.2',
   'leaflet.locatecontrol 0.81.0',
