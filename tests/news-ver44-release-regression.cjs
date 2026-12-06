@@ -54,10 +54,14 @@ assert(!article.includes('15項目'), '誤ったFAQ項目数が残っていま�
 assert(!article.includes('日本語を含む11言語'), '誤った対応言語数が残っています。');
 assert(article.includes('関連する項目だけを完全に抽出する仕組みではありません'), 'AIナレッジの選択仕様の説明がありません。');
 assert(article.includes('レビュー済み翻訳辞書の収録数は2,273件'), '翻訳辞書の収録数が記載されていません。');
+assert(article.includes('10種類から表示形式を選びます'), '神籤草子の本文連動ビジュアルの説明がありません。');
+assert(article.includes('画面内で見えている見出し（最大8件）') && article.includes('操作ラベルと位置区分（最大12件）'), 'AI案内のページコンテキスト送信説明がありません。');
+assert(article.includes('第36版') && article.includes('第37版') && article.includes('第38版') && article.includes('第28版'), '公開文書の改定履歴が不足しています。');
+assert(article.includes('第三者ライセンス一覧') && article.includes('アカウント設定画面'), '関連する画面改善の説明がありません。');
 
 assert(html.includes('<strong>Ver. 4.4</strong>'), 'ホームの現行バージョン表記が更新されていません。');
 assert(html.includes("openVerDetail('v44')"), '更新の軌跡にVer.4.4がありません。');
-assert(html.includes("v44: {") && html.includes("FAQを14項目・5カテゴリに再構成"), 'Ver.4.4の詳細データがありません。');
+assert(html.includes("v44: {") && html.includes("記事体験とFAQを改善") && html.includes("HTML/CSS図解"), 'Ver.4.4の詳細データがありません。');
 assert(html.includes("id: 91,"), '前号ID91が保持されていません。');
 assert(articleStart < html.indexOf('id: 91,'), '最新記事が先頭にありません。');
 assert.equal(archive.documents.privacy.current.edition, 38, 'プライバシーポリシーの現行版が第38版ではありません。');
