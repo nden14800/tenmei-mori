@@ -40,8 +40,20 @@
 - **社務所だより・神籤草子** — お知らせ・コラム記事を掲載。記事本文の AI 要約にも対応
 - **TENMEI Labs(実験室)** — 隠し要素・実験的 UI を先行体験できるセクション
 - **読みものの表示設定** — 環境・表示設定から、通常の記事だけでなく「当サイトについて」「プライバシーポリシー」「使い方」へ同じ読書設定を適用可能。SPA で画面を切り替えても設定を再適用します
-- **翻訳** — 英語・韓国語・中国語（簡体字／繁体字）・フランス語・ドイツ語・スペイン語・ポルトガル語・ベトナム語・インドネシア語・タイ語に対応。ChatGPTが作成した文脈対応の静的翻訳辞書のみを使用し、未収録の項目は日本語のまま表示します。旧機械翻訳辞書や翻訳APIによる補完は行わず、閲覧者の端末に翻訳モデルをダウンロードさせません。
+- **翻訳** — 英語・韓国語・中国語（簡体字／繁体字）・フランス語・ドイツ語・スペイン語・ポルトガル語・ベトナム語・インドネシア語・タイ語に対応。ChatGPTが作成した文脈対応の静的翻訳を最優先し、未収録の項目だけAzure Translatorで事前に補完した静的辞書を使用します。Azure Translatorは開発時の辞書生成にのみ使用し、閲覧中に公開本文や入力内容を翻訳APIへ送信しません。どちらの辞書にもない項目は日本語のまま表示します。
 - **ログイン** — メールアドレス(認証コード／マジックリンクログイン)または Google アカウントに対応
+
+## 翻訳辞書の生成（メンテナー向け）
+
+ChatGPT作成の翻訳は `assets/data/static-translations/curated.json` に保持し、Azure Translatorの補完分は `azure-fallback.json` に分離します。補完スクリプトは既存キーを上書きせず、途中で停止しても保存済みの翻訳から再開できます。
+
+1. Azure AI TranslatorのF0無料リソースを作成し、キーと必要な場合はリージョンを取得します。
+2. 環境変数 `AZURE_TRANSLATOR_KEY`（必要なら `AZURE_TRANSLATOR_REGION`）を設定します。キーはソースコードやGitHubへコミットしないでください。
+3. `python scripts/build-static-translation-data.py --dry-run` で原文数と不足数を確認します。
+4. `python scripts/translate-missing-with-azure.py` で不足分だけ翻訳します。
+5. `python scripts/build-static-translation-data.py` と `node tests/static-translation-regression.cjs` を実行して辞書と回帰テストを確認します。
+
+Azure Translatorは辞書生成時だけ呼び出します。公開サイトの閲覧者には同一オリジンの静的JSONだけを配信し、ブラウザーからAzureへアクセスしません。ChatGPT辞書とAzure辞書のキーが重複した場合、ビルドは失敗します。
 
 ## 🧩 開発者・AI エージェント向け公開リソース
 

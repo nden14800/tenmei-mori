@@ -18504,7 +18504,7 @@ html.dark :is(#view-profile .account-settings-hero-mark,#view-auth .auth-passpor
                         </h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-sm">
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">ダークモード</span><span class="font-bold">完全対応（システム・ライト・ダーク選択式）</span></div>
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">多言語表示</span><span class="font-bold">事前に用意した翻訳辞書（ChatGPTで作成・未収録の項目は日本語のまま表示・本文を外部APIへ送信しない）</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">多言語表示</span><span class="font-bold">事前に用意した翻訳辞書（ChatGPT翻訳を優先・不足分はAzureで補完・閲覧中に本文を外部APIへ送信しない）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">表示カスタマイズ</span><span class="font-bold">環境・表示設定（テーマ・タイムゾーン・解析Cookie）／TENMEI LABS（実験的機能）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">サービス状況</span><span class="font-bold">公開画面・基礎API・メンテナンス状態を読み取り専用で確認</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">読込速度</span><span class="font-bold">エッジ配信による高速な表示を目指す</span></div>
@@ -19057,8 +19057,8 @@ html.dark :is(#view-profile .account-settings-hero-mark,#view-auth .auth-passpor
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-xs">
                                     <p class="font-bold text-sm">14. 軽量な自己配信多言語表示（事前作成の翻訳辞書）</p>
                                     <p class="text-gray-500">利用目的：利用者が言語メニューから日本語以外の表示言語を選択した場合に、公開ページ用にあらかじめ用意した翻訳辞書で表示するため</p>
-                                    <p class="text-gray-500">送信される情報：選択した言語の自己配信翻訳データを当サイトから取得する際の、当サイト配信基盤への通信に伴うIPアドレス、ブラウザ情報およびリクエスト情報。公開ページ本文、ページURL、入力内容、AI案内の会話内容は翻訳APIその他の第三者へ送信しません</p>
-                                    <p class="mt-1">特記事項：翻訳辞書は、ChatGPTを用いて作成した翻訳を確認のうえ、当サイトの配信データとして公開しています。閲覧時には機械翻訳エンジンやニューラル翻訳モデルを使わず、選択言語用の静的な辞書だけを同一オリジンから取得します。辞書に収録されていない項目は日本語のまま表示されます。翻訳内容の正確性・完全性を保証するものではありませんが、公開本文は当サイトのWorker、翻訳APIその他の第三者へ送信されません。</p>
+                                    <p class="text-gray-500">送信される情報：選択した言語の自己配信翻訳データを当サイトから取得する際の、当サイト配信基盤への通信に伴うIPアドレス、ブラウザ情報およびリクエスト情報。閲覧者の公開ページ本文、ページURL、入力内容、AI案内の会話内容は翻訳APIその他の第三者へ送信しません。辞書生成時には公開サイトの日本語UI文言のみAzure Translatorへ送信します</p>
+                                    <p class="mt-1">特記事項：翻訳辞書は、ChatGPT作成の翻訳を最優先し、不足する公開サイトの日本語UI文言のみAzure Translatorで事前に補完して、当サイトの配信データとして公開します。Azure Translatorは辞書生成時だけ使用し、閲覧時には翻訳APIを呼び出さず、選択言語用の静的辞書だけを同一オリジンから取得します。閲覧者の公開ページ本文、ページURL、入力内容、AI案内の会話内容は翻訳APIその他の第三者へ送信しません。どちらの辞書にもない項目は日本語のまま表示されます。翻訳内容の正確性・完全性は保証されません。</p>
                                 </div>
                             </div>
                         </div>
@@ -37759,8 +37759,8 @@ try {
             </header>
             <div class="translation-panel">
                 <p>言語を選ぶと、表示中の公開ページを軽量な自己配信翻訳データで表示します。辞書にない項目は日本語のまま表示されます。日本語へ戻すと、いつでも原文表示に復帰できます。</p>
-                <p class="translation-panel__mode"><i class="bi bi-shield-check" aria-hidden="true"></i><span>本文は翻訳APIへ送信しません</span></p>
-                <p class="translation-panel__notice"><i class="bi bi-info-circle" aria-hidden="true"></i> 翻訳辞書は、ChatGPTを用いて作成した翻訳を確認のうえ、このサイトから軽量な静的データとして配信します。閲覧時に翻訳モデルや翻訳エンジンは使わず、公開本文を翻訳APIへ送信しません。辞書にない項目は日本語のまま表示され、翻訳の正確性・完全性は保証されません。入力欄に入力した内容は翻訳対象に含めません。</p>
+                <p class="translation-panel__mode"><i class="bi bi-shield-check" aria-hidden="true"></i><span>閲覧中に本文を翻訳APIへ送信しません</span></p>
+                <p class="translation-panel__notice"><i class="bi bi-info-circle" aria-hidden="true"></i> ChatGPT翻訳を優先し、未収録の項目だけAzure Translatorで事前に補完した静的辞書を、このサイトから配信します。Azure Translatorは辞書の作成時だけ使用し、閲覧中に公開本文や入力内容を翻訳APIへ送信しません。どちらの辞書にもない項目は日本語のまま表示されます。機械翻訳の正確性・完全性は保証されません。</p>
                 <section id="static-translation-picker" class="translation-language-picker" aria-labelledby="static-translation-picker-label">
                     <p id="static-translation-picker-label" class="translation-language-picker__label">表示言語</p>
                     <p class="translation-language-picker__hint">一度に一つの言語を選べます。言語別の軽量な表示データを読み込んでから切り替えます。</p>
@@ -37774,7 +37774,7 @@ try {
                         <progress id="static-translation-progress" class="translation-panel__progress" max="100" value="0" hidden>0%</progress>
                     </div>
                 </div>
-                <p class="translation-panel__attribution">翻訳辞書の作成: ChatGPT（確認済みの翻訳のみ表示）。</p>
+                <p class="translation-panel__attribution">翻訳辞書: ChatGPT作成の翻訳を優先し、不足分をAzure Translatorで補完。</p>
                 <noscript><p class="translation-panel__notice">言語表示にはJavaScriptが必要です。ブラウザの標準翻訳機能をご利用ください。</p></noscript>
             </div>
         </div>
