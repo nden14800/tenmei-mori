@@ -165,15 +165,18 @@ function restoreJapanese() {
 
 async function loadCuratedDictionary() {
     if (!state.curatedPromise) {
-        state.curatedPromise = fetch('/assets/data/static-translations/curated.json', { credentials: 'same-origin' })
-            .then((response) => {
-                if (!response.ok) throw new Error('curated_dictionary_http_' + response.status);
-                return response.json();
-            })
-            .catch((error) => {
-                state.curatedPromise = null;
-                throw error;
-            });
+        state.curatedPromise = Promise.all([
+            fetch('/assets/data/static-translations/curated.json', { credentials: 'same-origin' }),
+            fetch('/assets/data/static-translations/azure-fallback.json', { credentials: 'same-origin' }),
+        ]).then(async ([curatedResponse, fallbackResponse]) => {
+            if (!curatedResponse.ok) throw new Error('curated_dictionary_http_' + curatedResponse.status);
+            if (!fallbackResponse.ok) throw new Error('azure_fallback_dictionary_http_' + fallbackResponse.status);
+            const [curated, fallback] = await Promise.all([curatedResponse.json(), fallbackResponse.json()]);
+            return { curated, fallback };
+        }).catch((error) => {
+            state.curatedPromise = null;
+            throw error;
+        });
     }
     return state.curatedPromise;
 }
@@ -181,11 +184,16 @@ async function loadCuratedDictionary() {
 async function loadTranslationDictionary(language) {
     if (state.dictionaries.has(language)) return state.dictionaries.get(language);
     if (!state.dictionaryPromises.has(language)) {
-        const promise = loadCuratedDictionary().then((curated) => {
-            const dictionary = curated?.languages?.[language];
-            if (!dictionary || typeof dictionary !== 'object') {
-                throw new Error('curated_translation_language_missing_' + language);
+        const promise = loadCuratedDictionary().then(({ curated, fallback }) => {
+            const curatedDictionary = curated?.languages?.[language];
+            const fallbackDictionary = fallback?.translations?.[language];
+            if (!curatedDictionary || typeof curatedDictionary !== 'object'
+                || !fallbackDictionary || typeof fallbackDictionary !== 'object') {
+                throw new Error('translation_language_missing_' + language);
             }
+            const overlap = Object.keys(curatedDictionary).some((key) => Object.hasOwn(fallbackDictionary, key));
+            if (overlap) throw new Error('azure_fallback_overlaps_curated_' + language);
+            const dictionary = { ...fallbackDictionary, ...curatedDictionary };
             state.dictionaries.set(language, dictionary);
             return dictionary;
         }).catch((error) => {
@@ -251,7 +259,7 @@ async function selectLanguage(language, { force = false } = {}) {
         const attributeTargets = collectAttributeTargets();
         setStatus({
             title: `${option.japanese}の翻訳辞書を読み込んでいます`,
-            detail: 'ChatGPTが作成した翻訳だけを使用します。まだ翻訳が用意されていない項目は、誤った機械翻訳で補わず日本語のまま表示します。ページ本文を翻訳APIへ送信しません。',
+            detail: '確認済みのChatGPT翻訳を優先し、未収録の項目だけAzure Translatorで事前作成した静的辞書から補います。閲覧中にページ本文を翻訳APIへ送信しません。',
             loading: true,
             progress: 25,
         });
@@ -262,7 +270,7 @@ async function selectLanguage(language, { force = false } = {}) {
         document.documentElement.lang = option.locale;
         setStatus({
             title: `${option.japanese}を表示中です`,
-            detail: `辞書から実際に翻訳文へ置き換えた項目は ${result.translated}/${result.total} 件です。ChatGPT作成の翻訳がない項目は日本語のまま表示されます。ページ本文を翻訳APIへ送信しません。`,
+            detail: `辞書から実際に翻訳文へ置き換えた項目は ${result.translated}/${result.total} 件です。ChatGPT翻訳・Azure翻訳のどちらにも未収録の項目は日本語のまま表示されます。閲覧中にページ本文を翻訳APIへ送信しません。`,
             loading: false,
             progress: 100,
         });
