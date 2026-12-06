@@ -7,6 +7,8 @@ The script never modifies curated.json and resumes from azure-fallback.json.
 """
 from __future__ import annotations
 
+import argparse
+import importlib.util
 import json
 import os
 import time
@@ -15,7 +17,15 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from build_static_translation_data import LANGUAGES, OUTPUT_DIR, source_strings
+BUILDER_PATH = Path(__file__).with_name("build-static-translation-data.py")
+SPEC = importlib.util.spec_from_file_location("translation_builder", BUILDER_PATH)
+if SPEC is None or SPEC.loader is None:
+    raise RuntimeError("Unable to load static translation source extractor")
+BUILDER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(BUILDER)
+LANGUAGES = BUILDER.LANGUAGES
+OUTPUT_DIR = BUILDER.OUTPUT_DIR
+source_strings = BUILDER.source_strings
 
 TARGETS = {
     "en": "en", "ko": "ko", "zh": "zh-Hans", "zh_hant": "zh-Hant",
@@ -83,8 +93,11 @@ def save(data, path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="Show missing entries and estimated character usage without calling Azure")
+    args = parser.parse_args()
     key = os.getenv("AZURE_TRANSLATOR_KEY", "").strip()
-    if not key:
+    if not args.dry_run and not key:
         raise SystemExit("Set AZURE_TRANSLATOR_KEY in your environment; never commit it.")
     region = os.getenv("AZURE_TRANSLATOR_REGION", "").strip()
     curated_path = OUTPUT_DIR / "curated.json"
@@ -103,7 +116,11 @@ def main():
         if overlap:
             raise RuntimeError(f"{language}: fallback overlaps {len(overlap)} ChatGPT-authored keys; refusing to overwrite")
         missing = [source for source in sources if source not in curated_dict and source not in target_dict]
-        print(f"{language}: {len(missing)} missing entries to translate", flush=True)
+        missing_chars = sum(len(value) for value in missing)
+        print(f"{language}: {len(missing)} missing entries; {missing_chars:,} source characters", flush=True)
+        if args.dry_run:
+            total_added += len(missing)
+            continue
         for batch in batches(missing):
             translated = translate_batch(batch, TARGETS[language], key, region)
             for source, value in zip(batch, translated):
@@ -114,6 +131,15 @@ def main():
             total_added += len(batch)
             print(f"  saved {len(target_dict)} {language} fallback entries", flush=True)
 
+    if args.dry_run:
+        print(json.dumps({"status": "dry-run", "missingEntriesAcrossLanguages": total_added,
+                          "estimatedSourceCharactersAcrossLanguages": sum(
+                              sum(len(source) for source in sources
+                                  if source not in curated_languages[lang]
+                                  and source not in fallback_languages[lang])
+                              for lang in LANGUAGES)},
+                         ensure_ascii=False, indent=2))
+        return
     fallback["entryCount"] = sum(len(values) for values in fallback_languages.values())
     save(fallback, fallback_path)
     print(json.dumps({"status": "ok", "addedTranslationsAcrossLanguages": total_added,
