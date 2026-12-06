@@ -234,7 +234,7 @@ assert.ok(privacySection.includes('期限はデータベース上の削除期限
 assert.ok(privacySection.includes('10. CDN配信の静的ライブラリ（jsDelivr／cdnjs／unpkg／Google Fonts 等）'), '外部CDNの項目にunpkgが記載されていません。');
 assert.ok(privacySection.includes('leaflet-gesture-handling') && privacySection.includes('専用のプライバシーポリシーは確認できておらず'), 'unpkgの利用目的と、公式方針を確認できていない旨が記載されていません。');
 assert.ok(privacySection.includes('3. 外国の事業者が提供するサービスの利用（外的環境の把握）') && privacySection.includes('TursoのAWS東京リージョン（日本）'), '第4条に外国事業者のサービス利用と保存先の国が記載されていません。');
-assert.ok(privacySection.includes('サーバーの所在国を特定できません') && privacySection.includes('ドイツ、オランダ、フランス、フィンランドです。') && privacySection.includes('講じた措置：'), 'Cloudflareの所在国の特定不能の旨、Mailerooのサーバー所在国、講じた措置が記載されていません。');
+assert.ok(privacySection.includes('サーバーの所在国を特定できません') && privacySection.includes('ドイツ、オランダ、フランス、フィンランドなど）にあります。') && privacySection.includes('補助サブプロセッサーには米国、英国、スイスの事業者も含まれ') && privacySection.includes('講じた措置：'), 'Cloudflareの所在国の特定不能の旨、Mailerooのサーバー所在国、講じた措置が記載されていません。');
 assert.ok(privacySection.includes('14. 軽量な自己配信多言語表示（事前作成の翻訳辞書）'), '多言語表示の項目が現行の運用に更新されていません。');
 assert.ok(privacySection.includes('ChatGPTを用いて作成した翻訳') && privacySection.includes('辞書に収録されていない項目は日本語のまま表示されます。'), 'ChatGPT作成の翻訳辞書と未収録項目の表示が記載されていません。');
 assert.equal(/Argos|OpenCC|自動生成します/.test(privacySection.match(/14\. 軽量な自己配信多言語表示[\s\S]*?<\/div>/)?.[0] || ''), false, '多言語表示の項目に廃止済みの翻訳エンジンの記載が残っています。');
