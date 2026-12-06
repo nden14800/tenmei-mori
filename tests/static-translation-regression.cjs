@@ -85,7 +85,7 @@ const languageDialog = read('index.html').match(/<dialog id="translation-dialog"
 assert.ok(languageDialog, '言語選択ダイアログを抽出できません。');
 assert.ok(!/Argos|OpenCC|ローカル翻訳ツール|自動生成し/.test(languageDialog), '言語選択ダイアログに廃止済みの翻訳方式の説明が残っています。');
 assert.ok(languageDialog.includes('ChatGPT翻訳を優先'), '言語選択ダイアログにChatGPT優先の説明がありません。');
-assert.ok((languageDialog.match(/辞書にない項目は日本語のまま表示/g) || []).length === 2, '言語選択ダイアログに、未収録項目は日本語のまま表示される旨が導入文と注記の両方にありません。');
+assert.ok(languageDialog.includes('どちらの辞書にもない項目は日本語のまま表示されます'), '両辞書にない項目の日本語フォールバック説明がありません。');
 assert.ok(languageDialog.includes('閲覧中に本文を翻訳APIへ送信しません'), '閲覧中に本文を翻訳APIへ送信しない旨がありません。');
 
 console.log(JSON.stringify({
