@@ -25,7 +25,7 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
 ].forEach((text) => requireText(text, `更新の軌跡のVer.4.0構造が失われています: ${text}`));
 
 [
-  '運勢・天命乃杜 <strong>Ver. 4.3</strong>',
+  '運勢・天命乃杜 <strong>Ver. 4.4</strong>',
   '2026年10月23日リリース',
   "openVerDetail('v43')",
   "v43: {",
@@ -72,7 +72,7 @@ assert(historyHtml.includes("openVerDetail('v40')"), 'Ver.4.0が以前の版と�
 assert(historyHtml.includes("openVerDetail('beta')"), '最古のalpha 0.1履歴が復元されていません。');
 
 const historyItems = (historyHtml.match(/class="ver-timeline-item/g) || []).length;
-assert.equal(historyItems, 23, `更新の軌跡の履歴件数が変わっています（期待値: 23、実際: ${historyItems}）。`);
+assert.equal(historyItems, 24, `更新の軌跡の履歴件数が変わっています（期待値: 24、実際: ${historyItems}）。`);
 
 [
   "openVerDetail('v40')",
