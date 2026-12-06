@@ -7,6 +7,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/static-translations/manifest.json'), 'utf8'));
 const knowledge = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/ai-guide-knowledge.json'), 'utf8'));
 const archive = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/public-document-history.json'), 'utf8'));
+const worker = fs.readFileSync(path.join(root, 'workers/tenmei-mori-backend.js'), 'utf8');
 
 const articleStart = html.indexOf("{\n    id: 92,");
 const articleEnd = html.indexOf("{\n    id: 91,", articleStart);
@@ -23,7 +24,7 @@ const groups = [...faq.matchAll(/class="howto-guide-faq-group"/g)];
 assert.equal(questions.length, 14, 'FAQは14項目である必要があります。');
 assert.equal(groups.length, 5, 'FAQは5カテゴリである必要があります。');
 assert.equal(knowledge.entries.length, 22, 'AI案内ナレッジは22項目である必要があります。');
-assert(html.includes('const selected = [...matched, ...others].slice(0, 30);'), 'AI案内ナレッジの選択順・上限が想定と異なります。');
+assert(worker.includes('const selected = [...matched, ...others].slice(0, 30);'), 'AI案内ナレッジの選択順・上限が想定と異なります。');
 
 assert.equal(manifest.sourceLanguage, 'ja', '翻訳元言語が日本語ではありません。');
 assert.equal(manifest.languages.length, 11, '日本語以外の対応言語は11言語です。');
