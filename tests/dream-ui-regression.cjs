@@ -98,7 +98,7 @@ requireText(
   'AI夢占いの会員ロックが共通ログイン導線へ接続されていません。'
 );
 requireText(
-  "openMemberLoginDialog('dream', btn || document.activeElement);",
+  "openMemberLoginDialog('dream',btn||document.activeElement);",
   '未ログイン時の夢占い送信が共通ログイン導線へ接続されていません。'
 );
 requireText(

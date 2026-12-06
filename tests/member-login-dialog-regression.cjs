@@ -46,7 +46,7 @@ requireText(
   'TENMEI Labsの未ログイン操作が共通ログイン要求モーダルに接続されていません。'
 );
 requireText(
-  "openMemberLoginDialog('dream', btn || document.activeElement);",
+  "openMemberLoginDialog('dream',btn||document.activeElement);",
   'AI夢占いの未ログイン操作が共通ログイン要求モーダルに接続されていません。'
 );
 requireText(
