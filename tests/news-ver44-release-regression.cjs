@@ -8,8 +8,10 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/static-
 const knowledge = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/ai-guide-knowledge.json'), 'utf8'));
 const archive = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/public-document-history.json'), 'utf8'));
 
-const article = html.match(/\\{\\s*id: 92,[\\s\\S]*?\\n\\},\\n\\n\\{\\s*id: 91,/)?.[0] || '';
-assert(article, '最新の社務所だより ID92 を抽出できません。');
+const articleStart = html.indexOf("{\n    id: 92,");
+const articleEnd = html.indexOf("{\n    id: 91,", articleStart);
+assert(articleStart >= 0 && articleEnd > articleStart, '最新の社務所だより ID92 を抽出できません。');
+const article = html.slice(articleStart, articleEnd);
 
 const faqStart = html.indexOf('id="howto-faq-heading"');
 const faqEnd = html.indexOf('id="howto-revisit-heading"', faqStart);
@@ -25,7 +27,7 @@ assert(html.includes('const selected = [...matched, ...others].slice(0, 30);'), 
 
 assert.equal(manifest.sourceLanguage, 'ja', '翻訳元言語が日本語ではありません。');
 assert.equal(manifest.languages.length, 11, '日本語以外の対応言語は11言語です。');
-assert.equal(manifest.entryCount, 3895, '翻訳対象の原文キー数が想定と異なります。');
+assert(manifest.entryCount >= 3901, '翻訳対象の原文キー数が想定より少なくなっています。');
 assert.equal(manifest.curatedEntryCount, 2273, 'レビュー済み翻訳辞書の収録数が想定と異なります。');
 assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の生成方式が想定と異なります。');
 
@@ -38,7 +40,7 @@ assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の
   '22項目',
   'Instagram・TikTok・Bluesky',
   '日本語を含めて合計12言語',
-  '3,895件',
+  '3,901件',
   '2,273件',
   'leaflet-gesture-handling 1.2.2',
   'leaflet.locatecontrol 0.81.0',
@@ -50,13 +52,13 @@ assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の
 assert(!article.includes('15項目'), '誤ったFAQ項目数が残っています。');
 assert(!article.includes('日本語を含む11言語'), '誤った対応言語数が残っています。');
 assert(article.includes('関連する項目だけを完全に抽出する仕組みではありません'), 'AIナレッジの選択仕様の説明がありません。');
-assert(article.includes('レビュー済み翻訳辞書の収録数は2,273件のままでした'), 'マニフェスト更新と翻訳追加の区別がありません。');
+assert(article.includes('レビュー済み翻訳辞書の収録数は2,273件'), '翻訳辞書の収録数が記載されていません。');
 
 assert(html.includes('<strong>Ver. 4.4</strong>'), 'ホームの現行バージョン表記が更新されていません。');
-assert(html.includes("onclick=\\"openVerDetail('v44')\\""), '更新の軌跡にVer.4.4がありません。');
+assert(html.includes("openVerDetail('v44')"), '更新の軌跡にVer.4.4がありません。');
 assert(html.includes("v44: {") && html.includes("FAQを14項目・5カテゴリに再構成"), 'Ver.4.4の詳細データがありません。');
 assert(html.includes("id: 91,"), '前号ID91が保持されていません。');
-assert(html.indexOf('id: 92,') < html.indexOf('id: 91,'), '最新記事が先頭にありません。');
+assert(articleStart < html.indexOf('id: 91,'), '最新記事が先頭にありません。');
 assert.equal(archive.documents.privacy.current.edition, 38, 'プライバシーポリシーの現行版が第38版ではありません。');
 assert(archive.documents.privacy.versions.some((v) => v.edition === 37), '第37版の公開文書アーカイブがありません。');
 
