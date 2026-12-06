@@ -11332,30 +11332,10 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 12px;
+        gap: 14px;
         margin: 0;
         padding: 0;
         list-style: none;
-    }
-    /* 読書の道筋: 薄い軌道の上を、読み進んだ分だけ赤い線が伸びる */
-    .article-toc-rail__list::before,
-    .article-toc-rail__list::after {
-        content: '';
-        position: absolute;
-        left: 14px;
-        top: 7px;
-        width: 2px;
-        border-radius: 999px;
-        pointer-events: none;
-    }
-    .article-toc-rail__list::before {
-        bottom: 7px;
-        background: color-mix(in srgb, var(--text-sub) 18%, transparent);
-    }
-    .article-toc-rail__list::after {
-        height: calc((100% - 14px) * var(--article-progress, 0));
-        background: linear-gradient(to bottom, color-mix(in srgb, var(--accent-red) 60%, transparent), var(--accent-red));
-        transition: height 240ms cubic-bezier(.2, .8, .2, 1);
     }
     .article-toc-rail__item {
         position: relative;
@@ -11365,95 +11345,122 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
     .article-toc-rail__link {
         position: relative;
         display: inline-flex;
-        width: 30px;
-        min-height: 16px;
         align-items: center;
-        padding: 4px 0;
-        color: color-mix(in srgb, var(--text-sub) 80%, transparent);
+        width: 30px;
+        height: 18px;
+        padding: 0;
+        color: var(--text-sub);
         font-size: 0;
         line-height: 1;
         text-decoration: none;
         pointer-events: auto;
         -webkit-tap-highlight-color: transparent;
-        transition: color 200ms ease-out;
     }
-    /* 項目の点。背景色の縁取りで軌道線から浮かせる */
+    .article-toc-rail__link:focus-visible {
+        outline: 2px solid var(--accent-red);
+        outline-offset: 3px;
+        border-radius: 6px;
+    }
+    /* 項目の点。今読んでいる項目は、後から重なる共通のつまみが示す */
     .article-toc-rail__link::before {
         content: '';
         display: block;
-        flex: 0 0 8px;
-        width: 8px;
-        height: 8px;
-        margin-left: 11px;
-        border-radius: 999px;
-        background: currentColor;
-        opacity: .55;
-        box-shadow: 0 0 0 3px var(--bg-color, transparent);
-        transition: height 260ms cubic-bezier(.2, .8, .2, 1), transform 220ms cubic-bezier(.2, .8, .2, 1), opacity 200ms ease-out, background-color 200ms ease-out, box-shadow 200ms ease-out;
-    }
-    .article-toc-rail__link.is-passed {
-        color: var(--accent-red);
+        width: 6px;
+        height: 6px;
+        margin-left: 12px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--text-sub) 42%, transparent);
+        transition: transform 260ms cubic-bezier(.22, 1, .36, 1), background-color 260ms ease, opacity 260ms ease;
     }
     .article-toc-rail__link.is-passed::before {
-        opacity: .85;
-    }
-    .article-toc-rail__link:hover,
-    .article-toc-rail__link:focus-visible {
-        color: var(--text-main);
-        outline: 0;
+        background: color-mix(in srgb, var(--accent-red) 60%, transparent);
     }
     .article-toc-rail__link:hover::before,
     .article-toc-rail__link:focus-visible::before {
-        transform: scale(1.4);
-        opacity: 1;
-    }
-    /* 今読んでいる項目は、縦に伸びた丸いピルで示す */
-    .article-toc-rail__link.is-active {
-        color: var(--accent-red);
+        transform: scale(1.5);
+        background: var(--accent-red);
     }
     .article-toc-rail__link.is-active::before {
-        height: 24px;
-        transform: none;
-        opacity: 1;
-        background: var(--accent-red);
-        box-shadow: 0 0 0 3px var(--bg-color, transparent), 0 0 14px color-mix(in srgb, var(--accent-red) 35%, transparent);
+        opacity: 0;
     }
-    /* ホバー・フォーカス・クリックで、項目名を丸いラベルとして表示 */
-    .article-toc-rail__link:is(.is-revealed, :hover, :focus-visible)::after {
-        content: attr(data-label);
+
+    /* 軌道と進捗（読んだ分だけ伸びる）。位置はCSSだけで決める */
+    .article-toc-rail__track,
+    .article-toc-rail__progress {
         position: absolute;
-        left: 40px;
-        top: 50%;
-        max-width: min(260px, 55vw);
-        padding: .3rem .65rem;
-        border: 1px solid var(--card-border);
+        top: 9px;
+        bottom: 9px;
+        left: 14px;
+        width: 2px;
         border-radius: 999px;
-        color: var(--text-main);
-        background: var(--card-bg, #fff);
-        box-shadow: 0 8px 22px rgba(0, 0, 0, .09);
-        font-family: 'Zen Kaku Gothic New', sans-serif;
-        font-size: .68rem;
-        font-weight: 700;
-        line-height: 1.35;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        opacity: 1;
         pointer-events: none;
-        transform: translateY(-50%);
-        animation: articleTocRailLabelIn 180ms cubic-bezier(.2, .8, .2, 1);
     }
-    @keyframes articleTocRailLabelIn {
-        from { opacity: 0; transform: translate(-6px, -50%); }
-        to { opacity: 1; transform: translate(0, -50%); }
+    .article-toc-rail__track {
+        background: color-mix(in srgb, var(--text-sub) 16%, transparent);
     }
-    .dark .article-toc-rail__link:is(.is-revealed, :hover, :focus-visible)::after {
-        background: var(--card-bg, #171717);
+    .article-toc-rail__progress {
+        transform-origin: top center;
+        transform: scaleY(var(--article-progress, 0));
+        background: linear-gradient(to bottom, color-mix(in srgb, var(--accent-red) 45%, transparent), var(--accent-red));
+    }
+
+    /* 現在地のつまみ。項目から項目へ滑らかに移動する */
+    .article-toc-rail__thumb {
+        position: absolute;
+        top: 0;
+        left: 13px;
+        width: 4px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--accent-red);
+        box-shadow: 0 0 0 3px var(--bg-color, transparent), 0 0 12px color-mix(in srgb, var(--accent-red) 40%, transparent);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 460ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease;
+    }
+
+    /* 項目名。今読んでいる項目を文字で添える（広い画面では常時、狭い画面ではホバー中のみ） */
+    .article-toc-rail__caption {
+        position: absolute;
+        top: 0;
+        left: 30px;
+        display: none;
+        max-width: 168px;
+        height: 18px;
+        overflow: hidden;
+        color: var(--text-main);
+        font-family: 'Zen Kaku Gothic New', sans-serif;
+        font-size: .7rem;
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: .02em;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 460ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease;
+    }
+    .article-toc-rail__caption.is-swap {
+        animation: articleTocRailSwap 260ms ease-out;
+    }
+    @keyframes articleTocRailSwap {
+        from { opacity: .15; }
+        to { opacity: 1; }
+    }
+    @media (min-width: 1440px) {
+        .article-toc-rail__caption { display: block; }
+    }
+    .article-toc-rail.is-previewing .article-toc-rail__caption {
+        display: block;
+    }
+    .article-toc-rail.is-previewing .article-toc-rail__caption {
+        opacity: 1;
     }
     @media (prefers-reduced-motion: reduce) {
-        .article-toc-rail__list::after,
         .article-toc-rail__link::before,
-        .article-toc-rail__link { transition: none !important; }
+        .article-toc-rail__thumb,
+        .article-toc-rail__caption,
+        .article-toc-rail__caption.is-swap { transition: none !important; animation: none !important; }
     }
 
     /* 左サイドバー展開中は読書レールを一時的に隠し、右へ移動して本文やサイドバーに重ならないようにする */
