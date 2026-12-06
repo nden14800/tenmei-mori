@@ -2,27 +2,66 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-const article = html.match(/\{\s*id: 92,[\s\S]*?\n\},\n\n\{\s*id: 91,/)?.[0] || '';
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/static-translations/manifest.json'), 'utf8'));
+const knowledge = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/ai-guide-knowledge.json'), 'utf8'));
+const archive = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/public-document-history.json'), 'utf8'));
 
+const article = html.match(/\\{\\s*id: 92,[\\s\\S]*?\\n\\},\\n\\n\\{\\s*id: 91,/)?.[0] || '';
 assert(article, '最新の社務所だより ID92 を抽出できません。');
+
+const faqStart = html.indexOf('id="howto-faq-heading"');
+const faqEnd = html.indexOf('id="howto-revisit-heading"', faqStart);
+assert(faqStart >= 0 && faqEnd > faqStart, 'FAQセクションが見つかりません。');
+const faq = html.slice(faqStart, faqEnd);
+const questions = [...faq.matchAll(/<details class="howto-guide-faq-item"/g)];
+const groups = [...faq.matchAll(/class="howto-guide-faq-group"/g)];
+
+assert.equal(questions.length, 14, 'FAQは14項目である必要があります。');
+assert.equal(groups.length, 5, 'FAQは5カテゴリである必要があります。');
+assert.equal(knowledge.entries.length, 22, 'AI案内ナレッジは22項目である必要があります。');
+assert(html.includes('const selected = [...matched, ...others].slice(0, 30);'), 'AI案内ナレッジの選択順・上限が想定と異なります。');
+
+assert.equal(manifest.sourceLanguage, 'ja', '翻訳元言語が日本語ではありません。');
+assert.equal(manifest.languages.length, 11, '日本語以外の対応言語は11言語です。');
+assert.equal(manifest.entryCount, 3895, '翻訳対象の原文キー数が想定と異なります。');
+assert.equal(manifest.curatedEntryCount, 2273, 'レビュー済み翻訳辞書の収録数が想定と異なります。');
+assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の生成方式が想定と異なります。');
+
 [
   '【機能改善・安定化】Ver.4.4',
   'date: "2026/12/06"',
-  '内容を15項目にまとめています',
-  '公開FAQを22項目',
+  '合計14項目です',
+  '5カテゴリ',
+  '公式ナレッジ',
+  '22項目',
   'Instagram・TikTok・Bluesky',
-  '日本語を含む11言語',
+  '日本語を含めて合計12言語',
+  '3,895件',
+  '2,273件',
   'leaflet-gesture-handling 1.2.2',
-  'プライバシーポリシーを第38版',
+  'leaflet.locatecontrol 0.81.0',
+  '第38版',
+  '第37版',
   '最終的に実施しない可能性もあります',
-  '現行バージョンの表記は<strong>Ver.4.4</strong>',
 ].forEach((value) => assert(article.includes(value), 'ID92に必要な内容がありません: ' + value));
 
+assert(!article.includes('15項目'), '誤ったFAQ項目数が残っています。');
+assert(!article.includes('日本語を含む11言語'), '誤った対応言語数が残っています。');
+assert(article.includes('関連する項目だけを完全に抽出する仕組みではありません'), 'AIナレッジの選択仕様の説明がありません。');
+assert(article.includes('レビュー済み翻訳辞書の収録数は2,273件のままでした'), 'マニフェスト更新と翻訳追加の区別がありません。');
+
 assert(html.includes('<strong>Ver. 4.4</strong>'), 'ホームの現行バージョン表記が更新されていません。');
-assert(html.includes("onclick=\"openVerDetail('v44')\""), '更新の軌跡にVer.4.4がありません。');
-assert(html.includes("v44: {") && html.includes("ver: 'Ver. 4.4'"), 'Ver.4.4の詳細データがありません。');
+assert(html.includes("onclick=\\"openVerDetail('v44')\\""), '更新の軌跡にVer.4.4がありません。');
+assert(html.includes("v44: {") && html.includes("FAQを14項目・5カテゴリに再構成"), 'Ver.4.4の詳細データがありません。');
 assert(html.includes("id: 91,"), '前号ID91が保持されていません。');
 assert(html.indexOf('id: 92,') < html.indexOf('id: 91,'), '最新記事が先頭にありません。');
+assert.equal(archive.documents.privacy.current.edition, 38, 'プライバシーポリシーの現行版が第38版ではありません。');
+assert(archive.documents.privacy.versions.some((v) => v.edition === 37), '第37版の公開文書アーカイブがありません。');
 
-console.log('Ver.4.4・社務所だよりID92の回帰テストに合格しました。');
+assert(html.includes('function shareToInstagram()') && html.includes('function shareToTikTok()'), 'Instagram・TikTok共有がありません。');
+assert(html.includes('function shareToBluesky()') && html.includes('function shareToOtherApps()'), 'Bluesky・その他アプリ共有がありません。');
+assert(html.includes('leaflet-gesture-handling@1.2.2') && html.includes('leaflet.locatecontrol@0.81.0'), '地図ライブラリのバージョン固定がありません。');
+
+console.log('Ver.4.4・社務所だよりID92の事実確認回帰テストに合格しました。');
