@@ -216,8 +216,9 @@ for (const documentKey of ['about', 'privacy']) {
 }
 assert.equal(archive.documents.about.versions.find((version) => version.edition === 24).html, '', '当サイトについて第24版の未記録本文をHTMLで擬似再現してはいけません。');
 assert.equal(archive.documents.privacy.versions.find((version) => version.edition === 15).availability, 'missing', 'プライバシー第15版は欠番・記録なしとして保持します。');
-assert.equal(archive.documents.about.versions[0].edition, 28, '当サイトについての現行版がアーカイブ先頭にありません。');
-assert.equal(archive.documents.about.current.edition, 28, '当サイトについての現行版メタデータが第28版ではありません。');
+assert.equal(archive.documents.about.versions[0].edition, 29, '当サイトについての現行版がアーカイブ先頭にありません。');
+assert.ok(archive.documents.about.versions[1].html.includes('会員・ゲストともサーバー保存'), '当サイトについて第28版の公開時点の本文が保持されていません。');
+assert.equal(archive.documents.about.current.edition, 29, '当サイトについての現行版メタデータが第29版ではありません。');
 assert.ok(archive.documents.about.versions[0].html.includes('直近最大10件の会話メッセージ'), '第28版アーカイブにAI案内の画面情報・会話範囲がありません。');
 assert.equal(archive.source.lastReviewedAt, '2026-12-06', '公開文書アーカイブの確認日が更新されていません。');
 assert.equal(archive.documents.privacy.versions[0].edition, 38, 'プライバシーポリシーの現行版がアーカイブ先頭にありません。');
@@ -246,12 +247,12 @@ assert(html.includes('class="document-revision-snapshot__summary"'), '本文ス�
 assert(html.includes('bi bi-chevron-down document-revision-snapshot__chevron'), '本文スナップショットの開閉アイコンがサイト共通のBootstrap Iconsになっていません。');
 assert(html.includes('.document-revision-snapshot__details[open] .document-revision-snapshot__chevron'), '本文スナップショットの開閉状態とアイコン表示が連動していません。');
 assert(!html.includes('<details class="document-revision-snapshot__details" open>'), '本文スナップショットは初期状態で開いてはいけません。');
-assert(html.includes('第28版の本文スナップショットを読み込みます。'), '当サイトについての初期スナップショット表示が現行第28版と一致しません。');
+assert(html.includes('第29版の本文スナップショットを読み込みます。'), '当サイトについての初期スナップショット表示が現行第29版と一致しません。');
 assert(html.includes('第38版の本文スナップショットを読み込みます。'), 'プライバシーポリシーの初期スナップショット表示が現行第37版と一致しません。');
 assert(!html.includes('第24版の本文スナップショットは保存されていません。'), '初期表示に別版のスナップショット状態が残っています。');
 assert(!html.includes('第32版の本文スナップショットを読み込みます。'), '初期表示に旧版のスナップショット読み込み表示が残っています。');
 // 改定履歴スナップショット内の旧カスタム選択欄が本体側コントロールを壊さないことを保証する。
-assert(html.includes("const CURRENT={about:{edition:'28',date:'2026/11/22'},privacy:{edition:'38',date:'2026/12/06'}}"), '公開文書のフォールバック版番号が現行の当サイトについて第28版・プライバシーポリシー第37版と一致しません。');
+assert(html.includes("const CURRENT={about:{edition:'29',date:'2026/12/06'},privacy:{edition:'38',date:'2026/12/06'}}"), '公開文書のフォールバック版番号が現行の当サイトについて第28版・プライバシーポリシー第37版と一致しません。');
 assert(html.includes('snapshot.querySelectorAll') && html.includes('[data-control-id], [data-control-kind="choice"], [data-control-kind="date"], .tenmei-choice'), '過去版スナップショット内の新旧カスタム選択欄を静的表示へ変換していません。');
 assert(html.includes('document-revision-static-control'), '過去版の選択欄を表示専用にするスタイルがありません。');
 assert(html.includes("if(/^on/i.test(attribute.name))element.removeAttribute(attribute.name);"), '過去版スナップショットのインライン操作を無効化していません。');
