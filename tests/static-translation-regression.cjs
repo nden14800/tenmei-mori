@@ -63,14 +63,14 @@ assert.ok(azureGenerator.includes('Refusing to overwrite existing translation'))
 assert.ok(azureGenerator.includes('source not in curated_dict and source not in target_dict'));
 assert.ok(!translationModule.includes('legacyTranslations'));
 assert.ok(!translationModule.includes('fetch(`/assets/data/static-translations/${language}.json`'));
-assert.ok(translationModule.includes('まだ翻訳が用意されていない項目は'));
+assert.ok(translationModule.includes('Azure Translatorで事前作成した静的辞書から補います'));
 assert.ok(!translationModule.includes('従来の機械翻訳辞書で補完します'));
 assert.ok(translationModule.includes('ChatGPT翻訳・Azure翻訳のどちらにも未収録の項目は日本語のまま表示されます'));
 assert.ok(translationModule.includes('if (translatedValue !== normalized) translated += 1;'));
 assert.ok(translationBuilder.includes('chatgpt-first-azure-fallback'));
 assert.ok(translationBuilder.includes('Azure fallback overlaps'));
 assert.ok(translationBuilder.includes('azure-fallback.json'));
-assert.ok(translationBuilder.includes('Only reviewed ChatGPT-authored entries'));
+assert.ok(translationBuilder.includes('ChatGPT-authored entries are never overwritten'));
 assert.ok(!translationBuilder.includes('argostranslate'));
 assert.ok(!translationBuilder.includes('OpenCC'));
 assert.ok(!translationBuilder.includes('translate_mapping'));
