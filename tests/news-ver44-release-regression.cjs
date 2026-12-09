@@ -21,7 +21,7 @@ const faq = html.slice(faqStart, faqEnd);
 const questions = [...faq.matchAll(/<details class="howto-guide-faq-item"/g)];
 const groups = [...faq.matchAll(/class="howto-guide-faq-group"/g)];
 
-assert.equal(questions.length, 14, 'FAQは14項目である必要があります。');
+assert.equal(questions.length, 15, 'FAQは15項目である必要があります。');
 assert.equal(groups.length, 5, 'FAQは5カテゴリである必要があります。');
 assert.equal(knowledge.entries.length, 22, 'AI案内ナレッジは22項目である必要があります。');
 assert(worker.includes('const selected = [...matched, ...others].slice(0, 30);'), 'AI案内ナレッジの選択順・上限が想定と異なります。');
@@ -35,7 +35,7 @@ assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の
 [
   '【機能改善・安定化】Ver.4.4',
   'date: "2026/12/06"',
-  '合計14項目です',
+  '合計15項目です',
   '5カテゴリ',
   '公式ナレッジ',
   '22項目',
@@ -50,7 +50,6 @@ assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の
   '最終的に実施しない可能性もあります',
 ].forEach((value) => assert(article.includes(value), 'ID92に必要な内容がありません: ' + value));
 
-assert(!article.includes('15項目'), '誤ったFAQ項目数が残っています。');
 assert(!article.includes('日本語を含む11言語'), '誤った対応言語数が残っています。');
 assert(article.includes('関連する項目だけを完全に抽出する仕組みではありません'), 'AIナレッジの選択仕様の説明がありません。');
 assert(article.includes('レビュー済み翻訳辞書の収録数は2,273件'), '翻訳辞書の収録数が記載されていません。');
