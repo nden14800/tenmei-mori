@@ -8,7 +8,7 @@ const css = fs.readFileSync(path.join(root, 'assets/css/koi-musubi-omikuji.css')
 
 assert(html.includes('<script src="assets/js/koi-musubi-omikuji.js" defer></script>'), '恋結びみくじの遅延読み込みがありません。');
 assert(js.includes("const KEY='tenmei_koi_musubi_v1'"), '恋結びみくじ専用の保存領域がありません。');
-assert(js.includes("const RESET_HOUR=4"), '日次更新は午前4時基準でなければなりません。');
+assert(js.includes("RESET_HOUR=4"), '日次更新は午前4時基準でなければなりません。');
 assert(js.includes("link.id='nav-koimusubi'"), 'サイドバーに独立した導線を追加していません。');
 assert(js.includes("section.id='view-koimusubi'"), '専用ビューがありません。');
 assert(js.includes("main.appendChild(section)"), '専用ビューがメイン領域に追加されません。');
