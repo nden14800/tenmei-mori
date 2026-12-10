@@ -75,6 +75,14 @@ const requiredRules = [
   'writing-mode: vertical-rl',
   '@keyframes homeVer5ScrollPulse',
   'id="ver5-shortcuts"',
+  // 第5弾: 心構え・授与所ヒーローも参道様式へ（両画面で同じ桜・縦書き・鳥居の影を共有）
+  'class="omikuji-mindset-v4-hero ver5-sanctuary-hero"',
+  'class="draw-header-card omikuji-draw-v4-hero ver5-sanctuary-hero"',
+  '#view-omikuji-mindset .ver5-sanctuary-hero,',
+  '#view-draw .ver5-sanctuary-hero { display: flex;',
+  '#omikuji-mindset-title::before,',
+  '#view-omikuji-mindset .omikuji-mindset-v4-steps li { display: grid; grid-template-columns: 96px minmax(0, 1fr);',
+  '#view-omikuji-mindset .omikuji-mindset-v4-proceed { display: flex;',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
