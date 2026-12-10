@@ -63,6 +63,18 @@ const requiredRules = [
   '#home-page-title::before,',
   'letter-spacing: 0.2em; padding-left: calc(2rem + 0.2em);',
   '#view-home .home-v4-article-entry { grid-template-columns: 150px minmax(0, 1fr) auto;',
+  // 第4弾: 参道ヒーロー（全面・札の壁・縦書き・行リスト・中央寄せ集計）
+  'class="ver5-shell"',
+  'class="ver5-hero"',
+  'id="home-anim-container"',
+  'class="ver5-sidever ver5-sidever--left"',
+  'min-height: min(100svh, 980px)',
+  '#view-home .ver5-hero { position: relative;',
+  '#view-home .ver5-shortcut { display: grid; grid-template-columns: 72px 58px minmax(0, 1fr) auto;',
+  '#view-home .ver5-tally-num',
+  'writing-mode: vertical-rl',
+  '@keyframes homeVer5ScrollPulse',
+  'id="ver5-shortcuts"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
@@ -76,6 +88,7 @@ const staleRules = [
   '#view-home .home-v4-tabs button { display: inline-flex; min-height: 38px;',
   '#view-home .home-v4-all-link { display: inline-flex; min-height: 38px;',
   '#view-home .home-v4-release button { display: inline-flex; min-height: 32px;',
+  '<div class="home-v4-shell">',
 ];
 for (const rule of staleRules) {
   assert.ok(!html.includes(rule), `旧サイズのタップ領域が残っています: ${rule}`);
