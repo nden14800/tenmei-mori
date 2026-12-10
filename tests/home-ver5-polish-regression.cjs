@@ -54,10 +54,22 @@ const requiredRules = [
   '#view-home .home-v4-shell > * { animation: homeVer5FadeUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) both; }',
   // タブレット幅のレイアウト調整
   '@media (max-width: 1100px)',
+  // 第3弾: 参道ヒーロー（全面・札の壁・桜・鳥居の影・波文様・中央寄せ）
+  'class="home-ver5-petals"',
+  '@keyframes homeVer5PetalFall',
+  'min-height: min(94svh, 920px)',
+  'width: 100dvw',
+  "viewBox='0 0 200 120'",
+  '#home-page-title::before,',
+  'letter-spacing: 0.2em; padding-left: calc(2rem + 0.2em);',
+  '#view-home .home-v4-article-entry { grid-template-columns: 150px minmax(0, 1fr) auto;',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
 }
+
+// 桜レイヤーは装飾用の空span12枚で構成する（中身のテキストや動作フックを持たせない）
+assert.ok(/home-ver5-petals" aria-hidden="true">(?:<span><\/span>){12}<\/div>/.test(html), '桜レイヤーの装飾要素が12枚揃っていません。');
 
 const staleRules = [
   '#view-home .home-v4-origin-toggle { display: inline-flex; min-height: 38px;',
