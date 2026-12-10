@@ -75,14 +75,13 @@ const requiredRules = [
   'writing-mode: vertical-rl',
   '@keyframes homeVer5ScrollPulse',
   'id="ver5-shortcuts"',
-  // 第5弾: 心構え・授与所ヒーローも参道様式へ（両画面で同じ桜・縦書き・鳥居の影を共有）
-  'class="omikuji-mindset-v4-hero ver5-sanctuary-hero"',
-  'class="draw-header-card omikuji-draw-v4-hero ver5-sanctuary-hero"',
-  '#view-omikuji-mindset .ver5-sanctuary-hero,',
-  '#view-draw .ver5-sanctuary-hero { display: flex;',
+  // 第6弾: 心構え画面を新マークアップ＋新クラス専用CSSで参道様式へ（既存クラスへの上書きはしない）
+  'class="ver5-mindset-hero"',
+  'class="ver5-mindset-shell"',
+  '#view-omikuji-mindset .ver5-mindset-hero { position: relative;',
   '#omikuji-mindset-title::before,',
-  '#view-omikuji-mindset .omikuji-mindset-v4-steps li { display: grid; grid-template-columns: 96px minmax(0, 1fr);',
-  '#view-omikuji-mindset .omikuji-mindset-v4-proceed { display: flex;',
+  '#view-omikuji-mindset .ver5-mindset-steps li { display: grid; grid-template-columns: 96px minmax(0, 1fr);',
+  '#view-omikuji-mindset .ver5-proceed { display: flex;',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
@@ -97,6 +96,7 @@ const staleRules = [
   '#view-home .home-v4-all-link { display: inline-flex; min-height: 38px;',
   '#view-home .home-v4-release button { display: inline-flex; min-height: 32px;',
   '<div class="home-v4-shell">',
+  'ver5-sanctuary-hero',
 ];
 for (const rule of staleRules) {
   assert.ok(!html.includes(rule), `旧サイズのタップ領域が残っています: ${rule}`);
