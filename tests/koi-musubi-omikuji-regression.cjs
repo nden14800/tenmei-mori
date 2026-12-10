@@ -9,7 +9,14 @@ const css = fs.readFileSync(path.join(root, 'assets/css/koi-musubi-omikuji.css')
 assert(html.includes('<script src="assets/js/koi-musubi-omikuji.js" defer></script>'), '恋結びみくじの遅延読み込みがありません。');
 assert(js.includes("const KEY='tenmei_koi_musubi_v1'"), '恋結びみくじ専用の保存領域がありません。');
 assert(js.includes("RESET_HOUR=4"), '日次更新は午前4時基準でなければなりません。');
-assert(js.includes("link.id='nav-koimusubi'"), 'サイドバーに独立した導線を追加していません。');
+assert(html.includes('id="nav-koimusubi"') && html.includes('id="nav-omikuji"'), '通常・恋結び両方のサイドバー導線が必要です。');
+const mainMenuStart = html.indexOf('<!-- 1. メイン機能グループ -->');
+const contentsStart = html.indexOf('<!-- 2. コンテンツグループ -->');
+const mainMenu = html.slice(mainMenuStart, contentsStart);
+assert(mainMenu.includes('id="nav-koimusubi"') && mainMenu.includes('id="nav-omikuji"'), '2つのおみくじはMAIN MENUに配置してください。');
+assert(js.includes("css.href=new URL('../css/koi-musubi-omikuji.css',scriptUrl).href"), 'CSSは読み込んだJSのURLを基準に解決してください。');
+assert(!js.includes("nav.parentNode.insertBefore(link,nav)"), 'サイドバー項目をSYSTEMグループへ動的挿入してはいけません。');
+assert(html.includes("viewId === 'omikuji-mindset' || viewId === 'draw'"), '通常おみくじの各画面でメニュー選択状態を維持してください。');
 assert(js.includes("section.id='view-koimusubi'"), '専用ビューがありません。');
 assert(js.includes("main.appendChild(section)"), '専用ビューがメイン領域に追加されません。');
 assert(js.includes('14の恋愛状況'), '恋愛状況の選択肢を案内していません。');
