@@ -62,7 +62,7 @@ function requireHomeText(text, message) {
   '#view-home .home-v4-hero {',
   'min-height: var(--ver4-hero-min-height);',
   '#view-home .home-v4-hero::before { position: absolute; inset: var(--ver4-hero-inner-inset);',
-  '#view-home .home-v4-seal[data-ver4-hero-emblem] { display: grid; width: 128px;',
+  '#view-home .home-v4-seal[data-ver4-hero-emblem] { display: grid; width: 148px;',
   '#view-home .home-v4-side { display: grid; grid-column: 2;',
   '#view-home .home-v4-counter,',
   '#view-home .home-v4-section-card {',

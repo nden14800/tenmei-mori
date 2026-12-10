@@ -13,14 +13,14 @@ const requiredRules = [
   '#view-home .home-v4-all-link { display: inline-flex; min-height: 2.75rem;',
   '#view-home .home-v4-release button { display: inline-flex; min-height: 2.75rem;',
   // 数字の桁ずれを防ぐ等幅数字（カウンタ・日付・記事メタ）
-  ".home-v4-counter-copy strong { display: block; margin-top: 0.12rem; color: var(--home-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.7rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }",
+  ".home-v4-counter-copy strong { display: block; margin-top: 0.12rem; color: var(--home-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 2.15rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }",
   "font-size: 0.7rem; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums;",
   "font-size: 0.62rem; font-weight: 700; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums;",
   // 見出しは行長を揃え、本文は孤立行を避ける（text-wrap）
-  'font-weight: 900; letter-spacing: 0.035em; line-height: 1.2; text-wrap: balance;',
-  'font-weight: 700; line-height: 1.3; text-wrap: balance;',
-  'letter-spacing: 0.055em; line-height: 1.45; text-wrap: balance;',
-  'font-size: clamp(0.9rem, 1.7vw, 1.02rem); line-height: 1.9; text-wrap: pretty;',
+  'font-weight: 900; letter-spacing: 0.045em; line-height: 1.12; text-wrap: balance;',
+  'font-weight: 700; line-height: 1.25; text-wrap: balance;',
+  'letter-spacing: 0.055em; line-height: 1.4; text-wrap: balance;',
+  'font-size: clamp(1rem, 2vw, 1.18rem); line-height: 1.95; text-wrap: pretty;',
   'font-size: 0.82rem; line-height: 1.9; text-wrap: pretty;',
   // 長い記事タイトルの折返し
   'overflow: hidden; overflow-wrap: break-word; margin: 0;',
@@ -34,6 +34,26 @@ const requiredRules = [
   // タッチデバイスでホバーが張り付かないよう抑制する
   '@media (hover: none)',
   '#view-home .home-v4-origin-toggle:hover { transform: none; }',
+  // Ver.5.0刷新: 没入感のあるヒーロー（光の層・紙の質感・特大タイポグラフィ）
+  'background: radial-gradient(circle at 90% 12%, rgba(255, 190, 90, 0.38), transparent 26%)',
+  'font-size: clamp(2.65rem, 6.5vw, 4.3rem);',
+  'background: linear-gradient(135deg, var(--home-red), var(--home-red-deep)); box-shadow: 0 8px 18px rgba(118, 32, 40, 0.22);',
+  'width: 148px; min-width: 148px; height: 148px;',
+  'transform: rotate(-5deg);',
+  // ベントー配置のショートカット（大きめのタイルを混ぜる）
+  'grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;',
+  '#view-home .home-v4-shortcut:nth-child(1),',
+  '#view-home .home-v4-shortcut:nth-child(5) { grid-column: span 2; }',
+  // カウンタのアクセントバーと見出しの罫線
+  '#view-home .home-v4-counter--worshippers::before',
+  '#view-home .home-v4-counter--draws::before',
+  '#view-home .home-v4-section-kicker::after { flex: 1;',
+  'font-size: clamp(1.45rem, 3vw, 2rem);',
+  // 入場モーション（reduced-motion時は既存規則で即時完了になる）
+  '@keyframes homeVer5FadeUp',
+  '#view-home .home-v4-shell > * { animation: homeVer5FadeUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) both; }',
+  // タブレット幅のレイアウト調整
+  '@media (max-width: 1100px)',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
