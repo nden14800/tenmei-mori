@@ -219,6 +219,8 @@ const requiredRules = [
   'class="ver5-set-hero"',
   'class="ver5-set-card ver5-set-card--theme"',
   'class="ver5-set-resetbtn"',
+  // 星座フォロー2: ランキングカードを左レール＋右数値パネルのレイアウトへ再構成
+  '#view-zodiac .ver5-zodiac-card-body { grid-template-columns: 220px minmax(0, 1fr) 260px;',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
