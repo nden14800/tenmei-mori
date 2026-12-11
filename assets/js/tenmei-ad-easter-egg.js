@@ -175,7 +175,7 @@ function renderView(view){
    return;
  }
  if(list){
-   const searchAnchor=view.querySelector('.column-library-search,.news-bulletin-search');
+   const searchAnchor=view.querySelector('.ver5-col-search,.ver5-news-search');
    if(searchAnchor)insertAfter('tenmei-ad-search-'+suffix,searchAnchor,searchAd(pick(5)));
    else if(header)responsiveTopAd(header,'tenmei-ad-banner-'+suffix,pick(5));
    const editorialItems=Array.from(list.children).filter(el=>!el.classList.contains('tm-ad-unit'));

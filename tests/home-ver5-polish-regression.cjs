@@ -211,6 +211,10 @@ const requiredRules = [
   'class="ver5-news-hero"',
   'class="ver5-news-card-surface"',
   'class="ver5-news-list"',
+  // 第23弾: 神籤草子（ヒーロー・検索・絞り込み・書架カード生成部）を参道様式へ
+  'class="ver5-col-hero"',
+  'class="ver5-col-card-surface"',
+  'class="ver5-col-list"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);

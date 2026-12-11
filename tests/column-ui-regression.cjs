@@ -42,14 +42,14 @@ requireText(
   '<section id="view-column" class="view-section column-library-layout" aria-labelledby="column-page-title">',
   '神籤草子一覧がcolumn-library-layoutテンプレートとして定義されていません。'
 );
-requireColumnSectionText('class="column-library-hero"', '神籤草子一覧に神籤書架ヒーローがありません。');
-requireColumnSectionText('id="column-page-title">神籤草子</h1>', '神籤草子一覧のページ見出しがありません。');
+requireColumnSectionText('class="ver5-col-hero"', '神籤草子一覧に神籤書架ヒーローがありません。');
+requireColumnSectionText('id="column-page-title" class="ver5-col-title">神籤草子</h1>', '神籤草子一覧のページ見出しがありません。');
 requireColumnSectionText('id="column-library-count"', '神籤草子一覧の件数表示領域がありません。');
-requireColumnSectionText('<search class="column-library-search" aria-labelledby="column-search-heading">', '神籤草子一覧の検索ランドマークがありません。');
+requireColumnSectionText('<search class="ver5-col-search" aria-labelledby="column-search-heading">', '神籤草子一覧の検索ランドマークがありません。');
 requireColumnSectionText('id="column-search-input"', '神籤草子一覧の検索入力IDが失われています。');
 requireColumnSectionText("oninput=\"handleSearch('column', this.value)\"", '神籤草子一覧の検索接続が失われています。');
-requireColumnSectionText('id="view-column-list" class="column-library-list"', '神籤草子一覧の動的リストIDが失われています。');
-requireColumnSectionText('id="column-pagination" class="column-library-pagination"', '神籤草子一覧のページングIDが失われています。');
+requireColumnSectionText('id="view-column-list" class="ver5-col-list"', '神籤草子一覧の動的リストIDが失われています。');
+requireColumnSectionText('id="column-pagination" class="ver5-col-pagination"', '神籤草子一覧のページングIDが失われています。');
 
 const columnEntries = [...columnDataSource.matchAll(/\n\s*\{\s*\n\s*id:\s*(\d+),[\s\S]*?\n\s*desc:\s*"([^"]+)",/g)];
 assert.equal(columnEntries.length, 69, '神籤草子の全69記事に一覧専用説明が設定されていません。');
@@ -76,9 +76,9 @@ assert(
   "getArticleReadingMeta(item.content)",
   "openArticle('column', ${item.id})",
   "createPaginationHTML('column', currentPage, totalPages, \"changePage('column', {P})\")",
-  'class="column-library-card"',
-  'class="column-library-card-surface"',
-  'class="column-library-card-open"',
+  'class="ver5-col-card"',
+  'class="ver5-col-card-surface"',
+  'class="ver5-col-card-open"',
   "const listDescription = String(item.desc || '').trim();",
   "const excerpt = listDescription || '本文を開いて、杜の読み物をお楽しみください。';",
   'aria-labelledby="${articleTitleId}"',

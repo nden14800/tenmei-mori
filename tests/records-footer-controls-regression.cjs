@@ -100,7 +100,7 @@ requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足し�
 
 [
   '<nav id="news-pagination" class="ver5-news-pagination" aria-label="社務所だよりのページ送り"></nav>',
-  '<nav id="column-pagination" class="column-library-pagination" aria-label="神籤草子のページ送り"></nav>',
+  '<nav id="column-pagination" class="ver5-col-pagination" aria-label="神籤草子のページ送り"></nav>',
   `let html = '<nav class="modern-pagination ver4-pagination" aria-label="' + label + 'のページ送り">';`,
   'aria-label="最初のページへ"',
   'aria-label="前のページへ"',
