@@ -172,6 +172,15 @@ const requiredRules = [
   'class="ver5-stats-bar ver5-stats-bar--avg"',
   "document.querySelectorAll('.ver5-stats-bar')",
   'ver5-stats-compare--up',
+  // 第20弾: AI夢占い（ヒーロー・夢入力・解釈表示・夢の記録生成部）を新マークアップで参道様式へ
+  'class="ver5-dream-hero"',
+  '#view-dream .ver5-dream-hero { position: relative;',
+  'id="dream-page-title" class="ver5-dream-title"',
+  'class="ver5-dream-panel ver5-dream-panel--input"',
+  'id="dream-response-area" class="hidden ver5-dream-response"',
+  'class="ver5-dream-entry"',
+  'class="ver5-dream-entryinterp"',
+  'id="dream-login-overlay" class="login-lock-container hidden"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);

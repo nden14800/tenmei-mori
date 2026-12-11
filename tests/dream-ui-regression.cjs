@@ -18,15 +18,15 @@ requireText(
   'AI夢占いがVer.4.0共通レイアウトへ移行していません。'
 );
 requireText(
-  '<header class="dream-oracle-hero">',
-  'AI夢占いの二重線ヒーローがありません。'
+  '<header class="ver5-dream-hero">',
+  'AI夢占いの参道様式ヒーローがありません。'
 );
 requireText(
   '.dream-oracle-hero::before { position: absolute; inset: 12px; border: 1px solid var(--dream-inner-line); border-radius: 20px;',
   'AI夢占いヒーローの内側細枠が共通規則どおりではありません。'
 );
 requireText(
-  'class="dream-oracle-mark" data-ver4-hero-emblem',
+  'class="ver5-dream-emblem" data-ver4-hero-emblem',
   'AI夢占いの共通円形印章が設定されていません。'
 );
 requireText(
@@ -38,11 +38,11 @@ requireText(
   '共通円形印章のタブレット・モバイル寸法が定義されていません。'
 );
 requireText(
-  'class="dream-oracle-panel dream-input-panel"',
+  'class="ver5-dream-panel ver5-dream-panel--input"',
   '夢入力面が通常カードとして構成されていません。'
 );
 requireText(
-  'class="dream-oracle-panel dream-history-panel"',
+  'class="ver5-dream-panel ver5-dream-panel--history"',
   '夢の記録面が通常カードとして構成されていません。'
 );
 requireText(
@@ -50,7 +50,7 @@ requireText(
   'AI夢占いの通常カードに統一余白・角丸が適用されていません。'
 );
 requireText(
-  'class="dream-panel-icon"',
+  'class="ver5-dream-panelicon"',
   'AI夢占いの通常カードに丸形アイコンがありません。'
 );
 requireText(
@@ -66,7 +66,7 @@ requireText(
   '夢占い送信ボタンの既存処理が維持されていません。'
 );
 requireText(
-  'id="dream-response-area" class="hidden dream-response-card"',
+  'id="dream-response-area" class="hidden ver5-dream-response"',
   '夢の解釈表示領域の既存IDが維持されていません。'
 );
 requireText(
@@ -82,11 +82,11 @@ requireText(
   '夢の記録ページネーションの既存IDが維持されていません。'
 );
 requireText(
-  'class="dream-history-entry"',
+  'class="ver5-dream-entry"',
   '動的に描画される夢の記録に新しい通常カード構造がありません。'
 );
 requireText(
-  'class="dream-history-interpretation"',
+  'class="ver5-dream-entryinterp"',
   '動的に描画される夢の解釈に新しい階層スタイルがありません。'
 );
 requireText(
