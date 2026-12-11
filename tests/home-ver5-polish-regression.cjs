@@ -221,6 +221,8 @@ const requiredRules = [
   'class="ver5-set-resetbtn"',
   // 星座フォロー2: ランキングカードを左レール＋右数値パネルのレイアウトへ再構成
   '#view-zodiac .ver5-zodiac-card-body { grid-template-columns: 220px minmax(0, 1fr) 260px;',
+  // 全国フォロー: 47都道府県の一覧を横長の台帳行レイアウトへ再構成
+  '#view-prefecture .ver5-pref-list { grid-template-columns: minmax(0, 1fr);',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
