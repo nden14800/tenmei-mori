@@ -163,6 +163,15 @@ const requiredRules = [
   "pool?.querySelectorAll('.ver5-draw-stick')",
   'class="ver5-draw-cdprogress"',
   "#countdown-inner .ver5-draw-cdring {",
+  // 第19弾: 参拝の記録（ヒーロー・統計カード・インサイト・比較グラフ生成部）を新マークアップで参道様式へ
+  'class="ver5-stats-hero"',
+  '#view-stats .ver5-stats-hero { position: relative;',
+  'id="stats-record-title" class="ver5-stats-title"',
+  'class="ver5-stats-statcard ver5-stats-statcard--total stats-card-interactive"',
+  'id="stats-insight-area" class="ver5-stats-insight stats-card-interactive"',
+  'class="ver5-stats-bar ver5-stats-bar--avg"',
+  "document.querySelectorAll('.ver5-stats-bar')",
+  'ver5-stats-compare--up',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);

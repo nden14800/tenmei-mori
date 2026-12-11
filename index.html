@@ -14211,6 +14211,103 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
             #view-draw .ver5-draw-stick { transition: none; }
             #view-home *, #view-home *::before, #view-home *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
         }
+        /* Ver.5.0第19弾: 参拝の記録（ヒーロー・統計カード・インサイト・比較グラフ生成部）を参道様式へ（新マークアップ専用CSS）。グラフの最大値計算・バー幅データ・ロック画面フックは不変。 */
+        #view-stats .ver5-stats-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(2.75rem, 6vw, 4.5rem) clamp(1.25rem, 5vw, 4rem); border-radius: 28px; text-align: center; color: #fffaf0; margin: 0 0 24px; animation: homeVer5FadeUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) both; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'%3E%3Cg fill='%23d5b36a' fill-opacity='0.12'%3E%3Cpath d='M8 20 Q100 4 192 20 L188 33 Q100 20 12 33 Z'/%3E%3Crect x='34' y='44' width='132' height='9'/%3E%3Crect x='56' y='32' width='11' height='88'/%3E%3Crect x='133' y='32' width='11' height='88'/%3E%3Crect x='91' y='48' width='18' height='24'/%3E%3C/g%3E%3C/svg%3E") center bottom / min(520px, 90%) auto no-repeat, radial-gradient(circle at 88% 10%, rgba(212, 175, 55, 0.24), transparent 27%), radial-gradient(circle at 8% 96%, rgba(168, 42, 47, 0.30), transparent 35%), repeating-linear-gradient(0deg, rgba(238, 215, 195, 0.04) 0 1px, transparent 1px 7px), linear-gradient(165deg, #1c1712 0%, #2b1d12 45%, #141110 100%); }
+        #view-stats .ver5-stats-petals span { position: absolute; top: -4%; width: 12px; height: 9px; border-radius: 80% 0 80% 0; background: rgba(255, 183, 197, 0.7); opacity: 0; animation: ver5ZodiacPetalFall 16s linear infinite; }
+        #view-stats .ver5-stats-petals span:nth-child(1) { left: 6%; animation-delay: -4s; }
+        #view-stats .ver5-stats-petals span:nth-child(2) { left: 18%; animation-duration: 18s; animation-delay: -10s; }
+        #view-stats .ver5-stats-petals span:nth-child(3) { left: 34%; animation-duration: 13s; animation-delay: -6s; }
+        #view-stats .ver5-stats-petals span:nth-child(4) { left: 55%; animation-duration: 19s; animation-delay: -14s; }
+        #view-stats .ver5-stats-petals span:nth-child(5) { left: 72%; animation-duration: 14s; animation-delay: -8s; }
+        #view-stats .ver5-stats-petals span:nth-child(6) { left: 88%; animation-duration: 17s; animation-delay: -12s; }
+        #view-stats .ver5-stats-side { position: absolute; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; letter-spacing: 0.35em; font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.95rem; color: #f0d488; opacity: 0.85; z-index: 2; margin: 0; }
+        #view-stats .ver5-stats-side--left { left: 2.2rem; }
+        #view-stats .ver5-stats-side--right { right: 2.2rem; }
+        #view-stats .ver5-stats-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; max-width: 860px; }
+        #view-stats .ver5-stats-eyebrow { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: #f0d488; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4em; padding-left: 0.4em; }
+        #view-stats .ver5-stats-eyebrow i { font-size: 0.9rem; }
+        #view-stats .ver5-stats-title { margin: 0.7rem 0 0; font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(2.3rem, 6vw, 3.8rem); font-weight: 800; line-height: 1.2; letter-spacing: 0.08em; color: #fffaf0; text-wrap: balance; text-shadow: 0 2px 0 rgba(168, 42, 47, 0.25); }
+        #view-stats .ver5-stats-title::before,
+        #view-stats .ver5-stats-title::after { display: block; width: min(300px, 60vw); height: 12px; margin: 1rem auto; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 6 Q7 0 14 6 T28 6' fill='none' stroke='%23d9b45b' stroke-width='2.4'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-position: center; background-size: auto 10px; content: ''; }
+        #view-stats .ver5-stats-title::after { margin-bottom: 0; transform: rotate(180deg); }
+        #view-stats .ver5-stats-lead { margin: 1.2rem auto 0; max-width: 640px; font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: clamp(1rem, 2vw, 1.12rem); line-height: 2; color: rgba(255, 250, 240, 0.88); text-wrap: pretty; }
+        #view-stats .ver5-stats-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; margin: 1.3rem 0 0; }
+        #view-stats .ver5-stats-meta span { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border: 1px solid rgba(240, 212, 136, 0.38); border-radius: 999px; background: rgba(20, 11, 10, 0.3); color: rgba(255, 250, 240, 0.85); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 700; }
+        #view-stats .ver5-stats-emblem { margin: 1.6rem auto 0; border: 1px solid rgba(212, 175, 55, 0.7); background: rgba(25, 14, 13, 0.42); color: #f0d488; box-shadow: inset 0 0 0 7px rgba(212, 175, 55, 0.15), 0 14px 30px rgba(0, 0, 0, 0.2); }
+        #view-stats .ver5-stats-emblem > i { font-size: 2.2rem !important; color: #f0d488; }
+        #view-stats .ver5-stats-emblem > span { font-size: 0.62rem !important; letter-spacing: 0.2em !important; }
+        #view-stats .ver5-stats-stack { display: grid; gap: 16px; }
+        #view-stats .ver5-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        #view-stats .ver5-stats-statcard, #view-stats .ver5-stats-panel, #view-stats .ver5-stats-insight { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 28px; box-shadow: 0 18px 40px rgba(60, 35, 20, 0.07); }
+        #view-stats .ver5-stats-statcard { position: relative; min-height: 138px; overflow: hidden; padding: clamp(1.4rem, 4vw, 2.4rem); }
+        #view-stats .ver5-stats-statcard--total { border-top: 3px solid var(--accent-red); }
+        #view-stats .ver5-stats-statcard--daikichi { border-top: 3px solid #d4af37; }
+        #view-stats .ver5-stats-statcard::after { position: absolute; right: 18px; bottom: 7px; color: color-mix(in srgb, var(--stats-accent, #a82a2f) 16%, transparent); font-family: 'Zen Old Mincho', serif; font-size: 5.3rem; font-weight: 800; line-height: 1; content: attr(data-bg-text); pointer-events: none; }
+        #view-stats .ver5-stats-statlabel { position: relative; z-index: 1; margin: 0; color: var(--text-sub); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.11em; }
+        #view-stats .ver5-stats-statval { position: relative; z-index: 1; margin-top: 12px; color: var(--text-main); font-family: 'Zen Old Mincho', serif; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+        #view-stats .ver5-stats-statcard--daikichi .ver5-stats-statval { color: var(--stats-gold, #a87e1f); }
+        html.dark #view-stats .ver5-stats-statcard--daikichi .ver5-stats-statval { color: #f0d488; }
+        #view-stats .ver5-stats-insight { padding: clamp(1.4rem, 4vw, 2.4rem); }
+        #view-stats .ver5-stats-insighttext { font-size: 0.9rem; line-height: 1.9; color: var(--text-main); text-wrap: pretty; }
+        #view-stats .ver5-stats-insighthighlight { font-weight: 900; font-size: 1.15rem; color: var(--accent-gold, #d4af37); margin: 0 4px; text-shadow: 0 0 12px rgba(212, 175, 55, 0.3); font-variant-numeric: tabular-nums; }
+        #view-stats .ver5-stats-panel { position: relative; overflow: hidden; padding: clamp(1.4rem, 4vw, 2.4rem); }
+        #view-stats .ver5-stats-panelhead { display: block; margin: 0 0 18px; padding: 0 0 15px; border-bottom: 1px solid var(--card-border); }
+        #view-stats .ver5-stats-kicker { margin: 0; color: var(--stats-accent, #a82a2f); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.15em; }
+        #view-stats .ver5-stats-paneltitle { margin: 5px 0 0; color: var(--text-main); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.18rem; font-weight: 700; line-height: 1.4; letter-spacing: 0.045em; }
+        #view-stats .ver5-stats-panelcopy { margin: 6px 0 0; color: var(--text-sub); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.76rem; line-height: 1.65; }
+        #view-stats .ver5-stats-legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; color: var(--text-sub); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.70rem; }
+        #view-stats .ver5-stats-legend span { display: inline-flex; align-items: center; gap: 5px; }
+        #view-stats .ver5-stats-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--stats-accent, #a82a2f); }
+        #view-stats .ver5-stats-legend span + span i { background: color-mix(in srgb, var(--text-sub) 66%, transparent); }
+        #view-stats .ver5-stats-graph { position: relative; padding: 0 4px 4px; }
+        #view-stats .ver5-stats-overlay { position: absolute; top: 50px; bottom: 20px; left: 70px; right: 20px; pointer-events: none; z-index: 0; }
+        #view-stats .ver5-stats-row { display: flex; align-items: center; margin-bottom: 14px; position: relative; z-index: 1; padding-right: 20px; }
+        #view-stats .ver5-stats-rowlabel { width: 70px; font-size: 0.72rem; font-weight: bold; color: var(--text-sub); flex-shrink: 0; padding-right: 10px; text-align: right; display: flex; align-items: center; justify-content: flex-end; height: 100%; }
+        #view-stats .ver5-stats-bararea { flex: 1; display: flex; flex-direction: column; gap: 3px; justify-content: center; min-width: 0; }
+        #view-stats .ver5-stats-trackrow { display: flex; align-items: center; gap: 8px; width: 100%; }
+        #view-stats .ver5-stats-trackwrap { flex: 1; position: relative; min-width: 0; }
+        #view-stats .ver5-stats-bar { height: 10px; border-radius: 4px; width: 0; transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); position: relative; }
+        #view-stats .ver5-stats-bar--gold { background: linear-gradient(90deg, #b8860b, #fbbf24); }
+        html.dark #view-stats .ver5-stats-bar--gold { background: linear-gradient(90deg, #92400e, #fbbf24); }
+        #view-stats .ver5-stats-bar--black { background-color: #555; }
+        html.dark #view-stats .ver5-stats-bar--black { background-color: #666; }
+        #view-stats .ver5-stats-bar--red { background: linear-gradient(90deg, #7f1d1d, var(--accent-red)); }
+        #view-stats .ver5-stats-bar--avg { background-color: #2a2a2a; }
+        html.dark #view-stats .ver5-stats-bar--avg { background-color: #333; }
+        #view-stats .ver5-stats-barval { flex-shrink: 0; width: 92px; font-size: 0.68rem; color: var(--text-sub); line-height: 1.3; white-space: nowrap; display: flex; align-items: center; gap: 5px; font-family: monospace; font-variant-numeric: tabular-nums; }
+        #view-stats .ver5-stats-compare { display: inline-flex; align-items: center; gap: 2px; font-size: 0.62rem; font-family: -apple-system, 'Hiragino Sans', sans-serif; white-space: nowrap; }
+        #view-stats .ver5-stats-compare--up { color: #e05252; }
+        #view-stats .ver5-stats-compare--down { color: #6b9bd8; }
+        #view-stats .ver5-stats-compare--even { color: #999; }
+        @media (max-width: 1100px) {
+            #view-stats .ver5-stats-side { display: none; }
+        }
+        @media (max-width: 768px) {
+            #view-stats .ver5-stats-hero { padding: 2.25rem 1.25rem 2rem; border-radius: 24px; }
+            #view-stats .ver5-stats-title { font-size: clamp(2rem, 9vw, 2.7rem); }
+            #view-stats .ver5-stats-grid { grid-template-columns: minmax(0, 1fr); }
+            #view-stats .ver5-stats-statcard, #view-stats .ver5-stats-panel, #view-stats .ver5-stats-insight { padding: 18px; border-radius: 20px; }
+        }
+        @media (max-width: 640px) {
+            #view-stats .ver5-stats-insighttext { font-size: 0.8rem; line-height: 1.7; }
+            #view-stats .ver5-stats-overlay { left: 50px; right: 10px; top: 44px; }
+            #view-stats .ver5-stats-row { padding-right: 10px; margin-bottom: 10px; }
+            #view-stats .ver5-stats-rowlabel { width: 50px; padding-right: 6px; font-size: 0.65rem; }
+            #view-stats .ver5-stats-bar { height: 8px; }
+            #view-stats .ver5-stats-barval { width: 68px; font-size: 0.6rem; gap: 3px; }
+            #view-stats .ver5-stats-compare { display: none; }
+        }
+        @media (max-width: 430px) {
+            #view-stats .ver5-stats-meta { display: grid; grid-template-columns: minmax(0, 1fr); }
+        }
+        @media print {
+            #view-stats .ver5-stats-petals { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #view-stats .ver5-stats-hero { animation: none; }
+            #view-stats .ver5-stats-petals span { animation: none; opacity: 0; }
+            #view-stats .ver5-stats-bar { transition: none; }
+        }
 
         /* Ver.4.0: 読み物レイアウト — 一覧密度と本文ヒーローの最終整合 */
         #view-news .news-bulletin-list,
@@ -18391,21 +18488,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
    <!-- ビュー: 参拝の記録 (統計ダッシュボード) -->
 <section id="view-stats" class="view-section stats-record-layout relative" aria-labelledby="stats-record-title">
 
-    <!-- Ver.4.0 共通二重線ヒーロー -->
-    <header class="stats-record-hero">
-        <div class="stats-record-copy">
-            <p class="stats-record-kicker"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i> PERSONAL STATISTICS</p>
-            <h2 id="stats-record-title" class="stats-record-title">参拝の記録</h2>
-            <p class="stats-record-summary">おみくじを引くたびに蓄積される、あなただけの参拝データ。<br>他の参拝者との比較や運勢の傾向を静かに確認できます。</p>
-            <div class="stats-record-meta" aria-label="参拝の記録で確認できる内容">
+    <!-- Ver.5.0第19弾: 参道様式ヒーロー -->
+    <header class="ver5-stats-hero">
+        <div class="ver5-stats-petals" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="ver5-stats-side ver5-stats-side--left" aria-hidden="true">参拝の記録</p>
+        <p class="ver5-stats-side ver5-stats-side--right" aria-hidden="true">あなたの運勢の巡り</p>
+        <div class="ver5-stats-inner">
+            <p class="ver5-stats-eyebrow"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i> PERSONAL STATISTICS</p>
+            <h2 id="stats-record-title" class="ver5-stats-title">参拝の記録</h2>
+            <p class="ver5-stats-lead">おみくじを引くたびに蓄積される、あなただけの参拝データ。<br>他の参拝者との比較や運勢の傾向を静かに確認できます。</p>
+            <div class="ver5-stats-meta" aria-label="参拝の記録で確認できる内容">
                 <span><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i> 個人統計</span>
                 <span><i class="bi bi-people-fill" aria-hidden="true"></i> 全体比較</span>
                 <span><i class="bi bi-shield-check" aria-hidden="true"></i> 参拝者名で保護</span>
             </div>
-        </div>
-        <div class="stats-record-mark" data-ver4-hero-emblem aria-hidden="true">
-            <i class="bi bi-graph-up-arrow"></i>
-            <span>MY<br>RECORD</span>
+            <div class="ver5-stats-emblem" data-ver4-hero-emblem aria-hidden="true">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>MY<br>RECORD</span>
+            </div>
         </div>
     </header>
 
@@ -18413,55 +18513,55 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     <div class="relative">
 
     <!-- コンテンツラッパー -->
-    <div id="stats-content-wrapper" class="stats-record-stack">
-        
-        <!-- 1. ヒーローセクション -->
-        <section class="stats-record-stat-grid" aria-label="参拝数の要約">
-            <div class="stats-record-stat-card hero-total stats-card-interactive" data-bg-text="参">
-                <div class="stats-hero-label">総参拝数</div>
-                <div class="stats-hero-value" id="hero-total-val">-</div>
+    <div id="stats-content-wrapper" class="ver5-stats-stack">
+
+        <!-- 1. 統計カード -->
+        <section class="ver5-stats-grid" aria-label="参拝数の要約">
+            <div class="ver5-stats-statcard ver5-stats-statcard--total stats-card-interactive" data-bg-text="参">
+                <div class="ver5-stats-statlabel">総参拝数</div>
+                <div class="ver5-stats-statval" id="hero-total-val">-</div>
             </div>
-            <div class="stats-record-stat-card hero-daikichi stats-card-interactive" data-bg-text="吉">
-                <div class="stats-hero-label">大吉獲得数</div>
-                <div class="stats-hero-value" id="hero-daikichi-val">-</div>
+            <div class="ver5-stats-statcard ver5-stats-statcard--daikichi stats-card-interactive" data-bg-text="吉">
+                <div class="ver5-stats-statlabel">大吉獲得数</div>
+                <div class="ver5-stats-statval" id="hero-daikichi-val">-</div>
             </div>
         </section>
 
         <!-- 2. インサイト (比較分析) -->
-        <section id="stats-insight-area" class="stats-record-insight stats-card-interactive" aria-live="polite">
+        <section id="stats-insight-area" class="ver5-stats-insight stats-card-interactive" aria-live="polite">
             <p class="text-center text-sm" style="color:#666;">集計中...</p>
         </section>
 
         <!-- 3. 総参拝数の比較グラフ -->
-        <section class="stats-record-panel stats-card-interactive" aria-labelledby="stats-total-chart-title">
-            <header class="stats-record-panel-heading">
+        <section class="ver5-stats-panel stats-card-interactive" aria-labelledby="stats-total-chart-title">
+            <header class="ver5-stats-panelhead">
                 <div>
-                    <p class="stats-record-panel-kicker">PILGRIMAGE COMPARISON</p>
-                    <h3 id="stats-total-chart-title" class="stats-record-panel-title">参拝数比較</h3>
-                    <p class="stats-record-panel-copy">あなたの参拝数と、全体の平均を見比べられます。</p>
+                    <p class="ver5-stats-kicker">PILGRIMAGE COMPARISON</p>
+                    <h3 id="stats-total-chart-title" class="ver5-stats-paneltitle">参拝数比較</h3>
+                    <p class="ver5-stats-panelcopy">あなたの参拝数と、全体の平均を見比べられます。</p>
                 </div>
             </header>
-            <div class="stats-graph-container">
+            <div class="ver5-stats-graph">
                 <!-- 目盛り線レイヤー -->
-                <div id="grid-total" class="graph-grid-overlay"></div>
+                <div id="grid-total" class="ver5-stats-overlay"></div>
                 <!-- グラフ本体 -->
                 <div id="graph-total-body" class="relative"></div>
             </div>
         </section>
 
         <!-- 4. 運勢スペクトル (詳細グラフ) -->
-        <section class="stats-record-panel stats-card-interactive" aria-labelledby="stats-spectrum-chart-title">
-            <header class="stats-record-panel-heading">
+        <section class="ver5-stats-panel stats-card-interactive" aria-labelledby="stats-spectrum-chart-title">
+            <header class="ver5-stats-panelhead">
                 <div>
-                    <p class="stats-record-panel-kicker">FORTUNE SPECTRUM</p>
-                    <h3 id="stats-spectrum-chart-title" class="stats-record-panel-title">運勢分布</h3>
-                    <p class="stats-record-panel-copy">あなたの運勢の巡りを、全体の平均と重ねて確認できます。</p>
-                    <div class="stats-record-legend" aria-label="グラフの凡例"><span><i aria-hidden="true"></i>あなた</span><span><i aria-hidden="true"></i>平均</span></div>
+                    <p class="ver5-stats-kicker">FORTUNE SPECTRUM</p>
+                    <h3 id="stats-spectrum-chart-title" class="ver5-stats-paneltitle">運勢分布</h3>
+                    <p class="ver5-stats-panelcopy">あなたの運勢の巡りを、全体の平均と重ねて確認できます。</p>
+                    <div class="ver5-stats-legend" aria-label="グラフの凡例"><span><i aria-hidden="true"></i>あなた</span><span><i aria-hidden="true"></i>平均</span></div>
                 </div>
             </header>
-            <div class="stats-graph-container">
+            <div class="ver5-stats-graph">
                 <!-- 目盛り線レイヤー -->
-                <div id="grid-spectrum" class="graph-grid-overlay"></div>
+                <div id="grid-spectrum" class="ver5-stats-overlay"></div>
                 <!-- グラフ本体 -->
                 <div id="stats-spectrum-list" class="relative"></div>
             </div>
@@ -34570,10 +34670,10 @@ async function loadMyStats() {
             const insightEl = document.getElementById('stats-insight-area');
             if(insightEl) {
                 insightEl.innerHTML = `
-                    <div class="stats-insight-text">
+                    <div class="ver5-stats-insighttext">
                         現在、この杜には <span class="font-bold">${Number(s.totalUsers || 0).toLocaleString()}</span> 名の参拝者が記録を残しています。<br>
-                        あなたは平均的な参拝者と比較して 
-                        <span class="stats-insight-highlight">${multiplier}倍</span> 
+                        あなたは平均的な参拝者と比較して
+                        <span class="ver5-stats-insighthighlight">${multiplier}倍</span>
                         の熱意で参拝されています。<br>
                         <span class="text-xs text-gray-500 mt-1 block">
                             (あなたの総参拝数: ${s.totalDraws.toLocaleString()}回 / 全体平均: ${avgTotalDisplay}回)
@@ -34599,7 +34699,7 @@ async function loadMyStats() {
                 gridTotal.innerHTML = '';
                 
                 // 総参拝数は「紅」で表示
-                graphTotalBody.innerHTML = createDualBarRow("総回数", s.totalDraws, avgTotal, maxTotalVal, "bar-red");
+                graphTotalBody.innerHTML = createDualBarRow("総回数", s.totalDraws, avgTotal, maxTotalVal, "ver5-stats-bar--red");
             }
 
             // ----------------------------------------------------
@@ -34626,16 +34726,16 @@ async function loadMyStats() {
                     const avgVal = s.averageFortunes[f] || 0;
                     
                     // 色の決定
-                    let colorClass = "bar-red"; // デフォルト: 紅
-                    if (f === "大吉") colorClass = "bar-gold"; // 黄金
-                    else if (f === "大凶") colorClass = "bar-black"; // 黒灰
+                    let colorClass = "ver5-stats-bar--red"; // デフォルト: 紅
+                    if (f === "大吉") colorClass = "ver5-stats-bar--gold"; // 黄金
+                    else if (f === "大凶") colorClass = "ver5-stats-bar--black"; // 黒灰
 
                     listEl.insertAdjacentHTML('beforeend', createDualBarRow(f, myVal, avgVal, maxSpecVal, colorClass));
                 });
 
                 // アニメーション発火
                 setTimeout(() => {
-                    const bars = document.querySelectorAll('.stats-bar-base');
+                    const bars = document.querySelectorAll('.ver5-stats-bar');
                     bars.forEach(bar => {
                         bar.style.width = bar.dataset.width;
                     });
@@ -34653,35 +34753,35 @@ function createDualBarRow(label, myVal, avgVal, maxVal, colorClass) {
     // あなた（自分）が平均と比べて多いか・少ないか・同程度かを判定
     let compareBadge = '';
     if (myVal > avgVal) {
-        compareBadge = `<span class="stats-compare-badge stats-compare-up"><i class="bi bi-caret-up-fill"></i>平均以上</span>`;
+        compareBadge = `<span class="ver5-stats-compare ver5-stats-compare--up"><i class="bi bi-caret-up-fill"></i>平均以上</span>`;
     } else if (myVal < avgVal) {
-        compareBadge = `<span class="stats-compare-badge stats-compare-down"><i class="bi bi-caret-down-fill"></i>平均以下</span>`;
+        compareBadge = `<span class="ver5-stats-compare ver5-stats-compare--down"><i class="bi bi-caret-down-fill"></i>平均以下</span>`;
     } else {
-        compareBadge = `<span class="stats-compare-badge stats-compare-even">平均と同じ</span>`;
+        compareBadge = `<span class="ver5-stats-compare ver5-stats-compare--even">平均と同じ</span>`;
     }
 
     return `
-        <div class="stats-row-dual">
-            <div class="stats-label-modern">${label}</div>
-            <div class="stats-bar-area-dual">
+        <div class="ver5-stats-row">
+            <div class="ver5-stats-rowlabel">${label}</div>
+            <div class="ver5-stats-bararea">
                 <!-- 上段: 平均 (グレー) -->
-                <div class="stats-bar-track-row">
-                    <div class="stats-bar-track-wrap">
-                        <div class="stats-bar-base bar-avg" 
-                             style="width: 0%;" 
+                <div class="ver5-stats-trackrow">
+                    <div class="ver5-stats-trackwrap">
+                        <div class="ver5-stats-bar ver5-stats-bar--avg"
+                             style="width: 0%;"
                              data-width="${avgWidth}%"></div>
                     </div>
-                    <span class="bar-val-label">${avgVal.toLocaleString()}</span>
+                    <span class="ver5-stats-barval">${avgVal.toLocaleString()}</span>
                 </div>
-                
+
                 <!-- 下段: 自分 (指定色) -->
-                <div class="stats-bar-track-row">
-                    <div class="stats-bar-track-wrap">
-                        <div class="stats-bar-base ${colorClass}" 
-                             style="width: 0%;" 
+                <div class="ver5-stats-trackrow">
+                    <div class="ver5-stats-trackwrap">
+                        <div class="ver5-stats-bar ${colorClass}"
+                             style="width: 0%;"
                              data-width="${myWidth}%"></div>
                     </div>
-                    <span class="bar-val-label">${myVal.toLocaleString()} ${compareBadge}</span>
+                    <span class="ver5-stats-barval">${myVal.toLocaleString()} ${compareBadge}</span>
                 </div>
             </div>
         </div>
