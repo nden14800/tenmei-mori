@@ -126,7 +126,7 @@ const requiredRules = [
   // 第13弾フォロー: 共有選択欄の前面化と折りたたみ表示の機能規則を新クラスへ追随
   '#view-zodiac .ver5-zodiac-panel.is-control-expanded {',
   '#view-zodiac .ver5-zodiac-stack.hidden { display: none !important; }',
-  "closest('.history-control-bar, .ver5-zodiac-panel')",
+  "closest('.ver5-hist-control, .ver5-zodiac-panel')",
   // 第13弾フォロー2: 選択欄の二重ラッパー解消と列幅の追随
   '#view-zodiac .ver5-zodiac-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(140px, auto); align-items: end; }',
   // 第14弾: TENMEI Labs本体（操作パネル・試験カード・詳細モーダル）を新マークアップで参道様式へ
@@ -200,6 +200,10 @@ const requiredRules = [
   // 共通フォロー: サイドバーを参道様式へ（寸法・開閉規則は不変）
   'id="sidebar" class="sidebar-v4 ver5-sidebar"',
   '#sidebar.ver5-sidebar .nav-btn.active {',
+  // 第21弾: おみくじの轍（ヒーロー・統計・傾向・絞り込み・タイムライン生成部）を参道様式へ
+  'class="ver5-hist-hero"',
+  'ver5-hist-ovbar--daikichi',
+  'class="ver5-hist-card ',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
