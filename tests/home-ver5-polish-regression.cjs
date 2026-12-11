@@ -129,6 +129,13 @@ const requiredRules = [
   "closest('.history-control-bar, .ver5-zodiac-panel')",
   // 第13弾フォロー2: 選択欄の二重ラッパー解消と列幅の追随
   '#view-zodiac .ver5-zodiac-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(140px, auto); align-items: end; }',
+  // 第14弾: TENMEI Labs本体（操作パネル・試験カード・詳細モーダル）を新マークアップで参道様式へ
+  'class="ver5-lab-card ver5-lab-card--mist"',
+  '#view-lab .ver5-lab-card { --ver5-lab-accent: #a52a32;',
+  'id="lab-container" class="ver5-lab-grid"',
+  'id="lab-modal" class="ver5-lab-modal"',
+  "classList.contains('ver5-lab-closebtn')",
+  'class="ver5-lab-valdisplay" id="val-${key}-${conf.id}"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
