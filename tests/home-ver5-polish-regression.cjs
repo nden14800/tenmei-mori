@@ -156,6 +156,13 @@ const requiredRules = [
   'class="ver5-result-cardkanji">${escapeHtml(data.type)}',
   'class="ver5-result-cardluckyval">',
   'id="result-card-outer"',
+  // 第18弾: 授与所の残存（スティッキーバー・籤・カウントダウン）を新マークアップで参道様式へ
+  'class="ver5-draw-sticky"',
+  '#view-draw .ver5-draw-stick {',
+  "stick.className = 'ver5-draw-stick';",
+  "pool?.querySelectorAll('.ver5-draw-stick')",
+  'class="ver5-draw-cdprogress"',
+  "#countdown-inner .ver5-draw-cdring {",
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
