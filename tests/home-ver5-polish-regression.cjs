@@ -101,6 +101,11 @@ const requiredRules = [
   'class="ver5-result-guide result-screen-only"',
   '#omikuji-result-title::before,',
   '#view-result .ver5-result-steps li { display: grid; grid-template-columns: 88px minmax(0, 1fr);',
+  // 第10弾: 結果画面の操作群（発見・相談・保存・次へ・共有）を新マークアップで参道様式へ
+  'class="ver5-ra-group"',
+  '#view-result .ver5-ra-btn { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto;',
+  '#view-result .ver5-ra-consult {',
+  '#view-result .ver5-ra-share-grid { display: grid; grid-template-columns: repeat(4, 1fr);',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
