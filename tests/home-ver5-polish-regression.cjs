@@ -150,6 +150,12 @@ const requiredRules = [
   'id="omamori-capture-area"',
   "document.querySelector('.ver5-omamori-body')",
   '#view-omamori .ver5-omamori-prayerlight {',
+  // 第17弾: 結果カード本体（JS生成部）と結果画面の残要素を新マークアップで参道様式へ
+  'ver5-result-cardouter',
+  '#view-result .ver5-result-cardouter {',
+  'class="ver5-result-cardkanji">${escapeHtml(data.type)}',
+  'class="ver5-result-cardluckyval">',
+  'id="result-card-outer"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
