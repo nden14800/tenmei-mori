@@ -204,6 +204,9 @@ const requiredRules = [
   'class="ver5-hist-hero"',
   'ver5-hist-ovbar--daikichi',
   'class="ver5-hist-card ',
+  // 御守フォロー: ヒーロー内側と生成カード面のクラス衝突を分離（ヒーロー崩れの再発防止）
+  '#view-omamori .ver5-omamori-cardface { position: absolute;',
+  'class="ver5-omamori-cardface"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
