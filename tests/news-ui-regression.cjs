@@ -37,14 +37,14 @@ requireText(
   '<section id="view-news" class="view-section news-bulletin-layout" aria-labelledby="news-page-title">',
   '社務所だより一覧画面がnews-bulletin-layoutテンプレートとして定義されていません。'
 );
-requireNewsSectionText('class="news-bulletin-hero"', '社務所だより一覧に掲示録ヒーローがありません。');
-requireNewsSectionText('id="news-page-title">社務所だより</h1>', '社務所だより一覧のページ見出しがありません。');
+requireNewsSectionText('class="ver5-news-hero"', '社務所だより一覧に掲示録ヒーローがありません。');
+requireNewsSectionText('id="news-page-title" class="ver5-news-title">社務所だより</h1>', '社務所だより一覧のページ見出しがありません。');
 requireNewsSectionText('id="news-results-summary"', '社務所だより一覧の結果要約領域がありません。');
-requireNewsSectionText('<search class="news-bulletin-search" aria-labelledby="news-search-heading">', '社務所だより一覧の検索ランドマークがありません。');
+requireNewsSectionText('<search class="ver5-news-search" aria-labelledby="news-search-heading">', '社務所だより一覧の検索ランドマークがありません。');
 requireNewsSectionText('id="news-search-input"', '社務所だより一覧の検索入力IDが失われています。');
 requireNewsSectionText("oninput=\"handleSearch('news', this.value)\"", '社務所だより一覧の検索接続が失われています。');
-requireNewsSectionText('id="view-news-list" class="news-bulletin-list"', '社務所だより一覧の動的リストIDが失われています。');
-requireNewsSectionText('id="news-pagination" class="news-bulletin-pagination"', '社務所だより一覧のページングIDが失われています。');
+requireNewsSectionText('id="view-news-list" class="ver5-news-list"', '社務所だより一覧の動的リストIDが失われています。');
+requireNewsSectionText('id="news-pagination" class="ver5-news-pagination"', '社務所だより一覧のページングIDが失われています。');
 requireNewsSectionText('data-control-kind="choice" data-control-id="news-category-filter"', 'カテゴリ絞り込みに杜の共通カスタム選択欄が使われていません。');
 requireNewsSectionText('data-control-kind="choice" data-control-id="news-sort-order"', '表示順に杜の共通カスタム選択欄が使われていません。');
 requireNewsSectionText('id="news-category-filter-trigger" aria-haspopup="listbox"', 'カテゴリ選択のカスタムトリガーがありません。');
@@ -92,7 +92,7 @@ requireDetailSectionText('id="article-detail-content"', '記事詳細の動的�
   "getPaginatedData('news', newsData)",
   "getArticleReadingMeta(item.content)",
   "openArticle('news', ${item.id})",
-  'class="news-bulletin-card-surface"',
+  'class="ver5-news-card-surface"',
   'aria-label="${item.title}を読む"',
   "createPaginationHTML('news', currentPage, totalPages, \"changePage('news', {P})\")",
   "if (type === 'news') {",

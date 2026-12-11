@@ -207,6 +207,10 @@ const requiredRules = [
   // 御守フォロー: ヒーロー内側と生成カード面のクラス衝突を分離（ヒーロー崩れの再発防止）
   '#view-omamori .ver5-omamori-cardface { position: absolute;',
   'class="ver5-omamori-cardface"',
+  // 第22弾: 社務所だより（ヒーロー・検索・絞り込み・一覧カード生成部）を参道様式へ
+  'class="ver5-news-hero"',
+  'class="ver5-news-card-surface"',
+  'class="ver5-news-list"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
