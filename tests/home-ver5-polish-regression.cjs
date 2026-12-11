@@ -215,6 +215,10 @@ const requiredRules = [
   'class="ver5-col-hero"',
   'class="ver5-col-card-surface"',
   'class="ver5-col-list"',
+  // 第24弾: 環境・表示設定（ヒーロー・概要・設定カード群）を参道様式へ
+  'class="ver5-set-hero"',
+  'class="ver5-set-card ver5-set-card--theme"',
+  'class="ver5-set-resetbtn"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);

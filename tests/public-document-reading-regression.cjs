@@ -18,7 +18,7 @@ const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8'
   "typeof AppConfig === 'undefined' || !AppConfig || typeof AppConfig.toggle !== 'function'",
 ].forEach((text) => assert(html.includes(text), `公開文書の読書設定契約がありません: ${text}`));
 
-const readingSettingControl = '<div class="theme-select-group opt-select-group howto-guide-option-group" data-setting="publicDocumentReading"';
+const readingSettingControl = '<div class="theme-select-group opt-select-group ver5-set-optiongroup" data-setting="publicDocumentReading"';
 assert.equal(html.split(readingSettingControl).length - 1, 1,
   '公開文書の読書設定UIは正本の環境・表示設定に1つだけ配置してください。');
 const trueControl = "data-value=\"true\" onclick=\"AppConfig.toggle('publicDocumentReading', true)\"";
