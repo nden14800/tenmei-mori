@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 // Ver.5.0 第1弾: ホーム画面の磨き上げ（タップ領域・押下状態・数字の安定・折返し・タッチホバー抑制）
 const requiredRules = [
   // WCAG 2.5.8 の対象サイズ最小24pxを超え、推奨44px（2.75rem）に統一した操作要素
-  '#view-home .home-v4-origin-toggle { display: inline-flex; min-height: 2.75rem;',
+  '#view-home .ver5-origin-toggle { display: inline-flex; min-height: 2.75rem;',
   '#view-home .home-v4-tabs button { display: inline-flex; min-height: 2.75rem;',
   '#view-home .home-v4-all-link { display: inline-flex; min-height: 2.75rem;',
   '#view-home .home-v4-release button { display: inline-flex; min-height: 2.75rem;',
@@ -28,12 +28,12 @@ const requiredRules = [
   '#view-home .home-v4-primary-action:active,',
   '#view-home .home-v4-discord-action:active { transform: translateY(0) scale(0.99); }',
   '#view-home .home-v4-shortcut:active,',
-  '#view-home .home-v4-article-entry:active { transform: translateY(0) scale(0.99); box-shadow: 0 4px 10px rgba(68, 34, 28, 0.06); }',
-  '#view-home .home-v4-origin-toggle:active { transform: translateY(0) scale(0.99); }',
+  '#view-home .ver5-home-entry:active { transform: translateY(0) scale(0.99); }',
+  '#view-home .ver5-origin-toggle:active { transform: translateY(0) scale(0.99); }',
   '#view-home .home-v4-tabs button:active { transform: scale(0.98); }',
   // タッチデバイスでホバーが張り付かないよう抑制する
   '@media (hover: none)',
-  '#view-home .home-v4-origin-toggle:hover { transform: none; }',
+  '#view-home .ver5-home-entry:hover, #view-home .ver5-origin-toggle:hover { transform: none; }',
   // Ver.5.0刷新: 没入感のあるヒーロー（光の層・紙の質感・特大タイポグラフィ）
   'background: radial-gradient(circle at 90% 12%, rgba(255, 190, 90, 0.38), transparent 26%)',
   'font-size: clamp(2.65rem, 6.5vw, 4.3rem);',
@@ -62,7 +62,7 @@ const requiredRules = [
   "viewBox='0 0 200 120'",
   '#home-page-title::before,',
   'letter-spacing: 0.2em; padding-left: calc(2rem + 0.2em);',
-  '#view-home .home-v4-article-entry { grid-template-columns: 150px minmax(0, 1fr) auto;',
+  '#view-home .ver5-home-entry { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto;',
   // 第4弾: 参道ヒーロー（全面・札の壁・縦書き・行リスト・中央寄せ集計）
   'class="ver5-shell"',
   'class="ver5-hero"',
@@ -181,6 +181,10 @@ const requiredRules = [
   'class="ver5-dream-entry"',
   'class="ver5-dream-entryinterp"',
   'id="dream-login-overlay" class="login-lock-container hidden"',
+  // ホームフォロー: 記事一覧生成部と由緒トグルを新クラスへ完全移行（旧home-v4生成クラスへの依存を解消）
+  'class="ver5-home-entry"',
+  '#view-home .ver5-home-entry-tag {',
+  "document.querySelector('.ver5-origin-toggle')",
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);

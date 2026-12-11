@@ -14381,6 +14381,35 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
             #view-dream .ver5-dream-petals span { animation: none; opacity: 0; }
             #view-dream .ver5-dream-submit { transition: none; }
         }
+        /* Ver.5.0ホームフォロー: 記事一覧生成部と由緒トグルを新クラスへ完全移行（生成HTMLとJS参照も追随）。旧home-v4クラスへの後付け上書きには依存しない。 */
+        #view-home .ver5-origin-toggle { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.42rem; padding: 0.6rem 1.1rem; border: 1px solid rgba(131, 92, 60, 0.2); border-radius: 999px; color: var(--home-muted); background: rgba(255, 255, 255, 0.48); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; transition: color 160ms ease, background 160ms ease, transform 160ms ease; }
+        #view-home .ver5-origin-toggle:hover { color: var(--home-red-deep); background: var(--home-paper); transform: translateY(-1px); }
+        #view-home .ver5-origin-toggle:active { transform: translateY(0) scale(0.99); }
+        html.dark #view-home .ver5-origin-toggle { background: rgba(28, 23, 22, 0.78); }
+        #view-home .ver5-home-entry { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; grid-template-rows: none; align-items: center; gap: 1.1rem; width: 100%; padding: 1.5rem 0.75rem; border: 0; border-bottom: 1px solid rgba(165, 42, 50, 0.22); background: transparent; color: var(--home-ink); font: inherit; text-align: left; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }
+        #view-home .ver5-home-entry:hover { background: rgba(165, 42, 50, 0.05); }
+        #view-home .ver5-home-entry:active { transform: translateY(0) scale(0.99); }
+        #view-home .ver5-home-entry:focus-visible { outline: 3px solid rgba(184, 139, 57, 0.9); outline-offset: 3px; }
+        #view-home .ver5-home-entry-top { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; min-width: 0; }
+        #view-home .ver5-home-entry-tag { display: inline-flex; max-width: 100%; align-items: center; gap: 0.3rem; padding: 0.26rem 0.46rem; border: 1px solid rgba(184, 139, 57, 0.22); border-radius: 999px; color: var(--home-red-deep); background: rgba(255, 255, 255, 0.58); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.64rem; font-weight: 800; line-height: 1.35; }
+        html.dark #view-home .ver5-home-entry-tag { background: rgba(28, 23, 22, 0.78); }
+        #view-home .ver5-home-entry-date, #view-home .ver5-home-entry-meta { color: var(--home-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 700; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        #view-home .ver5-home-entry-title { display: -webkit-box; overflow: hidden; overflow-wrap: break-word; margin: 0; color: var(--home-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.02rem; font-weight: 700; letter-spacing: 0.025em; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+        #view-home .ver5-home-entry-foot { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
+        #view-home .ver5-home-entry-open { display: inline-flex; align-items: center; gap: 0.32rem; color: var(--home-red); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.7rem; font-weight: 800; white-space: nowrap; }
+        @media (hover: none) {
+            #view-home .ver5-home-entry:hover, #view-home .ver5-origin-toggle:hover { transform: none; }
+        }
+        @media (max-width: 768px) {
+            #view-home .ver5-home-entry { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 0.55rem; padding: 1.15rem 0.25rem; }
+            #view-home .ver5-home-entry-top { flex-direction: row; align-items: center; justify-content: space-between; }
+            #view-home .ver5-home-entry-tag { max-width: 70%; }
+            #view-home .ver5-home-entry-foot { flex-direction: row; align-items: center; justify-content: space-between; }
+            #view-home .ver5-primary { letter-spacing: 0.1em; padding: 1rem 1.25rem; font-size: clamp(1.05rem, 5.5vw, 1.3rem); white-space: nowrap; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #view-home .ver5-home-entry, #view-home .ver5-origin-toggle { transition: none; }
+        }
 
         /* Ver.4.0: 読み物レイアウト — 一覧密度と本文ヒーローの最終整合 */
         #view-news .news-bulletin-list,
@@ -17752,7 +17781,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         <h1 id="home-page-title" class="ver5-title">運勢・天命乃杜</h1>
                         <p class="ver5-lead">今日の巡りを確かめ、心を静めて、天命からのことばを受け取るための入口です。</p>
                         <div class="ver5-origin">
-                            <button type="button" onclick="toggleHomeDescription()" class="home-v4-origin-toggle ver5-origin-toggle" aria-controls="home-description-area" aria-expanded="false">
+                            <button type="button" onclick="toggleHomeDescription()" class="ver5-origin-toggle" aria-controls="home-description-area" aria-expanded="false">
                                 <i id="desc-arrow-icon" class="bi bi-chevron-down" aria-hidden="true"></i><span>天命乃杜の由緒を読む</span>
                             </button>
                             <div id="home-description-area" class="hidden ver5-origin-copy">
@@ -27937,15 +27966,15 @@ let historyPageState = {
             const readingMeta = getArticleReadingMeta(item.content);
             return `
                 <li>
-                    <button type="button" class="home-v4-article-entry" onclick="openArticle('${kind}', ${item.id})" aria-label="${item.title}を読む">
-                        <span class="home-v4-article-entry-top">
-                            <span class="home-v4-article-tag"><i class="bi ${kind === 'news' ? 'bi-megaphone' : 'bi-bookmark-star'}" aria-hidden="true"></i>${label}</span>
-                            <time class="home-v4-article-date" datetime="${item.date.replaceAll('/', '-')}">${item.date}</time>
+                    <button type="button" class="ver5-home-entry" onclick="openArticle('${kind}', ${item.id})" aria-label="${item.title}を読む">
+                        <span class="ver5-home-entry-top">
+                            <span class="ver5-home-entry-tag"><i class="bi ${kind === 'news' ? 'bi-megaphone' : 'bi-bookmark-star'}" aria-hidden="true"></i>${label}</span>
+                            <time class="ver5-home-entry-date" datetime="${item.date.replaceAll('/', '-')}">${item.date}</time>
                         </span>
-                        <span class="home-v4-article-title">${item.title}</span>
-                        <span class="home-v4-article-entry-foot">
-                            <span class="home-v4-article-meta"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>${readingMeta.charCount.toLocaleString()}字・約${readingMeta.readMinutes}分</span>
-                            <span class="home-v4-article-open">本文を読む<i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                        <span class="ver5-home-entry-title">${item.title}</span>
+                        <span class="ver5-home-entry-foot">
+                            <span class="ver5-home-entry-meta"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>${readingMeta.charCount.toLocaleString()}字・約${readingMeta.readMinutes}分</span>
+                            <span class="ver5-home-entry-open">本文を読む<i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                         </span>
                     </button>
                 </li>
@@ -29284,7 +29313,7 @@ const LabAuth = (function() {
         window.toggleHomeDescription = function() {
             const descArea = document.getElementById('home-description-area');
             const arrowIcon = document.getElementById('desc-arrow-icon');
-            const toggle = document.querySelector('.home-v4-origin-toggle');
+            const toggle = document.querySelector('.ver5-origin-toggle');
             if (!descArea || !arrowIcon) return;
 
             const isHidden = descArea.classList.contains('hidden');
