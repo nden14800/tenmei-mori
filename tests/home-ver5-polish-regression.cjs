@@ -185,6 +185,11 @@ const requiredRules = [
   'class="ver5-home-entry"',
   '#view-home .ver5-home-entry-tag {',
   "document.querySelector('.ver5-origin-toggle')",
+  // 結果フォロー: 結果カード札のランク別背景を新修飾クラスへ完全移行
+  'ver5-result-cardouter--daikichi',
+  '#view-result .ver5-result-cardouter--daikichi {',
+  'class="ver5-result-cardmarkbox"',
+  "classList.contains('ver5-result-cardouter--daikichi')",
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
