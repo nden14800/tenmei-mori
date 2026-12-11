@@ -82,6 +82,13 @@ const requiredRules = [
   '#omikuji-mindset-title::before,',
   '#view-omikuji-mindset .ver5-mindset-steps li { display: grid; grid-template-columns: 96px minmax(0, 1fr);',
   '#view-omikuji-mindset .ver5-proceed { display: flex;',
+  // 第7弾: 刷新画面のモバイル調整＋授与所ヒーローの参道化（新マークアップのみ・旧クラス上書きなし）
+  'class="ver5-draw-hero"',
+  '#view-draw .ver5-draw-hero { position: relative;',
+  '#view-home .ver5-hero,',
+  '#view-omikuji-mindset .ver5-mindset-hero { width: 100%; margin-left: 0; }',
+  '#view-omikuji-mindset .ver5-proceed { width: min(100%, 480px); justify-content: center; }',
+  '#omikuji-draw-title::before,',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
