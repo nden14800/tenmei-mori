@@ -14,21 +14,21 @@ const omamoriView = source.slice(start, end);
 
 [
   'class="view-section omamori-sanctuary-layout"',
-  'class="omamori-sanctuary-hero"',
-  'class="omamori-sanctuary-mark" data-ver4-hero-emblem',
-  'class="omamori-selection-panel"',
-  'class="omamori-prayer-panel hidden"',
-  'class="omamori-bestowal-panel hidden"',
+  'class="ver5-omamori-hero"',
+  'class="ver5-omamori-emblem" data-ver4-hero-emblem',
+  'class="ver5-omamori-panel"',
+  'class="ver5-omamori-panel ver5-omamori-panel--prayer hidden"',
+  'class="ver5-omamori-panel ver5-omamori-panel--bestowal hidden"',
   'id="omamori-step-1"',
   'id="omamori-step-2"',
   'id="omamori-step-3"',
   'id="omamori-capture-area"',
   'id="omamori-display"',
   'id="omamori-message-panel"',
-  'class="omamori-save-action"',
-  'class="omamori-reset-action"',
+  'class="ver5-omamori-savebtn"',
+  'class="ver5-omamori-resetbtn"',
 ].forEach((needle) => {
-  assert(omamoriView.includes(needle), `御守授与所のVer.4.0構造または既存識別子が不足しています: ${needle}`);
+  assert(omamoriView.includes(needle), `御守授与所のVer.5.0構造または既存識別子が不足しています: ${needle}`);
 });
 
 [
@@ -45,8 +45,8 @@ const omamoriView = source.slice(start, end);
   assert(omamoriView.includes(`>${label}</span>`), `願意 ${label} の表示が維持されていません。`);
 });
 
-assert.strictEqual((omamoriView.match(/class="wish-card /g) || []).length, 8, '御守の願意カードは8枚である必要があります。');
-assert.strictEqual((omamoriView.match(/type="button" class="wish-card /g) || []).length, 8, '願意カードはすべてキーボード操作可能なbutton要素である必要があります。');
+assert.strictEqual((omamoriView.match(/class="ver5-omamori-wish /g) || []).length, 8, '御守の願意カードは8枚である必要があります。');
+assert.strictEqual((omamoriView.match(/type="button" class="ver5-omamori-wish /g) || []).length, 8, '願意カードはすべてキーボード操作可能なbutton要素である必要があります。');
 assert(omamoriView.includes('role="list" aria-label="御守の願い事を選ぶ"'), '願意一覧のアクセシブルなリスト定義が不足しています。');
 assert(omamoriView.includes('aria-live="polite"'), '祈祷・授与状態の通知にaria-liveが必要です。');
 
@@ -86,7 +86,7 @@ assert(omamoriView.includes('aria-live="polite"'), '祈祷・授与状態の通�
   assert(source.includes(needle), `御守生成・保存の既存契約が不足しています: ${needle}`);
 });
 
-console.log('デジタル御守授与所Ver.4.0回帰テストに合格しました。');
+console.log('デジタル御守授与所Ver.5.0回帰テストに合格しました。');
 console.log(JSON.stringify({
   sanctuaryTemplate: true,
   sharedHeroEmblem: true,

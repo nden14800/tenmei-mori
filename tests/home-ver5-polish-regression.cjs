@@ -143,6 +143,13 @@ const requiredRules = [
   'id="prefecture-top3" class="ver5-pref-top3"',
   'ver5-pref-topcard--pos1',
   "className: 'ver5-pref-leaflet-popup'",
+  // 第16弾: デジタル御守授与所（ヒーロー・願いカード・祈祷・授与カード生成部）を新マークアップで参道様式へ
+  'class="ver5-omamori-hero"',
+  '#view-omamori .ver5-omamori-hero { position: relative;',
+  'class="ver5-omamori-wish ver5-omamori-wish--safety"',
+  'id="omamori-capture-area"',
+  "document.querySelector('.ver5-omamori-body')",
+  '#view-omamori .ver5-omamori-prayerlight {',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
