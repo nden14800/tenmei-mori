@@ -16,9 +16,9 @@ assert(zodiacSection, '最強運勢ランキング画面のセクションを抽
 
 [
   '<section id="view-zodiac" class="view-section zodiac-oracle-layout" aria-labelledby="zodiac-page-title">',
-  '<header class="zodiac-oracle-hero">',
-  '<h1 id="zodiac-page-title" class="zodiac-oracle-title">最強運勢ランキング</h1>',
-  'class="zodiac-oracle-mark" data-ver4-hero-emblem',
+  '<header class="ver5-zodiac-hero">',
+  '<h1 id="zodiac-page-title" class="ver5-zodiac-title">最強運勢ランキング</h1>',
+  'class="ver5-zodiac-emblem" data-ver4-hero-emblem',
   '<span>FORTUNE</span>',
   'id="current-date-display"',
   'class="zodiac-ranking-panel" aria-labelledby="zodiac-check-title"',
@@ -41,7 +41,7 @@ assert(zodiacSection, '最強運勢ランキング画面のセクションを抽
   'onclick="showFullRanking()" class="zodiac-ranking-toggle" aria-controls="full-ranking-list" aria-expanded="false"',
   'id="show-ranking-icon" class="bi bi-chevron-down" aria-hidden="true"',
   'id="full-ranking-list" class="hidden zodiac-ranking-stack"',
-].forEach((text) => requireText(text, `最強運勢ランキングのVer.4.0構造または既存機能IDが不足しています: ${text}`));
+].forEach((text) => requireText(text, `最強運勢ランキングのVer.5.0構造（ヒーローは参道様式、新規クラス専用CSS）または既存機能IDが不足しています: ${text}`));
 
 
 assert(!html.includes('#view-zodiac .tenmei-choice__trigger'), 'ランキング専用の選択欄トリガー上書きが残っています。');
@@ -55,7 +55,7 @@ assert(html.includes('#main-content .tenmei-choice__option'), '候補一覧の�
 
 assert.equal(zodiacSection.includes('max-w-5xl mx-auto'), false, '最強運勢ランキングに旧来の1125pxコンテナが残っています。');
 assert.equal(zodiacSection.includes('class="bento-card mb-6'), false, '最強運勢ランキングに旧来のBentoヒーローまたはフォームカードが残っています。');
-assert.equal(zodiacSection.includes('class="zodiac-oracle-title"><i'), false, '最強運勢ランキングのヒーロータイトル左にアイコンが残っています。');
+assert.equal(zodiacSection.includes('class="ver5-zodiac-title"><i'), false, '最強運勢ランキングのヒーロータイトル左にアイコンが残っています。');
 assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最強運勢ランキングの通常カード見出し左にアイコンが残っています。');
 
 [
