@@ -223,6 +223,13 @@ const requiredRules = [
   '#view-zodiac .ver5-zodiac-card-body { grid-template-columns: 220px minmax(0, 1fr) 260px;',
   // 全国フォロー: 47都道府県の一覧を横長の台帳行レイアウトへ再構成
   '#view-prefecture .ver5-pref-list { grid-template-columns: minmax(0, 1fr);',
+  // 一括フォロー2: 読み物カードを行レイアウトへ、御守・夢・記録・Labs本体も再構成
+  '#view-news .ver5-news-list { grid-template-columns: minmax(0, 1fr);',
+  '#view-column .ver5-col-list { grid-template-columns: minmax(0, 1fr);',
+  '#view-omamori .ver5-omamori-wish { min-height: 200px;',
+  '#view-dream .ver5-dream-entry { display: grid;',
+  '#view-stats .ver5-stats-row { background: color-mix(in srgb, var(--text-sub) 4%, transparent);',
+  '#view-lab .ver5-lab-grid { align-items: start; }',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
