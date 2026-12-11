@@ -116,6 +116,13 @@ const requiredRules = [
   '#view-lab .ver5-lab-hero { position: relative;',
   '#view-lab .ver5-lab-title::before,',
   'class="ver5-lab-chip"',
+  // 第13弾: 星座占い本体（判定・お気に入り・順位・生成カード/カレンダー）を新マークアップで参道様式へ
+  'class="ver5-zodiac-panel" aria-labelledby="zodiac-check-title"',
+  '#view-zodiac .ver5-zodiac-panel {',
+  'class="ver5-zodiac-submit"',
+  "querySelector('.ver5-zodiac-toggle')",
+  'ver5-zodiac-card--rank1',
+  '#view-zodiac .ver5-zodiac-calgrid {',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
