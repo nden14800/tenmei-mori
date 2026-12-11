@@ -22,13 +22,13 @@ requireText(
   '<section id="view-howto" class="view-section howto-guide-layout" aria-labelledby="howto-page-title">',
   '天命乃杜の使い方画面が新しいhowto-guide-layoutテンプレートとして定義されていません。'
 );
-requireSectionText('class="howto-guide-hero"', '使い方画面に参拝案内所ヒーローがありません。');
+requireSectionText('class="ver5-howto-hero"', '使い方画面に参拝案内所ヒーローがありません。');
 requireSectionText(
-  'class="howto-guide-overview" aria-labelledby="howto-overview-heading"',
+  'class="ver5-howto-overview" aria-labelledby="howto-overview-heading"',
   '使い方画面に案内所の閲覧ガイドがありません。'
 );
 requireSectionText(
-  'id="howto-toc-container" class="howto-guide-toc hidden" aria-labelledby="howto-toc-heading"',
+  'id="howto-toc-container" class="ver5-howto-toc hidden" aria-labelledby="howto-toc-heading"',
   '使い方画面の動的目次コンテナが新テンプレートに保持されていません。'
 );
 requireSectionText('id="howto-toc-container"', '使い方画面の動的目次コンテナが保持されていません。');
@@ -36,7 +36,7 @@ requireText("function buildHowtoArticleTOC()", '使い方画面の見出しか�
 requireText("details.className='article-toc-details'", '使い方画面の目次に開閉可能なナビゲーションがありません。');
 requireText("list.className='article-toc-unified__list'", '使い方画面の目次一覧が統一コンポーネントとして生成されていません。');
 requireSectionText(
-  'id="howto-content-area" class="howto-guide-content" aria-labelledby="howto-content-heading"',
+  'id="howto-content-area" class="ver5-howto-content" aria-labelledby="howto-content-heading"',
   '使い方画面の本文コンテナIDが新テンプレートに保持されていません。'
 );
 
@@ -69,7 +69,7 @@ requireSectionText(
 });
 
 assert.equal(
-  (howtoSection.match(/class="howto-guide-entry-number"/g) || []).length,
+  (howtoSection.match(/class="ver5-howto-entrynum"/g) || []).length,
   14,
   '使い方画面の案内見出しh3が14件ではありません。'
 );

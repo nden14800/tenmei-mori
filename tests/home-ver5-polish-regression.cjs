@@ -234,6 +234,10 @@ const requiredRules = [
   'ver5-article-layout ver5-article-layout--news',
   'class="ver5-article-document ver5-article-document--column"',
   "classList.toggle('ver5-article-layout--column', isColumn)",
+  // 第26弾: 使い方（参拝案内所）（ヒーロー・概要・目次・案内項目・FAQ）を参道様式へ
+  'class="ver5-howto-hero"',
+  'class="ver5-howto-entrynum"',
+  'class="ver5-howto-faq-item"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
