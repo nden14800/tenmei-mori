@@ -123,6 +123,10 @@ const requiredRules = [
   "querySelector('.ver5-zodiac-toggle')",
   'ver5-zodiac-card--rank1',
   '#view-zodiac .ver5-zodiac-calgrid {',
+  // 第13弾フォロー: 共有選択欄の前面化と折りたたみ表示の機能規則を新クラスへ追随
+  '#view-zodiac .ver5-zodiac-panel.is-control-expanded {',
+  '#view-zodiac .ver5-zodiac-stack.hidden { display: none !important; }',
+  "closest('.history-control-bar, .ver5-zodiac-panel')",
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
