@@ -89,6 +89,12 @@ const requiredRules = [
   '#view-omikuji-mindset .ver5-mindset-hero { width: 100%; margin-left: 0; }',
   '#view-omikuji-mindset .ver5-proceed { width: min(100%, 480px); justify-content: center; }',
   '#omikuji-draw-title::before,',
+  // 第8弾: 授与所ヒーローのコンパクト化（横並び・スティッキー時に札を隠さない高さ）＋札選び本体の参道化
+  'class="ver5-draw-hero"',
+  '#view-draw .ver5-draw-hero { flex-direction: row;',
+  'id="omikuji-pool" class="omikuji-pool ver5-pool"',
+  '#view-draw .ver5-draw-steps li { display: grid; grid-template-columns: 88px minmax(0, 1fr);',
+  '#view-draw #omikuji-pool.ver5-pool {',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
