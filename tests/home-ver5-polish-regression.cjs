@@ -95,6 +95,12 @@ const requiredRules = [
   'id="omikuji-pool" class="omikuji-pool ver5-pool"',
   '#view-draw .ver5-draw-steps li { display: grid; grid-template-columns: 88px minmax(0, 1fr);',
   '#view-draw #omikuji-pool.ver5-pool {',
+  // 第9弾: 結果ヒーロー＋読み方ガイドを新マークアップで参道様式へ（結果カード・操作群は不変）
+  'class="ver5-result-hero"',
+  '#view-result .ver5-result-hero { position: relative;',
+  'class="ver5-result-guide result-screen-only"',
+  '#omikuji-result-title::before,',
+  '#view-result .ver5-result-steps li { display: grid; grid-template-columns: 88px minmax(0, 1fr);',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
