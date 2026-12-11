@@ -127,6 +127,8 @@ const requiredRules = [
   '#view-zodiac .ver5-zodiac-panel.is-control-expanded {',
   '#view-zodiac .ver5-zodiac-stack.hidden { display: none !important; }',
   "closest('.history-control-bar, .ver5-zodiac-panel')",
+  // 第13弾フォロー2: 選択欄の二重ラッパー解消と列幅の追随
+  '#view-zodiac .ver5-zodiac-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(140px, auto); align-items: end; }',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
