@@ -24,13 +24,13 @@ console.log('全国・土地の運気 国土見晴台回帰テストを開始し
 
 // テンプレート全体
 includes('class="view-section prefecture-observatory-layout relative"', '国土見晴台のルートテンプレートが存在する');
-includes('class="prefecture-observatory-hero"', '国土見晴台のヒーローが存在する');
+includes('class="ver5-pref-hero"', '国土見晴台のヒーローが存在する');
 includes('REGIONAL FORTUNE OBSERVATORY', 'ヒーローの英字ラベルが存在する');
-includes('<p class="prefecture-observatory-kicker"><i class="bi bi-map" aria-hidden="true"></i> REGIONAL FORTUNE OBSERVATORY</p>', 'ヒーロー英字ラベルの左アイコンが共通構造で存在する');
+includes('<p class="ver5-pref-eyebrow"><i class="bi bi-map" aria-hidden="true"></i> REGIONAL FORTUNE OBSERVATORY</p>', 'ヒーロー英字ラベルの左アイコンが共通構造で存在する');
 includes('全国・土地の運気', '画面の正式名称が維持されている');
 includes('id="pref-date-display"', '日付表示要素が維持されている');
 includes('独自のアルゴリズムに基づく娯楽コンテンツです。', '娯楽コンテンツの注意書きが維持されている');
-includes('class="prefecture-observatory-mark"', '土地の運気を示す印章が存在する');
+includes('class="ver5-pref-emblem"', '土地の運気を示す印章が存在する');
 expect(!html.includes('class="prefecture-observatory-title-icon"'), '主見出しの左にだけある旧アイコン構造が残っていない');
 expect(!html.includes('.prefecture-observatory-title-icon {'), '主見出し左アイコンの旧スタイルが残っていない');
 expect(!html.includes('id="view-prefecture" class="view-section max-w-5xl mx-auto relative pb-20"'), '旧Bento形式の土地の運気ルートが残っていない');
@@ -41,8 +41,8 @@ includes('role="tablist" aria-label="土地の運気の表示方法"', '表示�
 includes('id="pref-tab-text" type="button" role="tab" aria-controls="pref-text-content" aria-selected="true" tabindex="0"', 'ランキングタブのARIA接続が存在する');
 includes('id="pref-tab-map" type="button" role="tab" aria-controls="pref-map-content" aria-selected="false" tabindex="-1"', '地図タブのARIA接続が存在する');
 includes('onkeydown="handlePrefTabKeydown(event)"', 'タブのキーボード操作が接続されている');
-includes('id="pref-text-content" class="prefecture-view-panel" role="tabpanel" aria-labelledby="pref-tab-text" tabindex="0"', 'ランキングパネルがtablistと接続されている');
-includes('id="pref-map-content" class="prefecture-view-panel" role="tabpanel" aria-labelledby="pref-tab-map" tabindex="0" hidden', '地図パネルが初期非表示かつtablistと接続されている');
+includes('id="pref-text-content" class="ver5-pref-tabpanel" role="tabpanel" aria-labelledby="pref-tab-text" tabindex="0"', 'ランキングパネルがtablistと接続されている');
+includes('id="pref-map-content" class="ver5-pref-tabpanel" role="tabpanel" aria-labelledby="pref-tab-map" tabindex="0" hidden', '地図パネルが初期非表示かつtablistと接続されている');
 includes('window.handlePrefTabKeydown = function(event)', 'タブ用キーボード関数が存在する');
 includes("if (event.key === 'ArrowRight')", '右矢印によるタブ移動がある');
 includes("if (event.key === 'ArrowLeft')", '左矢印によるタブ移動がある');
@@ -58,8 +58,8 @@ expect(!html.includes('<div id="pref-map-content" style="display:none;">'), '旧
 // ランキングの契約
 includes('id="prefecture-ranking-status"', 'ランキング状態表示のライブリージョンが存在する');
 includes('aria-live="polite"', 'ランキング状態表示が控えめなライブリージョンである');
-includes('id="prefecture-top3" class="pref-top3-container"', '上位3件の描画先が維持されている');
-includes('id="prefecture-list" class="pref-list-grid"', '4位以下の描画先が維持されている');
+includes('id="prefecture-top3" class="ver5-pref-top3"', '上位3件の描画先が維持されている');
+includes('id="prefecture-list" class="ver5-pref-list"', '4位以下の描画先が維持されている');
 includes('本日の三景', '上位3件の見出しが存在する');
 includes('47都道府県の記録', '4位以下の見出しが存在する');
 includes('window.renderPrefectureRanking = function()', 'ランキング描画関数が維持されている');
@@ -67,9 +67,9 @@ includes('const rankingStatus = document.getElementById(\'prefecture-ranking-sta
 includes('rankingStatus.textContent = `全47都道府県・${dateParts ? dateParts[1] : \'\'}月${dateParts ? dateParts[2] : \'\'}日の記録`;', 'ランキング状態が当日の日付を反映する');
 includes('const top3Data = rankingData.slice(0, 3);', '上位3件の抽出が維持されている');
 includes('const restData = rankingData.slice(3);', '4位以下の抽出が維持されている');
-includes("createTopCard(top3Data[0], 1, 'crown-gold'", '1位カードの描画が維持されている');
-includes("createTopCard(top3Data[1], 2, 'crown-silver'", '2位カードの描画が維持されている');
-includes("createTopCard(top3Data[2], 3, 'crown-bronze'", '3位カードの描画が維持されている');
+includes("createTopCard(top3Data[0], 1, 'ver5-pref-crown--gold'", '1位カードの描画が維持されている');
+includes("createTopCard(top3Data[1], 2, 'ver5-pref-crown--silver'", '2位カードの描画が維持されている');
+includes("createTopCard(top3Data[2], 3, 'ver5-pref-crown--bronze'", '3位カードの描画が維持されている');
 includes('rankingData.sort((a, b) => b.score - a.score);', 'ランキングの降順整列が維持されている');
 
 // 地図・位置情報・遅延読み込みの契約

@@ -136,6 +136,13 @@ const requiredRules = [
   'id="lab-modal" class="ver5-lab-modal"',
   "classList.contains('ver5-lab-closebtn')",
   'class="ver5-lab-valdisplay" id="val-${key}-${conf.id}"',
+  // 第15弾: 全国・土地の運気（ヒーロー・タブ・三景・一覧・地図ポップアップ）を新マークアップで参道様式へ
+  'class="ver5-pref-hero"',
+  '#view-prefecture .ver5-pref-hero { position: relative;',
+  'id="pref-tab-text" type="button" role="tab"',
+  'id="prefecture-top3" class="ver5-pref-top3"',
+  'ver5-pref-topcard--pos1',
+  "className: 'ver5-pref-leaflet-popup'",
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
