@@ -194,6 +194,9 @@ const requiredRules = [
   'ver5-zodiac-luckyval',
   'ver5-zodiac-calmark--love',
   'ver5-zodiac-paramicon--love',
+  // 記録・Labsフォロー: 読み込み表示のテーマ追随とLabs内スイッチの参道配色
+  'ver5-stats-loadingp',
+  '#view-lab .ver5-lab-switchwrap .toggle-switch {',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
