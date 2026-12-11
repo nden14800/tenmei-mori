@@ -197,6 +197,9 @@ const requiredRules = [
   // 記録・Labsフォロー: 読み込み表示のテーマ追随とLabs内スイッチの参道配色
   'ver5-stats-loadingp',
   '#view-lab .ver5-lab-switchwrap .toggle-switch {',
+  // 共通フォロー: サイドバーを参道様式へ（寸法・開閉規則は不変）
+  'id="sidebar" class="sidebar-v4 ver5-sidebar"',
+  '#sidebar.ver5-sidebar .nav-btn.active {',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
