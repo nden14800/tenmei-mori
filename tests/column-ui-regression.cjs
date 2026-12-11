@@ -90,17 +90,17 @@ assert(
 });
 
 [
-  "detailView.classList.toggle('column-reader-layout', isColumn)",
+  "detailView.classList.toggle('ver5-article-layout--column', isColumn)",
   "detailView.setAttribute('aria-label', isColumn ? '神籤草子記事詳細' : '社務所だより記事詳細')",
   "backNote.textContent = isColumn ? 'SACRED READING' : 'OFFICIAL RECORD'",
-  'class="column-reader-document"',
-  'class="column-reader-header"',
-  'class="column-reader-title"',
+  'class="ver5-article-document ver5-article-document--column"',
+  'class="ver5-article-header"',
+  'class="ver5-article-title"',
   'id="summary-section"',
   'id="summarize-btn"',
   "requestArticleSummary('column', ${item.id})",
   'id="summary-result"',
-  'class="column-reader-body article-reading-main"',
+  'class="ver5-article-body article-reading-main"',
   'class="article-content prose dark:prose-invert max-w-none leading-loose text-justify"',
   'buildArticleTOC();',
   "showView('article-detail');",

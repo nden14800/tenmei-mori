@@ -230,6 +230,10 @@ const requiredRules = [
   '#view-dream .ver5-dream-entry { display: grid;',
   '#view-stats .ver5-stats-row { background: color-mix(in srgb, var(--text-sub) 4%, transparent);',
   '#view-lab .ver5-lab-grid { align-items: start; }',
+  // 第25弾: 記事詳細（共用読本フレーム・記録帳ヘッダー・要約・本文）を参道様式へ統一
+  'ver5-article-layout ver5-article-layout--news',
+  'class="ver5-article-document ver5-article-document--column"',
+  "classList.toggle('ver5-article-layout--column', isColumn)",
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);

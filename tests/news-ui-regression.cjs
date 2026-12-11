@@ -81,10 +81,10 @@ assert.equal(columnSection.includes('<select id="column-sort-order"'), false, '�
 
 
 requireText(
-  '<section id="view-article-detail" class="view-section news-chronicle-layout" aria-label="社務所だより記事詳細">',
+  '<section id="view-article-detail" class="view-section ver5-article-layout ver5-article-layout--news" aria-label="社務所だより記事詳細">',
   '記事詳細画面がnews-chronicle-layoutテンプレートとして定義されていません。'
 );
-requireDetailSectionText('news-chronicle-backbar', '記事詳細に一覧へ戻る案内バーがありません。');
+requireDetailSectionText('ver5-article-backbar', '記事詳細に一覧へ戻る案内バーがありません。');
 requireDetailSectionText('id="article-detail-content"', '記事詳細の動的コンテンツIDが失われています。');
 
 [
@@ -96,7 +96,7 @@ requireDetailSectionText('id="article-detail-content"', '記事詳細の動的�
   'aria-label="${item.title}を読む"',
   "createPaginationHTML('news', currentPage, totalPages, \"changePage('news', {P})\")",
   "if (type === 'news') {",
-  'class="news-chronicle-document"',
+  'class="ver5-article-document ver5-article-document--news"',
   'id="summary-section"',
   'id="summarize-btn"',
   "requestArticleSummary('news', ${item.id})",

@@ -155,9 +155,9 @@ function renderView(view){
  const allowed=new Set(['view-home','view-news','view-news-list','view-column','view-column-list','view-article-detail','view-howto','view-about','view-developer']);
  if(!allowed.has(view.id))return;
  const suffix=view.id||'page';
- const header=view.querySelector(':scope > header, .home-v4-hero, .column-library-hero, .howto-guide-hero, .news-chronicle-backbar');
+ const header=view.querySelector(':scope > header, .ver5-hero, .ver5-col-hero, .howto-guide-hero, .ver5-article-backbar');
  const list=view.querySelector('.home-v4-article-list,.news-bulletin-list,.column-library-list,#home-news-list,#view-news-list,#view-column-list');
- const article=view.querySelector('#article-detail-content,.news-chronicle-frame,.column-library-layout');
+ const article=view.querySelector('#article-detail-content,.ver5-article-frame,.column-library-layout');
  const paragraphs=article?Array.from(article.querySelectorAll('p')).filter(p=>(p.textContent||'').trim().length>80):[];
  if(view.id==='view-home'){
    if(header)insertAfter('tenmei-ad-billboard-'+suffix,header,billboard(pick(1)));
@@ -196,7 +196,7 @@ function renderGlobal(){
  if(!enabled||!document.body)return;
  styles();
  const view=document.querySelector('.view-section.active');
- const pageKey=view?(view.id+'|'+(view.querySelector('h1')?.textContent||'')+'|'+(view.querySelector('#article-detail-content,.news-chronicle-frame,.column-library-layout')?.textContent||'').trim().slice(0,96)):'';
+ const pageKey=view?(view.id+'|'+(view.querySelector('h1')?.textContent||'')+'|'+(view.querySelector('#article-detail-content,.ver5-article-frame,.column-library-layout')?.textContent||'').trim().slice(0,96)):'';
  if(view&&pageKey!==lastViewId){if(lastViewId){dismissedAds.clear();if(window.__tenmeiAdAnchorReset)window.__tenmeiAdAnchorReset();}lastViewId=pageKey;}
  const contentView=!!view&&['view-home','view-news','view-news-list','view-column','view-column-list','view-article-detail','view-howto','view-about','view-developer'].includes(view.id);
  if(!contentView){closeInfo();document.querySelectorAll('.tm-ad-unit,.tm-ad-toolbar').forEach(el=>el.remove());return;}
