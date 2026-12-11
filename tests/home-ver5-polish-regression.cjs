@@ -111,6 +111,11 @@ const requiredRules = [
   '#view-zodiac .ver5-zodiac-hero { position: relative;',
   '#zodiac-page-title::before,',
   'class="ver5-zodiac-date" id="current-date-display"',
+  // 第12弾: TENMEI Labsヒーローを新マークアップで参道様式へ（ロック画面・試験機能本体は不変）
+  'class="ver5-lab-hero"',
+  '#view-lab .ver5-lab-hero { position: relative;',
+  '#view-lab .ver5-lab-title::before,',
+  'class="ver5-lab-chip"',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
