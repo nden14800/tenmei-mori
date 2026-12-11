@@ -14436,6 +14436,24 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
         @media (prefers-reduced-motion: reduce) {
             #view-result .ver5-ra-share-btn { transition: none; }
         }
+        /* Ver.5.0星座フォロー: 生成部のインライン色・Tailwind色クラスを専用クラスへ移行し、運勢説明文の視認性を上げる。 */
+        #view-zodiac .ver5-zodiac-luckyval { font-size: 0.8rem; }
+        #view-zodiac .ver5-zodiac-lucky--num { color: #9a9a9a; }
+        #view-zodiac .ver5-zodiac-lucky--num .ver5-zodiac-luckybtn i { color: #9a9a9a; }
+        #view-zodiac .ver5-zodiac-lucky--item { color: #eab308; }
+        #view-zodiac .ver5-zodiac-lucky--item .ver5-zodiac-luckybtn i { color: #eab308; }
+        #view-zodiac .ver5-zodiac-lucky--color { color: #ec4899; }
+        #view-zodiac .ver5-zodiac-lucky--color .ver5-zodiac-luckybtn i { color: #ec4899; }
+        #view-zodiac .ver5-zodiac-paramicon--love { color: #ec4899; }
+        #view-zodiac .ver5-zodiac-paramicon--money { color: #eab308; }
+        #view-zodiac .ver5-zodiac-paramicon--work { color: #3b82f6; }
+        #view-zodiac .ver5-zodiac-calicon { color: #eab308; }
+        #view-zodiac .ver5-zodiac-calmark--love { color: #ec4899; }
+        #view-zodiac .ver5-zodiac-calmark--money { color: #ca8a04; }
+        #view-zodiac .ver5-zodiac-param-desc { font-size: 0.78rem; line-height: 1.65; white-space: normal; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip; }
+        @media (max-width: 768px) {
+            #view-zodiac .ver5-zodiac-title { letter-spacing: 0.03em; }
+        }
 
         /* Ver.4.0: 読み物レイアウト — 一覧密度と本文ヒーローの最終整合 */
         #view-news .news-bulletin-list,
@@ -33629,8 +33647,8 @@ async function logout() {
 
             // 4. 自分の点数が最高点と同じならマークを付与（同点1位も含む）
             if (me.totalScore === maxTotal) marks.push('<i class="bi bi-star-fill text-yellow-500" title="総合1位"></i>');
-            if (me.love.score === maxLove) marks.push('<i class="bi bi-heart-fill text-pink-500" title="恋愛1位"></i>');
-            if (me.money.score === maxMoney) marks.push('<i class="bi bi-currency-yen text-yellow-600" title="金運1位"></i>');
+            if (me.love.score === maxLove) marks.push('<i class="bi bi-heart-fill ver5-zodiac-calmark--love" title="恋愛1位"></i>');
+            if (me.money.score === maxMoney) marks.push('<i class="bi bi-currency-yen ver5-zodiac-calmark--money" title="金運1位"></i>');
             if (me.work.score === maxWork) marks.push('<i class="bi bi-pencil-fill text-blue-500" title="仕事1位"></i>');
 
             calendarDays.push({ 
@@ -33776,16 +33794,16 @@ function createCardHTML(data) {
                 <div class="ver5-zodiac-card-main">
                     <div class="ver5-zodiac-scores">
                         <span class="ver5-zodiac-score-total">総合: ${data.totalScore}点</span>
-                        <span class="ver5-zodiac-lucky"><span class="ver5-zodiac-luckybtn" data-tip="ラッキーNo.${data.luckyNum}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)"><i class="bi bi-hash" style="color:#aaa;" aria-hidden="true"></i></span><span style="color:#aaa;font-size:0.8rem;">${data.luckyNum}</span></span>
-                        <span class="ver5-zodiac-lucky"><span class="ver5-zodiac-luckybtn" data-tip="ラッキーアイテム：${data.item}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)"><i class="bi bi-stars" style="color:#eab308;" aria-hidden="true"></i></span><span style="color:#eab308;font-size:0.8rem;">${data.item}</span></span>
-                        <span class="ver5-zodiac-lucky"><span class="ver5-zodiac-luckybtn" data-tip="ラッキーカラー：${data.color}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)"><i class="bi bi-palette" style="color:#ec4899;" aria-hidden="true"></i></span><span style="color:#ec4899;font-size:0.8rem;">${data.color}</span></span>
+                        <span class="ver5-zodiac-lucky ver5-zodiac-lucky--num"><span class="ver5-zodiac-luckybtn" data-tip="ラッキーNo.${data.luckyNum}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)"><i class="bi bi-hash" aria-hidden="true"></i></span><span class="ver5-zodiac-luckyval">${data.luckyNum}</span></span>
+                        <span class="ver5-zodiac-lucky ver5-zodiac-lucky--item"><span class="ver5-zodiac-luckybtn" data-tip="ラッキーアイテム：${data.item}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)"><i class="bi bi-stars" aria-hidden="true"></i></span><span class="ver5-zodiac-luckyval">${data.item}</span></span>
+                        <span class="ver5-zodiac-lucky ver5-zodiac-lucky--color"><span class="ver5-zodiac-luckybtn" data-tip="ラッキーカラー：${data.color}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)"><i class="bi bi-palette" aria-hidden="true"></i></span><span class="ver5-zodiac-luckyval">${data.color}</span></span>
                     </div>
                     <p class="ver5-zodiac-desc">${data.longDesc}</p>
                 </div>
                 <div class="ver5-zodiac-params">
                     <div class="ver5-zodiac-param">
                         <div class="ver5-zodiac-param-head">
-                            <span><i class="bi bi-heart-fill" style="color:#ec4899;" aria-hidden="true"></i> 恋愛</span>
+                            <span><i class="bi bi-heart-fill ver5-zodiac-paramicon--love" aria-hidden="true"></i> 恋愛</span>
                             <span>${data.love.score}</span>
                         </div>
                         <div class="ver5-zodiac-bar"><div style="height:100%; width:${data.love.score}%; background:${getBarColor(data.love.score)};"></div></div>
@@ -33793,7 +33811,7 @@ function createCardHTML(data) {
                     </div>
                     <div class="ver5-zodiac-param">
                         <div class="ver5-zodiac-param-head">
-                            <span><i class="bi bi-currency-yen" style="color:#eab308;" aria-hidden="true"></i> 金運</span>
+                            <span><i class="bi bi-currency-yen ver5-zodiac-paramicon--money" aria-hidden="true"></i> 金運</span>
                             <span>${data.money.score}</span>
                         </div>
                         <div class="ver5-zodiac-bar"><div style="height:100%; width:${data.money.score}%; background:${getBarColor(data.money.score)};"></div></div>
@@ -33801,7 +33819,7 @@ function createCardHTML(data) {
                     </div>
                     <div class="ver5-zodiac-param">
                         <div class="ver5-zodiac-param-head">
-                            <span><i class="bi bi-book-fill" style="color:#3b82f6;" aria-hidden="true"></i> 仕事</span>
+                            <span><i class="bi bi-book-fill ver5-zodiac-paramicon--work" aria-hidden="true"></i> 仕事</span>
                             <span>${data.work.score}</span>
                         </div>
                         <div class="ver5-zodiac-bar"><div style="height:100%; width:${data.work.score}%; background:${getBarColor(data.work.score)};"></div></div>
@@ -33810,7 +33828,7 @@ function createCardHTML(data) {
                 </div>
             </div>
             <div class="ver5-zodiac-calendar">
-                <h4 class="ver5-zodiac-calendar-title"><i class="bi bi-calendar-heart-fill" style="color:#eab308;" aria-hidden="true"></i> 30日吉日予報</h4>
+                <h4 class="ver5-zodiac-calendar-title"><i class="bi bi-calendar-heart-fill ver5-zodiac-calicon" aria-hidden="true"></i> 30日吉日予報</h4>
                 <div class="ver5-zodiac-calgrid">
                     ${calendarHTML}
                 </div>

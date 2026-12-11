@@ -190,6 +190,10 @@ const requiredRules = [
   '#view-result .ver5-result-cardouter--daikichi {',
   'class="ver5-result-cardmarkbox"',
   "classList.contains('ver5-result-cardouter--daikichi')",
+  // 星座フォロー: 生成部のインライン色を専用クラスへ移行
+  'ver5-zodiac-luckyval',
+  'ver5-zodiac-calmark--love',
+  'ver5-zodiac-paramicon--love',
 ];
 for (const rule of requiredRules) {
   assert.ok(html.includes(rule), `Ver.5.0ホーム磨き上げ規則が不足しています: ${rule}`);
