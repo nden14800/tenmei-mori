@@ -234,6 +234,10 @@ const requiredRules = [
   'class="ver5-dev-hero"',
   'class="ver5-dev-glance" aria-labelledby="developer-glance-title"',
   'class="ver5-dev-repolist"',
+  // 第29弾: サービス状況（稼働記録）を参道様式へ
+  'class="ver5-status-hero"',
+  'ver5-status-badge ver5-status-badge--${type}',
+  'ver5-status-compcard ver5-status-compcard--${component.state}',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',
