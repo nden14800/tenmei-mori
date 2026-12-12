@@ -230,6 +230,10 @@ const requiredRules = [
   '#view-dream .ver5-dream-entry { display: grid;',
   '#view-stats .ver5-stats-row { background: color-mix(in srgb, var(--text-sub) 4%, transparent);',
   '#view-lab .ver5-lab-grid { align-items: start; }',
+  // 第28弾: 開発者について（書見台）を参道様式へ
+  'class="ver5-dev-hero"',
+  'class="ver5-dev-glance" aria-labelledby="developer-glance-title"',
+  'class="ver5-dev-repolist"',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',

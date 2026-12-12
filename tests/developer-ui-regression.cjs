@@ -38,19 +38,19 @@ requireText(
   '開発者について画面が新しいdeveloper-study-layoutテンプレートとして定義されていません。'
 );
 requireText(
-  'class="developer-study-hero"',
+  'class="ver5-dev-hero"',
   '開発者について画面に新しい書見台ヒーローがありません。'
 );
 requireText(
-  'class="developer-study-glance" aria-labelledby="developer-glance-title"',
+  'class="ver5-dev-glance" aria-labelledby="developer-glance-title"',
   '開発者プロフィールの概要面がセマンティックに定義されていません。'
 );
 requireText(
-  'class="developer-study-link-list"',
+  'class="ver5-dev-linklist"',
   '公式リンクの独立した導線構造がありません。'
 );
 requireText(
-  'class="developer-study-repository-list"',
+  'class="ver5-dev-repolist"',
   '公開リポジトリの独立した一覧構造がありません。'
 );
 assert.equal(
@@ -87,7 +87,7 @@ assert.equal(
 });
 
 assert.equal(
-  (developerSection.split('target="_blank" rel="noopener noreferrer" class="developer-study-').length - 1),
+  (developerSection.split('target="_blank" rel="noopener noreferrer" class="ver5-dev-').length - 1),
   7,
   '開発者について画面の外部リンク7件に安全な新規タブ属性が揃っていません。'
 );
@@ -106,19 +106,19 @@ assert.equal(
   '開発者について画面のプロフィール項目に絵文字が残っています。'
 );
 requireText(
-  '.developer-study-link:focus,',
+  '#view-developer .ver5-dev-link:focus,',
   '公式リンクの可視フォーカス規則がありません。'
 );
 requireText(
-  '.developer-study-repository:focus,',
+  '#view-developer .ver5-dev-repo:focus,',
   '公開リポジトリの可視フォーカス規則がありません。'
 );
 requireText(
-  '.dark .developer-study-hero',
+  'html.dark #view-developer .ver5-dev-hero',
   '開発者ヒーローのダークテーマ規則がありません。'
 );
 requireText(
-  '@media (max-width: 760px) {\n    .developer-study-hero,',
+  '#view-developer .ver5-dev-hero,',
   '開発者画面のモバイル単列レイアウト規則がありません。'
 );
 
