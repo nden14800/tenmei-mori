@@ -97,12 +97,12 @@ assert.equal(
   'プライバシーポリシーの条見出しh3が11件ではありません。'
 );
 assert.equal(
-  (externalServicesSection.match(/<p class="font-bold text-sm">(?:1[0-4]|[1-9])\./g) || []).length,
+  (externalServicesSection.match(/<p class="ver5-doc-servicetitle">(?:1[0-4]|[1-9])\./g) || []).length,
   14,
   '外部サービス14件の開示カードが保持されていません。'
 );
 assert.equal(
-  (privacySection.match(/<p class="font-bold text-sm">(?:1[0-4]|[1-9])\./g) || []).length,
+  (privacySection.match(/<p class="ver5-doc-servicetitle">(?:1[0-4]|[1-9])\./g) || []).length,
   14,
   '外部サービス開示が規程書外へ重複して漏れています。'
 );

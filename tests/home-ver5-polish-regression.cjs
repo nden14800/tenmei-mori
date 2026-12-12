@@ -261,6 +261,9 @@ const requiredRules = [
   'class="ver5-cookiebanner-actions"',
   // 第36弾: AI案内を参道様式へ（外部CSS上書き）
   '.tenmei-ai-panel .tenmei-ai-response-text .tenmei-ai-md-heading',
+  // 第37弾: 公開文書の本文を再設計（旧Tailwind本文を排除）
+  'class="ver5-doc-specs"',
+  'class="ver5-doc-servicecard"',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',
