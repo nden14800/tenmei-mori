@@ -259,6 +259,8 @@ const requiredRules = [
   'toast.className = `ver5-toast ver5-toast--${type}`;',
   "overlay.className = 'ver5-confirm-overlay';",
   'class="ver5-cookiebanner-actions"',
+  // 第36弾: AI案内を参道様式へ（外部CSS上書き）
+  '.tenmei-ai-panel .tenmei-ai-response-text .tenmei-ai-md-heading',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',
