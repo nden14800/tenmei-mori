@@ -127,33 +127,10 @@ html.dark #sidebar .nav-btn.active { color: #171310; }
 }
 #view-home .home-v4-origin-toggle:hover { border-color: var(--ui-gold); color: var(--ui-ink); }
 #view-home .home-v4-origin-copy { max-width: 36rem; margin-top: 1rem; color: var(--ui-muted); font-family: var(--ui-font-body); font-size: 0.92rem; line-height: 2.05; text-align: left; }
-/* 札の帯: 舞う紙片を本文の主役として前面に置く */
-#view-home .home-v4-animation {
-  order: 2;
-  position: relative;
-  display: block !important;
-  width: min(580px, 100%);
-  height: 220px;
-  margin: 2rem auto 0;
-  overflow: hidden;
-  border: 1px solid var(--ui-line-strong);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #e9dcc2, #f6efdd);
-}
-html.dark #view-home .home-v4-animation { background: linear-gradient(180deg, #3a2c20, #241a13); }
 #view-home #home-anim-container { position: absolute; inset: 0; width: 100%; height: 100%; }
 #view-home .home-v4-counter--worshippers .home-v4-counter-icon,
 #view-home .home-v4-counter--draws .home-v4-counter-icon { background: var(--ui-soft) !important; color: var(--ui-red) !important; }
-#view-home .flying-paper {
-  background: #fffdf4 !important;
-  border: 1px solid rgba(120, 92, 58, 0.55);
-  border-radius: 5px;
-  box-shadow: 0 8px 20px rgba(60, 42, 24, 0.22);
-  color: var(--ui-red-deep);
-}
-#view-home .flying-paper-icon { color: var(--ui-red); }
-#view-home .flying-paper-text { color: #5c4630; font-family: var(--ui-font-serif); }
-html.dark #view-home .flying-paper { background: #f3ead6 !important; }
+
 #view-home .home-v4-side { order: 3; display: flex; flex-direction: column; align-items: center; width: min(430px, 100%); margin-top: 1.7rem; }
 #view-home .home-v4-seal { display: none !important; }
 #view-home .home-v4-actions { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; width: 100%; }
@@ -554,6 +531,41 @@ button:active { transform: scale(0.985); }
 @media (prefers-reduced-motion: reduce) {
   button:active { transform: none !important; }
   #view-home .home-v4-article-list { scroll-snap-type: none; }
+}
+
+/* 大規模刷新 第2期第5弾: ホームのリールを撤去し、リール閲覧を星座ランキングの独立機能へ。サイドバーの開閉を滑らかに。 */
+#view-home .home-v4-article-list { max-height: none !important; overflow: visible !important; scroll-snap-type: none !important; }
+#view-home .home-v4-article-list li { scroll-snap-align: none; }
+#view-home .home-v4-article-entry {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem 1.3rem;
+  min-height: 0; padding: 1rem 0.4rem;
+  border: 0; border-bottom: 1px solid var(--ui-line); border-radius: 0;
+  background: transparent; box-shadow: none;
+}
+#view-home .home-v4-article-entry:hover { padding-left: 0.9rem; }
+#view-home .home-v4-article-entry-foot { flex-direction: column; align-items: flex-end; }
+#full-ranking-list {
+  display: flex; flex-direction: column; gap: 0.9rem;
+  max-height: 72dvh; overflow-y: auto; scroll-snap-type: y mandatory;
+  padding: 0.4rem; scrollbar-width: none;
+}
+#full-ranking-list::-webkit-scrollbar { display: none; }
+#full-ranking-list > * {
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 46dvh;
+}
+@media (prefers-reduced-motion: reduce) {
+  #full-ranking-list { scroll-snap-type: none; }
+}
+#sidebar { transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+#sidebar .nav-btn { transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease; }
+#sidebar .nav-btn:hover { transform: translateX(2px); }
+#sidebar .nav-btn:active { transform: scale(0.96); }
+#sidebar .nav-text { transition: opacity 0.2s ease; }
+@media (max-width: 1024px) {
+  #sidebar .nav-btn:hover { transform: none; }
+  html:has(#sidebar) #sidebar .nav-btn { flex-basis: 68px !important; }
 }
 @media (max-width: 1024px) {
   html:has(#sidebar) #sidebar .nav-btn { flex: 0 0 68px !important; width: 68px !important; min-height: 52px !important; }
