@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const htmlPath = path.resolve(__dirname, '..', 'index.html');
-const html = fs.readFileSync(htmlPath, 'utf8');
+const html = fs.readFileSync(htmlPath, 'utf8').replace(/\r\n/g, '\n');
 
 function requireText(text, message) {
   assert(html.includes(text), message);
@@ -14,7 +14,7 @@ function forbidText(text, message) {
 }
 
 requireText(
-  '<dialog id="member-login-dialog" class="member-login-dialog" aria-labelledby="member-login-dialog-title" aria-describedby="member-login-dialog-description">',
+  '<dialog id="member-login-dialog" class="ver5-memberdialog" aria-labelledby="member-login-dialog-title" aria-describedby="member-login-dialog-description">',
   '共通ログイン要求モーダルがネイティブdialogとして定義されていません。'
 );
 requireText(
@@ -54,7 +54,7 @@ requireText(
   'AI夢占いのロックカードが共通ログイン要求モーダルに接続されていません。'
 );
 requireText(
-  '<div class="member-login-gate-card login-lock-card">',
+  '<div class="ver5-membergate login-lock-card">',
   'AI夢占いのロックカードに共通会員限定カードの意匠が適用されていません。'
 );
 requireText(
@@ -66,11 +66,11 @@ requireText(
   '星座のお気に入りボタンのアクセシブルな名前がありません。'
 );
 requireText(
-  '.member-login-dialog::backdrop',
+  '.ver5-memberdialog::backdrop',
   '共通ログイン要求モーダルの背景遮蔽スタイルがありません。'
 );
 requireText(
-  '<dialog id="guest-name-modal" class="guest-name-dialog" aria-labelledby="guest-name-dialog-title" aria-describedby="guest-name-dialog-description">',
+  '<dialog id="guest-name-modal" class="ver5-guestdialog" aria-labelledby="guest-name-dialog-title" aria-describedby="guest-name-dialog-description">',
   '参拝者名モーダルがネイティブdialogとして定義されていません。'
 );
 requireText(
@@ -126,15 +126,15 @@ requireText(
   '更新の軌跡に会員・参拝者名案内の追加刷新記録がありません。'
 );
 requireText(
-  '<div id="stats-lock" class="login-lock-container hidden">\n        <section class="member-login-gate-card visitor-name-gate-card"',
+  '<div id="stats-lock" class="login-lock-container hidden">\n        <section class="ver5-membergate ver5-membergate--visitor"',
   '参拝記録の参拝者名ゲートが共通の和モダンカードへ統一されていません。'
 );
 requireText(
-  '<div id="history-login-overlay" class="login-lock-container hidden">\n        <section class="member-login-gate-card visitor-name-gate-card"',
+  '<div id="history-login-overlay" class="login-lock-container hidden">\n        <section class="ver5-membergate ver5-membergate--visitor"',
   'おみくじの轍の参拝者名ゲートが共通の和モダンカードへ統一されていません。'
 );
 requireText(
-  'class="member-login-primary">\n                    <i class="bi bi-person-badge" aria-hidden="true"></i> 参拝者名を設定する',
+  'class="ver5-member-primary">\n                    <i class="bi bi-person-badge" aria-hidden="true"></i> 参拝者名を設定する',
   '参拝者名ゲートの主操作が共通の深紅グラデーションボタンへ統一されていません。'
 );
 requireText(

@@ -244,6 +244,10 @@ const requiredRules = [
   // 第31弾: アカウント設定（プロフィール）を参道様式へ
   'class="ver5-profile-hero"',
   'class="ver5-pp-card"',
+  // 第32弾: 会員ダイアログ・参拝者名ダイアログ・ロックゲートを参道様式へ
+  'class="ver5-memberdialog"',
+  'class="ver5-guestdialog"',
+  'class="ver5-membergate ver5-membergate--visitor"',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',
