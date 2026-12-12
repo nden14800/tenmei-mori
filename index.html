@@ -16192,6 +16192,14 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
         #view-privacy .ver5-priv-article { background: var(--privacy-paper); }
         #view-privacy .ver5-priv-articleheading { background: var(--privacy-paper-soft); }
 
+        /* Ver.5.0第38弾フォロー: 結果カードの印刷時サイズ規則を新クラスへ追随（PDF出力の欠落防止）。 */
+        @media print {
+            html body.omikuji-result-printing #view-result.printing .ver5-result-cardflow { writing-mode: vertical-rl !important; text-orientation: mixed !important; height: 68mm !important; min-height: 0 !important; max-height: 68mm !important; font-size: 0.88rem !important; line-height: 1.8 !important; letter-spacing: 0.12em !important; text-align: start !important; text-align-last: start !important; overflow: hidden !important; }
+            html body.omikuji-result-printing #view-result.printing .ver5-result-cardflow--poem { font-size: 0.68em !important; letter-spacing: 0.22em !important; }
+            html body.omikuji-result-printing #view-result.printing .ver5-result-cardflow--desc { font-size: 1.02em !important; }
+            html body.omikuji-result-printing #view-result.printing .ver5-result-carddetailcol { writing-mode: vertical-rl !important; text-orientation: mixed !important; height: 21mm !important; min-height: 0 !important; max-height: 21mm !important; font-size: 0.73rem !important; line-height: 1.3 !important; overflow: hidden !important; }
+        }
+
         /* Ver.4.0: 読み物レイアウト — 一覧密度と本文ヒーローの最終整合 */
         #view-news .news-bulletin-list,
         #view-column .column-library-list { align-items: start; gap: var(--ver4-card-gap); }
@@ -19570,12 +19578,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                             </div>
                         </div>
                         <div class="ver5-cta">
-                            <button type="button" onclick="startOmikuji()" class="ver5-primary">
+                            <span class="kira-wrap omikuji-wrap"><button type="button" onclick="startOmikuji()" class="ver5-primary">
                                 <i class="bi bi-box-seam-fill" aria-hidden="true"></i><span>おみくじを引く</span><i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </button>
-                            <button type="button" onclick="openDiscordInvite()" class="ver5-discord">
+                            </button></span>
+                            <span class="kira-wrap discord-wrap"><button type="button" onclick="openDiscordInvite()" class="ver5-discord">
                                 <i class="bi bi-discord" aria-hidden="true"></i><span>公式Discord参拝所へ</span><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                            </button>
+                            </button></span>
                         </div>
                         <button type="button" class="ver5-scrollcue" onclick="document.getElementById('ver5-shortcuts').scrollIntoView({behavior:'smooth'})" aria-label="下のコンテンツへ進む"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
                     </div>
@@ -19884,7 +19892,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                             <button type="button" onclick="shareToBluesky()" class="ver5-ra-share-btn"><i class="bi bi-bluesky" aria-hidden="true"></i><span>Bluesky</span></button>
                             <button type="button" onclick="shareToOtherApps()" class="ver5-ra-share-btn"><i class="bi bi-share" aria-hidden="true"></i><span>その他のアプリ</span></button>
                         </div>
-                        <button type="button" onclick="shareToDiscord()" id="discord-share-btn" class="ver5-ra-savebtn ver5-ra-discord"><i class="bi bi-discord" aria-hidden="true"></i><span class="ver5-ra-save-text"><strong>参拝記録チャンネルへ</strong><small>Discordで分かち合う</small></span></button>
+                        <span class="kira-wrap discord-wrap"><button type="button" onclick="shareToDiscord()" id="discord-share-btn" class="ver5-ra-savebtn ver5-ra-discord"><i class="bi bi-discord" aria-hidden="true"></i><span class="ver5-ra-save-text"><strong>参拝記録チャンネルへ</strong><small>Discordで分かち合う</small></span></button></span>
                     </section>
                 </section>
 
@@ -35808,7 +35816,7 @@ function renderServerPagination(currentPage, totalItems, perPage) {
         }
 
         const sizeSnapshots = Array.from(
-            section.querySelectorAll('.result-message-flow-block, .detail-column'),
+            section.querySelectorAll('.result-message-flow-block, .detail-column, .ver5-result-cardflow, .ver5-result-carddetailcol'),
             (element) => ({
                 element,
                 height: element.style.getPropertyValue('height'),
@@ -38817,7 +38825,7 @@ window.applyTheme = function() {
 (function() {
     // バージョン履歴パネル外クリックでツールチップを閉じる
     document.addEventListener('click', function(e) {
-        if (!e.target.closest('.ver-source-wrapper') && !e.target.closest('#ver-source-global-tooltip')) {
+        if (!e.target.closest('.ver5-verhist-sourcewrap') && !e.target.closest('#ver-source-global-tooltip')) {
             const tip = document.getElementById('ver-source-global-tooltip');
             if (tip) tip.classList.remove('visible');
             document.querySelectorAll('.ver5-verhist-sourcebtn.active').forEach(function(b) { b.classList.remove('active'); });
@@ -41857,12 +41865,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   border:0; background:transparent; box-shadow:none;
 }
 #view-privacy #privacy-toc-container.article-toc-unified > div { padding:0!important; border:0; background:transparent; box-shadow:none; }
-#view-privacy #privacy-toc-container .privacy-ledger-toc-head { display:none; }
+#view-privacy #privacy-toc-container .ver5-priv-toc-head { display:none; }
 #view-privacy #privacy-toc-container .article-toc-details { margin:0; }
 #view-privacy #privacy-toc-container .article-toc-panel { max-height:none; }
 #view-privacy #privacy-toc-container .article-toc-unified__list { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #view-privacy #privacy-toc-container .article-toc-unified__link { font-family:'Zen Kaku Gothic New',sans-serif; }
-#view-privacy .privacy-ledger-content h3 { scroll-margin-top:136px; }
+#view-privacy .ver5-priv-content h3 { scroll-margin-top:136px; }
 @media(max-width:700px){
   #view-privacy #privacy-toc-container.article-toc-unified { margin-top:1rem!important; }
   #view-privacy #privacy-toc-container .article-toc-unified__list { grid-template-columns:1fr; }
@@ -41876,9 +41884,9 @@ function buildPrivacyArticleTOC(){
     var container=document.getElementById('privacy-toc-container');
     var content=document.getElementById('privacy-content-area');
     if(!container||!content)return;
-    var headings=Array.from(content.querySelectorAll('.privacy-ledger-article h3'));
+    var headings=Array.from(content.querySelectorAll('.ver5-priv-article h3'));
     if(headings.length<2){container.classList.add('hidden');return;}
-    container.classList.remove('hidden','privacy-ledger-toc');
+    container.classList.remove('hidden','ver5-priv-toc');
     container.classList.add('article-toc-unified');
     container.innerHTML='';
     var details=document.createElement('details');
@@ -42258,12 +42266,12 @@ window.addEventListener('hashchange',function(){setTimeout(buildDeveloperArticle
   border:0; background:transparent; box-shadow:none;
 }
 #view-about #about-toc-container.article-toc-unified > div { padding:0!important; border:0; background:transparent; box-shadow:none; }
-#view-about #about-toc-container .about-codex-toc-head { display:none; }
+#view-about #about-toc-container .ver5-about-toc-head { display:none; }
 #view-about #about-toc-container .article-toc-details { margin:0; }
 #view-about #about-toc-container .article-toc-panel { max-height:none; }
 #view-about #about-toc-container .article-toc-unified__list { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #view-about #about-toc-container .article-toc-unified__link { font-family:'Zen Kaku Gothic New',sans-serif; }
-#view-about .about-codex-chapter h3 { scroll-margin-top:136px; }
+#view-about .ver5-about-chapter h3 { scroll-margin-top:136px; }
 @media(max-width:700px){
   #view-about #about-toc-container.article-toc-unified { margin-top:1rem!important; }
   #view-about #about-toc-container .article-toc-unified__list { grid-template-columns:1fr; }
@@ -42277,9 +42285,9 @@ function buildAboutArticleTOC(){
     var container=document.getElementById('about-toc-container');
     var content=document.getElementById('about-content-area');
     if(!container||!content)return;
-    var headings=Array.from(content.querySelectorAll('.about-codex-chapter h3'));
+    var headings=Array.from(content.querySelectorAll('.ver5-about-chapter h3'));
     if(headings.length<2){container.classList.add('hidden');return;}
-    container.classList.remove('hidden','about-codex-toc');
+    container.classList.remove('hidden','ver5-about-toc');
     container.classList.add('article-toc-unified');
     container.innerHTML='';
     var details=document.createElement('details');

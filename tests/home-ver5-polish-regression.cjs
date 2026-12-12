@@ -264,6 +264,10 @@ const requiredRules = [
   // 第37弾: 公開文書の本文を再設計（旧Tailwind本文を排除）
   'class="ver5-doc-specs"',
   'class="ver5-doc-servicecard"',
+  // 第38弾: 公開文書の目次統一・読書レールを復旧し、結果PDF/キラキラも追随
+  "content.querySelectorAll('.ver5-about-chapter h3')",
+  "content.querySelectorAll('.ver5-priv-article h3')",
+  'class="kira-wrap omikuji-wrap"',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',

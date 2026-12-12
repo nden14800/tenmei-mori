@@ -155,7 +155,7 @@ function renderView(view){
  const allowed=new Set(['view-home','view-news','view-news-list','view-column','view-column-list','view-article-detail','view-howto','view-about','view-developer']);
  if(!allowed.has(view.id))return;
  const suffix=view.id||'page';
- const header=view.querySelector(':scope > header, .ver5-hero, .ver5-col-hero, .howto-guide-hero, .ver5-article-backbar');
+ const header=view.querySelector(':scope > header, .ver5-hero, .ver5-col-hero, .howto-guide-hero, .ver5-howto-hero, .ver5-article-backbar');
  const list=view.querySelector('.home-v4-article-list,.news-bulletin-list,.column-library-list,#home-news-list,#view-news-list,#view-column-list');
  const article=view.querySelector('#article-detail-content,.ver5-article-frame,.column-library-layout');
  const paragraphs=article?Array.from(article.querySelectorAll('p')).filter(p=>(p.textContent||'').trim().length>80):[];
@@ -185,7 +185,7 @@ function renderView(view){
  }
  if(view.id==='view-howto'){
    if(header)responsiveTopAd(header,'tenmei-ad-banner-'+suffix,pick(7));
-   const sections=Array.from(view.querySelectorAll(':scope > section,.howto-guide-entry')).filter(el=>!el.classList.contains('tm-ad-unit'));
+   const sections=Array.from(view.querySelectorAll(':scope > section,.howto-guide-entry,.ver5-howto-entry')).filter(el=>!el.classList.contains('tm-ad-unit'));
    if(sections.length>=4)insertAfter('tenmei-ad-video-'+suffix,sections[2],videoAd(pick(8)));
    else if(sections.length>=2)insertAfter('tenmei-ad-rectangle-'+suffix,sections[1],rectangle(pick(8)));
    return;
