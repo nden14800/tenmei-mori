@@ -252,6 +252,9 @@ const requiredRules = [
   'class="ver5-utility-dialog notranslate"',
   'class="ver5-timezone-option" type="button" data-time-zone-option=',
   'class="ver5-editprofile-card" onclick="event.stopPropagation()"',
+  // 第34弾: 更新の軌跡・チュートリアルを参道様式へ
+  'class="ver5-verhist-panel"',
+  'class="ver5-tutorial-card" role="document"',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',

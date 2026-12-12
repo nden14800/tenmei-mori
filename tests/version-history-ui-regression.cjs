@@ -8,18 +8,18 @@ function requireText(text, message) {
   assert(html.includes(text), message);
 }
 
-const historyHtml = html.match(/<div class="ver-history-overlay"[\s\S]*?<\/body>/)?.[0] || '';
+const historyHtml = html.match(/<div class="ver5-verhist-overlay"[\s\S]*?<\/body>/)?.[0] || '';
 assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。');
 
 [
   '<style id="version-history-v4-style">',
   'id="ver-history-overlay"',
   'id="ver-history-panel"',
-  'class="ver-panel-header"',
-  'class="ver-panel-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> UPDATE ARCHIVE',
-  '<h2 class="ver-panel-title">更新の軌跡</h2>',
-  'class="ver-panel-emblem" data-ver4-hero-emblem',
-  'class="ver-panel-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる"',
+  'class="ver5-verhist-head"',
+  'class="ver5-verhist-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> UPDATE ARCHIVE',
+  '<h2 class="ver5-verhist-title">更新の軌跡</h2>',
+  'class="ver5-verhist-emblem" data-ver4-hero-emblem',
+  'class="ver5-verhist-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる"',
   'id="ver-detail-panel"',
   'id="ver-detail-content"',
 ].forEach((text) => requireText(text, `更新の軌跡のVer.4.0構造が失われています: ${text}`));
@@ -30,7 +30,7 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
   "openVerDetail('v43')",
   "v43: {",
   "name: '「AI案内の起動安定化」クッキー設定と回答表示の改善'",
-  '<div class="ver-item-name">「AI案内の起動安定化」クッキー設定と回答表示の改善</div>',
+  '<div class="ver5-verhist-name">「AI案内の起動安定化」クッキー設定と回答表示の改善</div>',
   '【機能改善・安定化】Ver.4.3「AI案内の起動安定化」— クッキー設定と回答表示を整えました',
   "title: 'AI案内の役割と利用上の注意を整理'",
   "title: '許可設定と利用制限を維持'",
@@ -71,7 +71,7 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
 assert(historyHtml.includes("openVerDetail('v40')"), 'Ver.4.0が以前の版として残っていません。');
 assert(historyHtml.includes("openVerDetail('beta')"), '最古のalpha 0.1履歴が復元されていません。');
 
-const historyItems = (historyHtml.match(/class="ver-timeline-item/g) || []).length;
+const historyItems = (historyHtml.match(/class="ver5-verhist-item[ "]/g) || []).length;
 assert.equal(historyItems, 24, `更新の軌跡の履歴件数が変わっています（期待値: 24、実際: ${historyItems}）。`);
 
 [
@@ -97,7 +97,7 @@ assert.equal(historyItems, 24, `更新の軌跡の履歴件数が変わってい
   "if (event.key !== 'Enter' && event.key !== ' ') return;",
   'verHistoryReturnFocus = document.activeElement instanceof HTMLElement',
   "if (event.key !== 'Escape') return;",
-  'verDetailOrigin = document.querySelector(`.ver-timeline-item[onclick*="openVerDetail(\'${key}\')"]`);',
+  'verDetailOrigin = document.querySelector(`.ver5-verhist-item[onclick*="openVerDetail(\'${key}\')"]`);',
 ].forEach((text) => requireText(text, `更新の軌跡のキーボード・フォーカス規則が失われています: ${text}`));
 
 [

@@ -15947,6 +15947,125 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
             .ver5-utility-close, .ver5-utility-dialog .translation-language-option, .ver5-timezone-option, .ver5-preference-primary { transition: none !important; }
         }
 
+        /* Ver.5.0第34弾: 更新の軌跡パネル・チュートリアルを参道様式へ（新マークアップ専用CSS）。開閉・スライド制御は不変。 */
+        .ver5-verhist-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(24, 14, 14, 0.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+        .ver5-verhist-overlay.active { opacity: 1; pointer-events: auto; }
+        .ver5-verhist-panel { --verhist-paper: #fffdfa; --verhist-soft: #f8f2e8; --verhist-line: rgba(107, 66, 47, 0.16); --verhist-ink: #2d201d; --verhist-muted: #685751; --verhist-red: #9f1d25; --verhist-gold: #b68a35; position: fixed; top: 0; right: 0; z-index: 10001; display: flex; flex-direction: column; height: 100dvh; width: min(520px, 95vw); overflow: hidden; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); border-left: 1px solid var(--verhist-line); background: var(--verhist-paper); box-shadow: -20px 0 60px rgba(40, 26, 20, 0.25); color: var(--verhist-ink); }
+        .ver5-verhist-panel.active { transform: translateX(0); }
+        html.dark .ver5-verhist-panel { --verhist-paper: #211917; --verhist-soft: #2b201c; --verhist-line: rgba(240, 212, 136, 0.18); --verhist-ink: #f5ecdf; --verhist-muted: #cdb8a9; --verhist-red: #e06b63; --verhist-gold: #d9b45b; box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5); }
+        .ver5-verhist-head { position: relative; flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1rem; align-items: center; padding: clamp(1.4rem, 3vw, 2rem); border-bottom: 1px solid var(--verhist-line); background: radial-gradient(circle at 92% 12%, rgba(212, 175, 55, 0.16), transparent 28%), linear-gradient(165deg, #241610 0%, #17100d 100%); color: #fffaf0; }
+        .ver5-verhist-eyebrow { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; color: #f0d488; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.28em; }
+        .ver5-verhist-title { margin: 0.55rem 0 0; color: #fffaf0; font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(1.5rem, 3.4vw, 2rem); font-weight: 800; letter-spacing: 0.07em; line-height: 1.3; }
+        .ver5-verhist-summary { margin: 0.6rem 0 0; color: rgba(255, 250, 240, 0.82); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.88rem; line-height: 1.8; }
+        .ver5-verhist-meta { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0.85rem 0 0; padding: 0.45rem 0.85rem; border: 1px solid rgba(240, 212, 136, 0.38); border-radius: 999px; background: rgba(20, 11, 10, 0.35); color: rgba(255, 250, 240, 0.9); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .ver5-verhist-meta i { color: #f0d488; }
+        .ver5-verhist-emblem { display: grid; width: 76px; height: 76px; place-items: center; align-content: center; gap: 0.3rem; border: 1px solid rgba(212, 175, 55, 0.65); border-radius: 50%; background: rgba(25, 14, 13, 0.45); color: #f0d488; box-shadow: inset 0 0 0 6px rgba(212, 175, 55, 0.13); text-align: center; }
+        .ver5-verhist-emblem > i { font-size: 1.5rem !important; color: #f0d488; }
+        .ver5-verhist-emblem > span { font-size: 0.5rem !important; letter-spacing: 0.16em !important; line-height: 1.35 !important; }
+        .ver5-verhist-close { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(240, 212, 136, 0.4); border-radius: 50%; background: rgba(20, 11, 10, 0.35); color: #f0d488; cursor: pointer; transition: transform 160ms ease, border-color 160ms ease; }
+        .ver5-verhist-close:hover { transform: rotate(90deg); border-color: #f0d488; }
+        .ver5-verhist-scroll { flex: 1; overflow-y: auto; padding: clamp(1.2rem, 3vw, 1.8rem) clamp(1rem, 3vw, 1.6rem) 2.6rem; scroll-behavior: smooth; }
+        .ver5-verhist-timeline { position: relative; padding-left: 30px; }
+        .ver5-verhist-timeline::before { position: absolute; top: 8px; bottom: 8px; left: 10px; width: 1px; background: linear-gradient(to bottom, rgba(182, 138, 53, 0.75), rgba(182, 138, 53, 0.08)); content: ''; }
+        .ver5-verhist-item { position: relative; margin-bottom: 0.8rem; cursor: pointer; }
+        .ver5-verhist-item::before { position: absolute; z-index: 1; top: 20px; left: -24px; width: 10px; height: 10px; border: 2px solid rgba(182, 138, 53, 0.6); border-radius: 50%; background: var(--verhist-paper); transition: transform 180ms ease, background 180ms ease; content: ''; }
+        .ver5-verhist-item:hover::before { transform: scale(1.25); background: var(--verhist-gold); }
+        .ver5-verhist-item.is-current::before { border-color: #059669; background: #059669; box-shadow: 0 0 12px rgba(5, 150, 105, 0.55); }
+        .ver5-verhist-card { padding: 1rem 1.1rem; border: 1px solid var(--verhist-line); border-radius: 18px; background: var(--verhist-soft); color: var(--verhist-ink); transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease; user-select: none; }
+        .ver5-verhist-item:hover .ver5-verhist-card { transform: translateX(5px); border-color: rgba(182, 138, 53, 0.6); box-shadow: 0 10px 24px rgba(60, 35, 20, 0.1); }
+        .ver5-verhist-item.is-current .ver5-verhist-card { border-color: rgba(5, 150, 105, 0.45); background: linear-gradient(135deg, rgba(5, 150, 105, 0.08), var(--verhist-soft) 62%); }
+        .ver5-verhist-itemtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.4rem; }
+        .ver5-verhist-ver { color: var(--verhist-gold); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.25rem; font-weight: 800; letter-spacing: 0.05em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+        .ver5-verhist-item.is-current .ver5-verhist-ver { color: #059669; }
+        .ver5-verhist-badge { display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.25rem; padding: 0.3rem 0.65rem; border: 1px solid var(--verhist-line); border-radius: 999px; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; }
+        .ver5-verhist-badge--current { border-color: rgba(5, 150, 105, 0.45); background: rgba(5, 150, 105, 0.12); color: #047857; }
+        .ver5-verhist-badge--stable { border-color: rgba(182, 138, 53, 0.45); background: rgba(182, 138, 53, 0.12); color: var(--verhist-gold); }
+        .ver5-verhist-badge--infra { border-color: rgba(159, 29, 37, 0.4); background: rgba(159, 29, 37, 0.1); color: var(--verhist-red); }
+        .ver5-verhist-badge--alpha { background: var(--verhist-paper); color: var(--verhist-muted); }
+        html.dark .ver5-verhist-badge--current { color: #34d399; }
+        .ver5-verhist-date { margin-bottom: 0.35rem; color: var(--verhist-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
+        .ver5-verhist-name { margin-bottom: 0.35rem; color: var(--verhist-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 0.94rem; font-weight: 700; line-height: 1.45; }
+        .ver5-verhist-desc { color: var(--verhist-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.8rem; line-height: 1.7; }
+        .ver5-verhist-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
+        .ver5-verhist-tag { padding: 0.22rem 0.55rem; border: 1px solid var(--verhist-line); border-radius: 7px; background: var(--verhist-paper); color: var(--verhist-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.03em; }
+        .ver5-verhist-more { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.7rem; color: var(--verhist-gold); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.7rem; font-weight: 800; opacity: 0.75; transition: opacity 180ms ease; }
+        .ver5-verhist-item:hover .ver5-verhist-more { opacity: 1; }
+        .ver5-verhist-detailpanel { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; overflow: hidden; transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); background: var(--verhist-paper); color: var(--verhist-ink); }
+        .ver5-verhist-detailpanel.active { transform: translateX(0); }
+        .ver5-verhist-detailhead { display: flex; flex-shrink: 0; align-items: center; gap: 0.8rem; padding: 1.1rem 1.2rem; border-bottom: 1px solid var(--verhist-line); background: var(--verhist-soft); }
+        .ver5-verhist-detailback { display: grid; flex: 0 0 auto; width: 44px; height: 44px; place-items: center; border: 1px solid var(--verhist-line); border-radius: 50%; background: var(--verhist-paper); color: var(--verhist-red); cursor: pointer; transition: transform 160ms ease, border-color 160ms ease; }
+        .ver5-verhist-detailback:hover { transform: translateX(-3px); border-color: var(--verhist-gold); }
+        .ver5-verhist-detailtitle { color: var(--verhist-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+        .ver5-verhist-detailscroll { flex: 1; overflow-y: auto; padding: clamp(1.2rem, 3vw, 1.8rem); }
+        .ver5-verhist-detailver { margin-bottom: 0.4rem; color: var(--verhist-gold); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(2rem, 6vw, 2.7rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .ver5-verhist-detaildateline { margin-bottom: 1.5rem; color: var(--verhist-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.74rem; line-height: 1.7; font-variant-numeric: tabular-nums; }
+        .ver5-verhist-detailsection { margin-bottom: 1.5rem; }
+        .ver5-verhist-detailsection h4 { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.7rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--verhist-line); color: var(--verhist-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 0.95rem; font-weight: 700; }
+        .ver5-verhist-detailsection h4 i { color: var(--verhist-gold); }
+        .ver5-verhist-detailchange { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.55rem 0; border-bottom: 1px solid var(--verhist-line); color: var(--verhist-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.82rem; line-height: 1.7; }
+        .ver5-verhist-changedot { flex: 0 0 auto; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: #059669; }
+        .ver5-verhist-detailchange .dot-fix { background: #2563eb; }
+        .ver5-verhist-detailchange .dot-change { background: #d97706; }
+        .ver5-verhist-detailchange .dot-remove { background: #dc2626; }
+        .ver5-verhist-detailchange .dot-infra { background: #7c3aed; }
+        .ver5-verhist-sourcebtn { display: grid; flex: 0 0 auto; width: 36px; height: 36px; place-items: center; border: 1px solid var(--verhist-line); border-radius: 10px; background: var(--verhist-soft); color: var(--verhist-gold); cursor: pointer; }
+        .ver5-verhist-sourcebtn.active { border-color: var(--verhist-gold); background: rgba(182, 138, 53, 0.14); }
+        .ver5-verhist-legend { margin-top: 1.6rem; padding: 1rem 1.1rem; border: 1px solid var(--verhist-line); border-radius: 16px; background: var(--verhist-soft); }
+        .ver5-verhist-legendtitle { color: var(--verhist-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 0.9rem; font-weight: 700; }
+        .ver5-verhist-legenditems { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.7rem; }
+        .ver5-verhist-legenditem { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--verhist-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.74rem; font-weight: 700; }
+        .ver5-verhist-legenddot { width: 8px; height: 8px; border-radius: 50%; }
+        .ver5-verhist-sourcelink { display: grid; gap: 0.15rem; padding: 0.75rem 0.9rem; border: 1px solid var(--verhist-line); border-radius: 12px; background: var(--verhist-paper); color: var(--verhist-ink); text-decoration: none; }
+        .ver5-verhist-sourcelinkdate { color: var(--verhist-gold); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .ver5-verhist-sourcelinktitle { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.82rem; font-weight: 700; line-height: 1.55; }
+        .ver5-verhist-tooltip { position: fixed; z-index: 10002; display: none; width: min(320px, calc(100vw - 2rem)); max-height: 60dvh; overflow-y: auto; padding: 0.9rem; border: 1px solid var(--verhist-line, rgba(107, 66, 47, 0.16)); border-radius: 16px; background: #fffdfa; box-shadow: 0 22px 50px rgba(40, 26, 20, 0.25); color: #2d201d; }
+        .ver5-verhist-tooltip.visible { display: grid; gap: 0.55rem; }
+        .ver5-verhist-tooltiptitle { color: #b68a35; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; }
+        html.dark .ver5-verhist-tooltip { border-color: rgba(240, 212, 136, 0.2); background: #2b201c; color: #f5ecdf; }
+        .ver5-verhist-panel button:focus-visible, .ver5-verhist-item:focus-visible { outline: 3px solid rgba(182, 138, 53, 0.9); outline-offset: 2px; }
+        #tutorial-overlay { --tut-paper: #fffdfa; --tut-soft: #f8f2e8; --tut-line: rgba(107, 66, 47, 0.16); --tut-ink: #2d201d; --tut-muted: #685751; --tut-red: #9f1d25; --tut-gold: #b68a35; position: fixed; inset: 0; z-index: 10003; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(20, 11, 10, 0.6); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, visibility 0.3s; }
+        #tutorial-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
+        html.dark #tutorial-overlay { --tut-paper: #241c19; --tut-soft: #2e2320; --tut-line: rgba(240, 212, 136, 0.18); --tut-ink: #f5ecdf; --tut-muted: #cdb8a9; --tut-red: #e06b63; --tut-gold: #d9b45b; background: rgba(8, 5, 5, 0.72); }
+        #tutorial-overlay .ver5-tutorial-card { position: relative; width: min(100%, 560px); max-height: 92dvh; overflow-y: auto; padding: clamp(1.6rem, 4vw, 2.4rem); border: 1px solid var(--tut-line); border-radius: 28px; background: linear-gradient(165deg, var(--tut-paper) 0%, var(--tut-soft) 100%); box-shadow: 0 30px 70px rgba(20, 11, 10, 0.35); color: var(--tut-ink); animation: homeVer5FadeUp 0.45s cubic-bezier(0.23, 1, 0.32, 1) both; }
+        #tutorial-overlay .ver5-tutorial-card::before { position: absolute; top: 0; left: 0; width: 100%; height: 5px; border-radius: 28px 28px 0 0; background: linear-gradient(90deg, #74141a, var(--tut-red), #d3a347, var(--tut-red), #74141a); content: ''; }
+        #tutorial-overlay .ver5-tutorial-progressrow { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--tut-line); }
+        #tutorial-overlay .ver5-tutorial-kicker { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; color: var(--tut-red); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.2em; }
+        #tutorial-overlay .ver5-tutorial-kicker i { color: var(--tut-gold); }
+        #tutorial-overlay .ver5-tutorial-progressactions { display: inline-flex; align-items: center; gap: 0.7rem; }
+        #tutorial-overlay .ver5-tutorial-languageaccess { display: inline-flex; min-height: 40px; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border: 1px solid var(--tut-line); border-radius: 999px; background: var(--tut-paper); color: var(--tut-ink); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.76rem; font-weight: 800; cursor: pointer; }
+        #tutorial-overlay .ver5-tutorial-languageaccess i { color: var(--tut-gold); }
+        #tutorial-overlay .ver5-tutorial-progressvalue { margin: 0; color: var(--tut-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+        #tutorial-overlay .ver5-tutorial-slide { display: none; padding-top: 1.6rem; text-align: center; }
+        #tutorial-overlay .ver5-tutorial-slide.active { display: block; animation: homeVer5FadeUp 0.4s cubic-bezier(0.23, 1, 0.32, 1) both; }
+        #tutorial-overlay .ver5-tutorial-icon { display: grid; width: 4.4rem; height: 4.4rem; margin: 0 auto; place-items: center; border: 1px solid rgba(182, 138, 53, 0.55); border-radius: 50%; background: linear-gradient(145deg, #2b1d12, #17100d); color: #f0d488; font-size: 1.8rem; box-shadow: inset 0 0 0 6px rgba(212, 175, 55, 0.12), 0 12px 26px rgba(40, 26, 20, 0.2); }
+        #tutorial-overlay .ver5-tutorial-goldlabel { display: inline-flex; align-items: center; gap: 0.45rem; margin: 1.1rem 0 0; color: var(--tut-gold); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.28em; }
+        #tutorial-overlay .ver5-tutorial-title { margin: 0.6rem 0 0; color: var(--tut-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; letter-spacing: 0.05em; line-height: 1.4; text-wrap: balance; }
+        #tutorial-overlay .ver5-tutorial-desc { margin: 1rem auto 0; max-width: 30rem; color: var(--tut-muted); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.94rem; line-height: 2; text-wrap: pretty; }
+        #tutorial-overlay .ver5-tutorial-desc strong { color: var(--tut-ink); }
+        #tutorial-overlay .ver5-tutorial-featureactions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; margin-top: 1.3rem; }
+        #tutorial-overlay .ver5-tutorial-featureaction { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.1rem; border: 1px solid var(--tut-line); border-radius: 999px; background: var(--tut-paper); color: var(--tut-red); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.84rem; font-weight: 800; cursor: pointer; transition: transform 160ms ease, border-color 160ms ease; }
+        #tutorial-overlay .ver5-tutorial-featureaction:hover { transform: translateY(-2px); border-color: var(--tut-gold); }
+        #tutorial-overlay .ver5-tutorial-dots { display: flex; justify-content: center; gap: 0.55rem; margin-top: 1.7rem; }
+        #tutorial-overlay .ver5-tutorial-dot { width: 12px; height: 12px; padding: 0; border: 1px solid var(--tut-gold); border-radius: 50%; background: transparent; cursor: pointer; transition: transform 180ms ease, background 180ms ease; }
+        #tutorial-overlay .ver5-tutorial-dot.active { transform: scale(1.25); background: var(--tut-red); border-color: var(--tut-red); }
+        #tutorial-overlay .ver5-tutorial-visuallyhidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        #tutorial-overlay .ver5-tutorial-btnrow { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--tut-line); }
+        #tutorial-overlay .ver5-tutorial-btnprev, #tutorial-overlay .ver5-tutorial-btnskip { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.1rem; border: 1px solid var(--tut-line); border-radius: 13px; background: transparent; color: var(--tut-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.86rem; font-weight: 800; cursor: pointer; }
+        #tutorial-overlay .ver5-tutorial-btnprev:disabled { opacity: 0.4; cursor: not-allowed; }
+        #tutorial-overlay .ver5-tutorial-btnnext { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.75rem 1.5rem; border: 1px solid rgba(116, 20, 26, 0.5); border-radius: 13px; background: linear-gradient(135deg, var(--tut-red), #74141a); color: #fffaf4; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.9rem; font-weight: 800; cursor: pointer; box-shadow: 0 10px 22px rgba(115, 30, 36, 0.2); }
+        #tutorial-overlay button:focus-visible { outline: 3px solid rgba(182, 138, 53, 0.9); outline-offset: 3px; }
+        @media (max-width: 560px) {
+            .ver5-verhist-head { grid-template-columns: minmax(0, 1fr) auto; }
+            .ver5-verhist-emblem { display: none; }
+            #tutorial-overlay { align-items: flex-end; padding: 0.75rem; }
+            #tutorial-overlay .ver5-tutorial-card { border-radius: 24px; }
+            #tutorial-overlay .ver5-tutorial-btnrow { flex-wrap: wrap; }
+            #tutorial-overlay .ver5-tutorial-btnnext { flex: 1 1 140px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ver5-verhist-panel, .ver5-verhist-detailpanel, .ver5-verhist-overlay, #tutorial-overlay, #tutorial-overlay .ver5-tutorial-card, #tutorial-overlay .ver5-tutorial-slide.active { animation: none; transition: none !important; }
+        }
+
         /* Ver.4.0: 読み物レイアウト — 一覧密度と本文ヒーローの最終整合 */
         #view-news .news-bulletin-list,
         #view-column .column-library-list { align-items: start; gap: var(--ver4-card-gap); }
@@ -38364,7 +38483,7 @@ window.applyTheme = function() {
     let verDetailOrigin = null;
 
     function syncVerHistoryKeyboard() {
-        document.querySelectorAll('.ver-timeline-item[onclick]').forEach(function(item) {
+        document.querySelectorAll('.ver5-verhist-item[onclick]').forEach(function(item) {
             if (!item.hasAttribute('role')) item.setAttribute('role', 'button');
             if (!item.hasAttribute('tabindex')) item.setAttribute('tabindex', '0');
             if (item.dataset.verKeyboardReady === '1') return;
@@ -38378,7 +38497,7 @@ window.applyTheme = function() {
     }
 
     function openVerHistory() {
-        const historyCount = document.querySelectorAll('#ver-history-panel .ver-timeline-item').length;
+        const historyCount = document.querySelectorAll('#ver-history-panel .ver5-verhist-item').length;
         const historyCountElement = document.getElementById('ver-history-count');
         if (historyCountElement) historyCountElement.textContent = historyCount;
         verHistoryReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -38387,7 +38506,7 @@ window.applyTheme = function() {
         document.getElementById('ver-history-panel').classList.add('active');
         document.body.style.overflow = 'hidden';
         window.setTimeout(function() {
-            const closeButton = document.querySelector('#ver-history-panel .ver-panel-close');
+            const closeButton = document.querySelector('#ver-history-panel .ver5-verhist-close');
             if (closeButton) closeButton.focus();
         }, 220);
     }
@@ -38408,7 +38527,7 @@ window.applyTheme = function() {
         const data = verDetailData[key];
         if (!data) return;
 
-        verDetailOrigin = document.querySelector(`.ver-timeline-item[onclick*="openVerDetail('${key}')"]`);
+        verDetailOrigin = document.querySelector(`.ver5-verhist-item[onclick*="openVerDetail('${key}')"]`);
         document.getElementById('ver-detail-title').textContent = data.ver + '　' + data.name;
 
         const dotMap = { new: 'dot-new', fix: 'dot-fix', change: 'dot-change', remove: 'dot-remove', infra: 'dot-infra' };
@@ -38417,13 +38536,13 @@ window.applyTheme = function() {
         window._verTooltipMap = {};
 
         let html = `
-            <div class="ver-detail-ver">${data.ver}</div>
-            <div class="ver-detail-dateline">${data.date}<br>${data.name}</div>
+            <div class="ver5-verhist-detailver">${data.ver}</div>
+            <div class="ver5-verhist-detaildateline">${data.date}<br>${data.name}</div>
         `;
 
         data.sections.forEach(section => {
             html += `
-                <div class="ver-detail-section">
+                <div class="ver5-verhist-detailsection">
                     <h4>${section.icon === 'google-brand-mark' ? googleBrandMark : `<i class="bi ${section.icon}"></i>`}${section.title}</h4>
                     ${section.changes.map(c => {
                         // ソース記事リンクアイコンの生成
@@ -38433,17 +38552,17 @@ window.applyTheme = function() {
                             if (srcArts.length > 0) {
                                 const tooltipId = 'vst_' + Math.random().toString(36).slice(2,8);
                                 const articlesHtml = srcArts.map(a => `
-                                    <a class="ver-source-link-item" href="#" onclick="event.stopPropagation(); verGoToArticle(${a.id}); return false;">
-                                        <span class="ver-source-link-date">${a.date}</span>
-                                        <span class="ver-source-link-title">${a.title}</span>
+                                    <a class="ver5-verhist-sourcelink" href="#" onclick="event.stopPropagation(); verGoToArticle(${a.id}); return false;">
+                                        <span class="ver5-verhist-sourcelinkdate">${a.date}</span>
+                                        <span class="ver5-verhist-sourcelinktitle">${a.title}</span>
                                     </a>
                                 `).join('');
                                 // 内容はマップに保存し、HTML側にはツールチップ本体を埋め込まない
                                 // （body直下のグローバルツールチップが、クリック時にこの内容を読みに来る）
                                 window._verTooltipMap[tooltipId] = articlesHtml;
                                 linkHtml = `
-                                    <div class="ver-source-wrapper">
-                                        <button class="ver-source-btn" id="${tooltipId}_btn"
+                                    <div class="ver5-verhist-sourcewrap">
+                                        <button class="ver5-verhist-sourcebtn" id="${tooltipId}_btn"
                                             onclick="event.stopPropagation(); verToggleTooltip('${tooltipId}')"
                                             aria-label="参照記事を見る" title="参照記事を見る">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
@@ -38456,8 +38575,8 @@ window.applyTheme = function() {
                             }
                         }
                         return `
-                        <div class="ver-detail-change">
-                            <div class="ver-change-dot ${dotMap[c.type] || 'dot-new'}"></div>
+                        <div class="ver5-verhist-detailchange">
+                            <div class="ver5-verhist-changedot ${dotMap[c.type] || 'dot-new'}"></div>
                             <div style="flex:1">${c.text}</div>
                             ${linkHtml}
                         </div>`;
@@ -38467,14 +38586,14 @@ window.applyTheme = function() {
         });
 
         html += `
-            <div class="ver-legend">
-                <div class="ver-legend-title">変更種別の凡例</div>
-                <div class="ver-legend-items">
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#059669;"></span>新機能</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#2563eb;"></span>修正</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#d97706;"></span>変更</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#dc2626;"></span>廃止</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#7c3aed;"></span>インフラ</span>
+            <div class="ver5-verhist-legend">
+                <div class="ver5-verhist-legendtitle">変更種別の凡例</div>
+                <div class="ver5-verhist-legenditems">
+                    <span class="ver5-verhist-legenditem"><span class="ver5-verhist-legenddot" style="background:#059669;"></span>新機能</span>
+                    <span class="ver5-verhist-legenditem"><span class="ver5-verhist-legenddot" style="background:#2563eb;"></span>修正</span>
+                    <span class="ver5-verhist-legenditem"><span class="ver5-verhist-legenddot" style="background:#d97706;"></span>変更</span>
+                    <span class="ver5-verhist-legenditem"><span class="ver5-verhist-legenddot" style="background:#dc2626;"></span>廃止</span>
+                    <span class="ver5-verhist-legenditem"><span class="ver5-verhist-legenddot" style="background:#7c3aed;"></span>インフラ</span>
                 </div>
             </div>
         `;
@@ -38482,7 +38601,7 @@ window.applyTheme = function() {
         document.getElementById('ver-detail-content').innerHTML = html;
         document.getElementById('ver-detail-panel').classList.add('active');
         window.setTimeout(function() {
-            const backButton = document.querySelector('#ver-detail-panel .ver-detail-back');
+            const backButton = document.querySelector('#ver-detail-panel .ver5-verhist-detailback');
             if (backButton) backButton.focus();
         }, 220);
     }
@@ -38491,7 +38610,7 @@ window.applyTheme = function() {
         document.getElementById('ver-detail-panel').classList.remove('active');
         const origin = verDetailOrigin;
         window.setTimeout(function() {
-            const fallbackCard = document.querySelector('.ver-timeline-item[role="button"]');
+            const fallbackCard = document.querySelector('.ver5-verhist-item[role="button"]');
             if (origin && document.contains(origin)) origin.focus();
             else if (fallbackCard) fallbackCard.focus();
         }, 220);
@@ -38514,7 +38633,7 @@ window.applyTheme = function() {
         // ツールチップを閉じる
         const tip = document.getElementById('ver-source-global-tooltip');
         if (tip) tip.classList.remove('visible');
-        document.querySelectorAll('.ver-source-btn.active').forEach(function(b) { b.classList.remove('active'); });
+        document.querySelectorAll('.ver5-verhist-sourcebtn.active').forEach(function(b) { b.classList.remove('active'); });
         // パネルを閉じる
         closeVerHistory();
         // 少し待ってから記事を開く（トランジション後）
@@ -38533,7 +38652,7 @@ window.applyTheme = function() {
         if (!tooltip) {
             tooltip = document.createElement('div');
             tooltip.id = 'ver-source-global-tooltip';
-            tooltip.className = 'ver-source-tooltip';
+            tooltip.className = 'ver5-verhist-tooltip';
             document.body.appendChild(tooltip);
         }
         const btn = document.getElementById(tooltipId + '_btn');
@@ -38541,13 +38660,13 @@ window.applyTheme = function() {
 
         const isVisible = tooltip.classList.contains('visible') && tooltip.dataset.activeId === tooltipId;
         // 他のボタンのactive状態とツールチップを一旦閉じる
-        document.querySelectorAll('.ver-source-btn.active').forEach(function(b) { b.classList.remove('active'); });
+        document.querySelectorAll('.ver5-verhist-sourcebtn.active').forEach(function(b) { b.classList.remove('active'); });
         tooltip.classList.remove('visible');
         if (isVisible) return; // 同じボタンの再クリック→閉じるだけ
 
         const articlesHtml = (window._verTooltipMap && window._verTooltipMap[tooltipId]) || '';
         if (!articlesHtml) return;
-        tooltip.innerHTML = '<div class="ver-source-tooltip-title">参照：社務所だより</div>' + articlesHtml;
+        tooltip.innerHTML = '<div class="ver5-verhist-tooltiptitle">参照：社務所だより</div>' + articlesHtml;
         tooltip.dataset.activeId = tooltipId;
 
         // body直下なので getBoundingClientRect は常に正確（スクロール・パネルのtransformの影響を受けない）
@@ -38575,7 +38694,7 @@ window.applyTheme = function() {
         if (!e.target.closest('.ver-source-wrapper') && !e.target.closest('#ver-source-global-tooltip')) {
             const tip = document.getElementById('ver-source-global-tooltip');
             if (tip) tip.classList.remove('visible');
-            document.querySelectorAll('.ver-source-btn.active').forEach(function(b) { b.classList.remove('active'); });
+            document.querySelectorAll('.ver5-verhist-sourcebtn.active').forEach(function(b) { b.classList.remove('active'); });
         }
     });
     function initSidebarClickFix() {
@@ -38721,469 +38840,469 @@ window.applyTheme = function() {
         }
             
     </script>    <!-- ===== 更新の軌跡パネル HTML ===== -->
-    <div class="ver-history-overlay" id="ver-history-overlay" onclick="closeVerHistory()"></div>
-    <div class="ver-history-panel" id="ver-history-panel">
+    <div class="ver5-verhist-overlay" id="ver-history-overlay" onclick="closeVerHistory()"></div>
+    <div class="ver5-verhist-panel" id="ver-history-panel">
 
         <!-- パネルヘッダー -->
-        <div class="ver-panel-header">
-            <div class="ver-panel-hero-copy">
-                <p class="ver-panel-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> UPDATE ARCHIVE</p>
-                <h2 class="ver-panel-title">更新の軌跡</h2>
-                <p class="ver-panel-summary">天命乃杜の歩みを、公開順に静かに辿ります。</p>
-                <p class="ver-panel-meta"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span class="ver-panel-meta-text">全<span id="ver-history-count">0</span>件の更新記録</span></p>
+        <div class="ver5-verhist-head">
+            <div class="ver5-verhist-herocopy">
+                <p class="ver5-verhist-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> UPDATE ARCHIVE</p>
+                <h2 class="ver5-verhist-title">更新の軌跡</h2>
+                <p class="ver5-verhist-summary">天命乃杜の歩みを、公開順に静かに辿ります。</p>
+                <p class="ver5-verhist-meta"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span class="ver5-verhist-metatext">全<span id="ver-history-count">0</span>件の更新記録</span></p>
             </div>
-            <div class="ver-panel-emblem" data-ver4-hero-emblem aria-hidden="true">
+            <div class="ver5-verhist-emblem" data-ver4-hero-emblem aria-hidden="true">
                 <i class="bi bi-clock-history"></i>
                 <span>UPDATE<br>ARCHIVE</span>
             </div>
-            <button class="ver-panel-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる">
+            <button class="ver5-verhist-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる">
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
         </div>
 
         <!-- バージョンリスト -->
-        <div class="ver-panel-scroll">
-            <div class="ver-timeline">
-                <div class="ver-timeline-item is-current" onclick="openVerDetail('v44')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 4.4</span>
-                            <span class="ver-item-badge ver-badge-current"><i class="bi bi-patch-check-fill"></i>最新版</span>
+        <div class="ver5-verhist-scroll">
+            <div class="ver5-verhist-timeline">
+                <div class="ver5-verhist-item is-current" onclick="openVerDetail('v44')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 4.4</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--current"><i class="bi bi-patch-check-fill"></i>最新版</span>
                         </div>
-                        <div class="ver-item-date">2026年12月6日リリース</div>
-                        <div class="ver-item-name">「日常機能の改善と案内の充実」FAQ・共有・AI案内などの改善</div>
-                        <div class="ver-item-desc">神籤草子に本文連動のHTML/CSS図解を導入。FAQを14項目・5カテゴリに整理し、読書レール、AI案内、共有先、多言語表示、公開文書などを改善しました。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">神籤草子ビジュアル</span>
-                            <span class="ver-item-tag">FAQ・読書体験</span>
-                            <span class="ver-item-tag">AI案内改善</span>
-                            <span class="ver-item-tag">共有先追加</span>
-                            <span class="ver-item-tag">多言語表示</span>
-                            <span class="ver-item-tag">公開文書改定</span>
+                        <div class="ver5-verhist-date">2026年12月6日リリース</div>
+                        <div class="ver5-verhist-name">「日常機能の改善と案内の充実」FAQ・共有・AI案内などの改善</div>
+                        <div class="ver5-verhist-desc">神籤草子に本文連動のHTML/CSS図解を導入。FAQを14項目・5カテゴリに整理し、読書レール、AI案内、共有先、多言語表示、公開文書などを改善しました。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">神籤草子ビジュアル</span>
+                            <span class="ver5-verhist-tag">FAQ・読書体験</span>
+                            <span class="ver5-verhist-tag">AI案内改善</span>
+                            <span class="ver5-verhist-tag">共有先追加</span>
+                            <span class="ver5-verhist-tag">多言語表示</span>
+                            <span class="ver5-verhist-tag">公開文書改定</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
-                <div class="ver-timeline-item" onclick="openVerDetail('v43')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 4.3</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v43')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 4.3</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
                         </div>
-                        <div class="ver-item-date">2026年10月23日リリース</div>
-                        <div class="ver-item-name">「AI案内の起動安定化」クッキー設定と回答表示の改善</div>
-                        <div class="ver-item-desc">AI案内の起動と再試行、AI回答の表示、利用条件の案内を見直し、日常の操作でつまずきやすい点を整えました。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">AI案内安定化</span>
-                            <span class="ver-item-tag">回答表示改善</span>
-                            <span class="ver-item-tag">読み込み再試行</span>
+                        <div class="ver5-verhist-date">2026年10月23日リリース</div>
+                        <div class="ver5-verhist-name">「AI案内の起動安定化」クッキー設定と回答表示の改善</div>
+                        <div class="ver5-verhist-desc">AI案内の起動と再試行、AI回答の表示、利用条件の案内を見直し、日常の操作でつまずきやすい点を整えました。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">AI案内安定化</span>
+                            <span class="ver5-verhist-tag">回答表示改善</span>
+                            <span class="ver5-verhist-tag">読み込み再試行</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
-                <div class="ver-timeline-item" onclick="openVerDetail('v42')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 4.2</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v42')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 4.2</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
                         </div>
-                        <div class="ver-item-date">2026年10月2日リリース</div>
-                        <div class="ver-item-name">「運用基盤と安全性の強化」履歴・監視・ナビゲーション・認証の安定化</div>
-                        <div class="ver-item-desc">履歴の検索・ページ送り、操作欄と画面遷移、サービス監視、本番公開経路、認証コードと秘密情報の扱いを見直しました。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">履歴安定化</span>
-                            <span class="ver-item-tag">監視基盤</span>
-                            <span class="ver-item-tag">ナビゲーション修正</span>
-                            <span class="ver-item-tag">デプロイ整理</span>
-                            <span class="ver-item-tag">セキュリティ強化</span>
+                        <div class="ver5-verhist-date">2026年10月2日リリース</div>
+                        <div class="ver5-verhist-name">「運用基盤と安全性の強化」履歴・監視・ナビゲーション・認証の安定化</div>
+                        <div class="ver5-verhist-desc">履歴の検索・ページ送り、操作欄と画面遷移、サービス監視、本番公開経路、認証コードと秘密情報の扱いを見直しました。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">履歴安定化</span>
+                            <span class="ver5-verhist-tag">監視基盤</span>
+                            <span class="ver5-verhist-tag">ナビゲーション修正</span>
+                            <span class="ver5-verhist-tag">デプロイ整理</span>
+                            <span class="ver5-verhist-tag">セキュリティ強化</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
-                <div class="ver-timeline-item" onclick="openVerDetail('v41')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 4.1</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v41')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 4.1</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
                         </div>
-                        <div class="ver-item-date">2026年9月28日リリース</div>
-                        <div class="ver-item-name">「継続改善」記事・公開文書・AI機能・UI安定化</div>
-                        <div class="ver-item-desc">読書体験、公開文書の改定履歴、環境・表示設定、AI機能、神籤草子、公開文書の整合性、細かなUIを継続改善しました。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">読書体験</span>
-                            <span class="ver-item-tag">公開文書</span>
-                            <span class="ver-item-tag">AI改善</span>
-                            <span class="ver-item-tag">設定改善</span>
-                            <span class="ver-item-tag">UI修正</span>
+                        <div class="ver5-verhist-date">2026年9月28日リリース</div>
+                        <div class="ver5-verhist-name">「継続改善」記事・公開文書・AI機能・UI安定化</div>
+                        <div class="ver5-verhist-desc">読書体験、公開文書の改定履歴、環境・表示設定、AI機能、神籤草子、公開文書の整合性、細かなUIを継続改善しました。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">読書体験</span>
+                            <span class="ver5-verhist-tag">公開文書</span>
+                            <span class="ver5-verhist-tag">AI改善</span>
+                            <span class="ver5-verhist-tag">設定改善</span>
+                            <span class="ver5-verhist-tag">UI修正</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 4.0（現在） -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v40')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 4.0</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v40')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 4.0</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
                         </div>
-                        <div class="ver-item-date">2026年8月17日リリース</div>
-                        <div class="ver-item-name">「静謐な即応」全画面UI/UX大規模刷新</div>
-                        <div class="ver-item-desc">全画面の意匠・情報階層・操作面を共通のデザイン規則として統一。記事・保存・安全性・おみくじ導線・サイドバーに加え、会員限定・参拝者名必須時の案内面までを見直し、既存機能を保ちながら日々の参拝体験を整えました。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">静謐な即応</span>
-                            <span class="ver-item-tag">全画面刷新</span>
-                            <span class="ver-item-tag">記事・保存改善</span>
-                            <span class="ver-item-tag">安全性強化</span>
-                            <span class="ver-item-tag">アクセシビリティ</span>
+                        <div class="ver5-verhist-date">2026年8月17日リリース</div>
+                        <div class="ver5-verhist-name">「静謐な即応」全画面UI/UX大規模刷新</div>
+                        <div class="ver5-verhist-desc">全画面の意匠・情報階層・操作面を共通のデザイン規則として統一。記事・保存・安全性・おみくじ導線・サイドバーに加え、会員限定・参拝者名必須時の案内面までを見直し、既存機能を保ちながら日々の参拝体験を整えました。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">静謐な即応</span>
+                            <span class="ver5-verhist-tag">全画面刷新</span>
+                            <span class="ver5-verhist-tag">記事・保存改善</span>
+                            <span class="ver5-verhist-tag">安全性強化</span>
+                            <span class="ver5-verhist-tag">アクセシビリティ</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 3.6 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v36')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 3.6</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v36')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 3.6</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
                         </div>
-                        <div class="ver-item-date">2026年8月12日リリース</div>
-                        <div class="ver-item-name">読みやすさ・表示安定性・PDF出力の改善</div>
-                        <div class="ver-item-desc">記事詳細の目次と読書設定、画面幅・カード配置・フッター、最強運勢ランキングのお気に入り、PDFダウンロードを見直し、日々の利用と文書出力の安定性を高めました。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">読書設定</span>
-                            <span class="ver-item-tag">表示安定化</span>
-                            <span class="ver-item-tag">お気に入り改善</span>
-                            <span class="ver-item-tag">PDF出力改善</span>
-                            <span class="ver-item-tag">不具合修正</span>
+                        <div class="ver5-verhist-date">2026年8月12日リリース</div>
+                        <div class="ver5-verhist-name">読みやすさ・表示安定性・PDF出力の改善</div>
+                        <div class="ver5-verhist-desc">記事詳細の目次と読書設定、画面幅・カード配置・フッター、最強運勢ランキングのお気に入り、PDFダウンロードを見直し、日々の利用と文書出力の安定性を高めました。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">読書設定</span>
+                            <span class="ver5-verhist-tag">表示安定化</span>
+                            <span class="ver5-verhist-tag">お気に入り改善</span>
+                            <span class="ver5-verhist-tag">PDF出力改善</span>
+                            <span class="ver5-verhist-tag">不具合修正</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 3.5 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v35')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 3.5</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v35')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 3.5</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能改善</span>
                         </div>
-                        <div class="ver-item-date">2026年7月31日リリース</div>
-                        <div class="ver-item-name">セキュリティ強化とUI刷新、各種不具合修正</div>
-                        <div class="ver-item-desc">サイト全体のセキュリティ監査を実施し脆弱性8件を修正。ログイン方式の安全性強化、ホーム画面の表示速度改善、通知・入力欄デザインの刷新、社務所だより・神籤草子への目次と「上へ戻る」ボタンの新設など多数の改善を実施。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">セキュリティ強化</span>
-                            <span class="ver-item-tag">表示速度改善</span>
-                            <span class="ver-item-tag">通知・入力欄刷新</span>
-                            <span class="ver-item-tag">目次・上へ戻るボタン</span>
-                            <span class="ver-item-tag">不具合修正</span>
+                        <div class="ver5-verhist-date">2026年7月31日リリース</div>
+                        <div class="ver5-verhist-name">セキュリティ強化とUI刷新、各種不具合修正</div>
+                        <div class="ver5-verhist-desc">サイト全体のセキュリティ監査を実施し脆弱性8件を修正。ログイン方式の安全性強化、ホーム画面の表示速度改善、通知・入力欄デザインの刷新、社務所だより・神籤草子への目次と「上へ戻る」ボタンの新設など多数の改善を実施。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">セキュリティ強化</span>
+                            <span class="ver5-verhist-tag">表示速度改善</span>
+                            <span class="ver5-verhist-tag">通知・入力欄刷新</span>
+                            <span class="ver5-verhist-tag">目次・上へ戻るボタン</span>
+                            <span class="ver5-verhist-tag">不具合修正</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 3.4 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v34')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 3.4</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v34')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 3.4</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年7月25日リリース</div>
-                        <div class="ver-item-name">未ログイン参拝者への機能開放とサイト表示速度の改善</div>
-                        <div class="ver-item-desc">未ログインの方も参拝者名を設定するだけで「おみくじの轍」「参拝の記録」「おみくじ発行総数」への反映が使えるように。あわせてTailwind CSSのビルド済み化、ライブラリの遅延読み込み、未使用CSSの整理によりサイト表示速度を改善。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">未ログイン機能開放</span>
-                            <span class="ver-item-tag">表示速度改善</span>
-                            <span class="ver-item-tag">ログイン要求画面統一</span>
-                            <span class="ver-item-tag">QRコード廃止</span>
-                            <span class="ver-item-tag">残骸コード整理</span>
+                        <div class="ver5-verhist-date">2026年7月25日リリース</div>
+                        <div class="ver5-verhist-name">未ログイン参拝者への機能開放とサイト表示速度の改善</div>
+                        <div class="ver5-verhist-desc">未ログインの方も参拝者名を設定するだけで「おみくじの轍」「参拝の記録」「おみくじ発行総数」への反映が使えるように。あわせてTailwind CSSのビルド済み化、ライブラリの遅延読み込み、未使用CSSの整理によりサイト表示速度を改善。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">未ログイン機能開放</span>
+                            <span class="ver5-verhist-tag">表示速度改善</span>
+                            <span class="ver5-verhist-tag">ログイン要求画面統一</span>
+                            <span class="ver5-verhist-tag">QRコード廃止</span>
+                            <span class="ver5-verhist-tag">残骸コード整理</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 3.3 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v33')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 3.3</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v33')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 3.3</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年7月19日リリース</div>
-                        <div class="ver-item-name">AI要約・AI悩み相談・AI夢占いの追加とおみくじ結果画面デザインの本格刷新</div>
-                        <div class="ver-item-desc">Cloudflare Workers AIによる記事要約機能・AI悩み相談・AI夢占いを新設。おみくじ結果画面の札デザインをおみくじ堂風に本格刷新し、全国・土地の運気のDiscord実装、環境設定のテーマ切り替え刷新、免責事項・使い方などサイト文書の総点検など、多数の改善を実施。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">AI要約機能</span>
-                            <span class="ver-item-tag">AI悩み相談</span>
-                            <span class="ver-item-tag">AI夢占い</span>
-                            <span class="ver-item-tag">札デザイン本格刷新</span>
-                            <span class="ver-item-tag">テーマ切替刷新</span>
-                            <span class="ver-item-tag">法的表記総点検</span>
+                        <div class="ver5-verhist-date">2026年7月19日リリース</div>
+                        <div class="ver5-verhist-name">AI要約・AI悩み相談・AI夢占いの追加とおみくじ結果画面デザインの本格刷新</div>
+                        <div class="ver5-verhist-desc">Cloudflare Workers AIによる記事要約機能・AI悩み相談・AI夢占いを新設。おみくじ結果画面の札デザインをおみくじ堂風に本格刷新し、全国・土地の運気のDiscord実装、環境設定のテーマ切り替え刷新、免責事項・使い方などサイト文書の総点検など、多数の改善を実施。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">AI要約機能</span>
+                            <span class="ver5-verhist-tag">AI悩み相談</span>
+                            <span class="ver5-verhist-tag">AI夢占い</span>
+                            <span class="ver5-verhist-tag">札デザイン本格刷新</span>
+                            <span class="ver5-verhist-tag">テーマ切替刷新</span>
+                            <span class="ver5-verhist-tag">法的表記総点検</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 3.2 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v32')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 3.2</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v32')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 3.2</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年7月12日リリース</div>
-                        <div class="ver-item-name">セキュリティ強化・UI刷新・マジックリンクログイン対応</div>
-                        <div class="ver-item-desc">TENMEI LABSの未ログインバイパス対策、サイドバー・各画面のライトモード対応、「使い方」ページの新設、おみくじ・12星座のラッキー項目拡充、天命の授与所の札のデザイン刷新、隠しコマンドの追加、マジックリンクログイン対応、メール送信基盤のMaileroo移行など、多数の改善を実施。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">セキュリティ強化</span>
-                            <span class="ver-item-tag">使い方ページ新設</span>
-                            <span class="ver-item-tag">ラッキー項目拡充</span>
-                            <span class="ver-item-tag">札デザイン刷新</span>
-                            <span class="ver-item-tag">マジックリンク</span>
-                            <span class="ver-item-tag">隠しコマンド</span>
+                        <div class="ver5-verhist-date">2026年7月12日リリース</div>
+                        <div class="ver5-verhist-name">セキュリティ強化・UI刷新・マジックリンクログイン対応</div>
+                        <div class="ver5-verhist-desc">TENMEI LABSの未ログインバイパス対策、サイドバー・各画面のライトモード対応、「使い方」ページの新設、おみくじ・12星座のラッキー項目拡充、天命の授与所の札のデザイン刷新、隠しコマンドの追加、マジックリンクログイン対応、メール送信基盤のMaileroo移行など、多数の改善を実施。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">セキュリティ強化</span>
+                            <span class="ver5-verhist-tag">使い方ページ新設</span>
+                            <span class="ver5-verhist-tag">ラッキー項目拡充</span>
+                            <span class="ver5-verhist-tag">札デザイン刷新</span>
+                            <span class="ver5-verhist-tag">マジックリンク</span>
+                            <span class="ver5-verhist-tag">隠しコマンド</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 3.1 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v31')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 3.1</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v31')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 3.1</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年6月6日〜6月13日リリース</div>
-                        <div class="ver-item-name">Discord連携・バリエーション対策・画像生成基盤の刷新</div>
-                        <div class="ver-item-desc">おみくじ結果のDiscordシェア機能、12星座占いのバリエーション重複対策（Fisher-Yates導入）、認証申請機能の削除、開発者情報・チュートリアル画面の新設に加え、画像生成ライブラリの移行（html2canvas→html-to-image）、サイドバー各種バグ修正、サイト下部フッターの新設など多数の改善を実施。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">Discordシェア</span>
-                            <span class="ver-item-tag">重複対策</span>
-                            <span class="ver-item-tag">開発者情報</span>
-                            <span class="ver-item-tag">画像生成刷新</span>
-                            <span class="ver-item-tag">サイドバー修正</span>
-                            <span class="ver-item-tag">フッター新設</span>
+                        <div class="ver5-verhist-date">2026年6月6日〜6月13日リリース</div>
+                        <div class="ver5-verhist-name">Discord連携・バリエーション対策・画像生成基盤の刷新</div>
+                        <div class="ver5-verhist-desc">おみくじ結果のDiscordシェア機能、12星座占いのバリエーション重複対策（Fisher-Yates導入）、認証申請機能の削除、開発者情報・チュートリアル画面の新設に加え、画像生成ライブラリの移行（html2canvas→html-to-image）、サイドバー各種バグ修正、サイト下部フッターの新設など多数の改善を実施。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">Discordシェア</span>
+                            <span class="ver5-verhist-tag">重複対策</span>
+                            <span class="ver5-verhist-tag">開発者情報</span>
+                            <span class="ver5-verhist-tag">画像生成刷新</span>
+                            <span class="ver5-verhist-tag">サイドバー修正</span>
+                            <span class="ver5-verhist-tag">フッター新設</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 3.0 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v30')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 3.0</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v30')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 3.0</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-patch-check-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年5月23日リリース</div>
-                        <div class="ver-item-name">UI全面刷新・和モダンへの洗練</div>
-                        <div class="ver-item-desc">ホーム画面を大幅再設計。統合Heroカード、クイックアクセスカード新設、社務所だより＆神籤草子タブ統合、バージョン情報フッター縮小、統計をおみくじの轍へ移動。全ビューにHeroカード新設、サイドバー・カラーテーマも全面刷新。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">UI全面刷新</span>
-                            <span class="ver-item-tag">ホーム再設計</span>
-                            <span class="ver-item-tag">和モダン</span>
-                            <span class="ver-item-tag">サイドバー刷新</span>
-                            <span class="ver-item-tag">Heroカード新設</span>
+                        <div class="ver5-verhist-date">2026年5月23日リリース</div>
+                        <div class="ver5-verhist-name">UI全面刷新・和モダンへの洗練</div>
+                        <div class="ver5-verhist-desc">ホーム画面を大幅再設計。統合Heroカード、クイックアクセスカード新設、社務所だより＆神籤草子タブ統合、バージョン情報フッター縮小、統計をおみくじの轍へ移動。全ビューにHeroカード新設、サイドバー・カラーテーマも全面刷新。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">UI全面刷新</span>
+                            <span class="ver5-verhist-tag">ホーム再設計</span>
+                            <span class="ver5-verhist-tag">和モダン</span>
+                            <span class="ver5-verhist-tag">サイドバー刷新</span>
+                            <span class="ver5-verhist-tag">Heroカード新設</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 2.3 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v23')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 2.3</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v23')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 2.3</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年5月17日リリース</div>
-                        <div class="ver-item-name">土地の運気予報・地図版実装</div>
-                        <div class="ver-item-desc">「全国・土地の運気予報」にOpenStreetMap＋Leaflet.jsによる地図表示モードを追加。テキスト版ランキングと地図版をタブで切り替え可能。プライバシーポリシーも第10版へ改訂。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">新機能</span>
-                            <span class="ver-item-tag">地図表示</span>
-                            <span class="ver-item-tag">OpenStreetMap</span>
+                        <div class="ver5-verhist-date">2026年5月17日リリース</div>
+                        <div class="ver5-verhist-name">土地の運気予報・地図版実装</div>
+                        <div class="ver5-verhist-desc">「全国・土地の運気予報」にOpenStreetMap＋Leaflet.jsによる地図表示モードを追加。テキスト版ランキングと地図版をタブで切り替え可能。プライバシーポリシーも第10版へ改訂。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">新機能</span>
+                            <span class="ver5-verhist-tag">地図表示</span>
+                            <span class="ver5-verhist-tag">OpenStreetMap</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 2.2（現在） -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v22')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 2.2</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v22')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 2.2</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年5月10日リリース</div>
-                        <div class="ver-item-name">Googleログイン実装</div>
-                        <div class="ver-item-desc">Google OAuth 2.0を用いたGoogleアカウントでのログイン機能を実装。既存メールアカウントへのGoogle連携（コネクト）にも対応。認証コード不要でのログインが可能に。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">新機能</span>
-                            <span class="ver-item-tag">認証強化</span>
-                            <span class="ver-item-tag">Google連携</span>
+                        <div class="ver5-verhist-date">2026年5月10日リリース</div>
+                        <div class="ver5-verhist-name">Googleログイン実装</div>
+                        <div class="ver5-verhist-desc">Google OAuth 2.0を用いたGoogleアカウントでのログイン機能を実装。既存メールアカウントへのGoogle連携（コネクト）にも対応。認証コード不要でのログインが可能に。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">新機能</span>
+                            <span class="ver5-verhist-tag">認証強化</span>
+                            <span class="ver5-verhist-tag">Google連携</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 2.1.1 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v211')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 2.1.1</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v211')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 2.1.1</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年5月9日リリース</div>
-                        <div class="ver-item-name">ファビコン設置</div>
-                        <div class="ver-item-desc">本体・ダッシュボード双方にSVGファビコンを設置。本体は深紅×金、ダッシュボードは金×深紅と色を反転し区別。全角スペース混入の不具合も同時修正。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">意匠</span>
-                            <span class="ver-item-tag">不具合修正</span>
-                            <span class="ver-item-tag">外部サイト対応</span>
+                        <div class="ver5-verhist-date">2026年5月9日リリース</div>
+                        <div class="ver5-verhist-name">ファビコン設置</div>
+                        <div class="ver5-verhist-desc">本体・ダッシュボード双方にSVGファビコンを設置。本体は深紅×金、ダッシュボードは金×深紅と色を反転し区別。全角スペース混入の不具合も同時修正。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">意匠</span>
+                            <span class="ver5-verhist-tag">不具合修正</span>
+                            <span class="ver5-verhist-tag">外部サイト対応</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 2.1 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v21')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 2.1</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v21')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 2.1</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-wrench-adjustable-circle-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年4月25日リリース</div>
-                        <div class="ver-item-name">意匠整備・バージョン管理の確立</div>
-                        <div class="ver-item-desc">バージョン表記の新設、カウントダウン演出刷新（円形リング＋漢数字）。春の長期保守完了後の運営再開と機能拡充。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">UI刷新</span>
-                            <span class="ver-item-tag">演出強化</span>
-                            <span class="ver-item-tag">バージョン管理</span>
-                            <span class="ver-item-tag">運営再開</span>
+                        <div class="ver5-verhist-date">2026年4月25日リリース</div>
+                        <div class="ver5-verhist-name">意匠整備・バージョン管理の確立</div>
+                        <div class="ver5-verhist-desc">バージョン表記の新設、カウントダウン演出刷新（円形リング＋漢数字）。春の長期保守完了後の運営再開と機能拡充。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">UI刷新</span>
+                            <span class="ver5-verhist-tag">演出強化</span>
+                            <span class="ver5-verhist-tag">バージョン管理</span>
+                            <span class="ver5-verhist-tag">運営再開</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 2.0後期 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v20b')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 2.0 後期</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-check2-circle"></i>安定化</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v20b')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 2.0 後期</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-check2-circle"></i>安定化</span>
                         </div>
-                        <div class="ver-item-date">2026年1月25日〜2月19日</div>
-                        <div class="ver-item-name">Bento後安定化・会員ランク実装</div>
-                        <div class="ver-item-desc">Bento Grid刷新直後の細部修正・URL移転・スマホ対応。会員ランク制度の正式実装とUI統一・最終改装。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">安定化</span>
-                            <span class="ver-item-tag">会員ランク</span>
-                            <span class="ver-item-tag">UI統一</span>
-                            <span class="ver-item-tag">最終改装</span>
+                        <div class="ver5-verhist-date">2026年1月25日〜2月19日</div>
+                        <div class="ver5-verhist-name">Bento後安定化・会員ランク実装</div>
+                        <div class="ver5-verhist-desc">Bento Grid刷新直後の細部修正・URL移転・スマホ対応。会員ランク制度の正式実装とUI統一・最終改装。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">安定化</span>
+                            <span class="ver5-verhist-tag">会員ランク</span>
+                            <span class="ver5-verhist-tag">UI統一</span>
+                            <span class="ver5-verhist-tag">最終改装</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 2.0 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v20')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 2.0</span>
-                            <span class="ver-item-badge ver-badge-infra"><i class="bi bi-lightning-charge-fill"></i>激動期</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v20')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 2.0</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--infra"><i class="bi bi-lightning-charge-fill"></i>激動期</span>
                         </div>
-                        <div class="ver-item-date">2026年1月22日〜25日</div>
-                        <div class="ver-item-name">インフラ大激動・全面刷新期</div>
-                        <div class="ver-item-desc">DB大規模移行（D1→Turso）・全データリセット・UI大規模刷新（Bento Grid化）・参拝の記録への再設計。天命乃杜最大の激動の時期。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">DB移行</span>
-                            <span class="ver-item-tag">UI全面刷新</span>
-                            <span class="ver-item-tag">全面再構築</span>
-                            <span class="ver-item-tag">セキュリティ強化</span>
+                        <div class="ver5-verhist-date">2026年1月22日〜25日</div>
+                        <div class="ver5-verhist-name">インフラ大激動・全面刷新期</div>
+                        <div class="ver5-verhist-desc">DB大規模移行（D1→Turso）・全データリセット・UI大規模刷新（Bento Grid化）・参拝の記録への再設計。天命乃杜最大の激動の時期。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">DB移行</span>
+                            <span class="ver5-verhist-tag">UI全面刷新</span>
+                            <span class="ver5-verhist-tag">全面再構築</span>
+                            <span class="ver5-verhist-tag">セキュリティ強化</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 1.4 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v14')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 1.4</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-person-badge-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v14')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 1.4</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-person-badge-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年1月17日〜18日</div>
-                        <div class="ver-item-name">参拝者台帳実装・掲示板廃棄</div>
-                        <div class="ver-item-desc">参拝記録・実績バッジを表示する「参拝者台帳」を実装。掲示板機能は理念・技術的理由により廃棄。結界（レート制限）を設置。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">参拝者台帳</span>
-                            <span class="ver-item-tag">機能廃棄</span>
-                            <span class="ver-item-tag">レート制限</span>
+                        <div class="ver5-verhist-date">2026年1月17日〜18日</div>
+                        <div class="ver5-verhist-name">参拝者台帳実装・掲示板廃棄</div>
+                        <div class="ver5-verhist-desc">参拝記録・実績バッジを表示する「参拝者台帳」を実装。掲示板機能は理念・技術的理由により廃棄。結界（レート制限）を設置。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">参拝者台帳</span>
+                            <span class="ver5-verhist-tag">機能廃棄</span>
+                            <span class="ver5-verhist-tag">レート制限</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 1.3 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v13')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 1.3</span>
-                            <span class="ver-item-badge ver-badge-infra"><i class="bi bi-shield-lock-fill"></i>インフラ強化</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v13')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 1.3</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--infra"><i class="bi bi-shield-lock-fill"></i>インフラ強化</span>
                         </div>
-                        <div class="ver-item-date">2026年1月15日〜16日</div>
-                        <div class="ver-item-name">セキュリティ大強化・D1移行・おみくじ大改装</div>
-                        <div class="ver-item-desc">APIレート制限・XSS対策など大規模セキュリティ強化。DBをCloudflare D1へ移行し書き込み制限を突破。おみくじ結果・授与所デザインを全面刷新。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">セキュリティ強化</span>
-                            <span class="ver-item-tag">D1移行</span>
-                            <span class="ver-item-tag">純白への回帰</span>
+                        <div class="ver5-verhist-date">2026年1月15日〜16日</div>
+                        <div class="ver5-verhist-name">セキュリティ大強化・D1移行・おみくじ大改装</div>
+                        <div class="ver5-verhist-desc">APIレート制限・XSS対策など大規模セキュリティ強化。DBをCloudflare D1へ移行し書き込み制限を突破。おみくじ結果・授与所デザインを全面刷新。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">セキュリティ強化</span>
+                            <span class="ver5-verhist-tag">D1移行</span>
+                            <span class="ver5-verhist-tag">純白への回帰</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 1.2 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v12')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 1.2</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-gem"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v12')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 1.2</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-gem"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年1月13日〜14日</div>
-                        <div class="ver-item-name">デジタル御守開設・記録機能整備</div>
-                        <div class="ver-item-desc">願いに合わせて作る「デジタル御守授与所」を開設。轍（履歴）のページング追加・メンテナンス機能実装など記録周りを整備。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">デジタル御守</span>
-                            <span class="ver-item-tag">履歴強化</span>
-                            <span class="ver-item-tag">機能拡充</span>
+                        <div class="ver5-verhist-date">2026年1月13日〜14日</div>
+                        <div class="ver5-verhist-name">デジタル御守開設・記録機能整備</div>
+                        <div class="ver5-verhist-desc">願いに合わせて作る「デジタル御守授与所」を開設。轍（履歴）のページング追加・メンテナンス機能実装など記録周りを整備。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">デジタル御守</span>
+                            <span class="ver5-verhist-tag">履歴強化</span>
+                            <span class="ver5-verhist-tag">機能拡充</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- Ver 1.1 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v11')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 1.1</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-flask-fill"></i>機能追加</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v11')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 1.1</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-flask-fill"></i>機能追加</span>
                         </div>
-                        <div class="ver-item-date">2026年1月5日〜6日</div>
-                        <div class="ver-item-name">TENMEI Labs始動・機能修正集中期</div>
-                        <div class="ver-item-desc">Labs UIを大幅刷新。全国土地運気テキスト版復活・記事検索機能追加。12星座カレンダー障害の報告・修正。サーバー負荷軽減対策を公開。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">Labs強化</span>
-                            <span class="ver-item-tag">機能追加</span>
-                            <span class="ver-item-tag">障害対応</span>
+                        <div class="ver5-verhist-date">2026年1月5日〜6日</div>
+                        <div class="ver5-verhist-name">TENMEI Labs始動・機能修正集中期</div>
+                        <div class="ver5-verhist-desc">Labs UIを大幅刷新。全国土地運気テキスト版復活・記事検索機能追加。12星座カレンダー障害の報告・修正。サーバー負荷軽減対策を公開。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">Labs強化</span>
+                            <span class="ver5-verhist-tag">機能追加</span>
+                            <span class="ver5-verhist-tag">障害対応</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
@@ -39191,54 +39310,54 @@ window.applyTheme = function() {
                 
 
                 <!-- Ver 1.0 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('v10')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver">Ver. 1.0</span>
-                            <span class="ver-item-badge ver-badge-stable"><i class="bi bi-star-fill"></i>正式公開</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('v10')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver">Ver. 1.0</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--stable"><i class="bi bi-star-fill"></i>正式公開</span>
                         </div>
-                        <div class="ver-item-date">2026年1月2日リリース</div>
-                        <div class="ver-item-name">天命乃杜、正式公開</div>
-                        <div class="ver-item-desc">おみくじ、12星座×血液型占い、アカウントシステム、記事機能を搭載して正式リリース。TENMEI Labsも同月公開。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">正式公開</span>
-                            <span class="ver-item-tag">全機能解禁</span>
-                            <span class="ver-item-tag">Labs開設</span>
+                        <div class="ver5-verhist-date">2026年1月2日リリース</div>
+                        <div class="ver5-verhist-name">天命乃杜、正式公開</div>
+                        <div class="ver5-verhist-desc">おみくじ、12星座×血液型占い、アカウントシステム、記事機能を搭載して正式リリース。TENMEI Labsも同月公開。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">正式公開</span>
+                            <span class="ver5-verhist-tag">全機能解禁</span>
+                            <span class="ver5-verhist-tag">Labs開設</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
 
                 <!-- α 0.1 -->
-                <div class="ver-timeline-item" onclick="openVerDetail('beta')">
-                    <div class="ver-item-card">
-                        <div class="ver-item-top">
-                            <span class="ver-item-ver" style="color: var(--text-sub); font-size: 1rem;">α 0.1</span>
-                            <span class="ver-item-badge ver-badge-alpha">α版</span>
+                <div class="ver5-verhist-item" onclick="openVerDetail('beta')">
+                    <div class="ver5-verhist-card">
+                        <div class="ver5-verhist-itemtop">
+                            <span class="ver5-verhist-ver" style="color: var(--text-sub); font-size: 1rem;">α 0.1</span>
+                            <span class="ver5-verhist-badge ver5-verhist-badge--alpha">α版</span>
                         </div>
-                        <div class="ver-item-date">2025年12月10日〜12月31日</div>
-                        <div class="ver-item-name">社務所だより第一報・プレオープン期</div>
-                        <div class="ver-item-desc">開設準備室より最初の社務所だよりを発信。おみくじ・12星座（β版）を先行公開したプレオープン期。正式リリース前の最終調整段階。</div>
-                        <div class="ver-item-tags">
-                            <span class="ver-item-tag">α版</span>
-                            <span class="ver-item-tag">プレオープン</span>
-                            <span class="ver-item-tag">社務所だより創刊</span>
+                        <div class="ver5-verhist-date">2025年12月10日〜12月31日</div>
+                        <div class="ver5-verhist-name">社務所だより第一報・プレオープン期</div>
+                        <div class="ver5-verhist-desc">開設準備室より最初の社務所だよりを発信。おみくじ・12星座（β版）を先行公開したプレオープン期。正式リリース前の最終調整段階。</div>
+                        <div class="ver5-verhist-tags">
+                            <span class="ver5-verhist-tag">α版</span>
+                            <span class="ver5-verhist-tag">プレオープン</span>
+                            <span class="ver5-verhist-tag">社務所だより創刊</span>
                         </div>
-                        <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
+                        <div class="ver5-verhist-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                     </div>
                 </div>
-            </div><!-- /ver-timeline -->
-        </div><!-- /ver-panel-scroll -->
+            </div><!-- /ver5-verhist-timeline -->
+        </div><!-- /ver5-verhist-scroll -->
 
         <!-- 詳細パネル（第二層：パネル内でさらに右からスライドイン） -->
-        <div class="ver-detail-panel" id="ver-detail-panel">
-            <div class="ver-detail-header">
-                <button class="ver-detail-back" onclick="closeVerDetail()">
+        <div class="ver5-verhist-detailpanel" id="ver-detail-panel">
+            <div class="ver5-verhist-detailhead">
+                <button class="ver5-verhist-detailback" onclick="closeVerDetail()">
                     <i class="bi bi-chevron-left"></i>
                 </button>
-                <div class="ver-detail-title" id="ver-detail-title">詳細</div>
+                <div class="ver5-verhist-detailtitle" id="ver-detail-title">詳細</div>
             </div>
-            <div class="ver-detail-scroll" id="ver-detail-content">
+            <div class="ver5-verhist-detailscroll" id="ver-detail-content">
             </div>
         </div>
 
@@ -39276,21 +39395,21 @@ window.applyTheme = function() {
 
 <!-- ── チュートリアル ウォークスルー（Ver.4.0 参拝案内帳） ── -->
 <div id="tutorial-overlay" role="dialog" aria-modal="true" aria-label="天命乃杜の簡単な案内" aria-hidden="true">
-    <section class="tutorial-card" role="document">
-        <div class="tutorial-progress-row">
-            <p class="tutorial-progress-kicker"><i class="bi bi-compass" aria-hidden="true"></i> PILGRIMAGE GUIDE</p>
-            <div class="tutorial-progress-actions">
-                <button id="tutorial-language-access" class="tutorial-language-access notranslate" type="button" onclick="openTranslationPanel()" aria-haspopup="dialog" aria-label="表示言語を選択"><i class="bi bi-translate" aria-hidden="true"></i><span>言語</span></button>
-                <p id="tutorial-progress-value" class="tutorial-progress-value" aria-live="polite">01 / 05</p>
+    <section class="ver5-tutorial-card" role="document">
+        <div class="ver5-tutorial-progressrow">
+            <p class="ver5-tutorial-kicker"><i class="bi bi-compass" aria-hidden="true"></i> PILGRIMAGE GUIDE</p>
+            <div class="ver5-tutorial-progressactions">
+                <button id="tutorial-language-access" class="ver5-tutorial-languageaccess notranslate" type="button" onclick="openTranslationPanel()" aria-haspopup="dialog" aria-label="表示言語を選択"><i class="bi bi-translate" aria-hidden="true"></i><span>言語</span></button>
+                <p id="tutorial-progress-value" class="ver5-tutorial-progressvalue" aria-live="polite">01 / 05</p>
             </div>
         </div>
 
         <!-- スライド 1: ようこそ -->
-        <section id="tutorial-slide-0" class="tutorial-slide active" role="tabpanel" aria-labelledby="tutorial-dot-0" data-tutorial-slide="0">
-            <div class="tutorial-icon" aria-hidden="true"><i class="bi bi-compass"></i></div>
-            <p class="tutorial-gold-label"><i class="bi bi-bookmark-star" aria-hidden="true"></i> WELCOME</p>
-            <h2 class="tutorial-title">天命乃杜へようこそ</h2>
-            <p class="tutorial-desc">
+        <section id="tutorial-slide-0" class="ver5-tutorial-slide active" role="tabpanel" aria-labelledby="tutorial-dot-0" data-tutorial-slide="0">
+            <div class="ver5-tutorial-icon" aria-hidden="true"><i class="bi bi-compass"></i></div>
+            <p class="ver5-tutorial-goldlabel"><i class="bi bi-bookmark-star" aria-hidden="true"></i> WELCOME</p>
+            <h2 class="ver5-tutorial-title">天命乃杜へようこそ</h2>
+            <p class="ver5-tutorial-desc">
                 天命乃杜は、無料でおみくじを引ける占いサイトです。<br>
                 <strong>会員登録をしなくても、すぐに利用できます。</strong><br>
                 まずは気軽に一度、今日の運勢を受け取ってみてください。
@@ -39299,11 +39418,11 @@ window.applyTheme = function() {
         
 
         <!-- スライド 2: おみくじ -->
-        <section id="tutorial-slide-1" class="tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-1" data-tutorial-slide="1" aria-hidden="true">
-            <div class="tutorial-icon" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></div>
-            <p class="tutorial-gold-label"><i class="bi bi-stars" aria-hidden="true"></i> FORTUNE</p>
-            <h2 class="tutorial-title">おみくじを引く</h2>
-            <p class="tutorial-desc">
+        <section id="tutorial-slide-1" class="ver5-tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-1" data-tutorial-slide="1" aria-hidden="true">
+            <div class="ver5-tutorial-icon" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></div>
+            <p class="ver5-tutorial-goldlabel"><i class="bi bi-stars" aria-hidden="true"></i> FORTUNE</p>
+            <h2 class="ver5-tutorial-title">おみくじを引く</h2>
+            <p class="ver5-tutorial-desc">
                 ホーム画面から「おみくじを引く」を選び、<br>並んでいる札を1枚タップします。<br>
                 大吉から大凶まで12段階の結果と、<br>今日の歩みのヒントを受け取れます。
             </p>
@@ -39311,29 +39430,29 @@ window.applyTheme = function() {
         
 
         <!-- スライド 3: 12星座 -->
-        <section id="tutorial-slide-2" class="tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-2" data-tutorial-slide="2" aria-hidden="true">
-            <div class="tutorial-icon" aria-hidden="true"><i class="bi bi-sliders2"></i></div>
-            <p class="tutorial-gold-label"><i class="bi bi-sun" aria-hidden="true"></i> YOUR SETTINGS</p>
-            <h2 class="tutorial-title">設定はいつでも変更できます</h2>
-            <p class="tutorial-desc">
+        <section id="tutorial-slide-2" class="ver5-tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-2" data-tutorial-slide="2" aria-hidden="true">
+            <div class="ver5-tutorial-icon" aria-hidden="true"><i class="bi bi-sliders2"></i></div>
+            <p class="ver5-tutorial-goldlabel"><i class="bi bi-sun" aria-hidden="true"></i> YOUR SETTINGS</p>
+            <h2 class="ver5-tutorial-title">設定はいつでも変更できます</h2>
+            <p class="ver5-tutorial-desc">
                 テーマ・文字サイズを調整できます。参拝者名を設定すると、おみくじを履歴に残すかどうかも選べます。<br>
                 <strong>参拝者名は結果ページや「おみくじの轍」で公開されるため、本名は使わないでください。</strong><br>
                 ホームの「今日の道しるべ」から開けます。<br>
                 「環境・表示設定」を押せば、いつでも変更できます。<br>
                 <strong>設定の変更に会員登録は不要です。</strong>
             </p>
-            <div class="tutorial-feature-actions">
-                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('settings','tutorial_settings_cta'); showView('settings')"><i class="bi bi-sliders2" aria-hidden="true"></i>今すぐ設定を開く</button>
+            <div class="ver5-tutorial-featureactions">
+                <button type="button" class="ver5-tutorial-featureaction" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('settings','tutorial_settings_cta'); showView('settings')"><i class="bi bi-sliders2" aria-hidden="true"></i>今すぐ設定を開く</button>
             </div>
         </section>
         
 
         <!-- スライド 4: コミュニティ -->
-        <section id="tutorial-slide-3" class="tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-3" data-tutorial-slide="3" aria-hidden="true">
-            <div class="tutorial-icon" aria-hidden="true"><i class="bi bi-bookmark-heart"></i></div>
-            <p class="tutorial-gold-label"><i class="bi bi-chat-square-heart" aria-hidden="true"></i> YOUR RESULT</p>
-            <h2 class="tutorial-title">結果を残す・相談する</h2>
-            <p class="tutorial-desc">
+        <section id="tutorial-slide-3" class="ver5-tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-3" data-tutorial-slide="3" aria-hidden="true">
+            <div class="ver5-tutorial-icon" aria-hidden="true"><i class="bi bi-bookmark-heart"></i></div>
+            <p class="ver5-tutorial-goldlabel"><i class="bi bi-chat-square-heart" aria-hidden="true"></i> YOUR RESULT</p>
+            <h2 class="ver5-tutorial-title">結果を残す・相談する</h2>
+            <p class="ver5-tutorial-desc">
                 結果画面では、今日のことばを画像やPDFで保存したり、誰かと共有したり、AIに一言相談したりできます。<br>
                 さらに、結果の下の「おみくじの次に、もうひとつ」から、12星座占い・全国の運気・環境設定などへ移動できます。<br>
                 <strong>使いたい機能だけ、会員登録なしで選べます。</strong>
@@ -39342,40 +39461,40 @@ window.applyTheme = function() {
         
 
         <!-- スライド 5: その他機能 -->
-        <section id="tutorial-slide-4" class="tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-4" data-tutorial-slide="4" aria-hidden="true">
-            <div class="tutorial-icon" aria-hidden="true"><i class="bi bi-compass"></i></div>
-            <p class="tutorial-gold-label"><i class="bi bi-compass" aria-hidden="true"></i> EXPLORE</p>
-            <h2 class="tutorial-title">気になる機能を試してみよう</h2>
-            <p class="tutorial-desc">
+        <section id="tutorial-slide-4" class="ver5-tutorial-slide" role="tabpanel" aria-labelledby="tutorial-dot-4" data-tutorial-slide="4" aria-hidden="true">
+            <div class="ver5-tutorial-icon" aria-hidden="true"><i class="bi bi-compass"></i></div>
+            <p class="ver5-tutorial-goldlabel"><i class="bi bi-compass" aria-hidden="true"></i> EXPLORE</p>
+            <h2 class="ver5-tutorial-title">気になる機能を試してみよう</h2>
+            <p class="ver5-tutorial-desc">
                 迷ったら、まずは下の機能をひとつ押してみてください。<br>
                 12星座占いは今日の別の運勢、デジタル御守は願いに合わせた御守、<br>
                 神籤草子では占いにまつわる読み物を楽しめます。<br>
                 記録を長く残したい方は参拝証も選べますが、<br>
                 <strong>登録は必須ではありません。ほかの機能も気軽に試せます。</strong>
             </p>
-            <p class="tutorial-desc">
+            <p class="ver5-tutorial-desc">
                 操作に迷ったら、画面右下のAI案内も使えます。質問文・直近最大10件の会話に加え、ページタイトル、見えている見出し（最大8件）、操作ラベルと位置区分（最大12件）が送信されます。画面全体や入力欄の値は送信されません。個人情報は入力しないでください。
             </p>
-            <div class="tutorial-feature-actions">
-                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('zodiac','tutorial_explore_cta'); showView('zodiac')"><i class="bi bi-stars" aria-hidden="true"></i>12星座占い</button>
-                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('omamori','tutorial_explore_cta'); showView('omamori')"><i class="bi bi-gem" aria-hidden="true"></i>デジタル御守</button>
-                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('column','tutorial_explore_cta'); showView('column')"><i class="bi bi-book-half" aria-hidden="true"></i>神籤草子</button>
+            <div class="ver5-tutorial-featureactions">
+                <button type="button" class="ver5-tutorial-featureaction" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('zodiac','tutorial_explore_cta'); showView('zodiac')"><i class="bi bi-stars" aria-hidden="true"></i>12星座占い</button>
+                <button type="button" class="ver5-tutorial-featureaction" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('omamori','tutorial_explore_cta'); showView('omamori')"><i class="bi bi-gem" aria-hidden="true"></i>デジタル御守</button>
+                <button type="button" class="ver5-tutorial-featureaction" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('column','tutorial_explore_cta'); showView('column')"><i class="bi bi-book-half" aria-hidden="true"></i>神籤草子</button>
             </div>
         </section>
         
 
-        <div class="tutorial-dots" id="tutorial-dots" role="tablist" aria-label="ウォークスルーのステップ">
-            <button type="button" id="tutorial-dot-0" class="tutorial-dot active" role="tab" aria-controls="tutorial-slide-0" aria-selected="true" tabindex="0" onclick="goTutorialSlide(0)"><span class="tutorial-visually-hidden">ステップ1: 天命乃杜へようこそ</span></button>
-            <button type="button" id="tutorial-dot-1" class="tutorial-dot" role="tab" aria-controls="tutorial-slide-1" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(1)"><span class="tutorial-visually-hidden">ステップ2: おみくじを引く</span></button>
-            <button type="button" id="tutorial-dot-2" class="tutorial-dot" role="tab" aria-controls="tutorial-slide-2" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(2)"><span class="tutorial-visually-hidden">ステップ3: 環境・表示設定</span></button>
-            <button type="button" id="tutorial-dot-3" class="tutorial-dot" role="tab" aria-controls="tutorial-slide-3" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(3)"><span class="tutorial-visually-hidden">ステップ4: 結果を残す・相談する</span></button>
-            <button type="button" id="tutorial-dot-4" class="tutorial-dot" role="tab" aria-controls="tutorial-slide-4" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(4)"><span class="tutorial-visually-hidden">ステップ5: 気になる機能を試す</span></button>
+        <div class="ver5-tutorial-dots" id="tutorial-dots" role="tablist" aria-label="ウォークスルーのステップ">
+            <button type="button" id="tutorial-dot-0" class="ver5-tutorial-dot active" role="tab" aria-controls="tutorial-slide-0" aria-selected="true" tabindex="0" onclick="goTutorialSlide(0)"><span class="ver5-tutorial-visuallyhidden">ステップ1: 天命乃杜へようこそ</span></button>
+            <button type="button" id="tutorial-dot-1" class="ver5-tutorial-dot" role="tab" aria-controls="tutorial-slide-1" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(1)"><span class="ver5-tutorial-visuallyhidden">ステップ2: おみくじを引く</span></button>
+            <button type="button" id="tutorial-dot-2" class="ver5-tutorial-dot" role="tab" aria-controls="tutorial-slide-2" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(2)"><span class="ver5-tutorial-visuallyhidden">ステップ3: 環境・表示設定</span></button>
+            <button type="button" id="tutorial-dot-3" class="ver5-tutorial-dot" role="tab" aria-controls="tutorial-slide-3" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(3)"><span class="ver5-tutorial-visuallyhidden">ステップ4: 結果を残す・相談する</span></button>
+            <button type="button" id="tutorial-dot-4" class="ver5-tutorial-dot" role="tab" aria-controls="tutorial-slide-4" aria-selected="false" tabindex="-1" onclick="goTutorialSlide(4)"><span class="ver5-tutorial-visuallyhidden">ステップ5: 気になる機能を試す</span></button>
         </div>
 
-        <div class="tutorial-btn-row">
-            <button type="button" class="tutorial-btn-previous" id="tutorial-prev-btn" onclick="previousTutorialSlide()" aria-label="前のステップへ" disabled><i class="bi bi-arrow-left" aria-hidden="true"></i><span>戻る</span></button>
-            <button type="button" class="tutorial-btn-skip" id="tutorial-skip-btn" onclick="window.__tenmeiTutorialCloseReason='skip'; closeTutorial()">スキップ</button>
-            <button type="button" class="tutorial-btn-next" id="tutorial-next-btn" onclick="nextTutorialSlide()"><span id="tutorial-next-label">次へ</span><i id="tutorial-next-icon" class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        <div class="ver5-tutorial-btnrow">
+            <button type="button" class="ver5-tutorial-btnprev" id="tutorial-prev-btn" onclick="previousTutorialSlide()" aria-label="前のステップへ" disabled><i class="bi bi-arrow-left" aria-hidden="true"></i><span>戻る</span></button>
+            <button type="button" class="ver5-tutorial-btnskip" id="tutorial-skip-btn" onclick="window.__tenmeiTutorialCloseReason='skip'; closeTutorial()">スキップ</button>
+            <button type="button" class="ver5-tutorial-btnnext" id="tutorial-next-btn" onclick="nextTutorialSlide()"><span id="tutorial-next-label">次へ</span><i id="tutorial-next-icon" class="bi bi-arrow-right" aria-hidden="true"></i></button>
         </div>
     </section>
 </div>
@@ -39462,8 +39581,8 @@ window.applyTheme = function() {
     };
 
     function updateTutorialUI() {
-        var slides = document.querySelectorAll('.tutorial-slide');
-        var dots = document.querySelectorAll('.tutorial-dot');
+        var slides = document.querySelectorAll('.ver5-tutorial-slide');
+        var dots = document.querySelectorAll('.ver5-tutorial-dot');
         var nextButton = document.getElementById('tutorial-next-btn');
         var previousButton = document.getElementById('tutorial-prev-btn');
         var nextLabel = document.getElementById('tutorial-next-label');
