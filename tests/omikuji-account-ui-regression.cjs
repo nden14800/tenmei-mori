@@ -50,14 +50,14 @@ function requireIn(section, text, message) {
 
 [
   'id="countdown-overlay" role="status" aria-live="assertive"',
-  'class="ver5-draw-cdsurface"',
-  'class="ver5-draw-cdring"',
-  'class="ver5-draw-cdprogress"',
+  'class="omikuji-countdown-v4-surface"',
+  'class="omikuji-countdown-v4-ring"',
+  'class="omikuji-countdown-v4-ring-progress"',
   'id="countdown-number"',
   "function drawResult(element) {",
   "async function showResultDetail(isNewDraw, dataOverride = null) {",
   "if(window.labSpeedMode) {",
-  "progressRing.style.animation = 'ver5-draw-cd-progress 5s linear forwards';",
+  "progressRing.style.animation = 'omikuji-countdown-v4-progress 5s linear forwards';",
   "let omikujiSelectionInProgress = false;",
   "function selectOmikujiStick(stick) {",
   "document.createElement('button')",
@@ -94,9 +94,9 @@ function requireIn(section, text, message) {
   'aria-label="アカウント設定"',
   'id="profile-dashboard-content"',
   'function renderSettingsDashboard() {',
-  'class="ver5-profile"',
-  'class="ver5-profile-profile"',
-  'class="ver5-profile-form"',
+  'class="account-settings-v2"',
+  'class="account-settings-v2-profile"',
+  'class="account-settings-v2-form"',
   'onclick="updateAccountSettings()"',
   'onclick="deleteAccount()"',
   'id="account-details-heading"',
@@ -110,7 +110,7 @@ function requireIn(section, text, message) {
   '.omikuji-mindset-v4-progress {',
   '.omikuji-mindset-v4-ritual,',
   '.omikuji-draw-v4-guidance-list {',
-  '.ver5-draw-cdring {',
+  '.omikuji-countdown-v4-ring {',
   '.result-v4-reading-guide,',
   '.result-v4-actions {',
   '.profile-v4-context {',
@@ -147,10 +147,10 @@ assert(!profileSection.includes('profile-v4-hero'), 'アカウント設定のヒ
 
 assert(html.indexOf('const googleBrandMark') >= 0 && html.indexOf('const googleBrandMark') < html.indexOf('function renderSettingsDashboard()'), 'Googleロゴは複数画面から利用できる共通スコープで定義してください。');
 const accountRenderer = html.slice(html.indexOf('async function renderSettingsDashboard()'), html.indexOf('function renderProfilePage'));
-assert(accountRenderer.includes('ver5-profile'), '新しいアカウント設定UIがありません。');
-assert(accountRenderer.includes('class="ver5-profile-hero"'), 'アカウント設定の最上部は他ページと同じ共通の見出し帯を使用してください。');
+assert(accountRenderer.includes('account-settings-v2'), '新しいアカウント設定UIがありません。');
+assert(accountRenderer.includes('class="account-settings-hero"'), 'アカウント設定の最上部は他ページと同じ共通の見出し帯を使用してください。');
 assert(!accountRenderer.includes('profile-v4-hero'), 'アカウント設定の最上部に巨大な共通ヒーローを戻してはいけません。');
-assert(accountRenderer.includes('ver5-profile-emblem'), 'アカウント設定の見出しに統一されたアイコンがありません。');
+assert(accountRenderer.includes('account-settings-hero-mark'), 'アカウント設定の見出しに統一されたアイコンがありません。');
 assert(accountRenderer.includes('ユーザー名・パスワードの変更、Google連携、ログアウトやアカウント削除を管理できます。'), 'アカウント設定の説明を実際の機能と一致させてください。');
 assert(accountRenderer.includes("let authMethod = null;"), 'ログイン方式の取得失敗をメール方式と誤認しないでください。');
 assert(accountRenderer.includes('取得できませんでした。ページを再読み込みして確認してください。'), 'ログイン方式の取得失敗時に誤った状態を表示してはいけません。');
@@ -168,14 +168,14 @@ assert(!accountRenderer.includes('resetAllSettings()'), '環境設定の初期�
 const accountStart = html.indexOf('async function renderSettingsDashboard()');
 const accountEnd = html.indexOf('function renderProfilePage', accountStart);
 const accountSource = html.slice(accountStart, accountEnd);
-assert(accountSource.includes('ver5-profile-kicker'), 'アカウント設定の各セクションに識別アイコン付きのキッカーが必要です。');
+assert(accountSource.includes('account-settings-v2-kicker'), 'アカウント設定の各セクションに識別アイコン付きのキッカーが必要です。');
 assert(!accountSource.includes('loadUserProfile('), '廃止済みの公開プロフィール機能をアカウント設定から復活させてはいけません。');
 assert(!accountSource.includes('公開プロフィール'), '廃止済みの公開プロフィールへの導線を表示してはいけません。');
 assert(accountSource.includes("onclick=\"showView('history')\""), '参拝履歴へのショートカットがありません。');
-assert(accountSource.includes('ver5-profile-shortcuts'), '参拝履歴ショートカットのレイアウトがありません。');
+assert(accountSource.includes('account-settings-v2-shortcuts'), '参拝履歴ショートカットのレイアウトがありません。');
 assert(!accountSource.includes('.account-settings-v2 .profile-v4-hero {'), 'アカウント設定だけのヒーロー寸法上書きを残してはいけません。');
 assert(!accountSource.includes('.account-settings-v2 .profile-v4-mark[data-ver4-hero-emblem]'), 'アカウント設定だけのヒーロー印章上書きを残してはいけません。');
-assert(accountSource.includes('class="ver5-profile-hero"'), '最上部は他画面と同じ共通の見出し帯を使用してください。');
+assert(accountSource.includes('class="account-settings-hero"'), '最上部は他画面と同じ共通の見出し帯を使用してください。');
 assert(!accountSource.includes('profile-v4-hero'), '最上部に旧来の巨大なヒーロー型を復活させてはいけません。');
 
 console.log('おみくじ導線・アカウント設定のVer.4.0回帰テストに合格しました。');

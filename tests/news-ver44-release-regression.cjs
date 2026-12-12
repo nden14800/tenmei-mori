@@ -18,8 +18,8 @@ const faqStart = html.indexOf('id="howto-faq-heading"');
 const faqEnd = html.indexOf('id="howto-revisit-heading"', faqStart);
 assert(faqStart >= 0 && faqEnd > faqStart, 'FAQセクションが見つかりません。');
 const faq = html.slice(faqStart, faqEnd);
-const questions = [...faq.matchAll(/<details class="ver5-howto-faq-item"/g)];
-const groups = [...faq.matchAll(/class="ver5-howto-faq-group"/g)];
+const questions = [...faq.matchAll(/<details class="howto-guide-faq-item"/g)];
+const groups = [...faq.matchAll(/class="howto-guide-faq-group"/g)];
 
 assert.equal(questions.length, 15, 'FAQは15項目である必要があります。');
 assert.equal(groups.length, 5, 'FAQは5カテゴリである必要があります。');

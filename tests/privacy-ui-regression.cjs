@@ -26,13 +26,13 @@ requireText(
   '<section id="view-privacy" class="view-section privacy-ledger-layout" aria-labelledby="privacy-page-title">',
   'プライバシーポリシー画面が新しいprivacy-ledger-layoutテンプレートとして定義されていません。'
 );
-requireSectionText('class="ver5-priv-hero"', 'プライバシーポリシー画面に規程書ヒーローがありません。');
+requireSectionText('class="privacy-ledger-hero"', 'プライバシーポリシー画面に規程書ヒーローがありません。');
 requireSectionText(
-  'class="ver5-priv-guide" aria-labelledby="privacy-guide-heading"',
+  'class="privacy-ledger-guide" aria-labelledby="privacy-guide-heading"',
   'プライバシーポリシー画面に規程の閲覧ガイドがありません。'
 );
 requireSectionText(
-  'id="privacy-toc-container" class="ver5-priv-toc hidden" aria-labelledby="privacy-toc-heading"',
+  'id="privacy-toc-container" class="privacy-ledger-toc hidden" aria-labelledby="privacy-toc-heading"',
   'プライバシーポリシー画面の動的目次コンテナが新テンプレートに保持されていません。'
 );
 requireSectionText('id="privacy-toc-list"', 'プライバシーポリシー画面の動的目次リストIDが保持されていません。');
@@ -45,7 +45,7 @@ assert(privacySection.includes('第15版</span>') || privacySection.includes('�
 assert(html.includes('.dark .document-revision-selector{'), 'REVISION HISTORYのダークモードCSSがありません。');
 assert(html.includes('.dark .document-revision-description{'), 'REVISION HISTORY説明欄のダークモードCSSがありません。');
 requireSectionText(
-  'id="privacy-content-area" class="ver5-priv-content" aria-labelledby="privacy-articles-heading"',
+  'id="privacy-content-area" class="privacy-ledger-content" aria-labelledby="privacy-articles-heading"',
   'プライバシーポリシー画面のPDF対象本文IDが新テンプレートに保持されていません。'
 );
 requireSectionText('id="privacy-pdf-btn"', 'プライバシーポリシー画面のPDF保存ボタンIDが保持されていません。');
@@ -97,12 +97,12 @@ assert.equal(
   'プライバシーポリシーの条見出しh3が11件ではありません。'
 );
 assert.equal(
-  (externalServicesSection.match(/<p class="ver5-doc-servicetitle">(?:1[0-4]|[1-9])\./g) || []).length,
+  (externalServicesSection.match(/<p class="font-bold text-sm">(?:1[0-4]|[1-9])\./g) || []).length,
   14,
   '外部サービス14件の開示カードが保持されていません。'
 );
 assert.equal(
-  (privacySection.match(/<p class="ver5-doc-servicetitle">(?:1[0-4]|[1-9])\./g) || []).length,
+  (privacySection.match(/<p class="font-bold text-sm">(?:1[0-4]|[1-9])\./g) || []).length,
   14,
   '外部サービス開示が規程書外へ重複して漏れています。'
 );

@@ -29,7 +29,7 @@ assert.equal(
 
 [
   '<a class="sidebar-v4-skip-link" href="#main-content">本文へ移動</a>',
-  '<nav id="sidebar" class="sidebar-v4 ver5-sidebar" aria-label="天命乃杜の主要メニュー">',
+  '<nav id="sidebar" class="sidebar-v4" aria-label="天命乃杜の主要メニュー">',
   'id="sidebar-toggle" type="button" class="nav-btn nav-toggle-btn"',
   'aria-controls="sidebar-navigation-list" aria-expanded="false" aria-label="メニューを開く"',
   '<div id="sidebar-navigation-list" class="sidebar-v4-scroll-area">',

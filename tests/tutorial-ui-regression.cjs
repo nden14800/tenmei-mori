@@ -17,9 +17,9 @@ assert(tutorialScript, 'ウォークスルーの制御スクリプトを抽出�
 [
   'id="tutorial-overlay" role="dialog" aria-modal="true"',
   'aria-label="天命乃杜の簡単な案内"',
-  'class="ver5-tutorial-card" role="document"',
-  'class="ver5-tutorial-progressrow"',
-  'id="tutorial-progress-value" class="ver5-tutorial-progressvalue" aria-live="polite"',
+  'class="tutorial-card" role="document"',
+  'class="tutorial-progress-row"',
+  'id="tutorial-progress-value" class="tutorial-progress-value" aria-live="polite"',
   'role="tablist" aria-label="ウォークスルーのステップ"',
   'id="tutorial-prev-btn"',
   'id="tutorial-skip-btn"',
@@ -37,17 +37,17 @@ assert(tutorialScript, 'ウォークスルーの制御スクリプトを抽出�
 });
 
 assert.equal(
-  (tutorialSection.match(/class="ver5-tutorial-slide(?: active)?"/g) || []).length,
+  (tutorialSection.match(/class="tutorial-slide(?: active)?"/g) || []).length,
   5,
   'ウォークスルーの5ステップが保持されていません。'
 );
 assert.equal(
-  (tutorialSection.match(/class="ver5-tutorial-dot(?: active)?" role="tab"/g) || []).length,
+  (tutorialSection.match(/class="tutorial-dot(?: active)?" role="tab"/g) || []).length,
   5,
   '操作可能な5つのステップドットが定義されていません。'
 );
 assert.equal(
-  (tutorialSection.match(/class="ver5-tutorial-icon" aria-hidden="true"><i class="bi /g) || []).length,
+  (tutorialSection.match(/class="tutorial-icon" aria-hidden="true"><i class="bi /g) || []).length,
   5,
   '5ステップのアイコンが既存Bootstrap Iconsへ統一されていません。'
 );

@@ -281,8 +281,8 @@
   function mount(item, container) {
     if (!item || !container || !Number.isFinite(Number(item.id))) return;
     ensureStylesheet();
-    const article = container.querySelector('.ver5-article-body .article-content .article-content')
-      || container.querySelector('.ver5-article-body .article-content');
+    const article = container.querySelector('.column-reader-body .article-content .article-content')
+      || container.querySelector('.column-reader-body .article-content');
     if (!article || article.querySelector('.column-native-visual')) return;
     const sections = collectSections(article);
     if (sections.length < MIN_SECTIONS) return;

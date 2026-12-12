@@ -16,13 +16,13 @@ assert(zodiacSection, '最強運勢ランキング画面のセクションを抽
 
 [
   '<section id="view-zodiac" class="view-section zodiac-oracle-layout" aria-labelledby="zodiac-page-title">',
-  '<header class="ver5-zodiac-hero">',
-  '<h1 id="zodiac-page-title" class="ver5-zodiac-title">最強運勢ランキング</h1>',
-  'class="ver5-zodiac-emblem" data-ver4-hero-emblem',
+  '<header class="zodiac-oracle-hero">',
+  '<h1 id="zodiac-page-title" class="zodiac-oracle-title">最強運勢ランキング</h1>',
+  'class="zodiac-oracle-mark" data-ver4-hero-emblem',
   '<span>FORTUNE</span>',
   'id="current-date-display"',
-  'class="ver5-zodiac-panel" aria-labelledby="zodiac-check-title"',
-  '<h2 id="zodiac-check-title" class="ver5-zodiac-h2">あなたの順位をチェック</h2>',
+  'class="zodiac-ranking-panel" aria-labelledby="zodiac-check-title"',
+  '<h2 id="zodiac-check-title">あなたの順位をチェック</h2>',
   '<div class="tenmei-choice" data-control-kind="choice" data-control-id="user-sign"',
   '<div class="tenmei-choice" data-control-kind="choice" data-control-id="user-blood"',
   'data-control-label="星座を選ぶ"',
@@ -31,17 +31,17 @@ assert(zodiacSection, '最強運勢ランキング画面のセクションを抽
   'id="user-blood-trigger" aria-haspopup="listbox"',
   'id="user-sign-options" role="listbox"',
   'id="user-blood-options" role="listbox"',
-  'onclick="findMyRank()" class="ver5-zodiac-submit"',
-  'id="my-rank-result" class="hidden ver5-zodiac-result"',
-  '<section id="favorites-section" class="ver5-zodiac-panel ver5-zodiac-panel--fav hidden"',
-  'id="fav-status-badge" class="ver5-zodiac-favbadge" aria-live="polite"',
-  'id="favorites-list" class="ver5-zodiac-stack"',
-  '<h2 id="zodiac-ranking-title" class="ver5-zodiac-h2">本日の順位</h2>',
-  'id="ranking-list" class="ver5-zodiac-stack"',
-  'onclick="showFullRanking()" class="ver5-zodiac-toggle" aria-controls="full-ranking-list" aria-expanded="false"',
+  'onclick="findMyRank()" class="modern-search-btn zodiac-rank-submit"',
+  'id="my-rank-result" class="hidden zodiac-rank-result"',
+  '<section id="favorites-section" class="zodiac-ranking-panel zodiac-favorites-panel hidden"',
+  'id="fav-status-badge" class="zodiac-favorite-status" aria-live="polite"',
+  'id="favorites-list" class="zodiac-ranking-stack"',
+  '<h2 id="zodiac-ranking-title">本日の順位</h2>',
+  'id="ranking-list" class="zodiac-ranking-stack"',
+  'onclick="showFullRanking()" class="zodiac-ranking-toggle" aria-controls="full-ranking-list" aria-expanded="false"',
   'id="show-ranking-icon" class="bi bi-chevron-down" aria-hidden="true"',
-  'id="full-ranking-list" class="hidden ver5-zodiac-stack"',
-].forEach((text) => requireText(text, `最強運勢ランキングのVer.5.0構造（ヒーローは参道様式、新規クラス専用CSS）または既存機能IDが不足しています: ${text}`));
+  'id="full-ranking-list" class="hidden zodiac-ranking-stack"',
+].forEach((text) => requireText(text, `最強運勢ランキングのVer.4.0構造または既存機能IDが不足しています: ${text}`));
 
 
 assert(!html.includes('#view-zodiac .tenmei-choice__trigger'), 'ランキング専用の選択欄トリガー上書きが残っています。');
@@ -55,7 +55,7 @@ assert(html.includes('#main-content .tenmei-choice__option'), '候補一覧の�
 
 assert.equal(zodiacSection.includes('max-w-5xl mx-auto'), false, '最強運勢ランキングに旧来の1125pxコンテナが残っています。');
 assert.equal(zodiacSection.includes('class="bento-card mb-6'), false, '最強運勢ランキングに旧来のBentoヒーローまたはフォームカードが残っています。');
-assert.equal(zodiacSection.includes('class="ver5-zodiac-title"><i'), false, '最強運勢ランキングのヒーロータイトル左にアイコンが残っています。');
+assert.equal(zodiacSection.includes('class="zodiac-oracle-title"><i'), false, '最強運勢ランキングのヒーロータイトル左にアイコンが残っています。');
 assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最強運勢ランキングの通常カード見出し左にアイコンが残っています。');
 
 [

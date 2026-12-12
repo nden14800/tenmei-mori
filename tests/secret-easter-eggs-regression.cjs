@@ -146,7 +146,7 @@ assert(adEgg.includes("window.innerWidth>=1824"), 'サイドレール広告の�
 assert(!adEgg.slice(adEgg.indexOf('function rectangle('),adEgg.indexOf('function multiplex(')).includes('e.innerHTML'), '広告コントロールを innerHTML で消去する実装が残っています。');
 assert(html.includes('window.closeTenmeiHiddenEffects = closeAllHiddenEffects'), '全隠し演出を終了する共通APIがありません。');
 assert(html.includes('tenmei-maintenance-preview')&&html.includes('previewHost.innerHTML = maintenanceMarkup')&&html.includes('document.body.appendChild(previewHost)'), 'メンテナンス確認が通常画面を置き換えずに表示されません。');
-assert(html.includes('ver5-secret-closeall'), 'コナミ演出に全終了ボタンがありません。');
+assert(html.includes('tenmei-secret-close-all'), 'コナミ演出に全終了ボタンがありません。');
 assert(html.includes('tenmeiSakuraTimers')&&html.includes('tenmeiSakuraNodes'), '桜吹雪の演出を即時に全終了できません。');
 assert(html.includes('tenmei-global-button-interactions'), '全ページ共通のボタン操作フィードバックがありません。');
 
@@ -157,7 +157,7 @@ assert(html.includes('window.__tenmeiIdleEffectClose=function(){'), '全終了�
 assert(html.includes('data-tenmei-hidden-effect-toast="true"'), '隠し通知を通常の通知と区別して閉じられません。');
 assert(html.includes('window.__tenmeiOriginalDocumentTitle')&&html.includes('document.title = window.__tenmeiOriginalDocumentTitle'), '全終了後にタブタイトルを通常表示へ戻していません。');
 assert(html.includes("document.querySelectorAll('.tenmei-egg-stage,.tenmei-sakura-petal')"), '桜・隠し演出DOMをまとめて削除していません。');
-assert(html.includes("document.querySelectorAll('#toast-container .ver5-toast[data-tenmei-hidden-effect-toast"), '表示中の隠し通知を閉じていません。');
+assert(html.includes("document.querySelectorAll('#toast-container .toast-notification[data-tenmei-hidden-effect-toast"), '表示中の隠し通知を閉じていません。');
 assert(adEgg.includes('tm-ad-global-close--all')&&adEgg.includes('隠し演出をすべて終了'), '広告表示中に全隠し演出を終了するボタンがありません。');
 assert(adEgg.includes('flex-wrap:wrap')&&adEgg.includes('gap:8px;max-width:1120px'), '広告操作バーが狭い画面でボタンを重ねず折り返せません。');
 assert(adEgg.includes("window.closeTenmeiHiddenEffects==='function'")||adEgg.includes("typeof window.closeTenmeiHiddenEffects==='function'"), '広告から共通の全終了APIを呼び出していません。');

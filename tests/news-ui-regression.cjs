@@ -37,14 +37,14 @@ requireText(
   '<section id="view-news" class="view-section news-bulletin-layout" aria-labelledby="news-page-title">',
   '社務所だより一覧画面がnews-bulletin-layoutテンプレートとして定義されていません。'
 );
-requireNewsSectionText('class="ver5-news-hero"', '社務所だより一覧に掲示録ヒーローがありません。');
-requireNewsSectionText('id="news-page-title" class="ver5-news-title">社務所だより</h1>', '社務所だより一覧のページ見出しがありません。');
+requireNewsSectionText('class="news-bulletin-hero"', '社務所だより一覧に掲示録ヒーローがありません。');
+requireNewsSectionText('id="news-page-title">社務所だより</h1>', '社務所だより一覧のページ見出しがありません。');
 requireNewsSectionText('id="news-results-summary"', '社務所だより一覧の結果要約領域がありません。');
-requireNewsSectionText('<search class="ver5-news-search" aria-labelledby="news-search-heading">', '社務所だより一覧の検索ランドマークがありません。');
+requireNewsSectionText('<search class="news-bulletin-search" aria-labelledby="news-search-heading">', '社務所だより一覧の検索ランドマークがありません。');
 requireNewsSectionText('id="news-search-input"', '社務所だより一覧の検索入力IDが失われています。');
 requireNewsSectionText("oninput=\"handleSearch('news', this.value)\"", '社務所だより一覧の検索接続が失われています。');
-requireNewsSectionText('id="view-news-list" class="ver5-news-list"', '社務所だより一覧の動的リストIDが失われています。');
-requireNewsSectionText('id="news-pagination" class="ver5-news-pagination"', '社務所だより一覧のページングIDが失われています。');
+requireNewsSectionText('id="view-news-list" class="news-bulletin-list"', '社務所だより一覧の動的リストIDが失われています。');
+requireNewsSectionText('id="news-pagination" class="news-bulletin-pagination"', '社務所だより一覧のページングIDが失われています。');
 requireNewsSectionText('data-control-kind="choice" data-control-id="news-category-filter"', 'カテゴリ絞り込みに杜の共通カスタム選択欄が使われていません。');
 requireNewsSectionText('data-control-kind="choice" data-control-id="news-sort-order"', '表示順に杜の共通カスタム選択欄が使われていません。');
 requireNewsSectionText('id="news-category-filter-trigger" aria-haspopup="listbox"', 'カテゴリ選択のカスタムトリガーがありません。');
@@ -81,10 +81,10 @@ assert.equal(columnSection.includes('<select id="column-sort-order"'), false, '�
 
 
 requireText(
-  '<section id="view-article-detail" class="view-section ver5-article-layout ver5-article-layout--news" aria-label="社務所だより記事詳細">',
+  '<section id="view-article-detail" class="view-section news-chronicle-layout" aria-label="社務所だより記事詳細">',
   '記事詳細画面がnews-chronicle-layoutテンプレートとして定義されていません。'
 );
-requireDetailSectionText('ver5-article-backbar', '記事詳細に一覧へ戻る案内バーがありません。');
+requireDetailSectionText('news-chronicle-backbar', '記事詳細に一覧へ戻る案内バーがありません。');
 requireDetailSectionText('id="article-detail-content"', '記事詳細の動的コンテンツIDが失われています。');
 
 [
@@ -92,11 +92,11 @@ requireDetailSectionText('id="article-detail-content"', '記事詳細の動的�
   "getPaginatedData('news', newsData)",
   "getArticleReadingMeta(item.content)",
   "openArticle('news', ${item.id})",
-  'class="ver5-news-card-surface"',
+  'class="news-bulletin-card-surface"',
   'aria-label="${item.title}を読む"',
   "createPaginationHTML('news', currentPage, totalPages, \"changePage('news', {P})\")",
   "if (type === 'news') {",
-  'class="ver5-article-document ver5-article-document--news"',
+  'class="news-chronicle-document"',
   'id="summary-section"',
   'id="summarize-btn"',
   "requestArticleSummary('news', ${item.id})",

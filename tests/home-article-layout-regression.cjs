@@ -17,10 +17,10 @@ function requireHomeText(text, message) {
 }
 
 [
-  'class="ver5-shell"',
-  'class="ver5-hero"',
+  'class="home-v4-shell"',
+  'class="home-v4-hero"',
   'data-ver4-hero-emblem',
-  'class="ver5-emblem"',
+  'class="home-v4-seal"',
   'id="home-anim-container"',
   'id="welcome-date"',
   'id="welcome-username"',
@@ -37,14 +37,14 @@ function requireHomeText(text, message) {
   'id="home-tab-news-btn"',
   'id="home-tab-column-btn"',
   'id="home-tab-more-btn"',
-  'id="home-news-list" class="ver5-article-list"',
-  'id="home-column-list" class="ver5-article-list"',
+  'id="home-news-list" class="home-v4-article-list"',
+  'id="home-column-list" class="home-v4-article-list"',
   'onclick="openVerHistory()"',
 ].forEach((text) => requireHomeText(text, `ホームの既存操作またはVer.4.0構造が失われています: ${text}`));
 
 [
   'window.renderHomeLists = function() {',
-  'class="ver5-home-entry"',
+  'class="home-v4-article-entry"',
   "newsData.slice(0, 4)",
   "columnData.slice(0, 4)",
   "openArticle('${kind}', ${item.id})",
@@ -62,7 +62,7 @@ function requireHomeText(text, message) {
   '#view-home .home-v4-hero {',
   'min-height: var(--ver4-hero-min-height);',
   '#view-home .home-v4-hero::before { position: absolute; inset: var(--ver4-hero-inner-inset);',
-  '#view-home .home-v4-seal[data-ver4-hero-emblem] { display: grid; width: 148px;',
+  '#view-home .home-v4-seal[data-ver4-hero-emblem] { display: grid; width: 128px;',
   '#view-home .home-v4-side { display: grid; grid-column: 2;',
   '#view-home .home-v4-counter,',
   '#view-home .home-v4-section-card {',
