@@ -238,6 +238,9 @@ const requiredRules = [
   'class="ver5-status-hero"',
   'ver5-status-badge ver5-status-badge--${type}',
   'ver5-status-compcard ver5-status-compcard--${component.state}',
+  // 第30弾: 認証（参拝証の発行）を参道様式へ
+  'class="ver5-auth-hero"',
+  '#auth-code-otp-group .ver5-auth-otpbox',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',

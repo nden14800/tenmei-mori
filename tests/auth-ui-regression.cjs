@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const htmlPath = path.resolve(__dirname, '..', 'index.html');
-const html = fs.readFileSync(htmlPath, 'utf8');
+const html = fs.readFileSync(htmlPath, 'utf8').replace(/\r\n/g, '\n');
 const authSection = html.match(
   /<section id="view-auth"[\s\S]*?<section id="view-profile"/
 )?.[0] || '';
@@ -24,21 +24,21 @@ requireText(
 );
 assert.match(
   authSection,
-  /class="[^"]*\bauth-passport-hero\b[^"]*"/,
+  /class="[^"]*\bver5-auth-hero\b[^"]*"/,
   '参拝証の発行画面に共通紙面の導入ヘッダーがありません。'
 );
 assert.match(
   authSection,
-  /class="[^"]*\bauth-passport-mark\b[^"]*"/,
+  /class="[^"]*\bver5-auth-emblem\b[^"]*"/,
   '参拝証の発行画面に共通紙面に合わせた会員印がありません。'
 );
 assert.match(
   authSection,
-  /<h2 id="auth-passport-title" class="[^"]*\bauth-passport-title\b[^"]*">参拝証の発行<\/h2>/,
+  /<h2 id="auth-passport-title" class="[^"]*\bver5-auth-title\b[^"]*">参拝証の発行<\/h2>/,
   '参拝証の発行の主見出しが他の刷新済み画面と同じテキスト開始位置になっていません。'
 );
 assert.equal(
-  authSection.includes('class="auth-passport-title"><i'),
+  authSection.includes('class="ver5-auth-title"><i'),
   false,
   '参拝証の発行の主見出し左にだけある旧アイコン構造が残っています。'
 );
@@ -48,15 +48,15 @@ assert.equal(
   '参拝証の発行の主見出し左アイコン用スタイルが残っています。'
 );
 requireText(
-  'class="auth-pilgrimage-stack"',
+  'class="ver5-auth-stack"',
   '参拝証の発行画面に一体型の発行フロー構造がありません。'
 );
 requireText(
-  'class="auth-journey-intro"',
+  'class="ver5-auth-journeyintro"',
   '参拝証の発行画面に横方向の道程案内見出しがありません。'
 );
 requireText(
-  'class="auth-journey-panel"',
+  'class="ver5-auth-journey"',
   '参拝証の発行画面に現在位置を示す道程パネルがありません。'
 );
 assert.equal(
@@ -99,15 +99,15 @@ assert.equal(
   '参拝証の発行画面に置換前のBento選択グリッドが残っています。'
 );
 requireText(
-  'class="auth-choice-card auth-choice-card--login" data-auth-choice="login"',
+  'class="ver5-auth-choice ver5-auth-choice--login" data-auth-choice="login"',
   'ログイン選択がキーボード操作可能なボタンとして定義されていません。'
 );
 requireText(
-  'class="auth-choice-card auth-choice-card--register" data-auth-choice="register"',
+  'class="ver5-auth-choice ver5-auth-choice--register" data-auth-choice="register"',
   '新規登録選択がキーボード操作可能なボタンとして定義されていません。'
 );
 requireText(
-  'class="auth-google-button" onclick="startGoogleLogin()"',
+  'class="ver5-auth-googlebtn" onclick="startGoogleLogin()"',
   'Googleログイン導線が公式ブランド用の独立ボタンとして定義されていません。'
 );
 requireText(
@@ -119,19 +119,19 @@ requireText(
   'Googleログインの既存リダイレクト先が変更されています。'
 );
 requireText(
-  'id="auth-step-1" class="hidden auth-form-container auth-flow-shell"',
+  'id="auth-step-1" class="hidden ver5-auth-formshell"',
   'ログイン・新規登録フォームが共通認証フローサーフェスを使用していません。'
 );
 requireText(
-  'id="auth-step-2" class="hidden auth-form-container auth-flow-shell text-center"',
+  'id="auth-step-2" class="hidden ver5-auth-formshell text-center"',
   '認証コード入力が共通認証フローサーフェスを使用していません。'
 );
 requireText(
-  '<label for="login-email" class="auth-field-label">メールアドレス',
+  '<label for="login-email" class="ver5-auth-fieldlabel">メールアドレス',
   'ログイン用メールアドレスに関連付けられたラベルがありません。'
 );
 requireText(
-  '<label for="reg-username" class="auth-field-label">参拝者名',
+  '<label for="reg-username" class="ver5-auth-fieldlabel">参拝者名',
   '新規登録用参拝者名に関連付けられたラベルがありません。'
 );
 requireText(
@@ -183,7 +183,7 @@ requireText(
   '選択画面へ戻る際のフォーカス復帰処理がありません。'
 );
 requireText(
-  'auth-flow-shell',
+  'ver5-auth-formshell',
   '認証画面の統一サーフェス用スタイルがありません。'
 );
 [

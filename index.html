@@ -15535,6 +15535,158 @@ body.sidebar-collapsed.sidebar-pinned #sidebar .nav-group-title {
             #view-status .ver5-status-petals span { animation: none; opacity: 0; }
         }
 
+        /* Ver.5.0第30弾: 認証（参拝証の発行）を参道様式へ（新マークアップ専用CSS）。ID・段階切替・OTP制御は不変。 */
+        #view-auth { --auth-paper: #fffdfa; --auth-soft: #f8f2e8; --auth-line: rgba(107, 66, 47, 0.16); --auth-ink: #2d201d; --auth-muted: #685751; --auth-red: #9f1d25; --auth-gold: #b68a35; }
+        html.dark #view-auth { --auth-paper: #241c19; --auth-soft: #2e2320; --auth-line: rgba(240, 212, 136, 0.18); --auth-ink: #f5ecdf; --auth-muted: #cdb8a9; --auth-red: #e06b63; --auth-gold: #d9b45b; }
+        #view-auth .ver5-auth-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(1.4rem, 4vw, 3.5rem); align-items: center; min-height: 250px; padding: clamp(1.75rem, 5vw, 3.25rem); border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 28px; color: #fffaf0; animation: homeVer5FadeUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) both; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'%3E%3Cg fill='%23d5b36a' fill-opacity='0.12'%3E%3Cpath d='M8 20 Q100 4 192 20 L188 33 Q100 20 12 33 Z'/%3E%3Crect x='34' y='44' width='132' height='9'/%3E%3Crect x='56' y='32' width='11' height='88'/%3E%3Crect x='133' y='32' width='11' height='88'/%3E%3Crect x='91' y='48' width='18' height='24'/%3E%3C/g%3E%3C/svg%3E") center bottom / min(520px, 90%) auto no-repeat, radial-gradient(circle at 88% 10%, rgba(212, 175, 55, 0.22), transparent 27%), radial-gradient(circle at 8% 96%, rgba(154, 40, 48, 0.28), transparent 35%), repeating-linear-gradient(0deg, rgba(238, 215, 195, 0.04) 0 1px, transparent 1px 7px), linear-gradient(165deg, #1d1410 0%, #2b1d12 45%, #141110 100%); }
+        #view-auth .ver5-auth-petals span { position: absolute; top: -4%; width: 12px; height: 9px; border-radius: 80% 0 80% 0; background: rgba(255, 183, 197, 0.7); opacity: 0; animation: ver5ZodiacPetalFall 16s linear infinite; }
+        #view-auth .ver5-auth-petals span:nth-child(1) { left: 6%; animation-delay: -4s; }
+        #view-auth .ver5-auth-petals span:nth-child(2) { left: 18%; animation-duration: 18s; animation-delay: -10s; }
+        #view-auth .ver5-auth-petals span:nth-child(3) { left: 34%; animation-duration: 13s; animation-delay: -6s; }
+        #view-auth .ver5-auth-petals span:nth-child(4) { left: 55%; animation-duration: 19s; animation-delay: -14s; }
+        #view-auth .ver5-auth-petals span:nth-child(5) { left: 72%; animation-duration: 14s; animation-delay: -8s; }
+        #view-auth .ver5-auth-petals span:nth-child(6) { left: 88%; animation-duration: 17s; animation-delay: -12s; }
+        #view-auth .ver5-auth-side { position: absolute; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; letter-spacing: 0.35em; font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.95rem; color: #f0d488; opacity: 0.85; z-index: 2; margin: 0; }
+        #view-auth .ver5-auth-side--left { left: 2.2rem; }
+        #view-auth .ver5-auth-side--right { right: 2.2rem; }
+        #view-auth .ver5-auth-herocopy { position: relative; z-index: 1; min-width: 0; }
+        #view-auth .ver5-auth-kicker, #view-auth .ver5-auth-journeykicker, #view-auth .ver5-auth-stagekicker, #view-auth .ver5-auth-formkicker, #view-auth .ver5-auth-googlekicker { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; line-height: 1.4; }
+        #view-auth .ver5-auth-kicker { color: #f0d488; font-size: 0.72rem; letter-spacing: 0.38em; }
+        #view-auth .ver5-auth-kicker i { color: #f0d488; font-size: 0.9rem; }
+        #view-auth .ver5-auth-journeykicker, #view-auth .ver5-auth-stagekicker, #view-auth .ver5-auth-formkicker { color: var(--auth-red); }
+        #view-auth .ver5-auth-journeykicker i, #view-auth .ver5-auth-stagekicker i, #view-auth .ver5-auth-formkicker i { color: var(--auth-gold); font-size: 0.82rem; }
+        #view-auth .ver5-auth-googlekicker { color: var(--auth-gold); font-size: 0.62rem; letter-spacing: 0.15em; }
+        #view-auth .ver5-auth-title { margin: 0.7rem 0 0; color: #fffaf0; font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(2.2rem, 5.5vw, 3.6rem); font-weight: 800; letter-spacing: 0.07em; line-height: 1.2; text-wrap: balance; text-shadow: 0 2px 0 rgba(154, 40, 48, 0.25); }
+        #view-auth .ver5-auth-lead { max-width: 38rem; margin: 1.1rem 0 0; color: rgba(255, 250, 240, 0.88); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: clamp(0.95rem, 1.8vw, 1.05rem); line-height: 1.95; text-wrap: pretty; }
+        #view-auth .ver5-auth-emblem { position: relative; z-index: 1; display: grid; width: 128px; height: 128px; place-items: center; align-content: center; gap: 0.45rem; border: 1px solid rgba(212, 175, 55, 0.7); border-radius: 50%; background: rgba(25, 14, 13, 0.42); color: #f0d488; box-shadow: inset 0 0 0 7px rgba(212, 175, 55, 0.15), 0 14px 30px rgba(0, 0, 0, 0.2); text-align: center; }
+        #view-auth .ver5-auth-emblem > i { font-size: 2.1rem !important; color: #f0d488; line-height: 1; }
+        #view-auth .ver5-auth-emblem > span { display: block; font-size: 0.62rem !important; letter-spacing: 0.2em !important; line-height: 1.35 !important; }
+        #view-auth .ver5-auth-stack { display: grid; gap: 1.3rem; margin-top: 1.3rem; }
+        #view-auth .ver5-auth-journey { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--auth-line); border-radius: 28px; background: var(--auth-soft); box-shadow: 0 18px 40px rgba(60, 35, 20, 0.07); color: var(--auth-ink); }
+        #view-auth .ver5-auth-journeyheading { margin: 0.42rem 0 0; color: var(--auth-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(1.28rem, 2.6vw, 1.7rem); font-weight: 700; letter-spacing: 0.055em; line-height: 1.45; }
+        #view-auth .ver5-auth-journeydesc { margin: 0.55rem 0 0; color: var(--auth-muted); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.9rem; line-height: 1.8; }
+        #view-auth .ver5-auth-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+        #view-auth .ver5-auth-step { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; align-items: center; min-height: 76px; padding: 0.9rem 1rem; border: 1px solid var(--auth-line); border-radius: 18px; background: var(--auth-paper); color: var(--auth-muted); }
+        #view-auth .ver5-auth-stepnum { display: grid; width: 2.3rem; height: 2.3rem; place-items: center; border: 1px solid var(--auth-line); border-radius: 50%; background: var(--auth-soft); color: var(--auth-gold); font-family: 'Zen Old Mincho', serif; font-size: 0.95rem; font-weight: 700; }
+        #view-auth .ver5-auth-step strong { display: block; color: var(--auth-ink); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.9rem; font-weight: 800; line-height: 1.45; }
+        #view-auth .ver5-auth-step small { display: block; margin-top: 0.15rem; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; line-height: 1.5; }
+        #view-auth .ver5-auth-step.is-current { border-color: rgba(159, 29, 37, 0.42); background: linear-gradient(135deg, rgba(159, 29, 37, 0.07), var(--auth-paper)); box-shadow: 0 10px 22px rgba(115, 30, 36, 0.1); }
+        #view-auth .ver5-auth-step.is-current .ver5-auth-stepnum { border-color: rgba(159, 29, 37, 0.4); background: linear-gradient(135deg, var(--auth-red), #74141a); color: #fffaf4; }
+        #view-auth .ver5-auth-trust { display: flex; align-items: flex-start; gap: 0.5rem; margin: 1rem 0 0; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; font-weight: 600; line-height: 1.65; }
+        #view-auth .ver5-auth-trust i { margin-top: 0.15rem; color: var(--auth-gold); }
+        #view-auth .ver5-auth-workbench { overflow: hidden; border: 1px solid var(--auth-line); border-radius: 28px; background: var(--auth-paper); box-shadow: 0 18px 40px rgba(60, 35, 20, 0.07); color: var(--auth-ink); }
+        #view-auth .ver5-auth-selection, #view-auth .ver5-auth-formshell { padding: clamp(1.35rem, 3.4vw, 2.2rem); }
+        #view-auth .ver5-auth-stagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--auth-line); }
+        #view-auth .ver5-auth-stagetitle, #view-auth .ver5-auth-formtitle { margin: 0.42rem 0 0; color: var(--auth-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 700; letter-spacing: 0.05em; line-height: 1.45; }
+        #view-auth .ver5-auth-stagedesc, #view-auth .ver5-auth-formdesc { margin: 0.55rem 0 0; color: var(--auth-muted); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.9rem; line-height: 1.8; }
+        #view-auth .ver5-auth-stagestatus { flex: 0 0 auto; margin: 0; padding: 0.5rem 0.9rem; border: 1px solid rgba(182, 138, 53, 0.4); border-radius: 999px; background: var(--auth-soft); color: var(--auth-gold); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+        #view-auth .ver5-auth-choicegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.3rem; }
+        #view-auth .ver5-auth-choice { --auth-choice-accent: var(--auth-red); position: relative; display: flex; min-height: 210px; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 1.25rem; border: 1px solid var(--auth-line); border-radius: 22px; background: var(--auth-soft); color: var(--auth-ink); text-align: left; cursor: pointer; transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms ease, box-shadow 180ms ease; }
+        #view-auth .ver5-auth-choice--register { --auth-choice-accent: var(--auth-gold); }
+        #view-auth .ver5-auth-choice::before { position: absolute; top: 0; left: 0; width: 100%; height: 4px; border-radius: 22px 22px 0 0; background: linear-gradient(90deg, var(--auth-choice-accent), transparent 75%); content: ''; }
+        #view-auth .ver5-auth-choice:hover { transform: translateY(-3px); border-color: var(--auth-choice-accent); box-shadow: 0 16px 30px rgba(60, 35, 20, 0.12); }
+        #view-auth .ver5-auth-choice:active { transform: scale(0.98); }
+        #view-auth .ver5-auth-choicetopline { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
+        #view-auth .ver5-auth-choicenumber { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border-radius: 50%; background: linear-gradient(135deg, var(--auth-choice-accent), #74141a); color: #fffaf4; font-family: 'Zen Old Mincho', serif; font-size: 0.9rem; font-weight: 700; box-shadow: 0 7px 15px rgba(115, 30, 36, 0.18); }
+        #view-auth .ver5-auth-choice--register .ver5-auth-choicenumber { background: linear-gradient(135deg, var(--auth-gold), #8a6414); }
+        #view-auth .ver5-auth-choicekind { color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; }
+        #view-auth .ver5-auth-choicecontent { display: flex; align-items: flex-start; gap: 0.95rem; min-width: 0; }
+        #view-auth .ver5-auth-choiceemblem { display: grid; flex: 0 0 auto; width: 3rem; height: 3rem; place-items: center; border: 1px solid var(--auth-line); border-radius: 16px; background: var(--auth-paper); color: var(--auth-choice-accent); font-size: 1.3rem; }
+        #view-auth .ver5-auth-choicecopy { display: block; min-width: 0; }
+        #view-auth .ver5-auth-choicetitle { display: block; color: var(--auth-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.35; }
+        #view-auth .ver5-auth-choicedesc { display: block; margin-top: 0.3rem; color: var(--auth-ink); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.84rem; font-weight: 700; line-height: 1.55; }
+        #view-auth .ver5-auth-choicedetail { display: block; margin-top: 0.35rem; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.76rem; line-height: 1.65; }
+        #view-auth .ver5-auth-choiceaction { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding-top: 0.85rem; border-top: 1px solid var(--auth-line); color: var(--auth-choice-accent); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.82rem; font-weight: 800; }
+        #view-auth .ver5-auth-choice:hover .ver5-auth-choiceaction i { transform: translate(2px, -2px); }
+        #view-auth .ver5-auth-choiceaction i { transition: transform 180ms ease; }
+        #view-auth .ver5-auth-google { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; grid-column: 1 / -1; padding: 1.15rem 1.25rem; border: 1px solid var(--auth-line); border-radius: 18px; background: var(--auth-paper); }
+        #view-auth .ver5-auth-googlecopy h4 { margin: 0.3rem 0 0; color: var(--auth-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.08rem; font-weight: 700; }
+        #view-auth .ver5-auth-googlecopy p { margin: 0.35rem 0 0; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; line-height: 1.65; }
+        #view-auth .ver5-auth-googlebtn { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.7rem; min-height: 52px; padding: 0.65rem 1.15rem; border: 1px solid rgba(107, 66, 47, 0.28); border-radius: 999px; background: #fffdfa; color: #3c4043; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.88rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(60, 35, 20, 0.08); transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease; }
+        #view-auth .ver5-auth-googlebtn:hover { transform: translateY(-2px); border-color: var(--auth-gold); box-shadow: 0 10px 22px rgba(60, 35, 20, 0.12); }
+        #view-auth .ver5-auth-googlebtn:active { transform: scale(0.98); }
+        #view-auth .ver5-auth-googlebtncopy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.35; }
+        #view-auth .ver5-auth-googlebtncopy small { color: #5f6368; font-size: 0.69rem; font-weight: 600; }
+        html.dark #view-auth .ver5-auth-googlebtn { border-color: rgba(240, 212, 136, 0.4); background: #1f1b19; color: #f5ecdf; }
+        html.dark #view-auth .ver5-auth-googlebtncopy small { color: #cdb8a9; }
+        #view-auth .ver5-auth-feature { grid-column: 1 / -1; padding: 1.15rem 1.25rem; border: 1px solid var(--auth-line); border-radius: 18px; background: var(--auth-soft); }
+        #view-auth .ver5-auth-featurehead { display: flex; align-items: flex-start; gap: 0.8rem; margin-bottom: 1rem; }
+        #view-auth .ver5-auth-featurehead > i { display: grid; flex: 0 0 auto; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: 12px; background: rgba(159, 29, 37, 0.09); color: var(--auth-red); font-size: 1.1rem; }
+        #view-auth .ver5-auth-featurehead h3 { margin: 0; color: var(--auth-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.08rem; font-weight: 700; }
+        #view-auth .ver5-auth-featurehead p { margin: 0.35rem 0 0; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.74rem; line-height: 1.65; }
+        #view-auth .ver5-auth-feature .comparison-table { width: 100%; border-collapse: collapse; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.82rem; }
+        #view-auth .ver5-auth-feature .comparison-table th, #view-auth .ver5-auth-feature .comparison-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--auth-line); color: var(--auth-muted); text-align: center; vertical-align: middle; }
+        #view-auth .ver5-auth-feature .comparison-table th:first-child, #view-auth .ver5-auth-feature .comparison-table td:first-child { text-align: left; color: var(--auth-ink); font-weight: 700; }
+        #view-auth .ver5-auth-feature .comparison-table .highlight { background: rgba(182, 138, 53, 0.09); color: var(--auth-ink); }
+        #view-auth .ver5-auth-feature .overflow-x-auto { border: 1px solid var(--auth-line) !important; border-radius: 14px !important; background: var(--auth-paper); }
+        #view-auth .ver5-auth-formhead { display: flex; align-items: flex-start; gap: 1rem; }
+        #view-auth .ver5-auth-formhead--center { display: block; text-align: center; }
+        #view-auth .ver5-auth-formhead--center .ver5-auth-formkicker { justify-content: center; }
+        #view-auth .ver5-auth-backbtn { display: grid; flex: 0 0 auto; width: 44px; height: 44px; place-items: center; border: 1px solid var(--auth-line); border-radius: 50%; background: var(--auth-soft); color: var(--auth-red); cursor: pointer; transition: transform 160ms ease, border-color 160ms ease, background 160ms ease; }
+        #view-auth .ver5-auth-backbtn:hover { transform: translateX(-3px); border-color: var(--auth-gold); }
+        #view-auth .ver5-auth-backbtn:active { transform: scale(0.94); }
+        #view-auth .ver5-auth-formguide { display: flex; align-items: flex-start; gap: 0.5rem; margin: 1.15rem 0 0; padding: 0.85rem 1rem; border: 1px solid rgba(182, 138, 53, 0.35); border-radius: 14px; background: var(--auth-soft); color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; line-height: 1.65; }
+        #view-auth .ver5-auth-formguide i { margin-top: 0.15rem; color: var(--auth-gold); }
+        #view-auth .ver5-auth-field { margin-top: 1.15rem; }
+        #view-auth .ver5-auth-fieldlabel { display: block; margin-bottom: 0.45rem; color: var(--auth-ink); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.84rem; font-weight: 800; }
+        #view-auth .ver5-auth-required { margin-left: 0.35rem; padding: 0.12rem 0.45rem; border-radius: 999px; background: rgba(159, 29, 37, 0.1); color: var(--auth-red); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.64rem; font-weight: 800; vertical-align: 0.12em; }
+        #view-auth .ver5-auth-fieldhint { display: flex; align-items: flex-start; gap: 0.4rem; margin: 0.5rem 0 0; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; line-height: 1.6; }
+        #view-auth .ver5-auth-fieldhint i { margin-top: 0.15rem; color: var(--auth-gold); }
+        #view-auth .profile-input-field { width: 100%; min-height: 50px; padding: 0.8rem 1rem; border: 1px solid var(--auth-line); border-radius: 13px; background: var(--auth-paper); color: var(--auth-ink); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.92rem; line-height: 1.5; transition: border-color 160ms ease, box-shadow 160ms ease; }
+        #view-auth .profile-input-field:focus { outline: none; border-color: var(--auth-red); box-shadow: 0 0 0 4px rgba(159, 29, 37, 0.13); }
+        #view-auth .profile-input-field::placeholder { color: color-mix(in srgb, var(--auth-muted) 72%, transparent); }
+        #view-auth .profile-input-field.input-error { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important; }
+        #view-auth .ver5-auth-passwordwrap { position: relative; }
+        #view-auth .ver5-auth-passwordwrap .profile-input-field { padding-right: 58px; }
+        #view-auth .ver5-auth-passwordtoggle { position: absolute; top: 50%; right: 6px; display: grid; width: 44px; height: 44px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 11px; background: transparent; color: var(--auth-muted); cursor: pointer; }
+        #view-auth .ver5-auth-passwordtoggle:hover { color: var(--auth-red); background: rgba(159, 29, 37, 0.07); }
+        #view-auth .ver5-auth-security { margin-top: 1.15rem; padding: 1rem; border: 1px solid var(--auth-line); border-radius: 16px; background: var(--auth-soft); text-align: center; }
+        #view-auth .ver5-auth-securitynote { display: flex; align-items: flex-start; justify-content: center; gap: 0.5rem; margin: 0 0 0.85rem; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; line-height: 1.65; }
+        #view-auth .ver5-auth-securitynote i { margin-top: 0.15rem; color: var(--auth-gold); }
+        #view-auth .ver5-auth-primaryaction { display: inline-flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 0.55rem; margin-top: 1.25rem; padding: 0.85rem 1.4rem; border: 1px solid rgba(116, 20, 26, 0.5); border-radius: 14px; background: linear-gradient(135deg, var(--auth-red), #74141a); color: #fffaf4; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.92rem; font-weight: 800; line-height: 1.45; cursor: pointer; box-shadow: 0 10px 22px rgba(115, 30, 36, 0.2); transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease; }
+        #view-auth .ver5-auth-primaryaction:hover { transform: translateY(-2px); background: linear-gradient(135deg, #b4232d, var(--auth-red)); box-shadow: 0 14px 28px rgba(115, 30, 36, 0.24); }
+        #view-auth .ver5-auth-primaryaction:active { transform: scale(0.98); }
+        #view-auth .ver5-auth-primaryaction:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+        #view-auth .ver5-auth-codeicon { display: grid; width: 4rem; height: 4rem; margin: 0 auto; place-items: center; border: 1px solid rgba(182, 138, 53, 0.45); border-radius: 50%; background: var(--auth-soft); color: var(--auth-gold); font-size: 1.6rem; }
+        #view-auth .ver5-auth-stepnote { display: flex; align-items: flex-start; justify-content: center; gap: 0.45rem; margin: 0.9rem 0 0; color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.74rem; line-height: 1.6; }
+        #view-auth .ver5-auth-stepnote i { margin-top: 0.15rem; color: var(--auth-gold); }
+        #view-auth .ver5-auth-otp-group { display: flex; justify-content: center; gap: 10px; margin-top: 1.2rem; }
+        #view-auth .ver5-auth-otpbox { width: 52px; height: 60px; border: 1px solid var(--auth-line); border-radius: 14px; background: var(--auth-soft); color: var(--auth-ink); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 1.45rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+        #view-auth .ver5-auth-otpbox:focus { outline: none; border-color: var(--auth-red); box-shadow: 0 0 0 4px rgba(159, 29, 37, 0.13); transform: translateY(-2px); background: var(--auth-paper); }
+        #view-auth .ver5-auth-otpbox.filled { border-color: var(--auth-gold); background: var(--auth-paper); }
+        #view-auth .ver5-auth-otpbox.otp-error { border-color: #dc2626 !important; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15) !important; animation: otpShake 0.4s; }
+        #view-auth .ver5-auth-codetimer { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 1.1rem; padding: 0.5rem 1rem; border: 1px solid rgba(182, 138, 53, 0.4); border-radius: 999px; background: var(--auth-soft); color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        #view-auth .ver5-auth-resendbtn { min-height: 44px; padding: 0.6rem 1.1rem; border: 1px solid var(--auth-line); border-radius: 12px; background: var(--auth-soft); color: var(--auth-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+        #view-auth .ver5-auth-resendbtn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #view-auth .ver5-auth-resendbtn:not(:disabled):hover { border-color: var(--auth-gold); color: var(--auth-ink); }
+        #view-auth .ver5-auth-altlink { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 1rem; padding: 0.6rem 1rem; border: 0; background: transparent; color: var(--auth-red); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.84rem; font-weight: 800; cursor: pointer; text-underline-offset: 0.2rem; }
+        #view-auth .ver5-auth-altlink:hover { text-decoration: underline; }
+        #view-auth button:focus-visible, #view-auth input:focus-visible, #view-auth a:focus-visible { outline: 3px solid rgba(182, 138, 53, 0.9); outline-offset: 3px; }
+        #view-auth .ver5-auth-otpbox:focus-visible { outline: none; }
+        @media (max-width: 1100px) {
+            #view-auth .ver5-auth-side { display: none; }
+        }
+        @media (max-width: 760px) {
+            #view-auth .ver5-auth-hero { grid-template-columns: minmax(0, 1fr); padding: 1.6rem 1.25rem; border-radius: 24px; }
+            #view-auth .ver5-auth-emblem { width: 98px; height: 98px; justify-self: start; }
+            #view-auth .ver5-auth-title { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+            #view-auth .ver5-auth-steps, #view-auth .ver5-auth-choicegrid { grid-template-columns: minmax(0, 1fr); }
+            #view-auth .ver5-auth-step { grid-template-columns: auto minmax(0, 1fr); }
+            #view-auth .ver5-auth-stagehead { align-items: flex-start; flex-direction: column; }
+            #view-auth .ver5-auth-google { flex-direction: column; align-items: stretch; }
+            #view-auth .ver5-auth-googlebtn { justify-content: center; }
+            #view-auth .ver5-auth-choice { min-height: 0; }
+            #view-auth .ver5-auth-otp-group { gap: 7px; }
+            #view-auth .ver5-auth-otpbox { width: 42px; height: 54px; font-size: 1.25rem; border-radius: 12px; }
+            #view-auth .ver5-auth-journey, #view-auth .ver5-auth-workbench { border-radius: 20px; }
+            #view-auth .ver5-auth-selection, #view-auth .ver5-auth-formshell { padding: 1.1rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #view-auth .ver5-auth-hero { animation: none; }
+            #view-auth .ver5-auth-petals span { animation: none; opacity: 0; }
+            #view-auth .ver5-auth-choice, #view-auth .ver5-auth-googlebtn, #view-auth .ver5-auth-primaryaction, #view-auth .ver5-auth-otpbox { transition: none !important; }
+        }
+
         /* Ver.4.0: 読み物レイアウト — 一覧密度と本文ヒーローの最終整合 */
         #view-news .news-bulletin-list,
         #view-column .column-library-list { align-items: start; gap: var(--ver4-card-gap); }
@@ -19822,69 +19974,70 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
         <!-- ビュー: 参拝証の発行（Ver.4.0 参拝証の道程テンプレート） -->
         <section id="view-auth" class="view-section auth-pilgrimage-view relative">
-            <header class="auth-passport-hero tenmei-page-intro-card" aria-labelledby="auth-passport-title">
-<div class="auth-passport-copy tenmei-page-intro-copy"><p class="auth-passport-kicker tenmei-page-intro-kicker"><i class="bi bi-stars" aria-hidden="true"></i> MEMBER PASS OFFICE</p><h2 id="auth-passport-title" class="auth-passport-title tenmei-page-intro-title">参拝証の発行</h2><p class="auth-passport-lede tenmei-page-intro-description">杜で積み重ねる記録と、お気に入り、会員限定の導きをひとつの参拝証へ。ログイン・新規登録・Googleログインから、ご自身に合う方法をお選びください。</p></div><div class="auth-passport-mark tenmei-page-intro-mark" aria-hidden="true"><i class="bi bi-patch-check-fill"></i><span>MEMBER<br>PASS</span></div>
+            <header class="ver5-auth-hero" aria-labelledby="auth-passport-title">
+<div class="ver5-auth-petals" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div><p class="ver5-auth-side ver5-auth-side--left" aria-hidden="true">参拝証の発行</p><p class="ver5-auth-side ver5-auth-side--right" aria-hidden="true">会員証の窓口</p>
+<div class="ver5-auth-herocopy"><p class="ver5-auth-kicker"><i class="bi bi-stars" aria-hidden="true"></i> MEMBER PASS OFFICE</p><h2 id="auth-passport-title" class="ver5-auth-title">参拝証の発行</h2><p class="ver5-auth-lead">杜で積み重ねる記録と、お気に入り、会員限定の導きをひとつの参拝証へ。ログイン・新規登録・Googleログインから、ご自身に合う方法をお選びください。</p></div><div class="ver5-auth-emblem" aria-hidden="true"><i class="bi bi-patch-check-fill"></i><span>MEMBER<br>PASS</span></div>
 </header>
 
-            <div class="auth-pilgrimage-stack">
-                <section class="auth-journey-panel" aria-label="参拝証を発行する流れ">
-                    <div class="auth-journey-intro">
-                        <p class="auth-journey-kicker"><i class="bi bi-signpost-split" aria-hidden="true"></i> THREE STEPS</p>
-                        <h3 class="auth-journey-heading">参拝証の道程</h3>
-                        <p class="auth-journey-description">今いる段階が分かるように、発行の流れを三つに分けています。</p>
+            <div class="ver5-auth-stack">
+                <section class="ver5-auth-journey" aria-label="参拝証を発行する流れ">
+                    <div class="ver5-auth-journeyintro">
+                        <p class="ver5-auth-journeykicker"><i class="bi bi-signpost-split" aria-hidden="true"></i> THREE STEPS</p>
+                        <h3 class="ver5-auth-journeyheading">参拝証の道程</h3>
+                        <p class="ver5-auth-journeydesc">今いる段階が分かるように、発行の流れを三つに分けています。</p>
                     </div>
-                    <ol class="auth-journey-steps">
-                        <li class="auth-journey-step is-current" data-auth-stage="choice" aria-current="step">
-                            <span class="auth-journey-step-number">一</span>
+                    <ol class="ver5-auth-steps">
+                        <li class="ver5-auth-step is-current" data-auth-stage="choice" aria-current="step">
+                            <span class="ver5-auth-stepnum">一</span>
                             <span><strong>方法を選ぶ</strong><small>ログイン・登録・Google</small></span>
                         </li>
-                        <li class="auth-journey-step" data-auth-stage="details">
-                            <span class="auth-journey-step-number">二</span>
+                        <li class="ver5-auth-step" data-auth-stage="details">
+                            <span class="ver5-auth-stepnum">二</span>
                             <span><strong>情報を整える</strong><small>必要事項と安全確認</small></span>
                         </li>
-                        <li class="auth-journey-step" data-auth-stage="verify">
-                            <span class="auth-journey-step-number">三</span>
+                        <li class="ver5-auth-step" data-auth-stage="verify">
+                            <span class="ver5-auth-stepnum">三</span>
                             <span><strong>発行を完了する</strong><small>認証コードを確認</small></span>
                         </li>
                     </ol>
-                    <p class="auth-journey-trust"><i class="bi bi-shield-check" aria-hidden="true"></i><span>メールアドレスとパスワードの入力は、安全確認を完了してから送信されます。</span></p>
+                    <p class="ver5-auth-trust"><i class="bi bi-shield-check" aria-hidden="true"></i><span>メールアドレスとパスワードの入力は、安全確認を完了してから送信されます。</span></p>
                 </section>
 
-                <section class="auth-workbench" aria-label="参拝証の発行操作">
+                <section class="ver5-auth-workbench" aria-label="参拝証の発行操作">
                     <!-- 1. 初期選択画面 -->
-                    <div id="auth-selection" class="auth-selection-stage" aria-label="ログイン方法を選択">
-                        <header class="auth-stage-header">
+                    <div id="auth-selection" class="ver5-auth-selection" aria-label="ログイン方法を選択">
+                        <header class="ver5-auth-stagehead">
                             <div>
-                                <p class="auth-stage-kicker">STEP ONE</p>
-                                <h3 class="auth-stage-title">続け方を選ぶ</h3>
-                                <p class="auth-stage-description">すでに参拝証をお持ちの方、初めて発行する方、Googleアカウントで続ける方から選択できます。</p>
+                                <p class="ver5-auth-stagekicker">STEP ONE</p>
+                                <h3 class="ver5-auth-stagetitle">続け方を選ぶ</h3>
+                                <p class="ver5-auth-stagedesc">すでに参拝証をお持ちの方、初めて発行する方、Googleアカウントで続ける方から選択できます。</p>
                             </div>
-                            <p class="auth-stage-status" id="auth-stage-status" aria-live="polite">一　方法を選択</p>
+                            <p class="ver5-auth-stagestatus" id="auth-stage-status" aria-live="polite">一　方法を選択</p>
                         </header>
 
-                        <div class="auth-choice-grid">
-                            <button type="button" class="auth-choice-card auth-choice-card--login" data-auth-choice="login" onclick="startAuthFlow('login')" aria-describedby="auth-choice-login-description">
-                                <span class="auth-choice-topline"><span class="auth-choice-number" aria-hidden="true">壱</span><span class="auth-choice-kind">RETURNING VISITOR</span></span>
-                                <span class="auth-choice-content"><span class="auth-choice-emblem" aria-hidden="true"><i class="bi bi-box-arrow-in-right"></i></span><span class="auth-choice-copy"><span class="auth-choice-title">ログイン</span><span id="auth-choice-login-description" class="auth-choice-description">すでに参拝証をお持ちの方</span><span class="auth-choice-detail">登録済みのメールアドレスで、記録を引き継ぎます。</span></span></span>
-                                <span class="auth-choice-action"><span>ログインへ進む</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                        <div class="ver5-auth-choicegrid">
+                            <button type="button" class="ver5-auth-choice ver5-auth-choice--login" data-auth-choice="login" onclick="startAuthFlow('login')" aria-describedby="auth-choice-login-description">
+                                <span class="ver5-auth-choicetopline"><span class="ver5-auth-choicenumber" aria-hidden="true">壱</span><span class="ver5-auth-choicekind">RETURNING VISITOR</span></span>
+                                <span class="ver5-auth-choicecontent"><span class="ver5-auth-choiceemblem" aria-hidden="true"><i class="bi bi-box-arrow-in-right"></i></span><span class="ver5-auth-choicecopy"><span class="ver5-auth-choicetitle">ログイン</span><span id="auth-choice-login-description" class="ver5-auth-choicedesc">すでに参拝証をお持ちの方</span><span class="ver5-auth-choicedetail">登録済みのメールアドレスで、記録を引き継ぎます。</span></span></span>
+                                <span class="ver5-auth-choiceaction"><span>ログインへ進む</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
                             </button>
 
-                            <button type="button" class="auth-choice-card auth-choice-card--register" data-auth-choice="register" onclick="startAuthFlow('register')" aria-describedby="auth-choice-register-description">
-                                <span class="auth-choice-topline"><span class="auth-choice-number" aria-hidden="true">弐</span><span class="auth-choice-kind">FIRST MEMBER PASS</span></span>
-                                <span class="auth-choice-content"><span class="auth-choice-emblem" aria-hidden="true"><i class="bi bi-person-plus-fill"></i></span><span class="auth-choice-copy"><span class="auth-choice-title">新規登録</span><span id="auth-choice-register-description" class="auth-choice-description">初めて参拝証を発行する方</span><span class="auth-choice-detail">参拝の記録を、端末を越えて受け継げます。</span></span></span>
-                                <span class="auth-choice-action"><span>発行をはじめる</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                            <button type="button" class="ver5-auth-choice ver5-auth-choice--register" data-auth-choice="register" onclick="startAuthFlow('register')" aria-describedby="auth-choice-register-description">
+                                <span class="ver5-auth-choicetopline"><span class="ver5-auth-choicenumber" aria-hidden="true">弐</span><span class="ver5-auth-choicekind">FIRST MEMBER PASS</span></span>
+                                <span class="ver5-auth-choicecontent"><span class="ver5-auth-choiceemblem" aria-hidden="true"><i class="bi bi-person-plus-fill"></i></span><span class="ver5-auth-choicecopy"><span class="ver5-auth-choicetitle">新規登録</span><span id="auth-choice-register-description" class="ver5-auth-choicedesc">初めて参拝証を発行する方</span><span class="ver5-auth-choicedetail">参拝の記録を、端末を越えて受け継げます。</span></span></span>
+                                <span class="ver5-auth-choiceaction"><span>発行をはじめる</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
                             </button>
 
-                            <section class="auth-google-option" aria-labelledby="auth-google-option-title">
-                                <div class="auth-google-option-copy"><span class="auth-google-option-kicker">GOOGLE ACCOUNT</span><h4 id="auth-google-option-title">Googleで続ける</h4><p>Googleアカウントを使う場合は、認証コードの入力なしで進めます。</p></div>
-                                <button type="button" class="auth-google-button" onclick="startGoogleLogin()" aria-describedby="auth-google-description">
+                            <section class="ver5-auth-google" aria-labelledby="auth-google-option-title">
+                                <div class="ver5-auth-googlecopy"><span class="ver5-auth-googlekicker">GOOGLE ACCOUNT</span><h4 id="auth-google-option-title">Googleで続ける</h4><p>Googleアカウントを使う場合は、認証コードの入力なしで進めます。</p></div>
+                                <button type="button" class="ver5-auth-googlebtn" onclick="startGoogleLogin()" aria-describedby="auth-google-description">
                                     <span class="google-brand-mark-host" data-google-brand-mark aria-hidden="true"></span>
-                                    <span class="auth-google-button-copy"><span>Googleでログイン</span><small id="auth-google-description">認証コード不要</small></span>
+                                    <span class="ver5-auth-googlebtncopy"><span>Googleでログイン</span><small id="auth-google-description">認証コード不要</small></span>
                                 </button>
                             </section>
 
-                            <section id="auth-feature-compare" class="auth-feature-summary" aria-labelledby="auth-feature-compare-title">
-                                <div class="auth-feature-summary-header">
+                            <section id="auth-feature-compare" class="ver5-auth-feature" aria-labelledby="auth-feature-compare-title">
+                                <div class="ver5-auth-featurehead">
                                     <i class="bi bi-list-check" aria-hidden="true"></i>
                                     <div><h3 id="auth-feature-compare-title">参拝証で広がること</h3><p>おみくじ・占い・御守・読みものはどなたでも利用できます。参拝証では、記録を端末を越えて引き継ぎ、お気に入り・AI夢占い・Labsを利用できます。なお、履歴保存は参拝者名のあるゲストでも利用できますが、設定で保存しないことも選べます。</p></div>
                                 </div>
@@ -19909,39 +20062,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                     </div>
 
                     <!-- 2. 入力フォーム（ログイン／登録共通） -->
-                    <div id="auth-step-1" class="hidden auth-form-container auth-flow-shell">
-                        <div class="auth-flow-header">
-                            <button type="button" onclick="backToAuthSelection()" class="auth-back-button" aria-label="ログイン方法の選択へ戻る"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
-                            <div><span class="auth-flow-kicker">STEP TWO　ACCOUNT DETAILS</span><h3 class="auth-flow-title" id="auth-form-title">ログイン</h3><p class="auth-flow-description" id="auth-form-description">参拝証に登録したメールアドレスで続けます。</p></div>
+                    <div id="auth-step-1" class="hidden ver5-auth-formshell">
+                        <div class="ver5-auth-formhead">
+                            <button type="button" onclick="backToAuthSelection()" class="ver5-auth-backbtn" aria-label="ログイン方法の選択へ戻る"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+                            <div><span class="ver5-auth-formkicker">STEP TWO　ACCOUNT DETAILS</span><h3 class="ver5-auth-formtitle" id="auth-form-title">ログイン</h3><p class="ver5-auth-formdesc" id="auth-form-description">参拝証に登録したメールアドレスで続けます。</p></div>
                         </div>
-                        <p class="auth-form-guide"><i class="bi bi-shield-check" aria-hidden="true"></i><span>入力内容を確認した後、セキュリティチェックを完了すると認証コードを送信できます。</span></p>
+                        <p class="ver5-auth-formguide"><i class="bi bi-shield-check" aria-hidden="true"></i><span>入力内容を確認した後、セキュリティチェックを完了すると認証コードを送信できます。</span></p>
 
                         <div id="form-login-fields" class="hidden">
-                            <div class="auth-field-group"><label for="login-email" class="auth-field-label">メールアドレス <span class="auth-required">必須</span></label><input type="email" id="login-email" class="profile-input-field" placeholder="example@email.com" autocomplete="email" required aria-required="true" aria-describedby="login-email-err" oninput="validateAuthField(this)" onblur="validateAuthField(this, true)"><p class="input-error-msg" id="login-email-err" aria-live="polite">メールアドレスの形式が正しくありません</p></div>
-                            <div class="auth-field-group"><label for="login-password" class="auth-field-label">パスワード <span class="auth-required">必須</span></label><div class="auth-password-wrap"><input type="password" id="login-password" class="profile-input-field" placeholder="パスワードを入力" autocomplete="current-password" required aria-required="true"><button type="button" class="auth-password-toggle" onclick="toggleAuthPassword('login-password', this)" aria-controls="login-password" aria-label="パスワードを表示" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
-                            <div class="auth-security-section"><p class="auth-security-note"><i class="bi bi-shield-check" aria-hidden="true"></i><span>安全な認証のため、セキュリティチェックを完了してください。</span></p><div id="turnstile-login" class="flex justify-center" aria-label="セキュリティチェック"></div></div>
-                            <button type="button" onclick="initiateAuth('login')" class="btn-primary auth-primary-action"><i class="bi bi-send" aria-hidden="true"></i> 認証コードを送信</button>
+                            <div class="ver5-auth-field"><label for="login-email" class="ver5-auth-fieldlabel">メールアドレス <span class="ver5-auth-required">必須</span></label><input type="email" id="login-email" class="profile-input-field" placeholder="example@email.com" autocomplete="email" required aria-required="true" aria-describedby="login-email-err" oninput="validateAuthField(this)" onblur="validateAuthField(this, true)"><p class="input-error-msg" id="login-email-err" aria-live="polite">メールアドレスの形式が正しくありません</p></div>
+                            <div class="ver5-auth-field"><label for="login-password" class="ver5-auth-fieldlabel">パスワード <span class="ver5-auth-required">必須</span></label><div class="ver5-auth-passwordwrap"><input type="password" id="login-password" class="profile-input-field" placeholder="パスワードを入力" autocomplete="current-password" required aria-required="true"><button type="button" class="ver5-auth-passwordtoggle" onclick="toggleAuthPassword('login-password', this)" aria-controls="login-password" aria-label="パスワードを表示" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
+                            <div class="ver5-auth-security"><p class="ver5-auth-securitynote"><i class="bi bi-shield-check" aria-hidden="true"></i><span>安全な認証のため、セキュリティチェックを完了してください。</span></p><div id="turnstile-login" class="flex justify-center" aria-label="セキュリティチェック"></div></div>
+                            <button type="button" onclick="initiateAuth('login')" class="btn-primary ver5-auth-primaryaction"><i class="bi bi-send" aria-hidden="true"></i> 認証コードを送信</button>
                         </div>
 
                         <div id="form-register-fields" class="hidden">
-                            <div class="auth-field-group"><label for="reg-username" class="auth-field-label">参拝者名 <span class="auth-required">必須</span></label><input type="text" id="reg-username" class="profile-input-field" placeholder="はるかぜ" autocomplete="nickname" required aria-required="true" aria-describedby="reg-username-hint"><p class="auth-field-hint" id="reg-username-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> 結果ページや轍で公開されるため、本名（フルネーム）は入力しないでください。</p></div>
-                            <div class="auth-field-group"><label for="reg-email" class="auth-field-label">メールアドレス <span class="auth-required">必須</span></label><input type="email" id="reg-email" class="profile-input-field" placeholder="example@email.com" autocomplete="email" required aria-required="true" aria-describedby="reg-email-err" oninput="validateAuthField(this)" onblur="validateAuthField(this, true)"><p class="input-error-msg" id="reg-email-err" aria-live="polite">メールアドレスの形式が正しくありません</p></div>
-                            <div class="auth-field-group"><label for="reg-password" class="auth-field-label">パスワード <span class="auth-required">必須</span></label><div class="auth-password-wrap"><input type="password" id="reg-password" class="profile-input-field" placeholder="8文字以上" autocomplete="new-password" required minlength="8" aria-required="true" aria-describedby="reg-password-err" oninput="validateAuthField(this)" onblur="validateAuthField(this, true)"><button type="button" class="auth-password-toggle" onclick="toggleAuthPassword('reg-password', this)" aria-controls="reg-password" aria-label="パスワードを表示" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div><p class="input-error-msg" id="reg-password-err" aria-live="polite">パスワードは8文字以上で入力してください</p></div>
-                            <div class="auth-security-section"><p class="auth-security-note"><i class="bi bi-shield-check" aria-hidden="true"></i><span>安全な認証のため、セキュリティチェックを完了してください。</span></p><div id="turnstile-register" class="flex justify-center" aria-label="セキュリティチェック"></div></div>
-                            <button type="button" onclick="initiateAuth('register')" class="btn-primary auth-primary-action"><i class="bi bi-send" aria-hidden="true"></i> 認証コードを送信</button>
+                            <div class="ver5-auth-field"><label for="reg-username" class="ver5-auth-fieldlabel">参拝者名 <span class="ver5-auth-required">必須</span></label><input type="text" id="reg-username" class="profile-input-field" placeholder="はるかぜ" autocomplete="nickname" required aria-required="true" aria-describedby="reg-username-hint"><p class="ver5-auth-fieldhint" id="reg-username-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> 結果ページや轍で公開されるため、本名（フルネーム）は入力しないでください。</p></div>
+                            <div class="ver5-auth-field"><label for="reg-email" class="ver5-auth-fieldlabel">メールアドレス <span class="ver5-auth-required">必須</span></label><input type="email" id="reg-email" class="profile-input-field" placeholder="example@email.com" autocomplete="email" required aria-required="true" aria-describedby="reg-email-err" oninput="validateAuthField(this)" onblur="validateAuthField(this, true)"><p class="input-error-msg" id="reg-email-err" aria-live="polite">メールアドレスの形式が正しくありません</p></div>
+                            <div class="ver5-auth-field"><label for="reg-password" class="ver5-auth-fieldlabel">パスワード <span class="ver5-auth-required">必須</span></label><div class="ver5-auth-passwordwrap"><input type="password" id="reg-password" class="profile-input-field" placeholder="8文字以上" autocomplete="new-password" required minlength="8" aria-required="true" aria-describedby="reg-password-err" oninput="validateAuthField(this)" onblur="validateAuthField(this, true)"><button type="button" class="ver5-auth-passwordtoggle" onclick="toggleAuthPassword('reg-password', this)" aria-controls="reg-password" aria-label="パスワードを表示" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div><p class="input-error-msg" id="reg-password-err" aria-live="polite">パスワードは8文字以上で入力してください</p></div>
+                            <div class="ver5-auth-security"><p class="ver5-auth-securitynote"><i class="bi bi-shield-check" aria-hidden="true"></i><span>安全な認証のため、セキュリティチェックを完了してください。</span></p><div id="turnstile-register" class="flex justify-center" aria-label="セキュリティチェック"></div></div>
+                            <button type="button" onclick="initiateAuth('register')" class="btn-primary ver5-auth-primaryaction"><i class="bi bi-send" aria-hidden="true"></i> 認証コードを送信</button>
                         </div>
                     </div>
 
                     <!-- 3. 認証コード入力 -->
-                    <div id="auth-step-2" class="hidden auth-form-container auth-flow-shell text-center">
-                        <div class="auth-code-status-icon" aria-hidden="true"><i class="bi bi-envelope-check"></i></div>
-                        <div class="auth-flow-header auth-flow-header--center"><span class="auth-flow-kicker">STEP THREE　VERIFY YOUR EMAIL</span><h3 class="auth-flow-title">認証コードを入力</h3><p class="auth-flow-description" id="auth-code-desc" aria-live="polite">送信されたメールに記載されている<br>6桁の数字を入力してください。</p></div>
-                        <p class="auth-step-note"><i class="bi bi-info-circle" aria-hidden="true"></i> メールが届かない場合は、迷惑メールフォルダもご確認ください。</p>
-                        <div class="mb-2"><input type="hidden" id="auth-code-input"><div class="auth-code-otp-group" id="auth-code-otp-group" role="group" aria-label="6桁の認証コード" aria-describedby="auth-code-paste-note" onpaste="handleOtpPaste(event)"><input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" class="auth-code-otp-box" data-otp-index="0" aria-label="認証コード 1桁目" oninput="handleOtpInput(this, 0)" onkeydown="handleOtpKeydown(event, 0)"><input type="text" inputmode="numeric" maxlength="1" class="auth-code-otp-box" data-otp-index="1" aria-label="認証コード 2桁目" oninput="handleOtpInput(this, 1)" onkeydown="handleOtpKeydown(event, 1)"><input type="text" inputmode="numeric" maxlength="1" class="auth-code-otp-box" data-otp-index="2" aria-label="認証コード 3桁目" oninput="handleOtpInput(this, 2)" onkeydown="handleOtpKeydown(event, 2)"><input type="text" inputmode="numeric" maxlength="1" class="auth-code-otp-box" data-otp-index="3" aria-label="認証コード 4桁目" oninput="handleOtpInput(this, 3)" onkeydown="handleOtpKeydown(event, 3)"><input type="text" inputmode="numeric" maxlength="1" class="auth-code-otp-box" data-otp-index="4" aria-label="認証コード 5桁目" oninput="handleOtpInput(this, 4)" onkeydown="handleOtpKeydown(event, 4)"><input type="text" inputmode="numeric" maxlength="1" class="auth-code-otp-box" data-otp-index="5" aria-label="認証コード 6桁目" oninput="handleOtpInput(this, 5)" onkeydown="handleOtpKeydown(event, 5)"></div><p class="auth-step-note" id="auth-code-paste-note">半角数字のみ・貼り付けにも対応しています。</p></div>
-                        <div class="auth-code-timer" id="auth-code-timer-wrap"><i class="bi bi-clock-history" aria-hidden="true"></i><span>有効期限まで <span class="timer-num" id="auth-code-timer-num">5:00</span></span></div>
-                        <button type="button" class="auth-code-resend-btn mt-2 mb-4" id="auth-code-resend-btn" onclick="resendAuthCode()" disabled>コードを再送する</button>
-                        <button type="button" onclick="finalizeAuth()" class="btn-primary auth-primary-action"><i class="bi bi-check-lg" aria-hidden="true"></i> 認証を完了する</button>
-                        <button type="button" onclick="backToAuthStep1()" class="auth-alternative-link"><i class="bi bi-arrow-left" aria-hidden="true"></i> 入力画面に戻る</button>
+                    <div id="auth-step-2" class="hidden ver5-auth-formshell text-center">
+                        <div class="ver5-auth-codeicon" aria-hidden="true"><i class="bi bi-envelope-check"></i></div>
+                        <div class="ver5-auth-formhead ver5-auth-formhead--center"><span class="ver5-auth-formkicker">STEP THREE　VERIFY YOUR EMAIL</span><h3 class="ver5-auth-formtitle">認証コードを入力</h3><p class="ver5-auth-formdesc" id="auth-code-desc" aria-live="polite">送信されたメールに記載されている<br>6桁の数字を入力してください。</p></div>
+                        <p class="ver5-auth-stepnote"><i class="bi bi-info-circle" aria-hidden="true"></i> メールが届かない場合は、迷惑メールフォルダもご確認ください。</p>
+                        <div class="mb-2"><input type="hidden" id="auth-code-input"><div class="ver5-auth-otp-group" id="auth-code-otp-group" role="group" aria-label="6桁の認証コード" aria-describedby="auth-code-paste-note" onpaste="handleOtpPaste(event)"><input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" class="ver5-auth-otpbox" data-otp-index="0" aria-label="認証コード 1桁目" oninput="handleOtpInput(this, 0)" onkeydown="handleOtpKeydown(event, 0)"><input type="text" inputmode="numeric" maxlength="1" class="ver5-auth-otpbox" data-otp-index="1" aria-label="認証コード 2桁目" oninput="handleOtpInput(this, 1)" onkeydown="handleOtpKeydown(event, 1)"><input type="text" inputmode="numeric" maxlength="1" class="ver5-auth-otpbox" data-otp-index="2" aria-label="認証コード 3桁目" oninput="handleOtpInput(this, 2)" onkeydown="handleOtpKeydown(event, 2)"><input type="text" inputmode="numeric" maxlength="1" class="ver5-auth-otpbox" data-otp-index="3" aria-label="認証コード 4桁目" oninput="handleOtpInput(this, 3)" onkeydown="handleOtpKeydown(event, 3)"><input type="text" inputmode="numeric" maxlength="1" class="ver5-auth-otpbox" data-otp-index="4" aria-label="認証コード 5桁目" oninput="handleOtpInput(this, 4)" onkeydown="handleOtpKeydown(event, 4)"><input type="text" inputmode="numeric" maxlength="1" class="ver5-auth-otpbox" data-otp-index="5" aria-label="認証コード 6桁目" oninput="handleOtpInput(this, 5)" onkeydown="handleOtpKeydown(event, 5)"></div><p class="ver5-auth-stepnote" id="auth-code-paste-note">半角数字のみ・貼り付けにも対応しています。</p></div>
+                        <div class="ver5-auth-codetimer" id="auth-code-timer-wrap"><i class="bi bi-clock-history" aria-hidden="true"></i><span>有効期限まで <span class="timer-num" id="auth-code-timer-num">5:00</span></span></div>
+                        <button type="button" class="ver5-auth-resendbtn mt-2 mb-4" id="auth-code-resend-btn" onclick="resendAuthCode()" disabled>コードを再送する</button>
+                        <button type="button" onclick="finalizeAuth()" class="btn-primary ver5-auth-primaryaction"><i class="bi bi-check-lg" aria-hidden="true"></i> 認証を完了する</button>
+                        <button type="button" onclick="backToAuthStep1()" class="ver5-auth-altlink"><i class="bi bi-arrow-left" aria-hidden="true"></i> 入力画面に戻る</button>
                     </div>
                 </section>
             </div>
@@ -33845,7 +33998,7 @@ function backToAuthStep1() {
 
 // --- 認証コード：分割ボックス(OTP)入力の制御 ---
 function getOtpBoxes() {
-    return Array.from(document.querySelectorAll('#auth-code-otp-group .auth-code-otp-box'));
+    return Array.from(document.querySelectorAll('#auth-code-otp-group .ver5-auth-otpbox'));
 }
 function syncOtpHiddenValue() {
     const boxes = getOtpBoxes();
