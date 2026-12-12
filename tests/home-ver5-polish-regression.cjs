@@ -255,6 +255,10 @@ const requiredRules = [
   // 第34弾: 更新の軌跡・チュートリアルを参道様式へ
   'class="ver5-verhist-panel"',
   'class="ver5-tutorial-card" role="document"',
+  // 第35弾: トースト・確認モーダル・Cookieバナーを参道様式へ
+  'toast.className = `ver5-toast ver5-toast--${type}`;',
+  "overlay.className = 'ver5-confirm-overlay';",
+  'class="ver5-cookiebanner-actions"',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',
