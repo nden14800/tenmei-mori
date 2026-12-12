@@ -241,6 +241,9 @@ const requiredRules = [
   // 第30弾: 認証（参拝証の発行）を参道様式へ
   'class="ver5-auth-hero"',
   '#auth-code-otp-group .ver5-auth-otpbox',
+  // 第31弾: アカウント設定（プロフィール）を参道様式へ
+  'class="ver5-profile-hero"',
+  'class="ver5-pp-card"',
   // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
   'class="ver5-about-hero"',
   'class="ver5-priv-hero"',
