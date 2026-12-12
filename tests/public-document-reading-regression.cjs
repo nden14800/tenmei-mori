@@ -41,9 +41,9 @@ assert(html.includes('public-document-reading-font-size-custom'), '文字サイ�
 assert(html.includes('public-document-reading-line-height-custom'), '行間の公開文書向け適用クラスがありません。');
 assert(html.includes('public-document-reading-body-font-custom'), '書体の公開文書向け適用クラスがありません。');
 assert(html.includes('public-document-reading-content-width-custom'), '本文幅の公開文書向け適用クラスがありません。');
-assert(html.includes('public-document-reading-font-size-custom:not(.public-document-reading-disabled) #view-about .about-codex-chapter>div:not(.about-codex-chapter-head)'), '当サイトについての章本文に文字サイズ設定が適用されません。');
-assert(html.includes('public-document-reading-line-height-custom:not(.public-document-reading-disabled) #view-about .about-codex-chapter>div:not(.about-codex-chapter-head)'), '当サイトについての章本文に行間設定が適用されません。');
-assert(html.includes('public-document-reading-body-font-custom:not(.public-document-reading-disabled) #view-about .about-codex-chapter>div:not(.about-codex-chapter-head)'), '当サイトについての章本文に書体設定が適用されません。');
+assert(html.includes('public-document-reading-font-size-custom:not(.public-document-reading-disabled) #view-about .ver5-about-chapter>div:not(.ver5-about-chapterhead)'), '当サイトについての章本文に文字サイズ設定が適用されません。');
+assert(html.includes('public-document-reading-line-height-custom:not(.public-document-reading-disabled) #view-about .ver5-about-chapter>div:not(.ver5-about-chapterhead)'), '当サイトについての章本文に行間設定が適用されません。');
+assert(html.includes('public-document-reading-body-font-custom:not(.public-document-reading-disabled) #view-about .ver5-about-chapter>div:not(.ver5-about-chapterhead)'), '当サイトについての章本文に書体設定が適用されません。');
 assert(html.includes('<section id="view-settings"') && html.includes('公開文書への読書設定') && html.includes('settings-public-documents-heading'), '環境・表示設定の正本画面に公開文書読書設定がありません。');
 
 assert(!html.includes("if (!window.AppConfig || typeof window.AppConfig.toggle !== 'function')"), 'AppConfig は window プロパティではないため、読書設定フックはトップレベルの AppConfig を参照する必要があります。');

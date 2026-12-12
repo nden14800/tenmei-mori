@@ -230,6 +230,10 @@ const requiredRules = [
   '#view-dream .ver5-dream-entry { display: grid;',
   '#view-stats .ver5-stats-row { background: color-mix(in srgb, var(--text-sub) 4%, transparent);',
   '#view-lab .ver5-lab-grid { align-items: start; }',
+  // 第27弾: 当サイトについて・プライバシー（公開文書）を参道様式へ
+  'class="ver5-about-hero"',
+  'class="ver5-priv-hero"',
+  'ver5-about-chapter ver5-about-chapter--features',
   // 第25弾: 記事詳細（共用読本フレーム・記録帳ヘッダー・要約・本文）を参道様式へ統一
   'ver5-article-layout ver5-article-layout--news',
   'class="ver5-article-document ver5-article-document--column"',

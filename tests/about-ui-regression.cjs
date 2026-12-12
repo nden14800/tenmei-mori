@@ -23,20 +23,20 @@ requireText(
   '当サイトについて画面が新しいabout-codex-layoutテンプレートとして定義されていません。'
 );
 requireSectionText(
-  'class="about-codex-hero"',
+  'class="ver5-about-hero"',
   '当サイトについて画面に新しい文書殿ヒーローがありません。'
 );
 requireSectionText(
-  'class="about-codex-guide" aria-labelledby="about-guide-heading"',
+  'class="ver5-about-guide" aria-labelledby="about-guide-heading"',
   '当サイトについて画面に文書の閲覧ガイドがありません。'
 );
 requireSectionText(
-  'id="about-toc-container" class="about-codex-toc hidden" aria-labelledby="about-toc-heading"',
+  'id="about-toc-container" class="ver5-about-toc hidden" aria-labelledby="about-toc-heading"',
   '当サイトについて画面の動的目次コンテナが新テンプレートに保持されていません。'
 );
 requireText("list.className='article-toc-unified__list'", '当サイトについて画面の動的目次リスト生成処理がありません。');
 requireSectionText(
-  'id="about-content-area" class="about-codex-content"',
+  'id="about-content-area" class="ver5-about-content"',
   '当サイトについて画面のPDF対象本文IDが新テンプレートに保持されていません。'
 );
 requireSectionText(
@@ -77,7 +77,7 @@ assert.equal(
 });
 
 assert.equal(
-  (aboutSection.match(/class="about-codex-chapter about-codex-chapter--/g) || []).length,
+  (aboutSection.match(/class="ver5-about-chapter ver5-about-chapter--/g) || []).length,
   5,
   '当サイトについて画面の5章構成が保持されていません。'
 );
@@ -111,11 +111,11 @@ assert(
   html.slice(selectorStylesStart, aboutRevisionStylesStart).includes('</style>'),
   '版選択CSSの閉じタグがなく、後続のAboutスタイルを壊しています。'
 );
-const revisionWrapperStart = aboutSection.indexOf('<div class="about-codex-revision-history"');
-const chapterDocumentStart = aboutSection.indexOf('<article class="about-codex-document"', revisionWrapperStart);
+const revisionWrapperStart = aboutSection.indexOf('<div class="ver5-about-revisionhistory"');
+const chapterDocumentStart = aboutSection.indexOf('<article class="ver5-about-document"', revisionWrapperStart);
 assert(revisionWrapperStart >= 0 && chapterDocumentStart > revisionWrapperStart, 'Aboutの改定履歴または章文書が見つかりません。');
 assert(
-  /<\/div>\s*<\/div>\s*<article class="about-codex-document"/.test(aboutSection.slice(revisionWrapperStart, chapterDocumentStart + 80)),
+  /<\/div>\s*<\/div>\s*<article class="ver5-about-document"/.test(aboutSection.slice(revisionWrapperStart, chapterDocumentStart + 80)),
   '改定履歴のラッパーが閉じられておらず、章文書が履歴パネルの内側に入っています。'
 );
 requireSectionText('id="about-revision-select-trigger"', '改定版を選ぶ操作が保持されていません。');
