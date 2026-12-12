@@ -14089,6 +14089,166 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 </style>
 
+    <style id="ui-refresh-design-system">
+        /* 大規模UI刷新 第1弾: 共通トークンと土台。既存クラスは維持し、見た目と配置のみを作り変える（UI以外は不変）。 */
+        :root {
+            --bg-color: #f8f4ec;
+            --text-main: #2c2118;
+            --text-sub: #7d6c5d;
+            --card-bg: #fffdf8;
+            --card-border: rgba(101, 78, 52, 0.16);
+            --footer-bg: #efe7d8;
+            --accent-red: #a62b25;
+            --accent-gold: #b08d4f;
+            --glass-bg: rgba(255, 253, 248, 0.94);
+            --glass-border: rgba(101, 78, 52, 0.16);
+            --sidebar-bg: rgba(255, 253, 248, 0.94);
+            --input-bg: #f3ecdf;
+            --ui-paper: #fffdf8;
+            --ui-soft: #f3ecdf;
+            --ui-line: rgba(101, 78, 52, 0.16);
+            --ui-ink: #2c2118;
+            --ui-muted: #7d6c5d;
+            --ui-red: #a62b25;
+            --ui-gold: #b08d4f;
+            --ui-radius: 20px;
+            --ui-shadow: 0 1px 2px rgba(60, 42, 24, 0.05), 0 10px 30px rgba(60, 42, 24, 0.06);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not(.light) {
+                --bg-color: #171310;
+                --text-main: #f3e9da;
+                --text-sub: #c4b29c;
+                --card-bg: #221b17;
+                --card-border: rgba(240, 212, 136, 0.16);
+                --footer-bg: #120e0c;
+                --accent-red: #e06b63;
+                --accent-gold: #d9b45b;
+                --glass-bg: rgba(28, 21, 17, 0.94);
+                --glass-border: rgba(240, 212, 136, 0.16);
+                --sidebar-bg: rgba(28, 21, 17, 0.94);
+                --input-bg: #2b211c;
+                --ui-paper: #221b17;
+                --ui-soft: #2b211c;
+                --ui-line: rgba(240, 212, 136, 0.16);
+                --ui-ink: #f3e9da;
+                --ui-muted: #c4b29c;
+                --ui-red: #e06b63;
+                --ui-gold: #d9b45b;
+                --ui-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+            }
+        }
+        html.dark {
+            --bg-color: #171310;
+            --text-main: #f3e9da;
+            --text-sub: #c4b29c;
+            --card-bg: #221b17;
+            --card-border: rgba(240, 212, 136, 0.16);
+            --footer-bg: #120e0c;
+            --accent-red: #e06b63;
+            --accent-gold: #d9b45b;
+            --glass-bg: rgba(28, 21, 17, 0.94);
+            --glass-border: rgba(240, 212, 136, 0.16);
+            --sidebar-bg: rgba(28, 21, 17, 0.94);
+            --input-bg: #2b211c;
+            --ui-paper: #221b17;
+            --ui-soft: #2b211c;
+            --ui-line: rgba(240, 212, 136, 0.16);
+            --ui-ink: #f3e9da;
+            --ui-muted: #c4b29c;
+            --ui-red: #e06b63;
+            --ui-gold: #d9b45b;
+            --ui-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        body { background-color: var(--bg-color); color: var(--text-main); }
+        ::selection { background: rgba(166, 43, 37, 0.18); }
+
+        /* サイドバー: 細い紙のレールとして作り直す（幅・開閉の仕組みは既存のまま） */
+        #sidebar { background: var(--sidebar-bg); border: 1px solid var(--card-border); box-shadow: var(--ui-shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .nav-btn.active { background: var(--accent-red); color: #fffaf4; border-radius: 14px; }
+        html.dark .nav-btn.active { background: var(--accent-red); color: #171310; }
+        .nav-btn:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid rgba(176, 141, 79, 0.85); outline-offset: 2px; }
+
+        /* ホーム: 配置を根本から作り変える（ヒーロー→記録数→道しるべ→今日→便り） */
+        #view-home .home-v4-shell { display: flex; flex-direction: column; gap: 1.1rem; max-width: 1080px; margin: 0 auto; }
+        #view-home .home-v4-hero { order: 1; display: flex; flex-direction: column; gap: 1.4rem; padding: clamp(1.6rem, 4vw, 2.6rem) !important; border: 1px solid var(--ui-line); border-radius: 24px; background: var(--ui-paper); box-shadow: var(--ui-shadow); overflow: hidden; }
+        html.dark #view-home .home-v4-hero { background: var(--ui-paper); }
+        #view-home .home-v4-animation { display: none; }
+        #view-home .home-v4-hero-copy { display: flex; flex-direction: column; max-width: 44rem; }
+        #view-home .home-v4-date { margin: 0; color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+        #view-home .home-v4-greeting { margin: 0.45rem 0 0; color: var(--ui-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; }
+        #view-home .home-v4-welcome { margin: 0.2rem 0 0; color: var(--ui-muted); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.95rem; }
+        #view-home .home-v4-kicker { margin: 1.6rem 0 0; color: var(--ui-gold); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.3em; }
+        #view-home .home-v4-title { margin: 0.6rem 0 0; color: var(--ui-ink) !important; font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: 0.06em; line-height: 1.25; }
+        #view-home .home-v4-lead { margin: 1rem 0 0; color: var(--ui-muted); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: clamp(0.98rem, 2vw, 1.08rem); line-height: 2; text-wrap: pretty; }
+        #view-home .home-v4-catchphrase { margin: 1.1rem 0 0; padding-left: 0.9rem; border-left: 3px solid var(--ui-red); color: var(--ui-ink); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.95rem; font-weight: 700; }
+        #view-home .home-v4-origin { margin-top: 1.1rem; }
+        #view-home .home-v4-origin-toggle { display: inline-flex; min-height: 44px; align-items: center; gap: 0.45rem; padding: 0.5rem 0.8rem; border: 1px solid var(--ui-line); border-radius: 999px; background: transparent; color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+        #view-home .home-v4-origin-toggle:hover { border-color: var(--ui-gold); color: var(--ui-ink); }
+        #view-home .home-v4-origin-copy { margin-top: 0.9rem; color: var(--ui-muted); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 0.9rem; line-height: 2; }
+        #view-home .home-v4-side { display: flex; flex-direction: column; gap: 1rem; width: 100%; }
+        #view-home .home-v4-seal { display: none; }
+        #view-home .home-v4-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; width: 100%; }
+        #view-home .home-v4-primary-action { display: flex; min-height: 68px; align-items: center; justify-content: center; gap: 0.7rem; padding: 1rem 1.2rem; border: 1px solid #74141a; border-radius: 16px; background: var(--ui-red); color: #fffaf4; box-shadow: 0 12px 26px rgba(116, 20, 26, 0.22); cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease; }
+        #view-home .home-v4-primary-action:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(116, 20, 26, 0.26); }
+        #view-home .home-v4-primary-action strong { display: block; font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: 1.18rem; font-weight: 800; letter-spacing: 0.05em; line-height: 1.4; }
+        #view-home .home-v4-primary-action small { display: block; margin-top: 0.15rem; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+        #view-home .home-v4-discord-action { display: flex; min-height: 68px; align-items: center; justify-content: center; gap: 0.7rem; padding: 1rem 1.2rem; border: 1px solid var(--ui-line); border-radius: 16px; background: var(--ui-paper); color: var(--ui-ink); cursor: pointer; transition: transform 160ms ease, border-color 160ms ease; }
+        #view-home .home-v4-discord-action:hover { transform: translateY(-2px); border-color: #5865f2; }
+        #view-home .home-v4-discord-action strong { display: block; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 1rem; font-weight: 800; line-height: 1.45; }
+        #view-home .home-v4-discord-action small { display: block; margin-top: 0.15rem; color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 600; }
+        #view-home .home-v4-discord-action > i:first-child { color: #5865f2; }
+        #view-home .home-v4-counter-grid { order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin: 0; }
+        #view-home .home-v4-counter { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1rem; align-items: center; padding: clamp(1.2rem, 3vw, 1.7rem); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); background: var(--ui-paper); box-shadow: var(--ui-shadow); }
+        #view-home .home-v4-counter-icon { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 50%; background: var(--ui-soft); color: var(--ui-red); font-size: 1.2rem; }
+        #view-home .home-v4-counter-copy p { margin: 0; color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em; }
+        #view-home .home-v4-counter-copy strong { display: block; margin-top: 0.2rem; color: var(--ui-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+        #view-home .home-v4-counter-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 0.4rem; padding-top: 0.7rem; border-top: 1px solid var(--ui-line); color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+        #view-home .home-v4-section-card, #view-home .home-v4-anniv { border: 1px solid var(--ui-line); border-radius: 24px; background: var(--ui-paper); box-shadow: var(--ui-shadow); padding: clamp(1.3rem, 3.4vw, 2rem); }
+        #view-home .home-v4-shell > section.home-v4-section-card:first-of-type { order: 3; }
+        #view-home .home-v4-anniv { order: 4; }
+        #view-home .home-v4-letter-card { order: 5; }
+        #view-home .home-v4-release { order: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; padding: 0.4rem 0.2rem 1rem; color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+        #view-home .home-v4-section-kicker { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; color: var(--ui-gold); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.24em; }
+        #view-home .home-v4-section-kicker i { color: var(--ui-red); }
+        #view-home .home-v4-section-head h2 { margin: 0.45rem 0 0; color: var(--ui-ink); font-family: 'Zen Old Mincho', 'Shippori Mincho', serif; font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 700; letter-spacing: 0.05em; line-height: 1.4; }
+        #view-home .home-v4-section-note { color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.78rem; }
+        #view-home .home-v4-shortcuts { display: flex; flex-direction: column; gap: 0; margin-top: 1.1rem; border-top: 1px solid var(--ui-line); }
+        #view-home .home-v4-shortcut { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; min-height: 64px; padding: 0.85rem 0.4rem; border: 0; border-bottom: 1px solid var(--ui-line); border-radius: 0; background: transparent; color: var(--ui-ink); text-align: left; cursor: pointer; box-shadow: none; transition: background 160ms ease, padding-left 160ms ease; }
+        #view-home .home-v4-shortcut:hover { background: var(--ui-soft); padding-left: 0.9rem; }
+        #view-home .home-v4-shortcut-icon { display: grid; width: 2.7rem; height: 2.7rem; place-items: center; border-radius: 14px; background: var(--ui-soft); color: var(--ui-red); font-size: 1.1rem; }
+        #view-home .home-v4-shortcut strong { display: block; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.98rem; font-weight: 800; line-height: 1.5; }
+        #view-home .home-v4-shortcut small { display: block; margin-top: 0.1rem; color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.76rem; font-weight: 600; }
+        #view-home .home-v4-shortcut > i:last-child { color: var(--ui-muted); }
+        #view-home .home-v4-anniv-list { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1rem; }
+        #view-home .home-v4-source { margin: 0.9rem 0 0; font-size: 0.68rem; }
+        #view-home .home-v4-source a { color: var(--ui-muted); }
+        #view-home .home-v4-tabs { display: inline-flex; gap: 0.25rem; margin-top: 1.15rem; padding: 0.3rem; border: 1px solid var(--ui-line); border-radius: 999px; background: var(--ui-soft); }
+        #view-home .home-v4-tabs button { display: inline-flex; min-height: 40px; align-items: center; gap: 0.45rem; padding: 0.5rem 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+        #view-home .home-v4-tabs button[aria-selected="true"] { background: var(--ui-paper); color: var(--ui-red); box-shadow: 0 2px 8px rgba(60, 42, 24, 0.1); }
+        #view-home .home-v4-all-link { display: inline-flex; min-height: 44px; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem; border: 1px solid var(--ui-line); border-radius: 999px; background: transparent; color: var(--ui-red); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+        #view-home .home-v4-article-list { display: flex; flex-direction: column; gap: 0; margin: 1rem 0 0; padding: 0; list-style: none; }
+        #view-home .home-v4-article-entry { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem 1.2rem; width: 100%; padding: 1rem 0.4rem; border: 0; border-bottom: 1px solid var(--ui-line); background: transparent; color: var(--ui-ink); text-align: left; cursor: pointer; transition: background 160ms ease, padding-left 160ms ease; }
+        #view-home .home-v4-article-entry:hover { background: var(--ui-soft); padding-left: 0.9rem; }
+        #view-home .home-v4-article-entry-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; }
+        #view-home .home-v4-article-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.65rem; border: 1px solid rgba(176, 141, 79, 0.4); border-radius: 999px; background: transparent; color: var(--ui-gold); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.66rem; font-weight: 800; white-space: nowrap; }
+        #view-home .home-v4-article-date { color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        #view-home .home-v4-article-title { display: block; margin: 0; color: var(--ui-ink); font-family: 'Shippori Mincho', 'Zen Old Mincho', serif; font-size: 1rem; font-weight: 700; line-height: 1.65; }
+        #view-home .home-v4-article-entry-foot { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; white-space: nowrap; }
+        #view-home .home-v4-article-meta { color: var(--ui-muted); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+        #view-home .home-v4-article-open { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--ui-red); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.74rem; font-weight: 800; }
+        @media (max-width: 760px) {
+            #view-home .home-v4-actions, #view-home .home-v4-counter-grid { grid-template-columns: minmax(0, 1fr); }
+            #view-home .home-v4-article-entry { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+            #view-home .home-v4-article-entry-foot { flex-direction: row; align-items: center; }
+            #view-home .home-v4-hero { padding: 1.4rem 1.15rem !important; border-radius: 20px; }
+            #view-home .home-v4-section-card, #view-home .home-v4-anniv { border-radius: 20px; padding: 1.2rem 1rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #view-home .home-v4-primary-action, #view-home .home-v4-discord-action, #view-home .home-v4-shortcut, #view-home .home-v4-article-entry { transition: none !important; }
+        }
+    </style>
+
     <script src="assets/js/column-editorial-visuals.js" defer></script>
     <script src="assets/js/article-toc-rail.js" defer></script>
 </head>
