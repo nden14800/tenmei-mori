@@ -111,7 +111,6 @@ function requireIn(section, text, message) {
   '.profile-v4-context {',
   '.profile-v4-dashboard-overview,',
   'grid-template-columns: minmax(0, 1fr) 128px;',
-  'border-radius: 28px !important;',
   'inset: 12px;',
   '.omikuji-v4-mark[data-ver4-hero-emblem] {',
   'width: 128px;',
