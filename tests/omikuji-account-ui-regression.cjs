@@ -39,7 +39,7 @@ function requireIn(section, text, message) {
 [
   '<section id="view-draw" class="view-section"',
   'id="omikuji-draw-title"',
-  'class="tm-draw-pool"',
+  'class="omikuji-pool tm-draw-pool"',
   'id="omikuji-pool"',
   'id="further-explore-btn"',
   'onclick="addOmikuji()"',
