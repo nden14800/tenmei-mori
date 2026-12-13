@@ -12,12 +12,12 @@ const homeSection = html.match(/<section id="view-home"[\s\S]*?<section id="view
 assert(homeSection, 'ホーム画面を抽出できません。');
 
 // ホームB案の構成
-assert(homeSection.includes('class="tm-home2"'), 'ホームの土台レイアウト（tm-home2）がありません。');
-assert(homeSection.includes('class="tm-home2-hero"'), 'ホームの主役エリア（tm-home2-hero）がありません。');
-assert(homeSection.includes('class="tm-home2-side"'), 'ホーム下段の右列（tm-home2-side）がありません。');
-assert(homeSection.includes('class="tm-home2-cta"'), 'ホームの朱ボタン（tm-home2-cta）がありません。');
+assert(homeSection.includes('class="tm-mock"'), 'ホームの土台レイアウト（tm-mock）がありません。');
+assert(homeSection.includes('class="tm-mock-hero"'), 'ホームの主役エリア（tm-mock-hero）がありません。');
+assert(homeSection.includes('class="tm-mock-below"'), 'ホーム下段（tm-mock-below）がありません。');
+assert(homeSection.includes('class="tm-mock-cta-btn"'), 'ホームの朱ボタン（tm-mock-cta-btn）がありません。');
 assert(html.includes('writing-mode: vertical-rl'), '縦書き題字の指定がありません。');
-assert(homeSection.includes('tm-home2-tube'), 'おみくじ筒の描画がありません。');
+assert(homeSection.includes('tm-mock-scene'), 'おみくじ筒と鳥居の描画（SVGシーン）がありません。');
 assert(homeSection.includes('<h1 id="home-page-title"'), 'ホームの見出しIDが失われています。');
 assert(!homeSection.includes('home-v4-shortcuts'), '旧クイックアクセスがホームに残っています（ナビへ移管済み）。');
 assert(!homeSection.includes('home-v4-hero'), '旧ヒーローがホームに残っています。');
@@ -27,12 +27,12 @@ for (const id of [
   'welcome-date', 'welcome-username', 'worshipper-counter', 'live-counter',
   'today-anniv-card', 'today-anniv-date', 'today-anniv-body',
   'home-news-list', 'home-column-list',
-  'home-tab-news-btn', 'home-tab-column-btn', 'home-tab-more-btn',
   'home-description-area', 'desc-arrow-icon',
 ]) {
   assert(homeSection.includes(`id="${id}"`), `ホームの動的要素が失われています: ${id}`);
 }
-for (const handler of ['startOmikuji()', 'openDiscordInvite()', 'toggleHomeDescription()', 'switchHomeTab(', 'openVerHistory()']) {
+// 見本に合わせてタブは廃止し両リストを常時表示にする（switchHomeTab関数自体は互換のため残置）
+for (const handler of ['startOmikuji()', 'openDiscordInvite()', 'toggleHomeDescription()', 'openVerHistory()']) {
   assert(homeSection.includes(handler), `ホームの接続先が失われています: ${handler}`);
 }
 

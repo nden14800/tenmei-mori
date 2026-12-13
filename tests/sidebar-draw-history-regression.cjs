@@ -64,11 +64,11 @@ assert.equal(
 
 // 段階3やり直し: 追加札導線は授与所下部の細い区切り行として再構成した。
 [
-  '#view-draw .tm-draw-explore {',
-  'border-top: 1px solid var(--tm-border);',
+  '#view-draw .tm-draw2-more {',
+  'box-shadow: 0 0 0 1px #e9a27d inset;',
   '#view-draw .omikuji-pool {',
   '@media (max-width: 768px) {',
-  '#view-draw .tm-draw-more-btn { width: 100%; justify-content: center; }',
+  '#view-draw .tm-draw2-more { width: 100%; max-width: 420px; }',
 ].forEach((text) => requireStyle(text, `追加札導線の中間幅・モバイル表示規則が不足しています: ${text}`));
 
 [

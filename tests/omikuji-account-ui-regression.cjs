@@ -28,10 +28,10 @@ function requireIn(section, text, message) {
 [
   '<section id="view-omikuji-mindset" class="view-section"',
   'id="omikuji-mindset-title"',
-  'class="tm-mindset-progress"',
-  'class="tm-mindset-steps"',
+  'class="tm-mind2-prog"',
+  'class="tm-mind2-steps"',
   'onclick="proceedToDraw()"',
-  'class="tm-mindset-primary"',
+  'class="tm-mind2-primary"',
   'id="mindset-skip-checkbox"',
 ].forEach((text) => requireIn(mindsetSection, text, `心構えの既存操作または新しい構造が失われています: ${text}`));
 
@@ -39,11 +39,11 @@ function requireIn(section, text, message) {
 [
   '<section id="view-draw" class="view-section"',
   'id="omikuji-draw-title"',
-  'class="omikuji-pool tm-draw-pool"',
+  'class="omikuji-pool tm-draw2-pool"',
   'id="omikuji-pool"',
   'id="further-explore-btn"',
   'onclick="addOmikuji()"',
-  'class="tm-draw-more-btn"',
+  'class="tm-draw2-more"',
 ].forEach((text) => requireIn(drawSection, text, `天命の授与所の既存操作または新しい構造が失われています: ${text}`));
 
 [
@@ -125,7 +125,7 @@ function requireIn(section, text, message) {
 
 // 段階3やり直し: 札は指で押せる大きさ（68x180px）にし、フォーカス表示は新しい土台ブロックで担う。
 const stickRule = html.match(/#view-draw \.omikuji-stick\s*\{([^}]*)\}/)?.[1] || '';
-assert(stickRule.includes('width: 68px') && stickRule.includes('height: 180px'), 'おみくじ棒が指で押せる寸法になっていません。');
+assert(stickRule.includes('width: 100%') && stickRule.includes('height: 200px'), 'おみくじ棒が指で押せる寸法になっていません。');
 assert(html.includes('#view-draw .omikuji-stick:focus-visible'), 'おみくじ棒はキーボード利用時のフォーカス表示を備える必要があります。');
 assert(!ver4StyleBlock.includes('#result-card-outer {'), 'おみくじ結果札の意匠をVer.4.0最終スタイルで変更してはいけません。');
 

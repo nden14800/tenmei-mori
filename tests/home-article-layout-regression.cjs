@@ -17,8 +17,8 @@ function requireHomeText(text, message) {
 }
 
 [
-  'class="tm-home2"',
-  'class="tm-home2-hero"',
+  'class="tm-mock"',
+  'class="tm-mock-hero"',
   'id="welcome-date"',
   'id="welcome-username"',
   'id="home-description-area"',
@@ -31,11 +31,8 @@ function requireHomeText(text, message) {
   'id="today-anniv-card"',
   'id="today-anniv-date"',
   'id="today-anniv-body"',
-  'id="home-tab-news-btn"',
-  'id="home-tab-column-btn"',
-  'id="home-tab-more-btn"',
-  'id="home-news-list" class="tm-home2-article-list"',
-  'id="home-column-list" class="tm-home2-article-list"',
+  'id="home-news-list" class="tm-mock-read-list"',
+  'id="home-column-list" class="tm-mock-read-list"',
   'onclick="openVerHistory()"',
 ].forEach((text) => requireHomeText(text, `ホームの既存操作またはVer.4.0構造が失われています: ${text}`));
 
@@ -55,12 +52,12 @@ function requireHomeText(text, message) {
 
 // 段階3やり直し: ホームは縦書き題字＋筒の主役構成に作り直したため、旧Ver.4.0意匠規則は新しい土台で検証する。
 [
-  '#view-home .tm-home2-hero {',
+  '#view-home .tm-mock-hero {',
   'writing-mode: vertical-rl;',
-  '#view-home .tm-home2-title {',
+  '#view-home .tm-mock-title {',
   '#view-home .home-v4-article-entry {',
-  '#view-home .tm-home2-below {',
-  '#view-home .tm-home2-side {',
+  '#view-home .tm-mock-below {',
+  '#view-home .tm-mock-links button {',
   '@media (max-width: 768px) {',
 ].forEach((text) => requireText(text, `ホームの新しい意匠規則が失われています: ${text}`));
 
