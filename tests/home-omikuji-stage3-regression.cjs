@@ -44,7 +44,7 @@ assert(html.includes('onclick="addOmikuji()"'), '札の追加導線が失われ�
 // 抽選演出（2.6秒・タップスキップ・減少設定時は即時）
 assert(html.includes("progressRing.style.animation = 'omikuji-countdown-v4-progress 2.6s linear forwards'"), '抽選演出の2.6秒指定がありません。');
 assert(html.includes("overlay.addEventListener('pointerdown', finishCountdown)"), '抽選演出のタップスキップがありません。');
-assert(html.includes('window.labSpeedMode || reduceMotion'), '抽選演出の省略条件（神速／動きを減らす）がありません。');
+assert(html.includes('if(window.labSpeedMode) {') && html.includes('if (reduceMotion) {'), '抽選演出の省略条件（神速／動きを減らす）がありません。');
 assert(html.includes('画面をタップすると、待たずに結果へ進めます'), 'タップスキップの案内文がありません。');
 
 // 抽選確率データ（48パターン＝12運勢×4）は不変
