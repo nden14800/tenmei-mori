@@ -153,6 +153,58 @@
 ### 未確認・残課題
 - ダッシュボード側の既存テスト（`dashboard-data-sync-regression.cjs` が本体index.htmlの配列抽出に依存）と等価性テスト（本体index.htmlから基準データを組む）はJSON化に未対応。本体を push する前にダッシュボード側の追随が必要（同期スクリプト自体は対応済み・push済み）
 
+## 段階2（デザインの土台とナビゲーション）実施記録【実施済み・未コミット】
+
+### 旧サイドバーの全導線と移行先
+| 旧導線（id） | 接続先 | 新しい分類（PC左ナビ／モバイル） |
+|---|---|---|
+| nav-home | showView('home') | ホーム |
+| nav-omikuji | startOmikuji() | 占う |
+| nav-zodiac | showView('zodiac') | 占う（記録のランキングもこの画面） |
+| nav-dream | showView('dream') | 占う |
+| nav-omamori | showView('omamori') | 占う |
+| nav-news | showView('news') | 読む |
+| nav-column | showView('column') | 読む |
+| nav-history | showView('history') | 記録 |
+| nav-stats | showView('stats') | 記録 |
+| nav-prefecture | showView('prefecture') | 記録 |
+| nav-login-btn | handleProfileClick() | その他 |
+| nav-settings | showView('settings') | その他 |
+| nav-language | openTranslationPanel() | その他 |
+| nav-status | 外部サイト（サービス状況） | その他 |
+| nav-developer | showView('developer') | その他 |
+| nav-about | showView('about') | その他 |
+| nav-privacy | showView('privacy') | その他 |
+| nav-howto | showView('howto') | その他 |
+| nav-lab | showView('lab') | その他 |
+
+- PC（769px以上）：左固定248px・アイコン＋文字ラベル常時表示。既存ボタンのidと接続先はそのまま維持し、分類見出し（ホーム／占う／読む／記録／その他）で再編成
+- モバイル（768px以下）：上部バー＋下部固定5タブ。占う／読む／記録／その他は下部シート（カテゴリメニュー）から各画面へ到達できる。ホームはタブ直接遷移
+- 実ブラウザで全19導線（PC）とモバイルシート経由の到達を1件ずつ確認済み（おみくじは参拝者名モーダルが開く既存仕様を確認）
+
+### 土台（CSS変数・共通部品・書体）
+- トークンを `:root` / `:root.dark` に定義（色はAGENTS.md指定のライト／ダーク値、文字17px・補助14px、余白8px倍数、角丸8pxと16pxの2種、動き150ms／画面遷移300ms）
+- 共通部品（ボタン・入力欄・カード・見出し・一覧行・タブ・バッジ・空状態・読み込み中）を `.tm-*` として定義し、ナビ／モバイルタブ／シート／フッターへ適用。既存画面の部品への置き換えは次段階以降（各画面の中身は不変更）
+- Zen Old Mincho を除去（181箇所をShippori Minchoへ置換し、Google Fonts読込からも除外。`assets/css/tenmei-ai-agent.css` と `assets/js/tenmei-mini-games.js` も同様）。見出しShippori Mincho／本文Zen Kaku Gothic Newに統一
+- 土台ブロックに `!important` は追加していない（0件）
+
+### 旧ナビCSSの削除
+- 削除したもの：max-width:1024px／iPad横向き／ホバー時ピン留めの各サイドバーブロック、sidebar-collapsed専用余白ブロック、モバイル760px／560px帯のサイドバー規則と旧本文オフセット、オーバーライドブロック内のホバー展開とmax-width:1366pxのサイドバー規則、`tenmei-footer-refresh` ブロック全体（フッターのレイアウトは土台ブロックへ移行）
+- 書き換えたもの：サイドバー幅変数（80px/240px→248px）、ラベル基本規則のopacity、グループ見出し基本規則、ナビボタン高さ42px→48px、モバイル戻るボタンの下部位置
+- オーバーライドブロック自体は履歴画面など画面側の規則を含むため全削除していない
+
+### 重なり対策と画面遷移
+- モバイルでは下部タブ（64px＋safe-area）の上に、Cookie案内・戻るボタン・AI案内ランチャー（`assets/css/tenmei-ai-agent.css` 側も修正）が来るようオフセットを定義。トーストは従来どおり画面上部中央で下部タブと重ならない。実ブラウザで各要素の矩形がタブと重ならないことを確認
+- 画面遷移にView Transitions APIを導入（対応ブラウザのみ、`prefers-reduced-motion` とサイトの「アニメーションを減らす」設定では即時切替）。`showView` のラッパー内で包み、モバイルタブのアクティブ同期も同時に行う
+
+### 確認結果と未確認
+- スクリーンショット（ホーム／社務所だより一覧 × 360/390/768/1366px × ライト/ダーク計16枚）を `C:\Users\kairy\AppData\Local\Temp\opencode\stage2-screenshots` に保存
+- テスト：全体31/53合格。失敗22件は段階1時点のHEADでも同一の失敗（ローカルCRLF環境差異と推測）で、新規失敗はない。移行に合わせて更新した検査は mobile-layout / records-footer-controls（理由をコメント済み）。新規 `navigation-foundation-regression.cjs` を追加
+- 翻訳manifestを再生成（4,176→4,178件。追加は新規ナビの分類見出し等）。翻訳辞書 curated 2,273件は不変
+- 未確認：実機（safe-area付き実機）での表示、AI案内パネルを開いた状態での下部タブとの重なり、画面遷移アニメーション自体の見え方（静止画では評価不可。切替動作は確認済み）
+- 仕様変更点：PCサイドバーの開閉モード設定（設定画面）は常時展開ナビにより視覚効果が無くなった。設定項目の扱いは次段階で要確認
+- 未実施：常時アニメーションとbackdrop-filterの削減（画面中身不変更のため土台段階では対象外）
+
 ## 新配置案の要点
 
 - 共通ナビ：スマホは下部固定5タブ（ホーム／占う／読む／記録／その他）＋safe-area、PCは左固定・文字ラベル付きの同じ5分類
@@ -165,8 +217,8 @@
 - [x] 段階0 調査と計画（本書）
 - [x] 段階0.5 ダッシュボード同期の先行改修と両形式の等価性確認（コミット・push済み `2cb252f`）
 - [x] 段階1 軽量化：記事JSON分離（索引＋本文2種、本文は記事を開く時に読む）、関連スクリプト・テスト・ワークフロー追随、manifest再生成
-- [ ] 段階2 基盤：CSS変数集約、書体2種化（Zen Old Mincho除去）、常時アニメーションとbackdrop-filterの削減、`showView`へのView Transitions組込み、reduced-motionの統一
-- [ ] 段階3 ナビとホーム（5分類・下部タブ・左固定ラベル付きナビ・ホームB案）
+- [x] 段階2 デザインの土台とナビゲーション：CSS変数集約、書体2種化（Zen Old Mincho除去）、共通部品、5分類ナビ（PC左固定・モバイル下部タブ）、`showView`へのView Transitions組込み、reduced-motionの統一
+- [ ] 段階3 ホームB案「杜の入口」への作り替え（ナビは段階2で実施済み）
 - [ ] 段階4 占うフロー（心構え→授与所→結果、演出は1箇所に）
 - [ ] 段階5 読む（news/column/記事詳細、選択欄・日付欄の48px統一）
 - [ ] 段階6 記録（轍・参拝の記録と傾向・全国）
@@ -177,7 +229,7 @@
 
 - 既知の不具合: ?guide_article= を読み取る処理がない（今回は直さない）
 - ダッシュボード側：既存テストと等価性テストのJSON追随（本体pushの前提）、CIでの再実行、新規等価テストのワークフロー配線
-- 本体側：Zen Old Mincho除去時の見た目確認（段階2）。翻訳適用自体は段階1で確認済みだが、記事本文中の短い断片が英訳されるケースは未検証
+- 本体側：翻訳適用自体は段階1で確認済みだが、記事本文中の短い断片が英訳されるケースは未検証
 - 参考サイトのスクリーンショット実物、ブラウザ実表示・Lighthouse計測（未確認）
 
 ## 確認方法（各段階共通）

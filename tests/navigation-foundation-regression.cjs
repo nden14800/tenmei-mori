@@ -1,0 +1,120 @@
+// 段階2（デザインの土台とナビゲーション）の契約を検証する。
+// - デザイントークン（色・文字・余白・角丸・動き）と共通部品の定義があること
+// - Zen Old Mincho が本体（index.htmlとassetsのcss/js）から除去されていること
+// - PC左ナビとモバイル下部5タブから、従来の全導線へ到達できること
+// - View Transitions が未対応/動きを減らす設定で即時切替になること
+// - 土台ブロックに !important を新規追加していないこと
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+const foundation = html.match(/<style id="tenmei-design-foundation">([\s\S]*?)<\/style>/)?.[1] || '';
+assert(foundation, '土台スタイルブロック（tenmei-design-foundation）が見つかりません。');
+
+// トークン
+for (const token of [
+  '--tm-bg: #FAF7F0', '--tm-surface: #FFFFFF', '--tm-text: #1C1B19', '--tm-text-sub: #55514A',
+  '--tm-accent: #B7282E', '--tm-gold: #A8843A',
+  '--tm-font-heading:', '--tm-font-body:', '--tm-text-body-size: 17px', '--tm-text-sub-size: 14px',
+  '--tm-line-height-body: 1.8', '--tm-space-1: 8px', '--tm-radius-s: 8px', '--tm-radius-l: 16px',
+  '--tm-duration-fast: 150ms', '--tm-duration-view: 300ms', '--tm-control-height: 48px',
+  '--tm-nav-width: 248px', '--tm-mobile-tab-height: 64px',
+]) {
+  assert(foundation.includes(token), `土台トークンが不足しています: ${token}`);
+}
+assert(foundation.includes(':root.dark'), 'ダークモード用トークン（:root.dark）が不足しています。');
+assert(foundation.includes('#141312') && foundation.includes('#E4575C'), 'ダークモードの背景・主色トークンが不足しています。');
+
+// 共通部品
+for (const cls of ['.tm-btn', '.tm-btn-primary', '.tm-input', '.tm-card', '.tm-heading', '.tm-list-row', '.tm-tab', '.tm-badge', '.tm-empty', '.tm-loading']) {
+  assert(foundation.includes(cls), `共通部品が不足しています: ${cls}`);
+}
+assert.strictEqual(foundation.includes('!important'), false, '土台ブロックに !important を追加しないでください。');
+
+// Zen Old Mincho 除去（本体側。status/ の別サイトは対象外）
+assert(!html.includes('Zen Old Mincho'), 'index.htmlにZen Old Minchoが残っています。');
+assert(!html.includes('Zen+Old+Mincho'), 'Google Fontsの読込にZen Old Minchoが残っています。');
+for (const relative of ['assets/css/tenmei-ai-agent.css', 'assets/js/tenmei-mini-games.js']) {
+  const content = fs.readFileSync(path.join(root, relative), 'utf8');
+  assert(!content.includes('Zen Old Mincho'), `${relative}にZen Old Minchoが残っています。`);
+}
+assert(foundation.includes("--tm-font-heading: 'Shippori Mincho'"), '見出しフォントがShippori Minchoに統一されていません。');
+assert(foundation.includes("--tm-font-body: 'Zen Kaku Gothic New'"), '本文フォントがZen Kaku Gothic Newに統一されていません。');
+
+// 5分類（PCナビのグループ見出し）
+for (const category of ['ホーム', '占う', '読む', '記録', 'その他']) {
+  assert(html.includes(`<div class="nav-group-title">${category}</div>`), `PCナビの分類見出しがありません: ${category}`);
+}
+
+// 従来サイドバーの全導線がPCナビに残っていること（idと接続先ハンドラ）
+const pcDestinations = [
+  ['nav-home', "showView('home')"],
+  ['nav-omikuji', 'startOmikuji()'],
+  ['nav-zodiac', "showView('zodiac')"],
+  ['nav-stats', "showView('stats')"],
+  ['nav-omamori', "showView('omamori')"],
+  ['nav-dream', "showView('dream')"],
+  ['nav-lab', "showView('lab')"],
+  ['nav-history', "showView('history')"],
+  ['nav-prefecture', "showView('prefecture')"],
+  ['nav-news', "showView('news')"],
+  ['nav-column', "showView('column')"],
+  ['nav-login-btn', 'handleProfileClick()'],
+  ['nav-settings', "showView('settings')"],
+  ['nav-language', 'openTranslationPanel()'],
+  ['nav-status', 'https://tenmei-mori-status.pages.dev'],
+  ['nav-developer', "showView('developer')"],
+  ['nav-about', "showView('about')"],
+  ['nav-privacy', "showView('privacy')"],
+  ['nav-howto', "showView('howto')"],
+];
+for (const [id, handler] of pcDestinations) {
+  const pattern = new RegExp(`<(?:button|a)[^>]*\\bid="${id}"`);
+  assert(pattern.test(html), `PCナビの導線が失われています: ${id}`);
+  const element = html.match(new RegExp(`<(?:button|a)[^>]*\\bid="${id}"[^>]*>`))?.[0] || '';
+  assert(element.includes(handler) || html.includes(handler), `PCナビ ${id} の接続先が失われています: ${handler}`);
+}
+
+// モバイル下部タブとシート
+for (const [tabId, category] of [['mtab-home', 'home'], ['mtab-fortune', 'fortune'], ['mtab-read', 'read'], ['mtab-record', 'record'], ['mtab-other', 'other']]) {
+  assert(html.includes(`id="${tabId}"`) && html.includes(`data-mobile-nav="${category}"`), `モバイルタブが不足しています: ${tabId}`);
+}
+const mobileSheetDestinations = [
+  'mnav-omikuji', 'mnav-zodiac', 'mnav-dream', 'mnav-omamori',
+  'mnav-news', 'mnav-column',
+  'mnav-history', 'mnav-stats', 'mnav-prefecture',
+  'mnav-login', 'mnav-settings', 'mnav-language', 'mnav-status',
+  'mnav-developer', 'mnav-about', 'mnav-privacy', 'mnav-howto', 'mnav-lab',
+];
+for (const id of mobileSheetDestinations) {
+  assert(html.includes(`id="${id}"`), `モバイルシートの導線が不足しています: ${id}`);
+}
+assert(html.includes('function toggleMobileNavSheet(category)'), 'モバイルシート開閉関数がありません。');
+assert(html.includes('function syncMobileNavActive(viewId)'), 'モバイルタブのアクティブ同期関数がありません。');
+
+// 下部タブとの重なり回避（土台側のオフセット定義）
+for (const token of [
+  'padding-bottom: env(safe-area-inset-bottom',
+  '.cookie-banner.cookie-banner',
+  '--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 12px',
+]) {
+  assert(foundation.includes(token) || html.includes(token), `下部タブとの重なり回避定義が不足しています: ${token}`);
+}
+
+// View Transitions（未対応/減少設定では即時切替）
+assert(html.includes("typeof document.startViewTransition === 'function'"), 'View Transitions の対応判定がありません。');
+assert(html.includes("classList.contains('reduce-motion')"), 'サイトの「動きを減らす」設定の判定がありません。');
+assert(html.includes("matchMedia('(prefers-reduced-motion: reduce)')"), 'prefers-reduced-motion の判定がありません。');
+assert(html.includes('::view-transition-old(root)'), '遷移時間のCSSがありません。');
+
+console.log('ナビゲーション土台（段階2）の回帰テストに合格しました。');
+console.log(JSON.stringify({
+  categories: ['ホーム', '占う', '読む', '記録', 'その他'],
+  pcDestinations: pcDestinations.length,
+  mobileSheetDestinations: mobileSheetDestinations.length,
+  zenOldMinchoRemoved: true,
+  foundationImportant: 0,
+}, null, 2));

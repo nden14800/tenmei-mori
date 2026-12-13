@@ -130,7 +130,8 @@ requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足し�
   'datetime="2026-08-17">UI刷新: 2026年8月17日</time>',
   "root.closest('.history-control-bar, .zodiac-ranking-panel')?.classList.add('is-control-expanded');",
   "root.closest('.history-control-bar, .zodiac-ranking-panel')?.classList.remove('is-control-expanded');",
-  'html body:not(.sidebar-pinned) #main-content {',
+  // 段階2: モバイルの本文余白は下部タブ基準の土台ブロックで担う（旧サイドバー54pxオフセット規則は削除）
+  'margin-left: 0; width: 100%;',
   '#view-history .history-stats-grid {',
   '#view-history .history-control-bar > .control-group-row:nth-of-type(2) > .tenmei-date { grid-column: 1 / -1; }',
   'const choicePointerMoveTolerance = 10;',
