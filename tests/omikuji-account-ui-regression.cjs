@@ -57,7 +57,8 @@ function requireIn(section, text, message) {
   "function drawResult(element) {",
   "async function showResultDetail(isNewDraw, dataOverride = null) {",
   "if(window.labSpeedMode) {",
-  "progressRing.style.animation = 'omikuji-countdown-v4-progress 5s linear forwards';",
+  // 段階3: 抽選演出は5秒から2.6秒に短縮した（タップスキップ可）。
+  "progressRing.style.animation = 'omikuji-countdown-v4-progress 2.6s linear forwards';",
   "let omikujiSelectionInProgress = false;",
   "function selectOmikujiStick(stick) {",
   "document.createElement('button')",
