@@ -17,11 +17,8 @@ function requireHomeText(text, message) {
 }
 
 [
-  'class="home-v4-shell"',
-  'class="home-v4-hero"',
-  'data-ver4-hero-emblem',
-  'class="home-v4-seal"',
-  'id="home-anim-container"',
+  'class="tm-home2"',
+  'class="tm-home2-hero"',
   'id="welcome-date"',
   'id="welcome-username"',
   'id="home-description-area"',
@@ -37,16 +34,16 @@ function requireHomeText(text, message) {
   'id="home-tab-news-btn"',
   'id="home-tab-column-btn"',
   'id="home-tab-more-btn"',
-  'id="home-news-list" class="home-v4-article-list"',
-  'id="home-column-list" class="home-v4-article-list"',
+  'id="home-news-list" class="tm-home2-article-list"',
+  'id="home-column-list" class="tm-home2-article-list"',
   'onclick="openVerHistory()"',
 ].forEach((text) => requireHomeText(text, `ホームの既存操作またはVer.4.0構造が失われています: ${text}`));
 
 [
   'window.renderHomeLists = function() {',
   'class="home-v4-article-entry"',
-  "newsData.slice(0, 4)",
-  "columnData.slice(0, 4)",
+  "newsData.slice(0, 3)",
+  "columnData.slice(0, 3)",
   "openArticle('${kind}', ${item.id})",
   'window.toggleHomeDescription = function() {',
   "toggle.setAttribute('aria-expanded', String(isHidden))",
@@ -56,21 +53,16 @@ function requireHomeText(text, message) {
   "moreBtn.setAttribute('onclick', isNews ? \"showView('news')\" : \"showView('column')\")",
 ].forEach((text) => requireText(text, `ホームの既存機能接続が失われています: ${text}`));
 
+// 段階3やり直し: ホームは縦書き題字＋筒の主役構成に作り直したため、旧Ver.4.0意匠規則は新しい土台で検証する。
 [
-  '#view-home.view-section {',
-  'width: min(100% - 32px, var(--ver4-content-width)) !important;',
-  '#view-home .home-v4-hero {',
-  'min-height: var(--ver4-hero-min-height);',
-  '#view-home .home-v4-hero::before { position: absolute; inset: var(--ver4-hero-inner-inset);',
-  '#view-home .home-v4-seal[data-ver4-hero-emblem] { display: grid; width: 128px;',
-  '#view-home .home-v4-side { display: grid; grid-column: 2;',
-  '#view-home .home-v4-counter,',
-  '#view-home .home-v4-section-card {',
-  'border-radius: var(--ver4-card-radius);',
-  'html.dark #view-home.view-section {',
+  '#view-home .tm-home2-hero {',
+  'writing-mode: vertical-rl;',
+  '#view-home .tm-home2-title {',
+  '#view-home .home-v4-article-entry {',
+  '#view-home .tm-home2-below {',
+  '#view-home .tm-home2-side {',
   '@media (max-width: 768px) {',
-  '#view-home .home-v4-side { grid-column: 1;',
-].forEach((text) => requireText(text, `ホームのVer.4.0意匠規則が失われています: ${text}`));
+].forEach((text) => requireText(text, `ホームの新しい意匠規則が失われています: ${text}`));
 
 [
   '.news-bulletin-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-items: stretch;',

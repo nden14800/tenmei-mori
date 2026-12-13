@@ -633,7 +633,7 @@
         padding-bottom: env(safe-area-inset-bottom);
     }/* グループタイトル — 閉じた時は高さゼロで非表示 */
     .nav-group-title {
-        display: block !important;
+        display: var(--tm-nav-group-title-display, block) !important;
         height: auto !important;
         min-height: 0 !important;
         max-height: none !important;
@@ -658,9 +658,9 @@
         align-items: center !important;
         justify-content: flex-start !important;
         width: 100% !important;
-        height: 48px !important;
-        min-height: 48px !important;
-        max-height: 48px !important;
+        height: var(--tm-nav-btn-height, 48px) !important;
+        min-height: var(--tm-nav-btn-height, 48px) !important;
+        max-height: var(--tm-nav-btn-height, 48px) !important;
         padding: 0 !important;
         margin: 0 !important;
 
@@ -679,7 +679,7 @@
     }/* アイコンボックス — 幅を固定してアイコンを常に同位置に */
     .nav-icon-box {
         width: 56px !important;
-        height: 42px !important;
+        height: var(--tm-nav-icon-height, 42px) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -1243,7 +1243,7 @@
             -webkit-appearance: none;
             border-radius: 0;
         }.omikuji-stick:hover {
-            transform: scale(1.15) rotate(0deg) !important;
+            transform: translateY(-10px) !important;
             z-index: 100;
             box-shadow: inset 0 0 0 6px #fffef9, inset 0 0 0 7px #c5a039, 0 15px 40px rgba(0,0,0,0.35), 0 0 20px rgba(196,160,57,0.35);
         }/* 札内のパーツスタイル（おみくじ堂風：朱色の丸印＋縦書きの朱文字） */
@@ -1256,7 +1256,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.65rem;
+            font-size: 0.875rem;
             font-weight: 900;
             font-family: 'Shippori Mincho', serif;
             line-height: 1;
@@ -6923,32 +6923,6 @@ html.dark #pref-map .leaflet-tooltip::before {
         padding: 1rem;
         border-radius: 20px;
     }
-}
-
-/* --- おみくじ選択・結果画面：Bento UI拡張 --- */
-
-/* 1. 選択画面のヘッダーカード */
-.draw-header-card {
-    background: linear-gradient(135deg, #1a0505 0%, #111111 60%, #0d0d0d 100%);
-    border: 1px solid #3f1111;
-    border-top: 2px solid #b91c1c;
-    border-radius: 20px;
-    padding: 24px 20px 20px;
-    margin: 16px auto;
-    max-width: 600px;
-    box-shadow: 0 8px 40px rgba(185,28,28,0.18), 0 2px 12px rgba(0,0,0,0.5);
-    text-align: center;
-    position: relative;
-    z-index: 20;
-    overflow: hidden;
-}.draw-header-card::before {
-    content: '';
-    position: absolute;
-    top: -40px; right: -40px;
-    width: 160px; height: 160px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(185,28,28,0.12) 0%, transparent 70%);
-    pointer-events: none;
 }/* アクションカードボタン */
 .action-card-btn {
     display: flex;
@@ -13931,7 +13905,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     <div id="sidebar-navigation-list" class="sidebar-v4-scroll-area">
         <div class="nav-group">
-            <div class="nav-group-title">ホーム</div>
             <button class="nav-btn active" onclick="showView('home')" id="nav-home" aria-current="page">
             <span class="nav-icon-box"><i aria-hidden="true" class="bi bi-house-door-fill"></i></span>
             <span class="nav-text">ホーム</span>
@@ -14500,21 +14473,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         color: white !important;
                     }
 
-                    /* ---- 天命の授与所（おみくじ選択）ヘッダーカード ---- */
-                    html:not(.dark) .draw-header-card {
-                        background: linear-gradient(135deg, #fff5f5 0%, #fdf2f2 60%, #fef9f9 100%) !important;
-                        border-color: rgba(185,28,28,0.2) !important;
-                        border-top-color: var(--accent-red) !important;
-                        box-shadow: 0 8px 40px rgba(185,28,28,0.08), 0 2px 12px rgba(0,0,0,0.05) !important;
-                    }
-                    html:not(.dark) .draw-header-card h2 {
-                        color: var(--text-main) !important;
-                    }
-                    html:not(.dark) .draw-header-card p {
-                        color: var(--text-sub) !important;
-                        border-top-color: rgba(185,28,28,0.15) !important;
-                    }
-
 
                     /* ---- 当サイトについて / プライバシーポリシー Heroカード（ライトモード） ---- */
                     html:not(.dark) .about-hero-card,
@@ -14740,50 +14698,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         background: #e5e7eb !important;
                         color: var(--text-main) !important;
                     }
-
-                    /* ================================================================
-                       Ver.4.0 おみくじ導線：心構え・天命の授与所・結果待機
-                       おみくじ札（.omikuji-stick / .result-card-outer）は対象外
-                       ================================================================ */
-                    .omikuji-mindset-v4,
-                    .omikuji-draw-v4 {
-                        width: min(100% - 32px, 960px) !important;
-                        margin: 0 auto !important;
-                        padding: 0 0 48px !important;
-                    }
-                    .omikuji-mindset-v4-hero,
-                    .omikuji-draw-v4-hero {
-                        position: relative;
-                        isolation: isolate;
-                        display: grid;
-                        grid-template-columns: minmax(0, 1fr) 128px;
-                        align-items: center;
-                        gap: clamp(24px, 4vw, 56px);
-                        min-height: 258px;
-                        margin: 0 0 20px;
-                        padding: clamp(28px, 5vw, 48px);
-                        border: 1px solid rgba(196, 160, 89, 0.72) !important;
-                        border-radius: 28px !important;
-                        overflow: hidden;
-                        color: var(--text-main);
-                        background:
-                            radial-gradient(circle at 88% 18%, rgba(196, 160, 89, 0.16), transparent 26rem),
-                            linear-gradient(135deg, rgba(84, 18, 24, 0.97), rgba(31, 20, 18, 0.98));
-                        box-shadow: 0 18px 42px rgba(48, 22, 15, 0.16);
-                    }
-                    .omikuji-mindset-v4-hero::before,
-                    .omikuji-draw-v4-hero::before {
-                        content: '';
-                        position: absolute;
-                        inset: 12px;
-                        border: 1px solid rgba(241, 215, 150, 0.38);
-                        border-radius: 20px;
-                        pointer-events: none;
-                        z-index: -1;
-                    }
-                    .omikuji-draw-v4-hero::after {
-                        content: none;
-                    }
                     .omikuji-v4-hero-copy,
                     .omikuji-draw-v4-copy {
                         min-width: 0;
@@ -14838,76 +14752,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         background: rgba(25, 14, 13, 0.42);
                         box-shadow: inset 0 0 0 7px rgba(242, 194, 91, 0.15), 0 14px 30px rgba(0, 0, 0, 0.2);
                     }
-                    .omikuji-mindset-v4 > .space-y-4 {
-                        display: grid;
-                        grid-template-columns: repeat(2, minmax(0, 1fr));
-                        gap: 16px !important;
-                        margin: 0 0 20px !important;
-                    }
-                    .omikuji-mindset-v4 > .space-y-4 .bento-card,
-                    .omikuji-mindset-v4 > .bento-card {
-                        border: 1px solid var(--card-border) !important;
-                        border-radius: 24px !important;
-                        background: var(--card-bg) !important;
-                        box-shadow: 0 8px 22px rgba(57, 37, 28, 0.05) !important;
-                    }
-                    .omikuji-mindset-v4 > .space-y-4 .bento-card > div {
-                        min-height: 136px;
-                        padding: 24px !important;
-                        align-items: flex-start !important;
-                    }
-                    .omikuji-mindset-v4 > .space-y-4 .bento-card h3 {
-                        margin: 0 0 7px;
-                        color: var(--text-main);
-                        font-family: 'Shippori Mincho', serif;
-                        font-size: 1.15rem;
-                    }
-                    .omikuji-mindset-v4 > .space-y-4 .bento-card p {
-                        color: var(--text-sub) !important;
-                    }
-                    .omikuji-mindset-v4 > .space-y-4 .bento-card span {
-                        width: 46px !important;
-                        height: 46px !important;
-                        border: 1px solid rgba(196, 160, 89, 0.45);
-                        background: linear-gradient(145deg, #bc2d36, #861820) !important;
-                        box-shadow: 0 7px 16px rgba(160, 24, 35, 0.18);
-                    }
-                    .omikuji-mindset-v4 > .bento-card {
-                        padding: clamp(24px, 4vw, 36px) !important;
-                        text-align: left !important;
-                    }
-                    .omikuji-mindset-v4 > .bento-card .btn-shine-effect {
-                        min-height: 48px;
-                        max-width: 100% !important;
-                        margin: 0 0 14px !important;
-                        border: 1px solid rgba(255, 225, 150, 0.68) !important;
-                        border-radius: 16px !important;
-                        box-shadow: 0 10px 22px rgba(155, 20, 28, 0.22) !important;
-                    }
-                    .omikuji-mindset-v4 > .bento-card label { color: var(--text-sub) !important; }
-                    .omikuji-draw-sticky {
-                        position: sticky;
-                        top: 12px;
-                        z-index: 20;
-                        margin: 0 0 20px;
-                    }
-                    .omikuji-draw-v4-hero {
-                        max-width: none !important;
-                        margin: 0 !important;
-                        text-align: left !important;
-                    }
-                    .omikuji-draw-v4-hero .omikuji-v4-mark { justify-self: end; }
-                    .omikuji-draw-v4 #omikuji-pool {
-                        max-width: none;
-                        min-height: 360px;
-                        margin: 0;
-                        padding: clamp(24px, 4vw, 40px) !important;
-                        border: 1px solid var(--card-border);
-                        border-radius: 24px;
-                        background: color-mix(in srgb, var(--card-bg) 92%, transparent);
-                        box-shadow: 0 8px 22px rgba(57, 37, 28, 0.05);
-                    }
-                    .omikuji-draw-v4 #further-explore-btn { padding: 20px 0 0 !important; }
                     .omikuji-v4-more-btn {
                         min-height: 48px;
                         padding: 0.75rem 1.4rem !important;
@@ -14953,12 +14797,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                     #countdown-inner .cd-number-row { margin-top: 22px; }
                     #countdown-inner #countdown-number,
                     #countdown-inner .cd-unit { color: #f2c25b; }
-                    html:not(.dark) .omikuji-mindset-v4-hero,
-                    html:not(.dark) .omikuji-draw-v4-hero {
-                        background: radial-gradient(circle at 88% 18%, rgba(196, 160, 89, 0.16), transparent 26rem), linear-gradient(135deg, #fff5f5, #fffaf0);
-                        border-color: var(--card-border) !important;
-                        box-shadow: 0 10px 28px rgba(57, 37, 28, 0.08);
-                    }
                     html:not(.dark) .omikuji-v4-title { color: var(--text-main); }
                     html:not(.dark) .omikuji-v4-lead { color: var(--text-sub); }
                     html:not(.dark) .omikuji-v4-mark[data-ver4-hero-emblem] {
@@ -14975,14 +14813,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                     html:not(.dark) #countdown-inner .cd-title { color: var(--text-main); }
                     html:not(.dark) #countdown-inner .cd-sub { color: var(--text-sub); }
                     @media (max-width: 700px) {
-                        .omikuji-mindset-v4,
-                        .omikuji-draw-v4 { width: min(100% - 24px, 960px) !important; padding-bottom: 32px !important; }
-                        .omikuji-mindset-v4-hero,
-                        .omikuji-draw-v4-hero { grid-template-columns: 1fr; min-height: auto; padding: 28px; border-radius: 24px !important; }
                         .omikuji-v4-mark[data-ver4-hero-emblem] { justify-self: start; width: 96px; height: 96px; }
-                        .omikuji-mindset-v4 > .space-y-4 { grid-template-columns: 1fr; }
-                        .omikuji-draw-sticky { top: 8px; }
-                        .omikuji-draw-v4 #omikuji-pool { min-height: 280px; padding: 20px !important; border-radius: 20px; }
                         #countdown-inner.omikuji-countdown-v4-surface { min-height: 0; border-radius: 24px; }
                     }
                     @media (prefers-reduced-motion: reduce) {
@@ -15271,167 +15102,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         letter-spacing: 0.14em;
                         line-height: 1.25;
                     }
-                    .omikuji-mindset-v4-hero,
-                    .omikuji-draw-v4-hero { min-height: 314px; }
-                    .omikuji-mindset-v4-hero-meta,
-                    .omikuji-draw-v4-hero-meta {
-                        display: flex;
-                        flex-wrap: wrap;
-                        gap: 8px;
-                        margin-top: 18px;
-                    }
-                    .omikuji-mindset-v4-hero-meta span,
-                    .omikuji-draw-v4-hero-meta span {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 0.4rem;
-                        padding: 7px 10px;
-                        border: 1px solid rgba(241, 215, 150, 0.24);
-                        border-radius: 999px;
-                        color: rgba(255, 250, 240, 0.82);
-                        background: rgba(20, 11, 10, 0.18);
-                        font-family: 'Zen Kaku Gothic New', sans-serif;
-                        font-size: 0.7rem;
-                        font-weight: 700;
-                    }
-                    .omikuji-mindset-v4-progress {
-                        margin: 0 0 20px;
-                        padding: 18px 22px;
-                        border: 1px solid var(--card-border);
-                        border-radius: 24px;
-                        background: var(--card-bg);
-                        box-shadow: 0 8px 22px rgba(57, 37, 28, 0.05);
-                    }
-                    .omikuji-mindset-v4-progress ol {
-                        display: grid;
-                        grid-template-columns: repeat(3, minmax(0, 1fr));
-                        gap: 12px;
-                        margin: 0;
-                        padding: 0;
-                        list-style: none;
-                    }
-                    .omikuji-mindset-v4-progress li {
-                        position: relative;
-                        display: grid;
-                        grid-template-columns: 32px minmax(0, 1fr);
-                        grid-template-rows: auto auto;
-                        column-gap: 10px;
-                        align-items: center;
-                        min-width: 0;
-                        color: var(--text-sub);
-                    }
-                    .omikuji-mindset-v4-progress li:not(:last-child)::after {
-                        content: '';
-                        position: absolute;
-                        top: 16px;
-                        right: -6px;
-                        width: 12px;
-                        height: 1px;
-                        background: var(--card-border);
-                    }
-                    .omikuji-mindset-v4-progress li > span {
-                        grid-row: 1 / 3;
-                        display: grid;
-                        width: 32px;
-                        height: 32px;
-                        place-items: center;
-                        border: 1px solid var(--card-border);
-                        border-radius: 50%;
-                        background: var(--input-bg);
-                        color: var(--text-sub);
-                        font-family: 'Zen Kaku Gothic New', sans-serif;
-                        font-size: 0.68rem;
-                        font-weight: 800;
-                    }
-                    .omikuji-mindset-v4-progress strong {
-                        overflow: hidden;
-                        color: var(--text-main);
-                        font-family: 'Zen Kaku Gothic New', sans-serif;
-                        font-size: 0.78rem;
-                        font-weight: 800;
-                        text-overflow: ellipsis;
-                        white-space: nowrap;
-                    }
-                    .omikuji-mindset-v4-progress small {
-                        overflow: hidden;
-                        color: var(--text-sub);
-                        font-size: 0.66rem;
-                        text-overflow: ellipsis;
-                        white-space: nowrap;
-                    }
-                    .omikuji-mindset-v4-progress .is-current > span {
-                        border-color: rgba(196, 160, 89, 0.72);
-                        background: linear-gradient(135deg, #b72a34, #871d25);
-                        color: #fffaf0;
-                        box-shadow: 0 6px 14px rgba(155, 20, 28, 0.2);
-                    }
-                    .omikuji-mindset-v4-progress .is-current strong { color: var(--accent-red); }
-                    .omikuji-mindset-v4-ritual,
-                    .omikuji-mindset-v4-ready,
-                    .omikuji-draw-v4-guidance,
-                    .omikuji-draw-v4-pool-panel,
-                    .omikuji-draw-v4-explore {
-                        margin: 0 0 20px;
-                        padding: clamp(22px, 3.5vw, 34px);
-                        border: 1px solid var(--card-border);
-                        border-radius: 24px;
-                        background: var(--card-bg);
-                        box-shadow: 0 8px 22px rgba(57, 37, 28, 0.05);
-                    }
-                    .omikuji-mindset-v4-steps {
-                        display: grid;
-                        grid-template-columns: repeat(2, minmax(0, 1fr));
-                        gap: 14px;
-                        margin: 0;
-                        padding: 0;
-                        list-style: none;
-                    }
-                    .omikuji-mindset-v4-steps li {
-                        display: grid;
-                        grid-template-columns: 46px minmax(0, 1fr);
-                        gap: 14px;
-                        min-height: 164px;
-                        padding: 20px;
-                        border: 1px solid var(--card-border);
-                        border-radius: 18px;
-                        background: color-mix(in srgb, var(--card-bg) 93%, var(--input-bg));
-                    }
-                    .omikuji-mindset-v4-step-number {
-                        display: grid;
-                        width: 46px;
-                        height: 46px;
-                        place-items: center;
-                        border: 1px solid rgba(196, 160, 89, 0.48);
-                        border-radius: 50%;
-                        color: #fffaf0;
-                        background: linear-gradient(145deg, #b72a34, #861820);
-                        box-shadow: 0 7px 16px rgba(160, 24, 35, 0.18);
-                        font-family: 'Zen Kaku Gothic New', sans-serif;
-                        font-size: 0.74rem;
-                        font-weight: 800;
-                    }
-                    .omikuji-mindset-v4-steps h3 {
-                        margin: 0 0 7px;
-                        color: var(--text-main);
-                        font-family: 'Shippori Mincho', serif;
-                        font-size: 1.08rem;
-                        line-height: 1.45;
-                    }
-                    .omikuji-mindset-v4-steps li > div > p:last-child {
-                        margin: 0;
-                        color: var(--text-sub);
-                        font-family: 'Shippori Mincho', serif;
-                        font-size: 0.83rem;
-                        line-height: 1.8;
-                    }
-                    .omikuji-mindset-v4-ready {
-                        display: grid;
-                        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.86fr);
-                        gap: clamp(20px, 4vw, 44px);
-                        align-items: center;
-                        margin-bottom: 0;
-                        background: linear-gradient(135deg, color-mix(in srgb, var(--card-bg) 92%, rgba(196, 160, 89, 0.12)), var(--card-bg));
-                    }
                     .omikuji-v4-ready-copy > p:last-child {
                         max-width: 37rem;
                         margin: 10px 0 0;
@@ -15440,120 +15110,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         font-size: 0.88rem;
                         line-height: 1.85;
                     }
-                    .omikuji-mindset-v4-ready-actions { display: grid; gap: 12px; }
-                    .omikuji-mindset-v4-proceed {
-                        display: grid;
-                        grid-template-columns: 34px minmax(0, 1fr) 20px;
-                        align-items: center;
-                        gap: 12px;
-                        width: 100%;
-                        min-height: 74px;
-                        padding: 13px 17px;
-                        border: 1px solid rgba(255, 225, 150, 0.7) !important;
-                        border-radius: 18px !important;
-                        color: #fffaf0;
-                        background: linear-gradient(135deg, #ba2d37, #811820);
-                        box-shadow: 0 12px 25px rgba(155, 20, 28, 0.22);
-                        text-align: left;
-                        transition: transform 160ms var(--ease-out, ease-out), box-shadow 160ms var(--ease-out, ease-out);
-                    }
-                    .omikuji-mindset-v4-proceed:hover { transform: translateY(-2px); box-shadow: 0 17px 28px rgba(155, 20, 28, 0.28); }
-                    .omikuji-mindset-v4-proceed:active { transform: scale(0.98); }
-                    .omikuji-mindset-v4-proceed > i:first-child {
-                        display: grid;
-                        width: 34px;
-                        height: 34px;
-                        place-items: center;
-                        border: 1px solid rgba(255,255,255,0.32);
-                        border-radius: 50%;
-                        background: rgba(255,255,255,0.12);
-                    }
-                    .omikuji-mindset-v4-proceed > span { display: grid; gap: 3px; }
-                    .omikuji-mindset-v4-proceed strong { font-family: 'Shippori Mincho', serif; font-size: 0.96rem; letter-spacing: 0.04em; }
-                    .omikuji-mindset-v4-proceed small { color: rgba(255,250,240,0.76); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.66rem; }
-                    .omikuji-mindset-v4-skip {
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                        padding: 12px 4px;
-                        color: var(--text-sub);
-                        cursor: pointer;
-                    }
-                    .omikuji-mindset-v4-skip input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent-red); }
-                    .omikuji-mindset-v4-skip span { display: grid; gap: 2px; }
-                    .omikuji-mindset-v4-skip strong { color: var(--text-main); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.75rem; }
-                    .omikuji-mindset-v4-skip small { color: var(--text-sub); font-size: 0.67rem; }
-                    .omikuji-draw-v4-guidance-list {
-                        display: grid;
-                        grid-template-columns: repeat(3, minmax(0, 1fr));
-                        gap: 14px;
-                        margin: 0;
-                        padding: 0;
-                        list-style: none;
-                    }
-                    .omikuji-draw-v4-guidance-list li {
-                        display: flex;
-                        align-items: center;
-                        gap: 12px;
-                        min-height: 78px;
-                        padding: 14px;
-                        border-left: 2px solid rgba(196, 160, 89, 0.52);
-                        background: color-mix(in srgb, var(--card-bg) 94%, var(--input-bg));
-                    }
-                    .omikuji-draw-v4-guidance-list li > span {
-                        color: var(--accent-red);
-                        font-family: 'Zen Kaku Gothic New', sans-serif;
-                        font-size: 0.72rem;
-                        font-weight: 800;
-                    }
-                    .omikuji-draw-v4-guidance-list li > div { display: grid; gap: 4px; min-width: 0; }
-                    .omikuji-draw-v4-guidance-list strong { color: var(--text-main); font-family: 'Shippori Mincho', serif; font-size: 0.95rem; }
-                    .omikuji-draw-v4-guidance-list small { color: var(--text-sub); font-size: 0.71rem; line-height: 1.5; }
-                    .omikuji-draw-v4-pool-panel { padding-bottom: 18px; }
-                    .omikuji-draw-v4-pool-head {
-                        display: flex;
-                        align-items: end;
-                        justify-content: space-between;
-                        gap: 20px;
-                        margin-bottom: 14px;
-                    }
-                    .omikuji-draw-v4-pool-head h2 {
-                        margin: 0;
-                        color: var(--text-main);
-                        font-family: 'Shippori Mincho', serif;
-                        font-size: clamp(1.35rem, 2.6vw, 1.75rem);
-                        font-weight: 800;
-                    }
-                    .omikuji-draw-v4-pool-head > p {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 0.4rem;
-                        margin: 0;
-                        color: var(--text-sub);
-                        font-size: 0.72rem;
-                        line-height: 1.5;
-                    }
-                    .omikuji-draw-v4 #omikuji-pool {
-                        min-height: 360px;
-                        margin: 0;
-                        padding: clamp(18px, 3vw, 30px) 0 14px !important;
-                        border: 0 !important;
-                        border-top: 1px solid var(--card-border) !important;
-                        border-radius: 0 !important;
-                        background: transparent !important;
-                        box-shadow: none !important;
-                    }
-                    .omikuji-draw-v4 .omikuji-stick { outline-offset: 4px; }
-                    .omikuji-draw-v4 .omikuji-stick:focus-visible { outline: 3px solid rgba(196, 160, 89, 0.88); }
-                    .omikuji-draw-v4-explore {
-                        display: flex;
-                        align-items: center;
-                        justify-content: space-between;
-                        gap: 24px;
-                        margin-bottom: 0;
-                        background: linear-gradient(135deg, color-mix(in srgb, var(--card-bg) 92%, rgba(196, 160, 89, 0.1)), var(--card-bg));
-                    }
-                    .omikuji-draw-v4-explore > div > p:last-child { max-width: 34rem; margin: 8px 0 0; color: var(--text-sub); font-family: 'Shippori Mincho', serif; font-size: 0.84rem; line-height: 1.75; }
                     .omikuji-v4-more-btn {
                         display: inline-flex;
                         align-items: center;
@@ -15624,8 +15180,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         line-height: 1.6;
                     }
                     @keyframes omikuji-countdown-v4-progress { to { stroke-dashoffset: 326.73; } }
-                    html:not(.dark) .omikuji-mindset-v4-hero-meta span,
-                    html:not(.dark) .omikuji-draw-v4-hero-meta span { border-color: rgba(168, 42, 47, 0.18); color: var(--text-sub); background: rgba(255,255,255,0.5); }
                     html:not(.dark) .omikuji-countdown-v4-stage { border-color: rgba(168,42,47,0.16); color: var(--text-sub); }
                     html:not(.dark) .omikuji-countdown-v4-stage span:first-child { color: var(--accent-red); }
                     html:not(.dark) .omikuji-countdown-v4-note { color: var(--text-sub); }
@@ -15633,23 +15187,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                         .omikuji-v4-panel-heading,
                         .omikuji-draw-v4-pool-head { align-items: start; flex-direction: column; gap: 10px; }
                         .omikuji-v4-panel-heading > p { max-width: none; text-align: left; }
-                        .omikuji-mindset-v4-hero,
-                        .omikuji-draw-v4-hero { min-height: auto; }
-                        .omikuji-mindset-v4-progress { padding: 16px; border-radius: 20px; }
-                        .omikuji-mindset-v4-progress ol { grid-template-columns: 1fr; gap: 12px; }
-                        .omikuji-mindset-v4-progress li:not(:last-child)::after { top: auto; right: auto; bottom: -7px; left: 16px; width: 1px; height: 7px; }
-                        .omikuji-mindset-v4-ritual,
-                        .omikuji-mindset-v4-ready,
-                        .omikuji-draw-v4-guidance,
-                        .omikuji-draw-v4-pool-panel,
-                        .omikuji-draw-v4-explore { padding: 20px; border-radius: 20px; }
-                        .omikuji-mindset-v4-steps,
-                        .omikuji-draw-v4-guidance-list { grid-template-columns: 1fr; }
-                        .omikuji-mindset-v4-steps li { min-height: 0; padding: 18px; }
-                        .omikuji-mindset-v4-ready { grid-template-columns: 1fr; }
-                        .omikuji-draw-v4-explore { align-items: stretch; flex-direction: column; }
                         .omikuji-v4-more-btn { width: 100%; }
-                        .omikuji-draw-v4 #omikuji-pool { min-height: 250px; padding-top: 22px !important; }
                         #countdown-inner.omikuji-countdown-v4-surface { min-height: 0; padding: 28px 24px; }
                         .omikuji-countdown-v4-stage { width: 100%; }
                     }
@@ -16288,59 +15826,88 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                 html.reduce-motion .member-login-dialog-surface,
                 html.reduce-motion .guest-name-dialog-surface { transition: none !important; animation: none !important; }
             </style>
-            <div class="tm-home">
-                <div class="tm-home-main">
-                    <p id="welcome-date" class="tm-home-date">---</p>
-                    <p class="tm-home-welcome-line"><span id="welcome-username">ゲスト</span> さん</p>
-                    <p class="tm-home-welcome">ようこそ、天命乃杜へ</p>
-                    <h1 id="home-page-title" class="tm-home-title">運勢・天命乃杜</h1>
-                    <p class="tm-home-lead">今日の巡りを確かめ、心を静めて、天命からのことばを受け取るための入口です。</p>
-                    <p class="tm-home-catchphrase">今日も、天命は、あなたを待っている。</p>
-                    <div class="tm-home-cta-row">
-                        <button type="button" onclick="startOmikuji()" class="tm-home-cta">
-                            <i class="bi bi-box-seam-fill" aria-hidden="true"></i><span><strong>おみくじを引く</strong><small>心を静め、天命を問う</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" onclick="openDiscordInvite()" class="tm-home-discord">
-                            <i class="bi bi-discord" aria-hidden="true"></i><span><strong>公式Discord参拝所へ</strong><small>毎朝の天命・おみくじ・御守を受け取る</small></span><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                        </button>
+            <div class="tm-home2">
+                <section class="tm-home2-hero" aria-labelledby="home-page-title">
+                    <div class="tm-home2-titlewrap">
+                        <p id="welcome-date" class="tm-home2-date">---</p>
+                        <h1 id="home-page-title" class="tm-home2-title">天命乃杜</h1>
                     </div>
-                    <div class="tm-home-counters" aria-label="参拝の記録">
-                        <span class="tm-home-counter"><i class="bi bi-people-fill" aria-hidden="true"></i> 累計参拝者数 <strong id="worshipper-counter">---</strong><small>更新間隔：60秒・最終更新：<span class="counter-update-time">--:--:--</span></small></span>
-                        <span class="tm-home-counter"><i class="bi bi-layers-fill" aria-hidden="true"></i> おみくじ発行総数 <strong id="live-counter">---</strong><small>更新間隔：60秒・最終更新：<span class="counter-update-time">--:--:--</span></small></span>
+                    <div class="tm-home2-tube" aria-hidden="true">
+                        <svg viewBox="0 0 220 360" role="img" aria-label="">
+                            <defs>
+                                <linearGradient id="tmTubeBody" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0" stop-color="#C73E42"></stop>
+                                    <stop offset=".5" stop-color="#B7282E"></stop>
+                                    <stop offset="1" stop-color="#8F1D24"></stop>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="110" cy="338" rx="72" ry="12" fill="#1C1B19" opacity=".14"></ellipse>
+                            <g stroke="#8A6D1F" stroke-width="3">
+                                <rect x="52" y="18" width="15" height="118" rx="4" fill="#FFF8EC" transform="rotate(-9 60 136)"></rect>
+                                <rect x="78" y="6" width="15" height="130" rx="4" fill="#FFF2DC" transform="rotate(-4 86 136)"></rect>
+                                <rect x="104" y="2" width="15" height="134" rx="4" fill="#FFF8EC"></rect>
+                                <rect x="130" y="6" width="15" height="130" rx="4" fill="#FFF2DC" transform="rotate(4 138 136)"></rect>
+                                <rect x="156" y="18" width="15" height="118" rx="4" fill="#FFF8EC" transform="rotate(9 164 136)"></rect>
+                            </g>
+                            <rect x="54" y="124" width="112" height="204" rx="16" fill="url(#tmTubeBody)"></rect>
+                            <ellipse cx="110" cy="124" rx="56" ry="14" fill="#A8843A"></ellipse>
+                            <ellipse cx="110" cy="122" rx="44" ry="10" fill="#7A5C22"></ellipse>
+                            <rect x="54" y="196" width="112" height="16" fill="#A8843A" opacity=".85"></rect>
+                            <rect x="54" y="292" width="112" height="12" fill="#A8843A" opacity=".85"></rect>
+                            <text x="110" y="252" text-anchor="middle" font-size="72" fill="#FFFFFF" style="font-family:'Shippori Mincho',serif;font-weight:700">天</text>
+                        </svg>
                     </div>
-                    <div class="tm-home-origin">
-                        <button type="button" onclick="toggleHomeDescription()" class="tm-home-origin-toggle" aria-controls="home-description-area" aria-expanded="false">
-                            <i id="desc-arrow-icon" class="bi bi-chevron-down" aria-hidden="true"></i><span>天命乃杜の由緒を読む</span>
+                    <div class="tm-home2-cta-wrap">
+                        <button type="button" onclick="startOmikuji()" class="tm-home2-cta"><span>おみくじを引く</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                    </div>
+                </section>
+                <div class="tm-home2-below">
+                    <div class="tm-home2-detail">
+                        <p class="tm-home2-welcome-line"><span id="welcome-username">ゲスト</span> さん</p>
+                        <p class="tm-home2-welcome">ようこそ、天命乃杜へ</p>
+                        <p class="tm-home2-lead">今日の巡りを確かめ、心を静めて、天命からのことばを受け取るための入口です。</p>
+                        <p class="tm-home2-catchphrase">今日も、天命は、あなたを待っている。</p>
+                        <button type="button" onclick="openDiscordInvite()" class="tm-home2-discord">
+                            <i class="bi bi-discord" aria-hidden="true"></i><span><strong>公式Discord参拝所へ</strong><small>毎朝の天命・おみくじ・御守を受け取る</small></span>
                         </button>
-                        <div id="home-description-area" class="hidden tm-home-origin-copy">
-                            道に迷うとき、立ち止まりたいとき、あなたの内なる声に耳を傾けてみてください。おみくじは答えを与えるものではなく、今この瞬間の自分と静かに向き合い、歩み出すための天命からの問いかけです。今日も、いつでも、どこにいても、天命乃杜はあなたのそばにあります。
+                        <div class="tm-home2-counters" aria-label="参拝の記録">
+                            <span class="tm-home2-counter"><i class="bi bi-people-fill" aria-hidden="true"></i> 累計参拝者数 <strong id="worshipper-counter">---</strong><small>更新間隔：60秒・最終更新：<span class="counter-update-time">--:--:--</span></small></span>
+                            <span class="tm-home2-counter"><i class="bi bi-layers-fill" aria-hidden="true"></i> おみくじ発行総数 <strong id="live-counter">---</strong><small>更新間隔：60秒・最終更新：<span class="counter-update-time">--:--:--</span></small></span>
                         </div>
+                        <div class="tm-home2-origin">
+                            <button type="button" onclick="toggleHomeDescription()" class="tm-home2-origin-toggle" aria-controls="home-description-area" aria-expanded="false">
+                                <i id="desc-arrow-icon" class="bi bi-chevron-down" aria-hidden="true"></i><span>天命乃杜の由緒を読む</span>
+                            </button>
+                            <div id="home-description-area" class="hidden tm-home2-origin-copy">
+                                道に迷うとき、立ち止まりたいとき、あなたの内なる声に耳を傾けてみてください。おみくじは答えを与えるものではなく、今この瞬間の自分と静かに向き合い、歩み出すための天命からの問いかけです。今日も、いつでも、どこにいても、天命乃杜はあなたのそばにあります。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tm-home2-side">
+                        <section id="today-anniv-card" class="tm-home2-anniv" aria-labelledby="today-anniv-title">
+                            <div class="tm-home2-side-head">
+                                <h2 id="today-anniv-title">今日は何の日</h2>
+                                <span id="today-anniv-date" class="tm-home2-side-note"></span>
+                            </div>
+                            <div id="today-anniv-body" class="tm-home2-anniv-list"><span>読み込み中...</span></div>
+                            <p class="tm-home2-source"><a href="https://api.whatistoday.cyou/index.cgi/" target="_blank" rel="noopener">powered by whatistodayAPI</a></p>
+                        </section>
+                        <section class="tm-home2-letters" aria-labelledby="home-letter-title">
+                            <div class="tm-home2-side-head">
+                                <h2 id="home-letter-title">杜の便り</h2>
+                                <button id="home-tab-more-btn" type="button" onclick="showView('news')" class="tm-home2-all-link"><span>一覧へ</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                            </div>
+                            <div class="tm-home2-tabs" role="tablist" aria-label="杜の便りの種類">
+                                <button id="home-tab-news-btn" type="button" onclick="switchHomeTab('news')" role="tab" aria-selected="true" aria-controls="home-tab-news-content"><i class="bi bi-bell" aria-hidden="true"></i>社務所だより</button>
+                                <button id="home-tab-column-btn" type="button" onclick="switchHomeTab('column')" role="tab" aria-selected="false" aria-controls="home-tab-column-content"><i class="bi bi-book-half" aria-hidden="true"></i>神籤草子</button>
+                            </div>
+                            <div id="home-tab-news-content" role="tabpanel"><ul id="home-news-list" class="tm-home2-article-list"></ul></div>
+                            <div id="home-tab-column-content" class="hidden" role="tabpanel"><ul id="home-column-list" class="tm-home2-article-list"></ul></div>
+                        </section>
                     </div>
                 </div>
-                <aside class="tm-home-side">
-                    <section id="today-anniv-card" class="tm-home-card" aria-labelledby="today-anniv-title">
-                        <div class="tm-home-card-head">
-                            <h2 id="today-anniv-title">今日は何の日</h2>
-                            <span id="today-anniv-date" class="tm-home-card-note"></span>
-                        </div>
-                        <div id="today-anniv-body" class="tm-home-anniv-list"><span>読み込み中...</span></div>
-                        <p class="tm-home-source"><a href="https://api.whatistoday.cyou/index.cgi/" target="_blank" rel="noopener">powered by whatistodayAPI</a></p>
-                    </section>
-                    <section class="tm-home-card" aria-labelledby="home-letter-title">
-                        <div class="tm-home-card-head">
-                            <h2 id="home-letter-title">杜の便り</h2>
-                            <button id="home-tab-more-btn" type="button" onclick="showView('news')" class="tm-home-all-link"><span>一覧へ</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-                        </div>
-                        <div class="tm-home-tabs" role="tablist" aria-label="杜の便りの種類">
-                            <button id="home-tab-news-btn" type="button" onclick="switchHomeTab('news')" role="tab" aria-selected="true" aria-controls="home-tab-news-content"><i class="bi bi-bell" aria-hidden="true"></i>社務所だより</button>
-                            <button id="home-tab-column-btn" type="button" onclick="switchHomeTab('column')" role="tab" aria-selected="false" aria-controls="home-tab-column-content"><i class="bi bi-book-half" aria-hidden="true"></i>神籤草子</button>
-                        </div>
-                        <div id="home-tab-news-content" role="tabpanel"><ul id="home-news-list" class="tm-home-article-list"></ul></div>
-                        <div id="home-tab-column-content" class="hidden" role="tabpanel"><ul id="home-column-list" class="tm-home-article-list"></ul></div>
-                    </section>
-                </aside>
-                <footer class="tm-home-release" aria-label="現在のバージョン情報">
-                    <span>運勢・天命乃杜 <strong>Ver. 4.4</strong></span><span aria-hidden="true">・</span><span>2026年12月6日リリース</span>
+                <footer class="tm-home2-release" aria-label="現在のバージョン情報">
+                    <span>運勢・天命乃杜 <strong>Ver. 4.4</strong>・2026年12月6日リリース</span>
                     <button type="button" onclick="openVerHistory()"><i class="bi bi-clock-history" aria-hidden="true"></i>更新の軌跡</button>
                 </footer>
             </div>
@@ -16348,113 +15915,52 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
         <!-- ビュー: おみくじ選択 (案内文更新版) -->
         <!-- ビュー: おみくじを引く前の心構え -->
-        <section id="view-omikuji-mindset" class="view-section omikuji-mindset-v4" aria-labelledby="omikuji-mindset-title">
-            <header class="omikuji-mindset-v4-hero">
-                <div class="omikuji-v4-hero-copy">
-                    <p class="omikuji-v4-eyebrow"><i class="bi bi-heart-pulse" aria-hidden="true"></i> BEFORE YOU DRAW</p>
-                    <h1 id="omikuji-mindset-title" class="omikuji-v4-title">おみくじを引く前の心構え</h1>
-                    <p class="omikuji-v4-lead">結果は、心の準備が整ってこそ意味を持ちます。<br>少しだけ、お時間をください。</p>
-                    <div class="omikuji-mindset-v4-hero-meta" aria-label="参拝前の案内">
-                        <span><i class="bi bi-signpost-split" aria-hidden="true"></i> 参拝の流れ 01 / 03</span>
-                        <span><i class="bi bi-hourglass-split" aria-hidden="true"></i> 所要時間：約1分</span>
-                    </div>
-                </div>
-                <div class="omikuji-v4-mark" data-ver4-hero-emblem aria-hidden="true"><i class="bi bi-box-seam-fill"></i><span>QUIET<br>PRAYER</span></div>
-            </header>
-
-            <nav class="omikuji-mindset-v4-progress" aria-label="おみくじ参拝の流れ">
-                <ol>
-                    <li class="is-current"><span>01</span><strong>心を整える</strong><small>いまここ</small></li>
-                    <li><span>02</span><strong>一枚を選ぶ</strong><small>天命の授与所</small></li>
-                    <li><span>03</span><strong>言葉を受け取る</strong><small>今日の道しるべ</small></li>
+        <section id="view-omikuji-mindset" class="view-section" aria-labelledby="omikuji-mindset-title">
+            <div class="tm-mindset">
+                <h1 id="omikuji-mindset-title" class="tm-mindset-title">おみくじを引く前の心構え</h1>
+                <ol class="tm-mindset-progress" aria-label="おみくじ参拝の流れ">
+                    <li class="is-current" aria-current="step"><span>1</span>心を整える</li>
+                    <li><span>2</span>一枚を選ぶ</li>
+                    <li><span>3</span>言葉を受け取る</li>
                 </ol>
-            </nav>
-
-            <section class="omikuji-mindset-v4-ritual" aria-labelledby="omikuji-mindset-ritual-title">
-                <header class="omikuji-v4-panel-heading">
+                <ol class="tm-mindset-steps">
+                    <li><strong>心を鎮める</strong><span>一呼吸おいて、心を静かに整えましょう。</span></li>
+                    <li><strong>姿勢を正す</strong><span>背筋を伸ばし、神域へ向き合う心持ちで臨みましょう。</span></li>
+                    <li><strong>願いを胸に</strong><span>浮かばない方は「今日の私への導きを」と念じてみましょう。</span></li>
+                    <li><strong>参拝の準備</strong><span>心の準備が整いました。</span></li>
+                </ol>
+                <details class="tm-mindset-details">
+                    <summary>心構えの詳しい説明</summary>
                     <div>
-                        <p class="omikuji-v4-panel-eyebrow"><i class="bi bi-flower1" aria-hidden="true"></i> PILGRIMAGE PREPARATION</p>
-                        <h2 id="omikuji-mindset-ritual-title">心を整える、四つの所作</h2>
+                        <p>結果は、心の準備が整ってこそ意味を持ちます。少しだけ、お時間をください。</p>
+                        <ol>
+                            <li><strong>心を鎮める</strong>一呼吸おいて、心を静かに整えましょう。ゆっくりと息を吸い、ゆっくりと吐き出してください。</li>
+                            <li><strong>姿勢を正す</strong>背筋を伸ばし、神域へ向き合う心持ちで臨みましょう。</li>
+                            <li><strong>願いを胸に</strong>占いたいことを心の中で思い浮かべてください。浮かばない方は「今日の私への導きを」と念じてみましょう。</li>
+                            <li><strong>参拝の準備</strong>心の準備が整いました。それでは、天命の一枚をお選びください。</li>
+                        </ol>
+                        <p>次の画面では、並んだ札の中から一枚を選びます。選び直しは必要ありません。今、心に留まる一枚をお選びください。</p>
                     </div>
-                    <p>一つずつ、急がずに。整ったと感じたら次へお進みください。</p>
-                </header>
-                <ol class="omikuji-mindset-v4-steps">
-                    <li>
-                        <span class="omikuji-mindset-v4-step-number">01</span>
-                        <div><p class="omikuji-v4-step-kicker">BREATH</p><h3>心を鎮める</h3><p>一呼吸おいて、心を静かに整えましょう。ゆっくりと息を吸い、ゆっくりと吐き出してください。</p></div>
-                    </li>
-                    <li>
-                        <span class="omikuji-mindset-v4-step-number">02</span>
-                        <div><p class="omikuji-v4-step-kicker">POSTURE</p><h3>姿勢を正す</h3><p>背筋を伸ばし、神域へ向き合う心持ちで臨みましょう。</p></div>
-                    </li>
-                    <li>
-                        <span class="omikuji-mindset-v4-step-number">03</span>
-                        <div><p class="omikuji-v4-step-kicker">INTENTION</p><h3>願いを胸に</h3><p>占いたいことを心の中で思い浮かべてください。浮かばない方は「今日の私への導きを」と念じてみましょう。</p></div>
-                    </li>
-                    <li>
-                        <span class="omikuji-mindset-v4-step-number">04</span>
-                        <div><p class="omikuji-v4-step-kicker">READINESS</p><h3>参拝の準備</h3><p>心の準備が整いました。それでは、天命の一枚をお選びください。</p></div>
-                    </li>
-                </ol>
-            </section>
-
-            <section class="omikuji-mindset-v4-ready" aria-labelledby="omikuji-mindset-ready-title">
-                <div class="omikuji-v4-ready-copy">
-                    <p class="omikuji-v4-panel-eyebrow"><i class="bi bi-check2-circle" aria-hidden="true"></i> PREPARATION COMPLETE</p>
-                    <h2 id="omikuji-mindset-ready-title">準備が整ったら、授与所へ</h2>
-                    <p>次の画面では、並んだ札の中から一枚を選びます。選び直しは必要ありません。今、心に留まる一枚をお選びください。</p>
-                </div>
-                <div class="omikuji-mindset-v4-ready-actions">
-                    <button type="button" onclick="proceedToDraw()" class="btn-shine-effect omikuji-mindset-v4-proceed">
-                        <i class="bi bi-box-seam-fill" aria-hidden="true"></i>
-                        <span><strong>心を込めて、おみくじへ進む</strong><small>天命の授与所を開く</small></span>
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </button>
-                    <label class="omikuji-mindset-v4-skip">
+                </details>
+                <div class="tm-mindset-actions">
+                    <button type="button" onclick="proceedToDraw()" class="tm-mindset-primary">整いました</button>
+                    <label class="tm-mindset-skip">
                         <input type="checkbox" id="mindset-skip-checkbox">
-                        <span><strong>次回から、この案内を省略する</strong><small>すぐに天命の授与所を開きます</small></span>
+                        <span>次回から、この案内を省略する</span>
                     </label>
                 </div>
-            </section>
+            </div>
         </section>
 
-        <section id="view-draw" class="view-section omikuji-draw-v4" aria-labelledby="omikuji-draw-title">
-            <div class="omikuji-draw-sticky">
-                <header class="draw-header-card omikuji-draw-v4-hero">
-                    <div class="omikuji-draw-v4-copy">
-                        <p class="omikuji-v4-eyebrow"><i class="bi bi-box-seam-fill" aria-hidden="true"></i> FORTUNE OFFERING</p>
-                        <h1 id="omikuji-draw-title" class="omikuji-v4-title">天命の授与所</h1>
-                        <p class="omikuji-v4-lead">背筋を伸ばし、深く呼吸を整えて心を静めます。<br>占いたい事柄を胸の内で唱えながら、天命の一枚をお選びください。</p>
-                        <div class="omikuji-draw-v4-hero-meta" aria-label="授与の案内"><span><i class="bi bi-signpost-split" aria-hidden="true"></i> 参拝の流れ 02 / 03</span><span><i class="bi bi-hand-index-thumb" aria-hidden="true"></i> 一枚を選ぶ</span></div>
-                    </div>
-                    <div class="omikuji-v4-mark" data-ver4-hero-emblem aria-hidden="true"><i class="bi bi-box-seam-fill"></i><span>TENMEI<br>DRAW</span></div>
-                </header>
+        <section id="view-draw" class="view-section" aria-labelledby="omikuji-draw-title">
+            <div class="tm-draw">
+                <h1 id="omikuji-draw-title" class="tm-draw-title">天命の授与所</h1>
+                <p class="tm-draw-guide">目に留まった一枚を、迷わず選んでください。</p>
+                <div id="omikuji-pool" class="omikuji-pool tm-draw-pool" aria-label="おみくじの札を選ぶ場所"></div>
+                <div id="further-explore-btn" class="tm-draw-explore">
+                    <button type="button" onclick="addOmikuji()" class="tm-draw-more-btn"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>さらに札を探す</span></button>
+                </div>
             </div>
-
-            <section class="omikuji-draw-v4-guidance" aria-labelledby="omikuji-draw-guidance-title">
-                <header class="omikuji-v4-panel-heading">
-                    <div><p class="omikuji-v4-panel-eyebrow"><i class="bi bi-hand-index-thumb" aria-hidden="true"></i> HOW TO RECEIVE</p><h2 id="omikuji-draw-guidance-title">一枚を選ぶ、その前に</h2></div>
-                    <p>心に浮かんだ札を、迷わず一枚だけお選びください。</p>
-                </header>
-                <ol class="omikuji-draw-v4-guidance-list">
-                    <li><span>01</span><div><strong>心を留める</strong><small>問いかけを胸の内で整えます</small></div></li>
-                    <li><span>02</span><div><strong>一枚を選ぶ</strong><small>今、目に留まる札を選びます</small></div></li>
-                    <li><span>03</span><div><strong>言葉を受け取る</strong><small>結果を今日の道しるべにします</small></div></li>
-                </ol>
-            </section>
-
-            <section class="omikuji-draw-v4-pool-panel" aria-labelledby="omikuji-draw-pool-title">
-                <header class="omikuji-draw-v4-pool-head">
-                    <div><p class="omikuji-v4-panel-eyebrow"><i class="bi bi-boxes" aria-hidden="true"></i> FORTUNE STICKS</p><h2 id="omikuji-draw-pool-title">天命を待つ札</h2></div>
-                    <p><i class="bi bi-info-circle" aria-hidden="true"></i> クリック、Enter、Spaceで一枚を選べます</p>
-                </header>
-                <div id="omikuji-pool" class="omikuji-pool" aria-label="おみくじの札を選ぶ場所"></div>
-            </section>
-
-            <section id="further-explore-btn" class="omikuji-draw-v4-explore" aria-labelledby="omikuji-draw-explore-title">
-                <div><p class="omikuji-v4-panel-eyebrow"><i class="bi bi-plus-circle" aria-hidden="true"></i> CONTINUE EXPLORING</p><h2 id="omikuji-draw-explore-title">札を、もう少し探す</h2><p>いま気になる一枚が見つからないときだけ、静かに札を追加できます。</p></div>
-                <button type="button" onclick="addOmikuji()" class="btn-primary omikuji-v4-more-btn"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>さらに札を探す</span><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
-            </section>
         </section>
 
         <!-- ビュー: おみくじ結果 (Bento Action Grid版) -->
@@ -19026,7 +18532,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
                     <div class="footer-v5-column"><h2>案内・設定</h2><a onclick="showView('about')">当サイトについて</a><a onclick="showView('privacy')">プライバシーポリシー</a><a onclick="showView('howto')">使い方</a><a onclick="showView('settings')">環境・表示設定</a><button type="button" onclick="openCookiePreferences()">クッキー設定</button><a href="https://tenmei-mori-status.pages.dev" target="_blank" rel="noopener noreferrer">サービス状況 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a></div>
                     <div class="footer-v5-column"><h2>アカウント・開発</h2><a onclick="showView('developer')">開発者について</a><a onclick="showView('lab')">TENMEI Labs</a><a onclick="showView('auth')">参拝証の発行</a><a href="#translation-dialog" onclick="event.preventDefault(); openTranslationPanel();" aria-haspopup="dialog" aria-controls="translation-dialog">表示言語</a></div>
                 </nav>
-                <div class="footer-v5-bottom"><div class="footer-v5-copyright">© 2026 天命乃杜 / nden148</div><div class="footer-v5-legal" aria-label="フッター補助リンク"><a onclick="showView('privacy')">プライバシー</a><a onclick="showView('howto')">使い方</a><a onclick="showView('about')">当サイトについて</a><a href="https://tenmei-mori-status.pages.dev" target="_blank" rel="noopener noreferrer">サービス状況</a></div></div>
+                <div class="footer-v5-bottom"><div class="footer-v5-copyright">© 2026 天命乃杜 / nden148</div><div class="footer-v5-legal" aria-label="フッター補助リンク"><a onclick="showView('privacy')">プライバシー</a><a onclick="showView('howto')">使い方</a><button type="button" class="tm-footer-cookie" onclick="openCookiePreferences()">クッキー設定</button><a onclick="showView('about')">当サイトについて</a><a href="https://tenmei-mori-status.pages.dev" target="_blank" rel="noopener noreferrer">サービス状況</a></div></div>
             </div>
         </footer>
 
@@ -20185,12 +19691,12 @@ let historyPageState = {
 
         const newsListEl = document.getElementById('home-news-list');
         if (newsListEl) {
-            newsListEl.innerHTML = newsData.slice(0, 4).map(item => renderEntry('news', item, item.tag)).join('');
+            newsListEl.innerHTML = newsData.slice(0, 3).map(item => renderEntry('news', item, item.tag)).join('');
         }
 
         const columnListEl = document.getElementById('home-column-list');
         if (columnListEl) {
-            columnListEl.innerHTML = columnData.slice(0, 4).map(item => renderEntry('column', item, item.category)).join('');
+            columnListEl.innerHTML = columnData.slice(0, 3).map(item => renderEntry('column', item, item.category)).join('');
         }
     };
 
@@ -22539,8 +22045,8 @@ async function fetchHistoryStats() {
                 const padL = parseFloat(cs.paddingLeft) || 0;
                 const padR = parseFloat(cs.paddingRight) || 0;
                 const contentWidth = pool.clientWidth - padL - padR;
-                const itemWidth = 52; // .omikuji-stick の width
-                const gap = 15;       // .omikuji-pool の gap
+                const itemWidth = 68; // .omikuji-stick の width（段階3で拡大）
+                const gap = 12;       // .omikuji-pool の gap
                 const cols = Math.floor((contentWidth + gap) / (itemWidth + gap));
                 return Math.max(1, cols);
             };
@@ -31083,14 +30589,14 @@ try {
         letter-spacing: 0.15em;
     }
     #sidebar.sidebar-v4 .nav-btn {
-        min-height: 48px !important;
-        height: 48px !important;
-        max-height: 48px !important;
+        min-height: var(--tm-nav-btn-height, 48px) !important;
+        height: var(--tm-nav-btn-height, 48px) !important;
+        max-height: var(--tm-nav-btn-height, 48px) !important;
         border-radius: 16px;
         color: var(--text-sub);
         transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background 160ms ease, color 160ms ease, box-shadow 160ms ease;
     }
-    #sidebar.sidebar-v4 .nav-icon-box { position: relative; width: 58px !important; height: 48px !important; color: currentColor; }
+    #sidebar.sidebar-v4 .nav-icon-box { position: relative; width: 58px !important; height: var(--tm-nav-icon-height, 48px) !important; color: currentColor; }
     #sidebar.sidebar-v4 .nav-icon-box > i,
     #sidebar.sidebar-v4 .nav-icon-box > svg,
     #sidebar.sidebar-v4 .nav-icon-box > span { position: relative; z-index: 1; }
@@ -31175,23 +30681,7 @@ try {
         }
         #view-history #history-view-mode { min-width: 0; }
     }
-
-    .omikuji-draw-v4 #further-explore-btn {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: clamp(18px, 3vw, 34px);
-        min-width: 0;
-        margin-top: 0 !important;
-        padding: clamp(24px, 3.5vw, 34px) !important;
-    }
-    .omikuji-draw-v4 #further-explore-btn > div { min-width: 0; }
-    .omikuji-draw-v4 #further-explore-btn h2 { overflow-wrap: anywhere; }
-    .omikuji-draw-v4 #further-explore-btn > div > p:last-child { max-width: 42rem; }
-    .omikuji-draw-v4 .omikuji-v4-more-btn { min-width: min(100%, 216px); white-space: nowrap; }
     @media (max-width: 1180px) {
-        .omikuji-draw-v4 #further-explore-btn { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
-        .omikuji-draw-v4 .omikuji-v4-more-btn { width: 100%; }
     }
 
     html.dark .ver-source-tooltip {
@@ -33171,99 +32661,122 @@ html.reduce-motion .tm-btn, html.reduce-motion .tm-tab,
 html.reduce-motion .mobile-tab-btn, html.reduce-motion .tm-sheet-btn { transition: none; }
 html.reduce-motion .tm-loading::after { animation: none; }
 </style>
-<style id="tenmei-home-omikuji-v5">
-/* ===== 段階3: ホーム（B案）・おみくじフロー ===== */
-#view-home { --home-paper: var(--tm-surface); --home-paper-soft: var(--tm-bg); --home-ink: var(--tm-text); --home-muted: var(--tm-text-sub); --home-line: var(--tm-border); --home-red: var(--tm-accent); --home-red-deep: var(--tm-accent); --home-gold: var(--tm-gold); }
-#view-home .tm-home {
-    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr);
-    gap: var(--tm-space-5); align-items: start;
-    max-width: 1120px; margin: 0 auto; text-align: left;
+<style id="tenmei-stage3-redo">
+/* ===== 段階3やり直し: ホーム（縦書き題字と筒）・心構え・授与所・ナビ/フッター調整 ===== */
+/* ホーム: 最初の1画面（日付・題字・筒・ボタンだけ） */
+#view-home .tm-home2 { max-width: 1180px; margin: 0 auto; }
+#view-home .tm-home2-hero {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+    gap: var(--tm-space-4); min-height: calc(100dvh - 48px);
+    padding: var(--tm-space-3) 0; box-sizing: border-box;
 }
-#view-home .tm-home-main { min-width: 0; }
-#view-home .tm-home-date { margin: 0; color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); }
-#view-home .tm-home-welcome-line { margin: var(--tm-space-1) 0 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: clamp(1.25rem, 2.5vw, 1.6rem); font-weight: 700; line-height: 1.35; }
-#view-home .tm-home-welcome { margin: 0; color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); }
-#view-home .tm-home-title { margin: var(--tm-space-3) 0 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: clamp(2.1rem, 5.2vw, 3.3rem); font-weight: 700; letter-spacing: .04em; line-height: 1.25; }
-#view-home .tm-home-lead { margin: var(--tm-space-2) 0 0; color: var(--tm-text); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: var(--tm-line-height-body); }
-#view-home .tm-home-catchphrase { margin: var(--tm-space-2) 0 0; color: var(--tm-accent); font-family: var(--tm-font-heading); font-size: 1.05rem; line-height: 1.6; }
-#view-home .tm-home-cta-row { display: grid; gap: var(--tm-space-2); margin-top: var(--tm-space-4); max-width: 480px; }
-#view-home .tm-home-cta {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--tm-space-2);
-    min-height: 64px; padding: var(--tm-space-2) var(--tm-space-3);
+#view-home .tm-home2-titlewrap { display: grid; justify-items: start; gap: var(--tm-space-2); animation: tm-home-rise .7s var(--tm-easing) both; }
+#view-home .tm-home2-date { margin: 0; color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); }
+#view-home .tm-home2-title {
+    margin: 0; writing-mode: vertical-rl; text-orientation: upright;
+    font-family: var(--tm-font-heading); font-size: clamp(64px, 11vh, 120px); font-weight: 700;
+    letter-spacing: .14em; line-height: 1.15; color: var(--tm-text);
+}
+#view-home .tm-home2-tube { display: grid; place-items: center; }
+#view-home .tm-home2-tube svg { height: min(52vh, 420px); width: auto; max-width: 100%; animation: tm-home-rise .7s .18s var(--tm-easing) both; }
+#view-home .tm-home2-cta-wrap { align-self: end; justify-self: end; padding-bottom: var(--tm-space-4); }
+#view-home .tm-home2-cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--tm-space-2);
+    min-width: 280px; min-height: 72px; padding: 0 var(--tm-space-4);
     border-radius: var(--tm-radius-s); border: 1px solid var(--tm-accent);
-    background: var(--tm-accent); color: #FFFFFF; text-align: left; cursor: pointer;
-    font-family: var(--tm-font-body);
+    background: var(--tm-accent); color: #FFFFFF; cursor: pointer;
+    font-family: var(--tm-font-heading); font-size: 22px; font-weight: 700; letter-spacing: .06em;
     transition: transform var(--tm-duration-fast) var(--tm-easing), opacity var(--tm-duration-fast) var(--tm-easing);
 }
-#view-home .tm-home-cta:active { transform: scale(.98); }
-#view-home .tm-home-cta strong { display: block; color: inherit; font-family: var(--tm-font-heading); font-size: 1.25rem; line-height: 1.35; }
-#view-home .tm-home-cta small { display: block; color: inherit; opacity: .9; font-size: var(--tm-text-sub-size); line-height: 1.45; }
-#view-home .tm-home-discord {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--tm-space-2);
-    min-height: var(--tm-control-height); padding: var(--tm-space-1) var(--tm-space-3);
+#view-home .tm-home2-cta:active { transform: scale(.98); }
+#view-home .tm-home2-hero:has(.tm-home2-cta:hover) .tm-home2-tube svg,
+#view-home .tm-home2-hero:has(.tm-home2-cta:focus-visible) .tm-home2-tube svg,
+#view-home .tm-home2-hero:has(.tm-home2-cta:active) .tm-home2-tube svg {
+    animation: tm-tube-shake .45s var(--tm-easing);
+}
+@keyframes tm-home-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes tm-tube-shake {
+    0% { transform: rotate(0deg); } 25% { transform: rotate(-2deg); }
+    55% { transform: rotate(1.6deg); } 80% { transform: rotate(-.8deg); } 100% { transform: rotate(0deg); }
+}
+#view-home .tm-home2-tube svg { transform-origin: 50% 92%; }
+
+/* ホーム: 下の段（挨拶・説明・Discord・カウンタ・由緒／今日は何の日・新着読み物） */
+#view-home .tm-home2-below {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+    gap: var(--tm-space-5); padding: var(--tm-space-5) 0;
+    border-top: 1px solid var(--tm-border);
+}
+#view-home .tm-home2-welcome-line { margin: 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: clamp(1.3rem, 2.6vw, 1.7rem); font-weight: 700; line-height: 1.35; }
+#view-home .tm-home2-welcome { margin: 2px 0 0; color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); }
+#view-home .tm-home2-lead { margin: var(--tm-space-3) 0 0; color: var(--tm-text); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: var(--tm-line-height-body); }
+#view-home .tm-home2-catchphrase { margin: var(--tm-space-2) 0 0; color: var(--tm-accent); font-family: var(--tm-font-heading); font-size: 1.05rem; line-height: 1.6; }
+#view-home .tm-home2-discord {
+    display: inline-flex; align-items: center; gap: var(--tm-space-2);
+    min-height: 56px; margin-top: var(--tm-space-3); padding: var(--tm-space-1) var(--tm-space-3);
     border-radius: var(--tm-radius-s); border: 1px solid var(--tm-border);
-    background: var(--tm-surface); color: var(--tm-text); text-align: left; cursor: pointer;
+    background: transparent; color: var(--tm-text); text-align: left; cursor: pointer;
     font-family: var(--tm-font-body);
     transition: transform var(--tm-duration-fast) var(--tm-easing), color var(--tm-duration-fast) var(--tm-easing);
 }
-#view-home .tm-home-discord:active { transform: scale(.98); }
-#view-home .tm-home-discord strong { display: block; color: inherit; font-size: 1rem; line-height: 1.4; }
-#view-home .tm-home-discord small { display: block; color: var(--tm-text-sub); font-size: var(--tm-text-sub-size); line-height: 1.45; }
-#view-home .tm-home-counters { display: flex; flex-wrap: wrap; gap: var(--tm-space-2) var(--tm-space-4); margin-top: var(--tm-space-3); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); }
-#view-home .tm-home-counter strong { color: var(--tm-text); font-size: 1.05rem; }
-#view-home .tm-home-counter small { display: block; margin-top: 2px; }
-#view-home .tm-home-origin { margin-top: var(--tm-space-3); }
-#view-home .tm-home-origin-toggle {
+#view-home .tm-home2-discord:active { transform: scale(.98); }
+#view-home .tm-home2-discord strong { display: block; font-size: 1rem; line-height: 1.4; }
+#view-home .tm-home2-discord small { display: block; color: var(--tm-text-sub); font-size: var(--tm-text-sub-size); line-height: 1.45; }
+#view-home .tm-home2-counters { display: flex; flex-wrap: wrap; gap: var(--tm-space-2) var(--tm-space-4); margin-top: var(--tm-space-3); padding-top: var(--tm-space-2); border-top: 1px solid var(--tm-border); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); }
+#view-home .tm-home2-counter strong { color: var(--tm-text); font-size: 1.05rem; }
+#view-home .tm-home2-counter small { display: block; margin-top: 2px; }
+#view-home .tm-home2-origin { margin-top: var(--tm-space-3); }
+#view-home .tm-home2-origin-toggle {
     display: inline-flex; align-items: center; gap: var(--tm-space-1);
     min-height: var(--tm-control-height); padding: 0 var(--tm-space-2);
     border-radius: var(--tm-radius-s); border: 1px solid var(--tm-border);
-    background: var(--tm-surface); color: var(--tm-text-sub);
-    font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); font-weight: 700; cursor: pointer;
+    background: transparent; color: var(--tm-text-sub); cursor: pointer;
+    font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); font-weight: 700;
 }
-#view-home .tm-home-origin-copy { margin-top: var(--tm-space-2); padding-left: var(--tm-space-2); border-left: 3px solid var(--tm-accent); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: var(--tm-line-height-body); }
-#view-home .tm-home-side { display: grid; gap: var(--tm-space-3); min-width: 0; }
-#view-home .tm-home-card { background: var(--tm-surface); border: 1px solid var(--tm-border); border-radius: var(--tm-radius-l); padding: var(--tm-space-3); box-shadow: var(--tm-shadow); }
-#view-home .tm-home-card-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--tm-space-2); margin-bottom: var(--tm-space-2); }
-#view-home .tm-home-card h2 { margin: 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
-#view-home .tm-home-card-note { color: var(--tm-text-sub); font-size: var(--tm-text-sub-size); }
-#view-home .tm-home-anniv-list { display: flex; flex-wrap: wrap; gap: var(--tm-space-1); color: var(--tm-text-sub); font-size: var(--tm-text-body-size); line-height: 1.7; }
+#view-home .tm-home2-origin-copy { margin-top: var(--tm-space-2); padding-left: var(--tm-space-2); border-left: 3px solid var(--tm-accent); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: var(--tm-line-height-body); }
+#view-home .tm-home2-side { display: grid; gap: 0; min-width: 0; align-content: start; }
+#view-home .tm-home2-anniv, #view-home .tm-home2-letters { padding: var(--tm-space-3) 0; border-top: 1px solid var(--tm-border); }
+#view-home .tm-home2-anniv:first-child { padding-top: 0; border-top: 0; }
+#view-home .tm-home2-side-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--tm-space-2); margin-bottom: var(--tm-space-2); }
+#view-home .tm-home2-side h2 { margin: 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+#view-home .tm-home2-side-note { color: var(--tm-text-sub); font-size: var(--tm-text-sub-size); }
+#view-home .tm-home2-anniv-list { display: flex; flex-wrap: wrap; gap: var(--tm-space-1); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: 1.7; }
 #view-home .today-anniv-pill {
     display: inline-flex; align-items: center; gap: var(--tm-space-1); min-height: var(--tm-control-height);
     padding: 0 var(--tm-space-2); border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s);
-    background: var(--tm-bg); color: var(--tm-accent);
+    background: transparent; color: var(--tm-accent);
     font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); font-weight: 700; line-height: 1.4;
 }
-#view-home .tm-home-source { margin: var(--tm-space-1) 0 0; text-align: right; font-size: var(--tm-text-sub-size); }
-#view-home .tm-home-source a { color: var(--tm-text-sub); text-underline-offset: .15em; }
-#view-home .tm-home-all-link {
+#view-home .tm-home2-source { margin: var(--tm-space-1) 0 0; text-align: right; font-size: var(--tm-text-sub-size); }
+#view-home .tm-home2-source a { color: var(--tm-text-sub); text-underline-offset: .15em; }
+#view-home .tm-home2-all-link {
     display: inline-flex; align-items: center; gap: var(--tm-space-1); min-height: var(--tm-control-height);
     padding: 0 var(--tm-space-1); border: 0; background: transparent; cursor: pointer;
     color: var(--tm-accent); font-family: var(--tm-font-body); font-size: var(--tm-text-nav-size); font-weight: 700;
 }
-#view-home .tm-home-tabs { display: inline-flex; gap: var(--tm-space-1); padding: 4px; border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s); background: var(--tm-bg); }
-#view-home .tm-home-tabs button {
+#view-home .tm-home2-tabs { display: inline-flex; gap: var(--tm-space-1); padding: 4px; border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s); }
+#view-home .tm-home2-tabs button {
     display: inline-flex; align-items: center; gap: var(--tm-space-1); min-height: var(--tm-control-height);
     padding: 0 var(--tm-space-2); border: 0; border-radius: var(--tm-radius-s);
     background: transparent; color: var(--tm-text-sub); cursor: pointer;
     font-family: var(--tm-font-body); font-size: var(--tm-text-nav-size); font-weight: 700;
 }
-#view-home .tm-home-tabs button[aria-selected="true"] { background: var(--tm-accent); color: #FFFFFF; }
-#view-home .tm-home-article-list { display: grid; gap: var(--tm-space-2); margin: var(--tm-space-2) 0 0; padding: 0; list-style: none; }
-#view-home .tm-home-article-list li { min-width: 0; }
+#view-home .tm-home2-tabs button[aria-selected="true"] { background: var(--tm-accent); color: #FFFFFF; }
+#view-home .tm-home2-article-list { margin: var(--tm-space-2) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--tm-border); }
+#view-home .tm-home2-article-list li { min-width: 0; }
 #view-home .home-v4-article-entry {
-    display: grid; gap: var(--tm-space-1); width: 100%; min-height: var(--tm-control-height);
-    padding: var(--tm-space-2); border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s);
-    background: var(--tm-surface); color: var(--tm-text); text-align: left; cursor: pointer;
+    display: grid; gap: 4px; width: 100%; min-height: var(--tm-control-height);
+    padding: var(--tm-space-2) 4px; border: 0; border-bottom: 1px solid var(--tm-border);
+    background: transparent; color: var(--tm-text); text-align: left; cursor: pointer;
     font-family: var(--tm-font-body);
-    transition: transform var(--tm-duration-fast) var(--tm-easing), border-color var(--tm-duration-fast) var(--tm-easing);
+    transition: transform var(--tm-duration-fast) var(--tm-easing);
 }
-#view-home .home-v4-article-entry:active { transform: scale(.98); }
+#view-home .home-v4-article-entry:active { transform: scale(.99); }
 #view-home .home-v4-article-entry-top, #view-home .home-v4-article-entry-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--tm-space-2); }
 #view-home .home-v4-article-tag {
     display: inline-flex; align-items: center; gap: var(--tm-space-1); min-height: 28px; padding: 0 var(--tm-space-1);
     border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s);
-    color: var(--tm-accent); background: var(--tm-bg);
-    font-size: var(--tm-text-sub-size); font-weight: 700; line-height: 1.4;
+    color: var(--tm-accent); font-size: var(--tm-text-sub-size); font-weight: 700; line-height: 1.4;
 }
 #view-home .home-v4-article-date, #view-home .home-v4-article-meta { color: var(--tm-text-sub); font-size: var(--tm-text-sub-size); line-height: 1.4; white-space: nowrap; }
 #view-home .home-v4-article-title {
@@ -33272,44 +32785,106 @@ html.reduce-motion .tm-loading::after { animation: none; }
     -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }
 #view-home .home-v4-article-open { display: inline-flex; align-items: center; gap: var(--tm-space-1); color: var(--tm-accent); font-size: var(--tm-text-sub-size); font-weight: 700; white-space: nowrap; }
-#view-home .tm-home-release { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tm-space-1) var(--tm-space-2); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); line-height: 1.6; text-align: center; }
-#view-home .tm-home-release strong { color: var(--tm-text); }
-#view-home .tm-home-release-status { display: inline-flex; align-items: center; gap: var(--tm-space-1); min-height: 28px; padding: 0 var(--tm-space-1); border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s); color: var(--tm-accent); font-weight: 700; }
-#view-home .tm-home-release button { display: inline-flex; align-items: center; gap: var(--tm-space-1); min-height: var(--tm-control-height); padding: 0 var(--tm-space-1); border: 0; background: transparent; color: var(--tm-accent); font: inherit; font-weight: 700; cursor: pointer; }
+#view-home .tm-home2-release { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tm-space-1) var(--tm-space-2); padding: var(--tm-space-3) 0 var(--tm-space-2); border-top: 1px solid var(--tm-border); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); line-height: 1.6; text-align: center; }
+#view-home .tm-home2-release strong { color: var(--tm-text); }
+#view-home .tm-home2-release button { display: inline-flex; align-items: center; gap: var(--tm-space-1); min-height: var(--tm-control-height); padding: 0 var(--tm-space-1); border: 0; background: transparent; color: var(--tm-accent); font: inherit; font-weight: 700; cursor: pointer; }
 #view-home button:focus-visible { outline: 2px solid var(--tm-accent); outline-offset: 2px; }
-html.dark #view-home .tm-home-catchphrase { color: var(--tm-accent); }
-@media (max-width: 900px) {
-    #view-home .tm-home { grid-template-columns: 1fr; }
-    #view-home .tm-home-cta-row { max-width: none; }
-}
-
-/* 心構え→授与所: 片手で進める配置 */
-#view-omikuji-mindset .omikuji-mindset-v4-proceed {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--tm-space-2);
-    width: 100%; min-height: 64px; padding: var(--tm-space-2) var(--tm-space-3);
-    border-radius: var(--tm-radius-s); text-align: left;
-}
-#view-omikuji-mindset .omikuji-mindset-v4-skip { display: flex; align-items: center; gap: var(--tm-space-2); min-height: var(--tm-control-height); margin-top: var(--tm-space-2); cursor: pointer; }
-#view-omikuji-mindset .omikuji-mindset-v4-skip input { width: 24px; height: 24px; flex: 0 0 24px; }
-#view-draw .omikuji-draw-v4-guidance-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tm-space-2); }
-#view-draw .omikuji-v4-more-btn { min-height: 56px; }
 @media (max-width: 768px) {
-    #view-draw .omikuji-draw-v4-guidance-list { grid-template-columns: 1fr; }
-    #view-draw .omikuji-draw-v4-explore .omikuji-v4-more-btn { width: 100%; }
-    #view-result .result-v4-actions .action-card-btn { min-height: 56px; }
+    #view-home .tm-home2-hero {
+        grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+        min-height: calc(100dvh - 190px); padding-top: var(--tm-space-2);
+    }
+    #view-home .tm-home2-titlewrap { grid-column: 1; grid-row: 1; }
+    #view-home .tm-home2-title { font-size: clamp(52px, 16vw, 84px); }
+    #view-home .tm-home2-tube { grid-column: 2; grid-row: 1; }
+    #view-home .tm-home2-tube svg { height: min(34vh, 300px); }
+    #view-home .tm-home2-cta-wrap { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; padding-bottom: 0; }
+    #view-home .tm-home2-cta { width: 100%; }
+    #view-home .tm-home2-below { grid-template-columns: 1fr; }
 }
-
-/* 結果: 運勢カード→AIひとこと→保存・共有→次の行動 の順（DOM順を入れ替え済み） */
-#view-result .result-v4-consult { margin-top: var(--tm-space-3); }
-#view-result .result-v4-discover { order: 10; }
-#view-result .result-v4-reading-guide { margin-top: var(--tm-space-4); }
-
 @media (prefers-reduced-motion: reduce) {
-    #view-home .tm-home-cta, #view-home .tm-home-discord, #view-home .home-v4-article-entry { transition: none; }
+    #view-home .tm-home2-titlewrap, #view-home .tm-home2-tube svg { animation: none; }
+    #view-home .tm-home2-cta, #view-home .tm-home2-discord, #view-home .home-v4-article-entry { transition: none; }
 }
-html.reduce-motion #view-home .tm-home-cta,
-html.reduce-motion #view-home .tm-home-discord,
-html.reduce-motion #view-home .home-v4-article-entry { transition: none; }
+html.reduce-motion #view-home .tm-home2-titlewrap,
+html.reduce-motion #view-home .tm-home2-tube svg { animation: none; }
+
+/* 心構え: 見出し1つ・所作4行・「整いました」だけ */
+#view-omikuji-mindset .tm-mindset { max-width: 720px; margin: 0 auto; display: grid; gap: var(--tm-space-3); }
+#view-omikuji-mindset .tm-mindset-title { margin: 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 700; line-height: 1.35; }
+#view-omikuji-mindset .tm-mindset-progress {
+    display: flex; flex-wrap: wrap; gap: var(--tm-space-1) var(--tm-space-3);
+    list-style: none; margin: 0; padding: 0 0 var(--tm-space-2);
+    border-bottom: 1px solid var(--tm-border);
+    color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size);
+}
+#view-omikuji-mindset .tm-mindset-progress li span { margin-right: 6px; color: var(--tm-accent); font-weight: 700; }
+#view-omikuji-mindset .tm-mindset-progress li.is-current { color: var(--tm-text); font-weight: 700; }
+#view-omikuji-mindset .tm-mindset-steps { display: grid; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tm-border); }
+#view-omikuji-mindset .tm-mindset-steps li {
+    display: flex; align-items: baseline; gap: var(--tm-space-2);
+    padding: var(--tm-space-2) 0; border-bottom: 1px solid var(--tm-border);
+}
+#view-omikuji-mindset .tm-mindset-steps strong { flex: 0 0 104px; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: var(--tm-text-body-size); line-height: 1.5; }
+#view-omikuji-mindset .tm-mindset-steps span { color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: 1.6; }
+#view-omikuji-mindset .tm-mindset-details summary {
+    display: flex; align-items: center; min-height: var(--tm-control-height); cursor: pointer;
+    color: var(--tm-accent); font-family: var(--tm-font-body); font-size: var(--tm-text-nav-size); font-weight: 700;
+}
+#view-omikuji-mindset .tm-mindset-details > div { color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: var(--tm-line-height-body); }
+#view-omikuji-mindset .tm-mindset-details ol { margin: var(--tm-space-1) 0; padding-left: 1.4em; }
+#view-omikuji-mindset .tm-mindset-primary {
+    width: 100%; max-width: 480px; min-height: 64px;
+    border-radius: var(--tm-radius-s); border: 1px solid var(--tm-accent);
+    background: var(--tm-accent); color: #FFFFFF; cursor: pointer;
+    font-family: var(--tm-font-heading); font-size: 20px; font-weight: 700; letter-spacing: .06em;
+    transition: transform var(--tm-duration-fast) var(--tm-easing);
+}
+#view-omikuji-mindset .tm-mindset-primary:active { transform: scale(.98); }
+#view-omikuji-mindset .tm-mindset-skip { display: flex; align-items: center; gap: var(--tm-space-2); min-height: var(--tm-control-height); margin-top: var(--tm-space-2); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-sub-size); cursor: pointer; }
+#view-omikuji-mindset .tm-mindset-skip input { width: 24px; height: 24px; flex: 0 0 24px; }
+#view-omikuji-mindset .tm-mindset-primary:focus-visible, #view-omikuji-mindset .tm-mindset-details summary:focus-visible { outline: 2px solid var(--tm-accent); outline-offset: 2px; }
+
+/* 授与所: 短い案内1行と大きな札 */
+#view-draw .tm-draw { max-width: 1080px; margin: 0 auto; }
+#view-draw .tm-draw-title { margin: 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.3; }
+#view-draw .tm-draw-guide { margin: var(--tm-space-1) 0 var(--tm-space-3); color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); line-height: 1.6; }
+#view-draw .omikuji-pool { gap: 12px; padding-bottom: 24px; max-width: none; }
+#view-draw .omikuji-stick { width: 68px; height: 180px; }
+#view-draw .omikuji-stick:focus-visible { outline: 3px solid var(--tm-accent); outline-offset: 4px; }
+#view-draw .tm-draw-explore { margin-top: var(--tm-space-2); padding-top: var(--tm-space-3); border-top: 1px solid var(--tm-border); }
+#view-draw .tm-draw-more-btn {
+    display: inline-flex; align-items: center; gap: var(--tm-space-1);
+    min-height: 56px; padding: 0 var(--tm-space-3);
+    border-radius: var(--tm-radius-s); border: 1px solid var(--tm-border);
+    background: transparent; color: var(--tm-text); cursor: pointer;
+    font-family: var(--tm-font-body); font-size: var(--tm-text-body-size); font-weight: 700;
+}
+@media (max-width: 768px) {
+    #view-draw .tm-draw-more-btn { width: 100%; justify-content: center; }
+    #view-omikuji-mindset .tm-mindset-steps strong { flex-basis: 88px; }
+}
+
+/* 左ナビ: 高さの低い画面では行間を圧縮して全項目を見せる */
+@media (min-width: 769px) and (max-height: 900px) {
+    :root { --tm-nav-btn-height: 32px; --tm-nav-icon-height: 32px; --tm-nav-group-title-display: none; }
+    #sidebar .nav-group + .nav-group { margin-top: 2px; }
+    #sidebar .nav-group + .nav-group::before { margin: 0 8px 2px; }
+    #sidebar .sidebar-v4-scroll-area { padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* モバイルフッター: タブと重なるリンク群を畳む */
+.tm-footer-cookie { display: none; }
+@media (max-width: 768px) {
+    .footer-v5-nav { display: none; }
+    .tm-footer-cookie {
+        display: inline-flex; align-items: center; min-height: var(--tm-control-height);
+        padding: 0 4px; border: 0; background: transparent; cursor: pointer;
+        color: var(--tm-text-sub); font: inherit; font-size: var(--tm-text-sub-size);
+    }
+    .footer-v5-legal a[onclick*="showView('about')"] { display: none; }
+    .footer-v5-legal a[href*="tenmei-mori-status"] { display: none; }
+}
 </style>
 </body>
 

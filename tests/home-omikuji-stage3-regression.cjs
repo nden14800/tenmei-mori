@@ -12,10 +12,12 @@ const homeSection = html.match(/<section id="view-home"[\s\S]*?<section id="view
 assert(homeSection, 'ホーム画面を抽出できません。');
 
 // ホームB案の構成
-assert(homeSection.includes('class="tm-home"'), 'ホームの土台レイアウト（tm-home）がありません。');
-assert(homeSection.includes('class="tm-home-main"'), 'ホーム左列（tm-home-main）がありません。');
-assert(homeSection.includes('class="tm-home-side"'), 'ホーム右列（tm-home-side）がありません。');
-assert(homeSection.includes('class="tm-home-cta"'), 'ホームの朱ボタン（tm-home-cta）がありません。');
+assert(homeSection.includes('class="tm-home2"'), 'ホームの土台レイアウト（tm-home2）がありません。');
+assert(homeSection.includes('class="tm-home2-hero"'), 'ホームの主役エリア（tm-home2-hero）がありません。');
+assert(homeSection.includes('class="tm-home2-side"'), 'ホーム下段の右列（tm-home2-side）がありません。');
+assert(homeSection.includes('class="tm-home2-cta"'), 'ホームの朱ボタン（tm-home2-cta）がありません。');
+assert(html.includes('writing-mode: vertical-rl'), '縦書き題字の指定がありません。');
+assert(homeSection.includes('tm-home2-tube'), 'おみくじ筒の描画がありません。');
 assert(homeSection.includes('<h1 id="home-page-title"'), 'ホームの見出しIDが失われています。');
 assert(!homeSection.includes('home-v4-shortcuts'), '旧クイックアクセスがホームに残っています（ナビへ移管済み）。');
 assert(!homeSection.includes('home-v4-hero'), '旧ヒーローがホームに残っています。');

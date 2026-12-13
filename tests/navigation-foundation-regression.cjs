@@ -45,7 +45,8 @@ assert(foundation.includes("--tm-font-heading: 'Shippori Mincho'"), '見出し�
 assert(foundation.includes("--tm-font-body: 'Zen Kaku Gothic New'"), '本文フォントがZen Kaku Gothic Newに統一されていません。');
 
 // 5分類（PCナビのグループ見出し）
-for (const category of ['ホーム', '占う', '読む', '記録', 'その他']) {
+// 段階3やり直し: ホーム分類は見出しなしで先頭に置き、見出しは残り4分類だけ付ける。
+for (const category of ['占う', '読む', '記録', 'その他']) {
   assert(html.includes(`<div class="nav-group-title">${category}</div>`), `PCナビの分類見出しがありません: ${category}`);
 }
 
@@ -112,7 +113,7 @@ assert(html.includes('::view-transition-old(root)'), '遷移時間のCSSがあ�
 
 console.log('ナビゲーション土台（段階2）の回帰テストに合格しました。');
 console.log(JSON.stringify({
-  categories: ['ホーム', '占う', '読む', '記録', 'その他'],
+  categories: ['ホーム（見出しなし先頭）', '占う', '読む', '記録', 'その他'],
   pcDestinations: pcDestinations.length,
   mobileSheetDestinations: mobileSheetDestinations.length,
   zenOldMinchoRemoved: true,
