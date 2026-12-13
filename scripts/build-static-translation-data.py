@@ -105,6 +105,28 @@ def source_strings() -> list[str]:
         if not script_path.is_file():
             raise RuntimeError(f"Missing user-facing translation source: {relative_path}")
         values.update(extract_script_strings(script_path.read_text(encoding='utf-8')))
+    # 記事JSON（assets/data/の3ファイル）: 移行前はscript内リテラルから拾っていた範囲をそのまま拾う。
+    # メタ情報のtitle/desc/tag/categoryと、1000字以下のcontent（移行前の上限と同一条件）。
+    articles_index = json.loads((ROOT / 'assets/data/articles-index.json').read_text(encoding='utf-8'))
+    for item in [*articles_index.get('news', []), *articles_index.get('columns', [])]:
+        for field in ('title', 'desc', 'tag', 'category'):
+            text = str(item.get(field) or '')
+            if not text or len(text) > 1000:
+                continue
+            meta_collector = VisibleTextCollector()
+            meta_collector.feed(text)
+            meta_collector.close()
+            values.update(meta_collector.values)
+    for relative_path in ('assets/data/news-articles.json', 'assets/data/column-articles.json'):
+        body_data = json.loads((ROOT / relative_path).read_text(encoding='utf-8'))
+        for item in body_data.get('articles', []):
+            content = str(item.get('content') or '')
+            if len(content) > 1000:
+                continue
+            content_collector = VisibleTextCollector()
+            content_collector.feed(content)
+            content_collector.close()
+            values.update(content_collector.values)
     return sorted(value for value in values if len(value) <= 5000)
 
 

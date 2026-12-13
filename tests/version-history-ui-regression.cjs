@@ -31,7 +31,6 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
   "v43: {",
   "name: '「AI案内の起動安定化」クッキー設定と回答表示の改善'",
   '<div class="ver-item-name">「AI案内の起動安定化」クッキー設定と回答表示の改善</div>',
-  '【機能改善・安定化】Ver.4.3「AI案内の起動安定化」— クッキー設定と回答表示を整えました',
   "title: 'AI案内の役割と利用上の注意を整理'",
   "title: '許可設定と利用制限を維持'",
   "title: '次期大規模刷新は品質確認を優先'",
@@ -56,11 +55,13 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
   "openVerDetail('v42')",
   '2026年10月2日リリース',
   'Ver. 4.2',
-  'id: 90,',
-  'date: "2026/10/23"',
-  'id: 89,',
-  'date: "2026/10/02"',
 ].forEach((text) => requireText(text, `Ver.4.3の最新版・記事契約が不足しています: ${text}`));
+
+// 記事データはJSON分離済み（段階1）。ID90 / ID89の契約は索引JSONで検証する。
+const articlesIndexForHistory = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'assets/data/articles-index.json'), 'utf8'));
+assert.strictEqual(articlesIndexForHistory.news.find((item) => item.id === 90)?.date, '2026/10/23', 'ID90の日付が索引JSONにありません。');
+assert.strictEqual(articlesIndexForHistory.news.find((item) => item.id === 90)?.title, '【機能改善・安定化】Ver.4.3「AI案内の起動安定化」— クッキー設定と回答表示を整えました', 'ID90のタイトルが索引JSONにありません。');
+assert.strictEqual(articlesIndexForHistory.news.find((item) => item.id === 89)?.date, '2026/10/02', 'ID89の日付が索引JSONにありません。');
 
 [
   "openVerDetail('v41')",

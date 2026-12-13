@@ -4,16 +4,21 @@ const path = require('node:path');
 
 const htmlPath = path.resolve(__dirname, '..', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
-const article = html.match(/\{\s*id: 87,[\s\S]*?\n\},\n\n\{\s*id: 86,/)?.[0] || '';
+// 記事データはJSON分離済み（段階1）。ID87は索引JSONと本文JSONを正本として検証する。
+const articlesIndex = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'assets/data/articles-index.json'), 'utf8'));
+const newsBodies = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'assets/data/news-articles.json'), 'utf8'));
+const meta87 = articlesIndex.news.find((item) => item.id === 87);
+const body87 = newsBodies.articles.find((item) => item.id === 87);
+const article = meta87 && body87 ? JSON.stringify(meta87) + '\n' + body87.content : '';
 
 assert(article, 'Ver.4.0完了記事（id:87）を抽出できません。');
 
 [
-  'id: 87,',
-  'title: "【UI/UX大規模刷新】Ver.4.0「静謐な即応」— 天命乃杜の全画面を新たな意匠へ統一しました"',
-  'date: "2026/08/17"',
-  'time: "12:37"',
-  'tag: "新機能・改善"',
+  '"id":87',
+  '"title":"【UI/UX大規模刷新】Ver.4.0「静謐な即応」— 天命乃杜の全画面を新たな意匠へ統一しました"',
+  '"date":"2026/08/17"',
+  '"time":"12:37"',
+  '"tag":"新機能・改善"',
   'Ver.4.0「静謐な即応」について',
   '全画面に共通する意匠と操作面を整備',
   '日々の参拝・占い・記録の導線を統一',
@@ -35,7 +40,7 @@ assert(article, 'Ver.4.0完了記事（id:87）を抽出できません。');
   assert(article.includes(text), `Ver.4.0完了記事に必要なメタデータまたは本文が不足しています: ${text}`);
 });
 
-assert.equal(article.includes('date: "2026/08/12"'), false, '新記事の日付に直前記事の日付が混入しています。');
+assert.equal(article.includes('"date":"2026/08/12"'), false, '新記事の日付に直前記事の日付が混入しています。');
 assert.equal(article.includes('Ver.4.0'), true, '新記事でVer.4.0刷新の完了が明示されていません。');
 assert.equal(article.includes('社務所だよりを基準'), false, 'Ver.4.0記事で社務所だよりを全画面意匠の基準と誤認させてはいけません。');
 assert.equal(article.includes('社務所だより基準'), false, 'Ver.4.0記事で社務所だよりを全画面意匠の基準と誤認させてはいけません。');

@@ -9,10 +9,14 @@ const knowledge = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/ai-gui
 const archive = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/public-document-history.json'), 'utf8'));
 const worker = fs.readFileSync(path.join(root, 'workers/tenmei-mori-backend.js'), 'utf8');
 
-const articleStart = html.indexOf("{\n    id: 92,");
-const articleEnd = html.indexOf("{\n    id: 91,", articleStart);
-assert(articleStart >= 0 && articleEnd > articleStart, '最新の社務所だより ID92 を抽出できません。');
-const article = html.slice(articleStart, articleEnd);
+// 記事データはJSON分離済み（段階1）。ID92は索引JSONと本文JSONを正本として検証する。
+const articlesIndex = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/articles-index.json'), 'utf8'));
+const newsBodies = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/news-articles.json'), 'utf8'));
+const meta92 = articlesIndex.news.find((item) => item.id === 92);
+assert(meta92, '最新の社務所だより ID92 を抽出できません。');
+const body92 = newsBodies.articles.find((item) => item.id === 92);
+assert(body92, '社務所だより ID92 の本文を抽出できません。');
+const article = JSON.stringify(meta92) + '\n' + body92.content;
 
 const faqStart = html.indexOf('id="howto-faq-heading"');
 const faqEnd = html.indexOf('id="howto-revisit-heading"', faqStart);
@@ -34,7 +38,7 @@ assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の
 
 [
   '【機能改善・安定化】Ver.4.4',
-  'date: "2026/12/06"',
+  '"date":"2026/12/06"',
   '合計15項目です',
   '5カテゴリ',
   '公式ナレッジ',
@@ -61,8 +65,8 @@ assert(article.includes('第三者ライセンス一覧') && article.includes('�
 assert(html.includes('<strong>Ver. 4.4</strong>'), 'ホームの現行バージョン表記が更新されていません。');
 assert(html.includes("openVerDetail('v44')"), '更新の軌跡にVer.4.4がありません。');
 assert(html.includes("v44: {") && html.includes("記事体験とFAQを改善") && html.includes("HTML/CSS図解"), 'Ver.4.4の詳細データがありません。');
-assert(html.includes("id: 91,"), '前号ID91が保持されていません。');
-assert(articleStart < html.indexOf('id: 91,'), '最新記事が先頭にありません。');
+assert(articlesIndex.news.some((item) => item.id === 91), '前号ID91が保持されていません。');
+assert.strictEqual(articlesIndex.news[0].id, 92, '最新記事が先頭にありません。');
 assert.equal(archive.documents.privacy.current.edition, 38, 'プライバシーポリシーの現行版が第38版ではありません。');
 assert(archive.documents.privacy.versions.some((v) => v.edition === 37), '第37版の公開文書アーカイブがありません。');
 

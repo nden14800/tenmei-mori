@@ -15,16 +15,13 @@ const columnRendererEnd = html.indexOf('// 4. 記事詳細表示', columnRendere
 const columnRenderer = columnRendererStart >= 0 && columnRendererEnd >= 0
   ? html.slice(columnRendererStart, columnRendererEnd)
   : '';
-const columnDataStart = html.indexOf('const columnData = [');
-const columnDataEnd = html.indexOf('\n    ];', columnDataStart);
-const columnDataSource = columnDataStart >= 0 && columnDataEnd > columnDataStart
-  ? html.slice(columnDataStart, columnDataEnd)
-  : '';
+// 記事データはJSON分離済み（段階1）。説明文の検証は索引JSONを正本とする。
+const articlesIndex = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'assets/data/articles-index.json'), 'utf8'));
 
 assert(columnSection, '神籤草子一覧画面のセクションを抽出できません。');
 assert(detailSection, '共用記事詳細画面のセクションを抽出できません。');
 assert(columnRenderer, '神籤草子一覧の描画関数を抽出できません。');
-assert(columnDataSource, '神籤草子の記事データを抽出できません。');
+assert(Array.isArray(articlesIndex.columns) && articlesIndex.columns.length > 0, '神籤草子の記事データを抽出できません。');
 
 function requireText(text, message) {
   assert(html.includes(text), message);
@@ -51,7 +48,7 @@ requireColumnSectionText("oninput=\"handleSearch('column', this.value)\"", '神�
 requireColumnSectionText('id="view-column-list" class="column-library-list"', '神籤草子一覧の動的リストIDが失われています。');
 requireColumnSectionText('id="column-pagination" class="column-library-pagination"', '神籤草子一覧のページングIDが失われています。');
 
-const columnEntries = [...columnDataSource.matchAll(/\n\s*\{\s*\n\s*id:\s*(\d+),[\s\S]*?\n\s*desc:\s*"([^"]+)",/g)];
+const columnEntries = articlesIndex.columns.map((column) => [null, String(column.id), column.desc]);
 assert.equal(columnEntries.length, 69, '神籤草子の全69記事に一覧専用説明が設定されていません。');
 assert(columnEntries.some(([, id]) => id === '69'), '新規記事ID 69 が神籤草子データにありません。');
 const columnDescriptionLengths = [];
@@ -73,7 +70,7 @@ assert(
 [
   'window.renderFullColumnView = function() {',
   "getPaginatedData('column', columnData)",
-  "getArticleReadingMeta(item.content)",
+  "getArticleReadingMeta(item.content, item)",
   "openArticle('column', ${item.id})",
   "createPaginationHTML('column', currentPage, totalPages, \"changePage('column', {P})\")",
   'class="column-library-card"',

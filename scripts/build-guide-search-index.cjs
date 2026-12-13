@@ -4,7 +4,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-const htmlPath = path.join(root, 'index.html');
 const outputDir = path.join(root, 'assets', 'vendor', 'pagefind');
 const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tenmei-mori-guide-search-'));
 const pagefindNotice = `Pagefind 1.5.0\nhttps://pagefind.app/\nhttps://github.com/Pagefind/pagefind\n\nThis directory contains Pagefind's locally served static search assets and an index generated from publicly available 社務所だより and 神籤草子 articles. No external search SaaS, account, analytics endpoint, or visitor query logging is used.\n\nPagefind is licensed under the MIT License.\n\nMIT License\n\nCopyright (c) 2021 CloudCannon Pty Ltd\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n`;
@@ -38,28 +37,38 @@ function articleText(html) {
     .trim();
 }
 
-function sourceBetween(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  if (start === -1 || end === -1) fail(`${startMarker} から ${endMarker} までの記事データを検出できません。`);
-  return source.slice(start, end);
+// 記事データは assets/data/ のJSON3ファイル（形式はREDESIGN.md「記事JSON分離仕様」）。
+function readArticleJson(relativePath) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
+  } catch (error) {
+    fail(`${relativePath} を読み取れません。${error.message}`);
+  }
+}
+
+function mergeArticles(metas, bodyData, label, bodyPath) {
+  if (!bodyData || bodyData.schemaVersion !== 1 || !Array.isArray(bodyData.articles)) {
+    fail(`${bodyPath} の形式が想定外です。`);
+  }
+  const byId = new Map();
+  for (const article of bodyData.articles) {
+    if (byId.has(article.id)) fail(`${label} ID ${article.id} が ${bodyPath} で重複しています。`);
+    byId.set(article.id, article.content);
+  }
+  return metas.map((meta) => {
+    if (!byId.has(meta.id)) fail(`${label} ID ${meta.id} の本文が ${bodyPath} にありません。`);
+    return { ...meta, content: byId.get(meta.id) };
+  });
 }
 
 function loadArticleData() {
-  const source = fs.readFileSync(htmlPath, 'utf8');
-  const newsSource = sourceBetween(source, 'const newsData =', '// ■ 神籤草子（コラム）データ');
-  const columnSource = sourceBetween(source, 'const columnData =', '// 履歴ページネーション用の状態管理');
-
-  try {
-    const evaluate = new Function(`${newsSource}\n${columnSource}\nreturn { newsData, columnData };`);
-    const { newsData, columnData } = evaluate();
-    if (!Array.isArray(newsData) || !Array.isArray(columnData)) {
-      fail('記事データを配列として読み取れません。');
-    }
-    return { newsData, columnData };
-  } catch (error) {
-    fail(`記事データを読み取れません。${error.message}`);
+  const index = readArticleJson('assets/data/articles-index.json');
+  if (!index || index.schemaVersion !== 1 || !Array.isArray(index.news) || !Array.isArray(index.columns)) {
+    fail('assets/data/articles-index.json の形式が想定外です。');
   }
+  const newsData = mergeArticles(index.news, readArticleJson('assets/data/news-articles.json'), 'ニュース', 'assets/data/news-articles.json');
+  const columnData = mergeArticles(index.columns, readArticleJson('assets/data/column-articles.json'), 'コラム', 'assets/data/column-articles.json');
+  return { newsData, columnData };
 }
 
 function makeSearchDocument(type, item) {
