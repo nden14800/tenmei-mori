@@ -62,13 +62,13 @@ assert.equal(
   '@media (prefers-reduced-motion: reduce) {',
 ].forEach((text) => requireStyle(text, `サイドバーのテーマ・フォーカス・レスポンシブ規則が不足しています: ${text}`));
 
-// 段階3やり直し: 追加札導線は授与所下部の細い区切り行として再構成した。
 [
-  '#view-draw .tm-draw2-more {',
-  'box-shadow: 0 0 0 1px #e9a27d inset;',
-  '#view-draw .omikuji-pool {',
-  '@media (max-width: 768px) {',
-  '#view-draw .tm-draw2-more { width: 100%; max-width: 420px; }',
+  '.omikuji-draw-v4 #further-explore-btn {',
+  'grid-template-columns: minmax(0, 1fr) auto;',
+  'padding: clamp(24px, 3.5vw, 34px) !important;',
+  '.omikuji-draw-v4 #further-explore-btn > div { min-width: 0; }',
+  '@media (max-width: 1180px) {',
+  '.omikuji-draw-v4 .omikuji-v4-more-btn { width: 100%; }',
 ].forEach((text) => requireStyle(text, `追加札導線の中間幅・モバイル表示規則が不足しています: ${text}`));
 
 [

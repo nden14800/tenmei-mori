@@ -44,8 +44,7 @@ for (const expected of [
 ]) {
   assert.ok(resultSection.includes(expected), `結果画面の次の行動導線がありません: ${expected}`);
 }
-// 段階3: 結果は運勢→AIひとこと→保存・共有→次の行動の順とし、機能発見カードはその後ろに配置する。
-assert.ok(resultSection.indexOf('result-v4-action-group--discover') > resultSection.indexOf('id="result-ai-consult"'), '機能発見カードはAI相談と保存・共有・次の行動の後ろに配置してください。');
+assert.ok(resultSection.indexOf('result-v4-action-group--discover') < resultSection.indexOf('id="result-ai-consult"'), '機能発見カードは結果画面の上部に配置してください。');
 assert.ok(!resultSection.includes('aria-label="使い方 guide tracking>'), '機能発見カードのアクセシビリティラベルが壊れています。');
 assert.ok(html.includes('UI刷新: 2026年8月17日'), 'おみくじの轍の古い日付が更新日と誤認されないようUI刷新日として表示してください。');
 assert.ok(!html.includes('更新: 2026年8月17日'), '古い更新日表記が残っています。');
@@ -69,12 +68,8 @@ const homeStart = html.indexOf('<section id="view-home"');
 const homeEnd = html.indexOf('<section id="view-omikuji-mindset"', homeStart);
 const homeSection = homeStart >= 0 && homeEnd > homeStart ? html.slice(homeStart, homeEnd) : '';
 assert.ok(homeSection, 'ホーム画面が見つかりません。');
-// 段階2・3: ホームのショートカットは左ナビ／下部タブへ移管した（ホームには置かない）。
-assert.equal((homeSection.match(/home-v4-shortcut/g) || []).length, 0, '旧ホームショートカットが残っています（ナビへ移管済み）。');
-const sidebarSegmentForOnboarding = html.slice(html.indexOf('id="sidebar"'), html.indexOf('id="main-content"'));
-for (const view of ['zodiac', 'prefecture', 'history', 'omamori', 'column', 'settings']) {
-  assert.ok(sidebarSegmentForOnboarding.includes(`id="nav-${view}"`), `ショートカット先がナビに移管されていません: ${view}`);
-}
+assert.equal((homeSection.match(/class="home-v4-shortcut home-v4-shortcut--/g) || []).length, 6, 'ホームの機能ショートカットは6件必要です。');
+assert.ok(homeSection.indexOf('id="home-shortcuts-title"') < homeSection.indexOf('class="home-v4-counter-grid"'), '機能ショートカットはホームヒーロー直後に配置してください。');
 assert.ok(html.includes("'feature_discovery_click'"), '機能発見イベントが許可リストにありません。');
 
 console.log('オンボーディング・機能発見・同意制御付き計測の回帰テストに合格しました。');

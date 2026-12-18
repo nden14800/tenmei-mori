@@ -24,27 +24,29 @@ function requireIn(section, text, message) {
   assert(section.includes(text), message);
 }
 
-// 段階3やり直し: 心構えは見出し・所作4行・「整いました」ボタンだけの構成に作り直した。
 [
-  '<section id="view-omikuji-mindset" class="view-section"',
+  'class="view-section omikuji-mindset-v4"',
+  'class="omikuji-mindset-v4-hero"',
   'id="omikuji-mindset-title"',
-  'class="tm-mind2-prog"',
-  'class="tm-mind2-steps"',
+  'data-ver4-hero-emblem',
   'onclick="proceedToDraw()"',
-  'class="tm-mind2-primary"',
+  'class="omikuji-mindset-v4-progress"',
+  'class="omikuji-mindset-v4-ritual"',
+  'class="omikuji-mindset-v4-ready"',
   'id="mindset-skip-checkbox"',
-].forEach((text) => requireIn(mindsetSection, text, `心構えの既存操作または新しい構造が失われています: ${text}`));
+].forEach((text) => requireIn(mindsetSection, text, `心構えの既存操作またはVer.4.0構造が失われています: ${text}`));
 
-// 段階3やり直し: 授与所は短い案内1行と札一覧だけの構成にした。
 [
-  '<section id="view-draw" class="view-section"',
+  'class="view-section omikuji-draw-v4"',
+  'omikuji-draw-v4-hero',
   'id="omikuji-draw-title"',
-  'class="omikuji-pool tm-draw2-pool"',
+  'class="omikuji-draw-v4-guidance"',
+  'class="omikuji-draw-v4-pool-panel"',
+  'class="omikuji-draw-v4-explore"',
   'id="omikuji-pool"',
-  'id="further-explore-btn"',
   'onclick="addOmikuji()"',
-  'class="tm-draw2-more"',
-].forEach((text) => requireIn(drawSection, text, `天命の授与所の既存操作または新しい構造が失われています: ${text}`));
+  'class="btn-primary omikuji-v4-more-btn"',
+].forEach((text) => requireIn(drawSection, text, `天命の授与所の既存操作またはVer.4.0構造が失われています: ${text}`));
 
 [
   'id="countdown-overlay" role="status" aria-live="assertive"',
@@ -55,8 +57,7 @@ function requireIn(section, text, message) {
   "function drawResult(element) {",
   "async function showResultDetail(isNewDraw, dataOverride = null) {",
   "if(window.labSpeedMode) {",
-  // 段階3: 抽選演出は5秒から2.6秒に短縮した（タップスキップ可）。
-  "progressRing.style.animation = 'omikuji-countdown-v4-progress 2.6s linear forwards';",
+  "progressRing.style.animation = 'omikuji-countdown-v4-progress 5s linear forwards';",
   "let omikujiSelectionInProgress = false;",
   "function selectOmikujiStick(stick) {",
   "document.createElement('button')",
@@ -103,14 +104,19 @@ function requireIn(section, text, message) {
   'id="account-actions-heading"',
 ].forEach((text) => requireText(text, `アカウント設定の既存機能またはVer.4.0構造が失われています: ${text}`));
 
-// 段階3やり直し: 心構え・授与所の旧v4意匠規則は削除した（結果・設定の規則は維持）。
 [
+  '.omikuji-mindset-v4-hero,',
+  '.omikuji-draw-v4-hero {',
+  '.omikuji-mindset-v4-progress {',
+  '.omikuji-mindset-v4-ritual,',
+  '.omikuji-draw-v4-guidance-list {',
   '.omikuji-countdown-v4-ring {',
   '.result-v4-reading-guide,',
   '.result-v4-actions {',
   '.profile-v4-context {',
   '.profile-v4-dashboard-overview,',
   'grid-template-columns: minmax(0, 1fr) 128px;',
+  'border-radius: 28px !important;',
   'inset: 12px;',
   '.omikuji-v4-mark[data-ver4-hero-emblem] {',
   'width: 128px;',
@@ -119,14 +125,14 @@ function requireIn(section, text, message) {
   '.profile-v4-hero {',
   '.result-v4-consult,',
   '.profile-bento-grid > .stats-card-interactive {',
+  'html:not(.dark) .omikuji-mindset-v4-hero,',
   'html:not(.dark) .omikuji-result-v4-hero,',
   '@media (max-width: 700px) {',
 ].forEach((text) => requireIn(ver4StyleBlock, text, `Ver.4.0共通意匠規則が失われています: ${text}`));
 
-// 段階3やり直し: 札は指で押せる大きさ（68x180px）にし、フォーカス表示は新しい土台ブロックで担う。
-const stickRule = html.match(/#view-draw \.omikuji-stick\s*\{([^}]*)\}/)?.[1] || '';
-assert(stickRule.includes('width: 100%') && stickRule.includes('height: 200px'), 'おみくじ棒が指で押せる寸法になっていません。');
-assert(html.includes('#view-draw .omikuji-stick:focus-visible'), 'おみくじ棒はキーボード利用時のフォーカス表示を備える必要があります。');
+const stickAccessibilityRule = ver4StyleBlock.match(/\.omikuji-draw-v4 \.omikuji-stick\s*\{([\s\S]*?)\}/)?.[1] || '';
+assert(stickAccessibilityRule.includes('outline-offset'), 'おみくじ棒はキーボード利用時のフォーカス表示を備える必要があります。');
+assert(!/(?:width|height|border-radius|background|transform)\s*:/.test(stickAccessibilityRule), 'おみくじ棒の視覚意匠をVer.4.0最終スタイルで変更してはいけません。');
 assert(!ver4StyleBlock.includes('#result-card-outer {'), 'おみくじ結果札の意匠をVer.4.0最終スタイルで変更してはいけません。');
 
 

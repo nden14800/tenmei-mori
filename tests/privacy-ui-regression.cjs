@@ -260,10 +260,9 @@ const homeStart = html.indexOf('<section id="view-home"');
 const homeEnd = html.indexOf('<section id="view-omikuji-mindset"', homeStart);
 const homeSection = homeStart >= 0 && homeEnd > homeStart ? html.slice(homeStart, homeEnd) : '';
 assert(homeSection, 'ホーム画面を抽出できません。');
-// 段階2・3: ホームのショートカットは左ナビ／下部タブへ移管した（ホームには置かない）。
-assert((homeSection.match(/home-v4-shortcut/g) || []).length === 0, '旧ホームショートカットがホームに残っています（ナビへ移管済み）。');
-const sidebarSegmentForShortcuts = html.slice(html.indexOf('id="sidebar"'), html.indexOf('id="main-content"'));
-['zodiac', 'prefecture', 'history', 'omamori', 'column', 'settings'].forEach((view) => assert(sidebarSegmentForShortcuts.includes(`id="nav-${view}"`), view + 'の導線がナビに移管されていません。'));
+assert((homeSection.match(/class="home-v4-shortcut home-v4-shortcut--/g) || []).length === 6, 'ホーム画面の機能ショートカットが6件ではありません。');
+assert(homeSection.indexOf('id="home-shortcuts-title"') < homeSection.indexOf('class="home-v4-counter-grid"'), '機能ショートカットがホームヒーロー直後にありません。');
+['omamori','column','settings'].forEach((view) => assert(homeSection.includes("trackFeatureDiscovery('" + view + "','home_quick_access')"), view + 'のホーム機能発見計測がありません。'));
 assert(html.includes("'feature_discovery_click'"), '機能発見のアクセス解析イベントが許可リストにありません。');
 assert(html.includes("['view_name', 'account_state', 'entry_point']"), '機能発見イベントの安全なentry_pointパラメータが許可されていません。');
 

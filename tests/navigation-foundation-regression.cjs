@@ -1,6 +1,6 @@
 // 段階2（デザインの土台とナビゲーション）の契約を検証する。
 // - デザイントークン（色・文字・余白・角丸・動き）と共通部品の定義があること
-// - Zen Old Mincho が本体（index.htmlとassetsのcss/js）から除去されていること
+// - Zen Old Mincho が本体（index.htmlとassetsのcss/js）で刷新前の使い方に戻っていること（段階3Rで復元）
 // - PC左ナビとモバイル下部5タブから、従来の全導線へ到達できること
 // - View Transitions が未対応/動きを減らす設定で即時切替になること
 // - 土台ブロックに !important を新規追加していないこと
@@ -34,19 +34,19 @@ for (const cls of ['.tm-btn', '.tm-btn-primary', '.tm-input', '.tm-card', '.tm-h
 }
 assert.strictEqual(foundation.includes('!important'), false, '土台ブロックに !important を追加しないでください。');
 
-// Zen Old Mincho 除去（本体側。status/ の別サイトは対象外）
-assert(!html.includes('Zen Old Mincho'), 'index.htmlにZen Old Minchoが残っています。');
-assert(!html.includes('Zen+Old+Mincho'), 'Google Fontsの読込にZen Old Minchoが残っています。');
+// Zen Old Mincho 復元（段階3R。本体側。status/ の別サイトは対象外）
+assert(html.includes("'Zen Old Mincho'"), 'index.htmlに見出し・記事用のZen Old Minchoがありません。');
+assert(html.includes('Zen+Old+Mincho'), 'Google Fontsの読込にZen Old Minchoがありません。');
+assert(html.includes("--article-font-family: 'Zen Old Mincho', 'Shippori Mincho', serif"), '記事本文フォント（--article-font-family）が刷新前の指定に戻っていません。');
 for (const relative of ['assets/css/tenmei-ai-agent.css', 'assets/js/tenmei-mini-games.js']) {
   const content = fs.readFileSync(path.join(root, relative), 'utf8');
-  assert(!content.includes('Zen Old Mincho'), `${relative}にZen Old Minchoが残っています。`);
+  assert(content.includes('Zen Old Mincho'), `${relative}にZen Old Minchoが復元されていません。`);
 }
 assert(foundation.includes("--tm-font-heading: 'Shippori Mincho'"), '見出しフォントがShippori Minchoに統一されていません。');
 assert(foundation.includes("--tm-font-body: 'Zen Kaku Gothic New'"), '本文フォントがZen Kaku Gothic Newに統一されていません。');
 
 // 5分類（PCナビのグループ見出し）
-// 段階3やり直し: ホーム分類は見出しなしで先頭に置き、見出しは残り4分類だけ付ける。
-for (const category of ['占う', '読む', '記録', 'その他']) {
+for (const category of ['ホーム', '占う', '読む', '記録', 'その他']) {
   assert(html.includes(`<div class="nav-group-title">${category}</div>`), `PCナビの分類見出しがありません: ${category}`);
 }
 
@@ -113,7 +113,7 @@ assert(html.includes('::view-transition-old(root)'), '遷移時間のCSSがあ�
 
 console.log('ナビゲーション土台（段階2）の回帰テストに合格しました。');
 console.log(JSON.stringify({
-  categories: ['ホーム（見出しなし先頭）', '占う', '読む', '記録', 'その他'],
+  categories: ['ホーム', '占う', '読む', '記録', 'その他'],
   pcDestinations: pcDestinations.length,
   mobileSheetDestinations: mobileSheetDestinations.length,
   zenOldMinchoRemoved: true,
