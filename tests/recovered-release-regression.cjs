@@ -126,7 +126,7 @@ for (const expected of [
   'function syncPreferenceControls',
   "AppConfig.toggle('theme','system')",
   "AppConfig.toggle('speed', this.checked)",
-  "AppConfig.toggle('sidebarButton', this.checked)",
+  // sidebarButton（サイドバー開閉方式）は2026-12-19の左レール統一で除去したため契約から外す
   "AppConfig.toggle('tabTitle', this.checked)",
   "AppConfig.toggle('fontSize','md')",
   "AppConfig.toggle('lineHeight','normal')",

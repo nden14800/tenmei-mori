@@ -211,7 +211,8 @@ assert.equal(
   '@media (prefers-color-scheme: dark) {',
   '.column-library-layout a:focus-visible,',
   '@media (min-width: 761px) and (max-width: 1366px) {',
-  'body.sidebar-collapsed #main-content #view-column.column-library-layout,',
+  // 2026-12-19: collapsed専用規則は左レール統一で除去。残存する通常規則で契約を検証する。
+  '#main-content #view-column.column-library-layout,',
   '@media (prefers-reduced-motion: reduce) {',
 ].forEach((text) => {
   requireText(text, `神籤草子のテーマ・画像・フォーカス・レスポンシブ契約が失われています: ${text}`);

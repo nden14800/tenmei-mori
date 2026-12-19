@@ -9,47 +9,26 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const historyJson = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/public-document-history.json'), 'utf8'));
 
-console.log('🔍 【不具合1検証】toggleSidebar() の重複定義と PC ホバーモード動作...\n');
+console.log('🔍 【不具合1検証】サイドバー開閉機構の残骸除去（2026-12-19）...\n');
 
-// 1. toggleSidebar() が何個あるか数える
+// 旧契約（toggleSidebar重複定義・ホバーモード早期return・body.sidebar-hover-mode）は
+// 見本5の左レール＋分類パネル方式（7d35a67a）と矛盾し「クリックしても無反応」の原因だったため、
+// 2026-12-19に開閉機構ごと除去した。ベースラインでは定義数1で既に失敗していた死に仕様。
+
+// 1. toggleSidebar() が残っていないか数える
 const toggleSidebarCount = (html.match(/function toggleSidebar\(\) \{/g) || []).length;
 console.log(`✓ toggleSidebar() の定義数: ${toggleSidebarCount} 個`);
-assert.equal(toggleSidebarCount, 2, '重複定義は2個のはず');
+assert.equal(toggleSidebarCount, 0, 'toggleSidebar() が残っています（左レールに統一済みのはず）');
 
-// 2. 両方の定義が同一ロジックを含んでいるか確認
-const supportsHoverSidebarLogic = 'const supportsHoverSidebar = window.innerWidth >= 1025 && window.matchMedia(\'(hover: hover)\').matches;';
-const hoverModeGuard = 'if (supportsHoverSidebar && document.body.classList.contains(\'sidebar-hover-mode\')) return;';
+// 2. ホバーモード関連の残骸がないか
+assert.ok(!html.includes('<body class="sidebar-hover-mode">'), 'body初期クラスに sidebar-hover-mode が残っています');
+assert.ok(!html.includes("classList.add('sidebar-hover-mode')"), 'sidebar-hover-mode を付与する処理が残っています');
+assert.ok(!html.includes('function closeSidebarFromKeyboard()'), 'closeSidebarFromKeyboard() が残っています');
+assert.ok(!html.includes('id="sidebar-toggle"'), 'サイドバートグルボタンが残っています');
+assert.ok(!html.includes('#sidebar:hover'), 'サイドバーへのホバーで開くCSSが残っています');
+console.log('✓ ホバー開閉機構・トグルボタン・開閉マークは除去済み');
 
-const firstOccurrence = html.indexOf('function toggleSidebar()');
-const secondOccurrence = html.indexOf('function toggleSidebar()', firstOccurrence + 1);
-
-const firstDef = html.substring(firstOccurrence, html.indexOf('}', firstOccurrence) + 1);
-const secondDef = html.substring(secondOccurrence, html.indexOf('}', secondOccurrence) + 1);
-
-assert.ok(firstDef.includes(supportsHoverSidebarLogic), '第1定義にホバー判定ロジックがない');
-assert.ok(secondDef.includes(supportsHoverSidebarLogic), '第2定義にホバー判定ロジックがない');
-console.log('✓ 両定義ともホバーモード判定ロジックを含む');
-
-assert.ok(firstDef.includes(hoverModeGuard), '第1定義にホバーモード保護がない');
-assert.ok(secondDef.includes(hoverModeGuard), '第2定義にホバーモード保護がない');
-console.log('✓ 両定義ともホバーモードでの早期リターンガードを含む');
-
-// 3. 初期クラスが sidebar-hover-mode か確認
-assert.ok(html.includes('<body class="sidebar-hover-mode">'), 'body初期クラスが sidebar-hover-mode でない');
-console.log('✓ <body> の初期クラスは sidebar-hover-mode');
-
-// 4. closeSidebarFromKeyboard() にもホバーモード保護があるか
-assert.ok(html.includes('function closeSidebarFromKeyboard()'), 'closeSidebarFromKeyboard() が見つからない');
-const closeFromKeyboardStart = html.indexOf('function closeSidebarFromKeyboard()');
-const closeFromKeyboardDef = html.substring(closeFromKeyboardStart, html.indexOf('}', closeFromKeyboardStart) + 1);
-assert.ok(closeFromKeyboardDef.includes('const supportsHoverSidebar = window.innerWidth >= 1025'), 'closeSidebarFromKeyboard() にホバー判定がない');
-console.log('✓ closeSidebarFromKeyboard() もホバーモードで保護されている');
-
-// 5. CSS でホバーモード時の展開ルールが body.sidebar-hover-mode セレクタで定義されているか
-assert.ok(html.includes('body.sidebar-hover-mode #sidebar'), 'CSS が body.sidebar-hover-mode セレクタを使っていない');
-console.log('✓ CSS が body.sidebar-hover-mode セレクタで状態管理している');
-
-console.log('\n🟢 【不具合1の検証結果】toggleSidebar() の重複定義と相互排他的な状態管理は正常\n');
+console.log('\n🟢 【不具合1の検証結果】旧開閉機構は除去され、サイドバーは左レール＋パネルに統一\n');
 
 console.log('🔍 【不具合2検証】public-document-history.json の手動管理と版履歴...\n');
 
@@ -126,11 +105,11 @@ console.log('\n🟢 【不具合2の検証結果】public-document-history.json 
 
 console.log('📊 【総合結果】');
 console.log(JSON.stringify({
-  bug1_toggleSidebar_status: 'FIXED',
-  bug1_duplicates_count: toggleSidebarCount,
-  bug1_both_have_hover_guard: true,
-  bug1_body_initial_class: 'sidebar-hover-mode',
-  bug1_css_using_sidebar_hover_mode: true,
+  bug1_toggleSidebar_status: 'REMOVED_UNIFIED_LEFT_RAIL',
+  bug1_toggleSidebar_definitions: toggleSidebarCount,
+  bug1_hover_mode_removed: true,
+  bug1_body_initial_class: '',
+  bug1_css_using_sidebar_hover_mode: false,
 
   bug2_about_edition24_exists: !!edition24,
   bug2_about_edition24_availability: edition24?.availability,

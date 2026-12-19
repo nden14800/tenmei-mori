@@ -21,7 +21,8 @@ for (const token of [
   '--tm-font-heading:', '--tm-font-body:', '--tm-text-body-size: 17px', '--tm-text-sub-size: 14px',
   '--tm-line-height-body: 1.8', '--tm-space-1: 8px', '--tm-radius-s: 8px', '--tm-radius-l: 16px',
   '--tm-duration-fast: 150ms', '--tm-duration-view: 300ms', '--tm-control-height: 48px',
-  '--tm-nav-width: 248px', '--tm-mobile-tab-height: 64px',
+  // PCナビ幅は見本5の左レール（104px）に統一（2026-12-19）。分類を押すと項目パネルが開く方式。
+  '--tm-nav-width: 104px', '--tm-mobile-tab-height: 64px',
 ]) {
   assert(foundation.includes(token), `土台トークンが不足しています: ${token}`);
 }
@@ -110,6 +111,24 @@ assert(html.includes("typeof document.startViewTransition === 'function'"), 'Vie
 assert(html.includes("classList.contains('reduce-motion')"), 'サイトの「動きを減らす」設定の判定がありません。');
 assert(html.includes("matchMedia('(prefers-reduced-motion: reduce)')"), 'prefers-reduced-motion の判定がありません。');
 assert(html.includes('::view-transition-old(root)'), '遷移時間のCSSがありません。');
+
+// サイドバー完全統一＋FOUC対策（2026-12-19）
+// - 土台・段階3Rブロックはhead内にある（旧UIの一瞬表示防止）
+// - トグルボタン・開閉マーク・ホバー展開・開閉方式設定は残っていない
+// - 初回描画前にテーマを確定するスクリプトがhead内にある
+const foundationPos = html.indexOf('<style id="tenmei-design-foundation">');
+const stage3rPos = html.indexOf('<style id="tenmei-stage3r-refresh">');
+const headEndPos = html.indexOf('</head>');
+assert(foundationPos > 0 && foundationPos < headEndPos, '土台ブロックがhead内にありません（FOUCの原因になります）。');
+assert(stage3rPos > 0 && stage3rPos < headEndPos, '段階3Rブロックがhead内にありません（FOUCの原因になります）。');
+assert(!html.includes('id="sidebar-toggle"'), '不要なサイドバートグルボタンが残っています。');
+assert(!html.includes('ti-show-sidebar') && !html.includes('ti-sidebar-mini') && !html.includes('ti-sidebar-left'), '不要な開閉マーク（ti-*）が残っています。');
+assert(!html.includes('<body class="sidebar-hover-mode">'), '旧ホバーモードのbodyクラスが残っています。');
+assert(!html.includes('function toggleSidebar()'), '旧トグルJSが残っています。');
+assert(!html.includes('#sidebar:hover'), 'サイドバーへのホバーで開くCSSが残っています。');
+assert(!html.includes('settings-sidebar-toggle'), '旧サイドバー開閉設定が残っています。');
+const themeBootPos = html.indexOf('初回描画前のテーマ確定');
+assert(themeBootPos > 0 && themeBootPos < headEndPos, '初回描画前のテーマ確定スクリプトがhead内にありません。');
 
 console.log('ナビゲーション土台（段階2）の回帰テストに合格しました。');
 console.log(JSON.stringify({

@@ -113,10 +113,10 @@ assert.equal(
   '@media (prefers-reduced-motion: reduce) {',
   '#view-howto #howto-toc-list a {',
   '.howto-guide-option-group .theme-select-btn.active {',
-  'body.sidebar-collapsed #view-howto {',
-  'margin-left: max(144px, calc((100% - 920px) / 2));',
+  // 2026-12-19: collapsed専用規則は左レール統一で除去。残存する通常／タブレット規則で契約を検証する。
+  '#main-content #view-howto.howto-guide-layout {',
+  'width: min(920px, calc(100% - 2rem));',
   '@media (min-width: 761px) and (max-width: 1366px) {',
-  'body.sidebar-collapsed #main-content #view-howto.howto-guide-layout {',
   'margin-left: auto !important;',
   ':is(#view-howto, #view-settings, #cookie-preferences-dialog) .howto-guide-switch input {',
   'position: absolute;',
