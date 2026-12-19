@@ -5609,10 +5609,10 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         transform-origin: left;
     }
 
-    /* モバイル：上部バー（56px+safe-area）の下に置き、重なりを防ぐ */
+    /* モバイル：safe-areaの下に置き、重なりを防ぐ */
     @media (max-width: 768px) {
         #toast-container {
-            top: calc(var(--tm-mobile-header-height, 56px) + env(safe-area-inset-top, 0px) + 12px);
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
             width: calc(100vw - 24px);
         }
     }
@@ -6086,488 +6086,8 @@ body.theme-newyear {
     
     </style>
 
-    <!-- ===== 更新の軌跡パネル CSS ===== -->
+    <!-- 更新の軌跡の意匠は後段の version-history-v5-style が正本（旧層は2026-12-20に削除） -->
     <style>
-    /* ---- オーバーレイ ---- */
-    /* ======================================
-       更新の軌跡パネル — モダンダーク刷新版
-       ====================================== */
-
-    .ver-history-overlay {
-        position: fixed; inset: 0;
-        background: var(--tm-backdrop, rgba(26, 26, 26, .52));
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        z-index: var(--tm-z-panel, 10000);
-        opacity: 0; pointer-events: none;
-        transition: opacity 0.35s ease;
-    }
-    .ver-history-overlay.active { opacity: 1; pointer-events: auto; }
-
-    /* ---- 本体パネル ---- */
-    .ver-history-panel {
-        position: fixed; top: 0; right: 0;
-        height: 100%; width: min(500px, 95vw);
-        background: #0d0d0d;
-        border-left: 1px solid #2a2a2a;
-        box-shadow: -20px 0 60px rgba(0,0,0,0.7);
-        z-index: calc(var(--tm-z-panel, 10000) + 1);
-        display: flex; flex-direction: column;
-        transform: translateX(100%);
-        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        overflow: hidden;
-    }
-    .ver-history-panel.active { transform: translateX(0); }
-
-    /* ---- パネルヘッダー ---- */
-    .ver-panel-header {
-        padding: 28px 24px 20px;
-        border-bottom: 1px solid #1e1e1e;
-        display: flex; align-items: center; justify-content: space-between;
-        flex-shrink: 0;
-        background: linear-gradient(135deg, rgba(185,28,28,0.15) 0%, rgba(197,160,89,0.06) 50%, transparent 100%);
-        position: relative;
-    }
-    .ver-panel-header::after {
-        content: '';
-        position: absolute; bottom: 0; left: 0; right: 0;
-        height: 1px;
-        background: linear-gradient(to right, rgba(197,160,89,0.6), transparent);
-    }
-    .ver-panel-title {
-        font-family: var(--tm-font-heading);
-        font-size: 1.05rem; font-weight: 700;
-        color: #ffffff; letter-spacing: 0.15em;
-        display: flex; align-items: center; gap: 10px;
-    }
-    .ver-panel-title i { color: var(--accent-gold); font-size: 1.15rem; }
-    .ver-panel-close {
-        width: 48px; height: 48px; border-radius: 50%;
-        border: 1px solid var(--tm-border, #e2e2e2);
-        background: var(--tm-surface, #fff); color: var(--tm-text-sub, #555);
-        cursor: pointer; display: flex; align-items: center; justify-content: center;
-        font-size: 0.95rem; transition: all 0.2s;
-    }
-    .ver-panel-close:hover { background: #2a2a2a; color: #fff; border-color: #444; }
-
-    /* ---- スクロールエリア ---- */
-    .ver-panel-scroll {
-        flex: 1; overflow-y: auto;
-        padding: 28px 20px 48px;
-        scroll-behavior: smooth;
-    }
-    .ver-panel-scroll::-webkit-scrollbar { width: 3px; }
-    .ver-panel-scroll::-webkit-scrollbar-track { background: transparent; }
-    .ver-panel-scroll::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: var(--tm-radius-s); }
-
-    /* ---- タイムライン縦線 ---- */
-    .ver-timeline { position: relative; padding-left: 32px; }
-    .ver-timeline::before {
-        content: '';
-        position: absolute; left: 11px; top: 8px; bottom: 8px;
-        width: 1px;
-        background: linear-gradient(to bottom, rgba(197,160,89,0.8), rgba(197,160,89,0.05));
-    }
-
-    /* ---- 各バージョンアイテム ---- */
-    .ver-timeline-item {
-        position: relative; margin-bottom: 12px; cursor: pointer;
-    }
-    .ver-timeline-item::before {
-        content: '';
-        position: absolute; left: -25px; top: 20px;
-        width: 10px; height: 10px; border-radius: 50%;
-        background: #333;
-        border: 2px solid rgba(197,160,89,0.5);
-        transition: all 0.2s;
-        z-index: 1;
-    }
-    .ver-timeline-item:hover::before {
-        background: var(--accent-gold);
-        border-color: var(--accent-gold);
-        box-shadow: 0 0 10px rgba(197,160,89,0.5);
-        transform: scale(1.2);
-    }
-    .ver-timeline-item.is-current::before {
-        background: #059669;
-        border-color: #059669;
-        box-shadow: 0 0 12px rgba(5,150,105,0.6);
-    }
-
-    /* ---- バージョンカード ---- */
-    .ver-item-card {
-        background: #111111;
-        border: 1px solid #222222;
-        border-radius: var(--tm-radius-l);
-        padding: 16px 18px;
-        transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
-        user-select: none;
-    }
-    .ver-item-card:hover {
-        border-color: rgba(197,160,89,0.5);
-        background: #161616;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(197,160,89,0.1);
-        transform: translateX(6px);
-    }
-    .ver-timeline-item.is-current .ver-item-card {
-        border-color: rgba(5,150,105,0.35);
-        background: linear-gradient(135deg, rgba(5,150,105,0.07) 0%, #111111 60%);
-    }
-    .ver-timeline-item.is-current .ver-item-card:hover {
-        border-color: rgba(5,150,105,0.6);
-        box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(5,150,105,0.15);
-    }
-
-    .ver-item-top {
-        display: flex; align-items: flex-start;
-        justify-content: space-between; gap: 8px; margin-bottom: 6px;
-    }
-    .ver-item-ver {
-        font-family: 'Zen Old Mincho', serif;
-        font-size: 1.3rem; font-weight: 700;
-        color: var(--accent-gold); letter-spacing: 0.05em; line-height: 1;
-    }
-    .ver-timeline-item.is-current .ver-item-ver { color: #34d399; }
-
-    .ver-item-badge {
-        display: inline-flex; align-items: center; gap: 3px;
-        padding: 3px 9px; border-radius: var(--tm-radius-s);
-        font-size: 14px; font-weight: 700; letter-spacing: 0.06em; flex-shrink: 0;
-    }
-    .ver-badge-current { background: rgba(5,150,105,0.15); color: #34d399; border: 1px solid rgba(5,150,105,0.35); }
-    .ver-badge-stable { background: rgba(197,160,89,0.12); color: var(--accent-gold); border: 1px solid rgba(197,160,89,0.3); }
-    .ver-badge-infra { background: rgba(185,28,28,0.15); color: #f87171; border: 1px solid rgba(185,28,28,0.3); }
-    .ver-badge-alpha { background: rgba(100,100,100,0.15); color: #888; border: 1px solid rgba(100,100,100,0.3); }
-
-    .ver-item-name {
-        font-family: 'Zen Old Mincho', serif;
-        font-size: 0.9rem; font-weight: 700;
-        color: #e0e0e0; margin-bottom: 4px; line-height: 1.35;
-    }
-    .ver-item-date {
-        font-size: 14px; color: #555;
-        letter-spacing: 0.06em; margin-bottom: 6px; font-family: monospace;
-    }
-    .ver-item-desc { font-size: 14px; color: #888; line-height: 1.6; }
-    .ver-item-tags {
-        display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;
-    }
-    .ver-item-tag {
-        font-size: 14px; padding: 2px 8px; border-radius: var(--tm-radius-s);
-        background: #1c1c1c;
-        color: #666; border: 1px solid #2a2a2a;
-        letter-spacing: 0.04em;
-    }
-    .ver-item-more {
-        font-size: 14px; color: var(--accent-gold);
-        margin-top: 10px; display: flex; align-items: center; gap: 4px;
-        opacity: 0.7;
-        transition: opacity 0.2s;
-    }
-    .ver-item-card:hover .ver-item-more { opacity: 1; }
-
-    /* ---- 詳細パネル（第二層）---- */
-    .ver-detail-panel {
-        position: absolute; inset: 0;
-        background: #0d0d0d;
-        z-index: 2; display: flex; flex-direction: column;
-        transform: translateX(100%);
-        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        overflow: hidden;
-    }
-    .ver-detail-panel.active { transform: translateX(0); }
-
-    .ver-detail-header {
-        padding: 22px 20px 16px;
-        border-bottom: 1px solid #1e1e1e;
-        display: flex; align-items: center; gap: 12px; flex-shrink: 0;
-        background: linear-gradient(135deg, rgba(197,160,89,0.06) 0%, transparent 60%);
-    }
-    .ver-detail-back {
-        width: 34px; height: 34px; border-radius: var(--tm-radius-s);
-        border: 1px solid #2a2a2a;
-        background: #1a1a1a; color: #888;
-        cursor: pointer; display: flex; align-items: center; justify-content: center;
-        font-size: 0.9rem; transition: all 0.2s; flex-shrink: 0;
-    }
-    .ver-detail-back:hover { background: #2a2a2a; color: #fff; border-color: #444; }
-    .ver-detail-title {
-        font-family: var(--tm-font-heading);
-        font-size: 0.95rem; font-weight: 700;
-        color: #e0e0e0; line-height: 1.2;
-    }
-
-    .ver-detail-scroll {
-        flex: 1; overflow-y: auto; padding: 24px 20px;
-    }
-    .ver-detail-scroll::-webkit-scrollbar { width: 3px; }
-    .ver-detail-scroll::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: var(--tm-radius-s); }
-
-    .ver-detail-ver {
-        font-family: 'Zen Old Mincho', serif;
-        font-size: 2.8rem; font-weight: 700;
-        color: var(--accent-gold); line-height: 1; margin-bottom: 6px;
-        text-shadow: 0 0 40px rgba(197,160,89,0.3);
-    }
-    .ver-detail-dateline {
-        font-size: 14px; color: #555;
-        margin-bottom: 24px; font-family: monospace; line-height: 1.6;
-    }
-    .ver-detail-section { margin-bottom: 24px; }
-    .ver-detail-section h4 {
-        font-family: 'Zen Old Mincho', serif;
-        font-size: 14px; font-weight: 700;
-        color: #ccc; margin-bottom: 10px;
-        padding-bottom: 6px; border-bottom: 1px solid #1e1e1e;
-        display: flex; align-items: center; gap: 6px;
-    }
-    .ver-detail-section h4 i { color: var(--accent-gold); }
-
-    .ver-detail-change {
-        display: flex; align-items: flex-start; gap: 10px;
-        padding: 8px 0;
-        border-bottom: 1px solid rgba(255,255,255,0.04);
-        font-size: 14px; line-height: 1.6; color: #bbb;
-    }
-    .ver-detail-change:last-child { border-bottom: none; }
-    .ver-change-dot {
-        width: 7px; height: 7px; border-radius: 50%;
-        margin-top: 7px; flex-shrink: 0;
-    }
-    .dot-new { background: #059669; box-shadow: 0 0 6px rgba(5,150,105,0.5); }
-    .dot-fix { background: #3b82f6; box-shadow: 0 0 6px rgba(59,130,246,0.5); }
-    .dot-change { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.5); }
-    .dot-remove { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.5); }
-    .dot-infra { background: #8b5cf6; box-shadow: 0 0 6px rgba(139,92,246,0.5); }
-
-    .ver-legend {
-        margin-top: 24px; padding: 12px 14px;
-        background: #111;
-        border-radius: var(--tm-radius-s); border: 1px solid #1e1e1e;
-    }
-    .ver-legend-title {
-        font-size: 14px; color: #555;
-        margin-bottom: 8px; font-weight: 700; letter-spacing: 0.12em;
-        text-transform: uppercase;
-    }
-    .ver-legend-items { display: flex; flex-wrap: wrap; gap: 10px; }
-    .ver-legend-item {
-        display: flex; align-items: center; gap: 5px;
-        font-size: 14px; color: #666;
-    }
-    .ver-legend-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-
-    /* ---- 履歴表示ボタン ---- */
-    .ver-history-btn {
-        display: inline-flex; align-items: center; gap: 5px;
-        margin-top: 10px; padding: 5px 14px;
-        border-radius: var(--tm-radius-s);
-        border: 1px solid rgba(197,160,89,0.4);
-        background: rgba(197,160,89,0.07);
-        color: var(--accent-gold);
-        font-size: 14px; font-family: 'Zen Old Mincho', serif;
-        font-weight: 700; letter-spacing: 0.1em;
-        cursor: pointer; transition: all 0.2s;
-    }
-    .ver-history-btn:hover {
-        background: rgba(197,160,89,0.15);
-        border-color: var(--accent-gold);
-        box-shadow: 0 2px 12px rgba(197,160,89,0.25);
-    }
-
-    /* ---- ソース記事リンクアイコン ---- */
-    .ver-source-wrapper {
-        position: relative;
-        flex-shrink: 0;
-        margin-left: 6px;
-        align-self: flex-start;
-        margin-top: 3px;
-    }
-    .ver-source-btn {
-        display: flex; align-items: center; justify-content: center;
-        width: 22px; height: 22px; border-radius: var(--tm-radius-s);
-        border: 1px solid rgba(197,160,89,0.35);
-        background: transparent;
-        color: var(--accent-gold);
-        cursor: pointer;
-        transition: all 0.2s;
-        padding: 0;
-        opacity: 0.6;
-    }
-    .ver-source-btn:hover, .ver-source-btn.active {
-        background: rgba(197,160,89,0.14);
-        border-color: var(--accent-gold);
-        opacity: 1;
-        box-shadow: 0 0 0 2px rgba(197,160,89,0.15);
-    }
-    .ver-source-tooltip {
-        /* body直下に1個だけ生成し position:fixed で配置する（パネルのoverflow:hidden/
-           scrollに巻き込まれて記事が途切れる不具合の修正。位置はJSでgetBoundingClientRect
-           から算出してleft/topに直接設定する） */
-        position: fixed;
-        width: 250px;
-        background: #111111;
-        border: 1px solid #2a2a2a;
-        border-radius: var(--tm-radius-s);
-        box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-        padding: 10px;
-        z-index: 99999;
-        opacity: 0; visibility: hidden; pointer-events: none;
-        transform: translateY(6px);
-        transition: opacity 0.18s, visibility 0.18s, transform 0.18s;
-    }
-    .ver-source-tooltip.visible {
-        opacity: 1; visibility: visible; pointer-events: auto;
-        transform: translateY(0);
-    }
-    .dark .ver-source-tooltip {
-        box-shadow: 0 12px 36px rgba(0,0,0,0.7);
-    }
-    .ver-source-tooltip-title {
-        font-size: 14px; color: #555;
-        font-weight: 700; letter-spacing: 0.1em;
-        margin-bottom: 6px;
-        padding-bottom: 5px;
-        border-bottom: 1px solid #1e1e1e;
-        text-transform: uppercase;
-    }
-    .ver-source-link-item {
-        display: flex; flex-direction: column;
-        padding: 5px 6px; gap: 2px;
-        border-radius: var(--tm-radius-s);
-        text-decoration: none;
-        transition: background 0.15s;
-        margin-bottom: 2px;
-        cursor: pointer;
-        border: 1px solid transparent;
-    }
-    .ver-source-link-item:last-child { margin-bottom: 0; }
-    .ver-source-link-item:hover {
-        background: rgba(197,160,89,0.08);
-        border-color: rgba(197,160,89,0.2);
-    }
-    .ver-source-link-date {
-        font-size: 14px; color: #555;
-        font-family: monospace;
-    }
-    .ver-source-link-title {
-        font-size: 14px; color: #ccc;
-        line-height: 1.35;
-        font-family: var(--tm-font-heading);
-    }
-
-    /* ========== ライトモード: 更新の軌跡パネル ========== */
-    html:not(.dark) .ver-history-panel {
-        background: #ffffff !important;
-        border-left-color: var(--card-border) !important;
-        box-shadow: -20px 0 60px rgba(0,0,0,0.12) !important;
-    }
-    html:not(.dark) .ver-panel-header {
-        border-bottom-color: var(--card-border) !important;
-        background: linear-gradient(135deg, rgba(185,28,28,0.06) 0%, rgba(197,160,89,0.03) 50%, transparent 100%) !important;
-    }
-    html:not(.dark) .ver-panel-title {
-        color: var(--text-main) !important;
-    }
-    html:not(.dark) .ver-panel-close {
-        background: var(--card-bg) !important;
-        border-color: var(--card-border) !important;
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-panel-close:hover {
-        background: var(--input-bg) !important;
-        color: var(--text-main) !important;
-    }
-    html:not(.dark) .ver-panel-scroll::-webkit-scrollbar-thumb {
-        background: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-item-card {
-        background: var(--card-bg) !important;
-        border-color: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-item-card:hover {
-        background: var(--input-bg) !important;
-        border-color: rgba(197,160,89,0.4) !important;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 0 0 1px rgba(197,160,89,0.1) !important;
-    }
-    html:not(.dark) .ver-timeline-item.is-current .ver-item-card {
-        background: linear-gradient(135deg, rgba(5,150,105,0.05) 0%, var(--card-bg) 60%) !important;
-    }
-    html:not(.dark) .ver-item-name {
-        color: var(--text-main) !important;
-    }
-    html:not(.dark) .ver-item-date {
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-item-desc {
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-item-tag {
-        background: var(--input-bg) !important;
-        color: var(--text-sub) !important;
-        border-color: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-timeline-item::before {
-        background: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-detail-panel {
-        background: #ffffff !important;
-    }
-    html:not(.dark) .ver-detail-header {
-        border-bottom-color: var(--card-border) !important;
-        background: linear-gradient(135deg, rgba(197,160,89,0.04) 0%, transparent 60%) !important;
-    }
-    html:not(.dark) .ver-detail-back {
-        background: var(--card-bg) !important;
-        border-color: var(--card-border) !important;
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-detail-back:hover {
-        background: var(--input-bg) !important;
-        color: var(--text-main) !important;
-    }
-    html:not(.dark) .ver-detail-title {
-        color: var(--text-main) !important;
-    }
-    html:not(.dark) .ver-detail-scroll::-webkit-scrollbar-thumb {
-        background: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-detail-section h4 {
-        color: var(--text-main) !important;
-        border-bottom-color: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-detail-change {
-        color: var(--text-sub) !important;
-        border-bottom-color: rgba(0,0,0,0.06) !important;
-    }
-    html:not(.dark) .ver-detail-dateline {
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-legend {
-        background: var(--input-bg) !important;
-        border-color: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-legend-title {
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-legend-item {
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-source-tooltip {
-        background: var(--card-bg) !important;
-        border-color: var(--card-border) !important;
-        box-shadow: 0 12px 32px rgba(0,0,0,0.15) !important;
-    }
-    html:not(.dark) .ver-source-tooltip-title {
-        color: var(--text-sub) !important;
-        border-bottom-color: var(--card-border) !important;
-    }
-    html:not(.dark) .ver-source-link-date {
-        color: var(--text-sub) !important;
-    }
-    html:not(.dark) .ver-source-link-title {
-        color: var(--text-main) !important;
-    }
     /* =========================================================
        Ver.4.0 最終カード規則: 全国・土地の運気 / おみくじの轍
        二重線は最上部のヒーローに限定し、下層は共通の単線カードで構成する。
@@ -8023,7 +7543,18 @@ body.theme-newyear {
         #view-zodiac .lucky-icon-btn + span { font-size: 14px !important; color: var(--tm-text-sub) !important; }
     </style>
     <style id="version-history-v5-style">
-        /* Ver.5.0: 更新の軌跡 — 紙面の年表（罫と余白、カード面廃止） */
+        /* 更新の軌跡 — 正本（2026-12-20再統一）。旧層CSSは削除し、この層だけで完結する。
+           意匠は site-utility dialog（eyebrow＋見出し＋右上×、リードは本文側）と
+           社務所だより一覧（.news-bulletin-card: 168px＋本文、列間40px、行32px 0、hover金6%）に合わせる。 */
+        .ver-history-overlay {
+            position: fixed; inset: 0;
+            z-index: var(--tm-z-panel, 10000);
+            background: var(--tm-backdrop);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            opacity: 0; pointer-events: none;
+            transition: opacity 180ms ease;
+        }
+        .ver-history-overlay.active { opacity: 1; pointer-events: auto; }
         .ver-history-panel {
             --vh-paper: var(--tm-surface);
             --vh-paper-soft: var(--tm-bg);
@@ -8034,261 +7565,299 @@ body.theme-newyear {
             --vh-gold: var(--tm-gold);
             --vh-gold-text: var(--tm-gold-text);
             position: fixed;
-            top: 50%;
-            right: max(24px, calc((100vw - 960px) / 2));
-            width: min(calc(100% - 48px), 960px);
-            height: min(calc(100% - 48px), 860px);
-            border: 1px solid var(--vh-line) !important;
-            border-top: 2px solid var(--vh-gold) !important;
-            border-radius: var(--tm-radius-l) !important;
-            background: var(--vh-paper) !important;
-            box-shadow: var(--tm-shadow-sheet) !important;
+            top: 50%; left: 50%;
+            z-index: calc(var(--tm-z-panel, 10000) + 1);
+            display: flex; flex-direction: column;
+            width: min(960px, calc(100vw - 32px));
+            height: min(860px, calc(100dvh - 32px));
+            overflow: hidden;
+            border: 1px solid var(--vh-line);
+            border-top: 2px solid var(--vh-gold);
+            border-radius: var(--tm-radius-l);
+            background: var(--vh-paper);
+            box-shadow: var(--tm-shadow-sheet);
             color: var(--vh-ink);
             font-family: var(--tm-font-body);
-            transform: translateY(-50%) scale(0.98) !important;
-            opacity: 0;
-            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.98);
+            opacity: 0; pointer-events: none;
             isolation: isolate;
-            transition: transform 220ms var(--tm-easing), opacity 180ms ease !important;
+            transition: transform 220ms var(--tm-easing), opacity 180ms ease;
         }
-        .ver-history-panel.active { transform: translateY(-50%) scale(1) !important; opacity: 1; pointer-events: auto; }
-        .ver-history-overlay { background: var(--tm-backdrop); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity 180ms ease; }
+        .ver-history-panel.active { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
 
+        /* ヘッダー: utility型（eyebrow＋見出しのみ、×は右上） */
         .ver-panel-header {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: start;
-            gap: 24px;
-            min-height: 0;
-            padding: 32px 40px 24px !important;
-            border: 0 !important;
-            border-bottom: 1px solid var(--vh-line) !important;
-            border-radius: var(--tm-radius-l) var(--tm-radius-l) 0 0;
-            background: var(--vh-paper) !important;
-            box-shadow: none;
-            overflow: visible;
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 24px; flex-shrink: 0;
+            padding: 32px 40px 24px;
+            border-bottom: 1px solid var(--vh-line);
+            background: var(--vh-paper);
         }
-        .ver-panel-header::before { content: none; }
-        .ver-panel-header::after { display: none; }
         .ver-panel-hero-copy { min-width: 0; }
         .ver-panel-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin: 0;
-            color: var(--vh-gold-text);
-            font-family: var(--tm-font-body);
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.22em;
-            line-height: 1.5;
+            margin: 0; color: var(--vh-gold-text);
+            font-family: var(--tm-font-body); font-size: 14px; font-weight: 700;
+            letter-spacing: 0.22em; line-height: 1.5;
         }
-        .ver-panel-eyebrow i { color: var(--vh-gold-text); font-size: 20px; }
+        .ver-panel-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .ver-panel-title {
-            margin: 8px 0 0;
-            color: var(--vh-ink) !important;
-            font-family: var(--tm-font-heading) !important;
-            font-size: var(--tm-heading-section-size) !important;
-            font-weight: 700 !important;
-            letter-spacing: 0.02em !important;
-            line-height: 1.4 !important;
-            overflow-wrap: anywhere;
+            margin: 0; color: var(--vh-ink);
+            font-family: var(--tm-font-heading);
+            font-size: var(--tm-heading-section-size); font-weight: 700;
+            letter-spacing: 0.02em; line-height: 1.4; overflow-wrap: anywhere;
         }
-        .ver-panel-summary { max-width: 640px; margin: 16px 0 0; color: var(--vh-muted); font-family: var(--tm-font-body); font-size: 17px; line-height: 1.8; overflow-wrap: anywhere; }
+        .ver-panel-close, .ver-detail-back {
+            display: grid; place-items: center; flex: 0 0 auto;
+            width: 48px; min-width: 48px; height: 48px;
+            border: 1px solid var(--vh-line); border-radius: var(--tm-radius-s);
+            color: var(--vh-ink); background: var(--vh-paper);
+            font-size: 20px; cursor: pointer;
+            transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+        }
+        .ver-panel-close:hover, .ver-detail-back:hover {
+            border-color: var(--vh-gold); color: var(--vh-red);
+            background: color-mix(in srgb, var(--vh-gold) 14%, var(--vh-paper));
+        }
+        /* 旧emblemは表示しない（共通規則 [data-ver4-hero-emblem] の display:grid!important に勝つため !important） */
+        .ver-panel-emblem[data-ver4-hero-emblem] { display: none !important; }
+
+        /* 本文: リードと件数メタはスクロール冒頭 */
+        .ver-panel-scroll {
+            flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+            padding: 32px 40px 40px; background: var(--vh-paper);
+        }
+        .ver-panel-intro { padding-bottom: 32px; border-bottom: 1px solid var(--vh-line); }
+        .ver-panel-summary {
+            max-width: 640px; margin: 0; color: var(--vh-muted);
+            font-family: var(--tm-font-body); font-size: 17px; line-height: 1.8; overflow-wrap: anywhere;
+        }
         .ver-panel-meta {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin: 16px 0 0;
-            padding: 0;
-            border: 0;
-            border-radius: 0;
-            background: transparent;
-            color: var(--vh-muted);
-            font-family: var(--tm-font-body);
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: normal;
-            line-height: 1.5;
+            display: flex; align-items: center; gap: 8px; margin: 16px 0 0;
+            color: var(--vh-muted); font-family: var(--tm-font-body);
+            font-size: 14px; font-weight: 700; line-height: 1.5;
         }
         .ver-panel-meta i { color: var(--vh-gold-text); font-size: 20px; }
-        .ver-panel-emblem[data-ver4-hero-emblem] { display: none; }
-        .ver-panel-close,
-        .ver-detail-back {
-            display: grid;
-            width: 48px;
-            min-width: 48px;
-            height: 48px;
-            place-items: center;
-            border: 1px solid var(--vh-line) !important;
-            border-radius: var(--tm-radius-s) !important;
-            color: var(--vh-ink) !important;
-            background: var(--vh-paper) !important;
-            box-shadow: none !important;
-            font-size: 20px;
-            cursor: pointer;
-            transition: border-color 150ms ease, background 150ms ease, color 150ms ease !important;
+        .ver-panel-scroll::-webkit-scrollbar, .ver-detail-scroll::-webkit-scrollbar { width: 8px; }
+        .ver-panel-scroll::-webkit-scrollbar-thumb, .ver-detail-scroll::-webkit-scrollbar-thumb {
+            background: color-mix(in srgb, var(--vh-gold) 45%, transparent); border-radius: var(--tm-radius-s);
         }
-        .ver-panel-close:hover,
-        .ver-detail-back:hover { border-color: var(--vh-gold) !important; color: var(--vh-red) !important; background: color-mix(in srgb, var(--vh-gold) 14%, var(--vh-paper)) !important; }
 
-        .ver-panel-scroll { padding: 32px 40px 40px !important; background: var(--vh-paper); overscroll-behavior: contain; }
-        .ver-panel-scroll::-webkit-scrollbar,
-        .ver-detail-scroll::-webkit-scrollbar { width: 8px; }
-        .ver-panel-scroll::-webkit-scrollbar-thumb,
-        .ver-detail-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--vh-gold) 45%, transparent) !important; border-radius: var(--tm-radius-s); }
-        .ver-timeline { position: relative; padding-left: 40px; }
-        .ver-timeline::before {
-            content: "";
-            position: absolute;
-            left: 11px;
-            top: 32px;
-            bottom: 32px;
-            width: 2px;
-            background: color-mix(in srgb, var(--vh-gold) 55%, transparent) !important;
-        }
-        .ver-timeline-item { position: relative; margin-bottom: 0; outline: none; cursor: pointer; }
-        .ver-timeline-item::before {
-            content: "";
-            position: absolute;
-            left: -34px;
-            top: 40px;
-            width: 12px;
-            height: 12px;
-            border: 2px solid var(--vh-paper);
-            border-radius: 50%;
-            background: var(--vh-gold);
-            box-shadow: 0 0 0 1px var(--vh-line);
-        }
-        .ver-timeline-item:hover::before,
-        .ver-timeline-item:focus-visible::before { background: var(--vh-red); }
-        .ver-timeline-item.is-current::before { background: var(--vh-red); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vh-red) 35%, transparent); }
+        /* 一覧: 社務所だより型（縦罫・丸点・現在行の左罫は廃止） */
+        .ver-timeline { position: relative; }
+        .ver-timeline-item { position: relative; cursor: pointer; outline: none; }
         .ver-item-card {
             display: grid;
             grid-template-columns: 168px minmax(0, 1fr);
             grid-template-areas: "top name" "date desc" "date tags" "date more";
-            column-gap: 32px;
-            row-gap: 8px;
-            min-height: 0;
-            padding: 32px 8px !important;
-            border: 0 !important;
-            border-bottom: 1px solid var(--vh-line) !important;
-            border-radius: 0 !important;
-            color: var(--vh-ink);
-            background: transparent !important;
-            box-shadow: none !important;
-            transition: background 150ms ease !important;
+            column-gap: 40px; row-gap: 8px;
+            padding: 32px 0;
+            border-bottom: 1px solid var(--vh-line);
+            color: var(--vh-ink); background: transparent;
+            transition: background 150ms ease;
         }
-        .ver-timeline-item.is-current .ver-item-card { box-shadow: inset 2px 0 0 var(--vh-red) !important; padding-left: 24px !important; }
-        .ver-item-card:hover,
-        .ver-timeline-item:focus-visible .ver-item-card { background: color-mix(in srgb, var(--vh-gold) 6%, transparent) !important; }
-        .ver-item-top { grid-area: top; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
-        .ver-item-ver { color: var(--vh-ink) !important; font-family: var(--tm-font-heading) !important; font-size: 1.5rem !important; font-weight: 700 !important; letter-spacing: 0.03em; line-height: 1.3; overflow-wrap: anywhere; }
-        .ver-timeline-item.is-current .ver-item-ver { color: var(--vh-red) !important; }
-        .ver-item-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--vh-line); border-radius: var(--tm-radius-s); font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; white-space: normal; }
-        .ver-badge-current { border-color: var(--vh-red) !important; color: var(--vh-red) !important; background: transparent !important; }
-        .ver-badge-stable { border-color: var(--vh-line) !important; color: var(--vh-gold-text) !important; background: transparent !important; }
-        .ver-badge-infra { border-color: var(--vh-line) !important; color: var(--vh-red) !important; background: transparent !important; }
-        .ver-badge-alpha { border-color: var(--vh-line) !important; color: var(--vh-muted) !important; background: transparent !important; }
-        .ver-item-date { grid-area: date; margin: 0; color: var(--vh-muted) !important; font-family: var(--tm-font-body) !important; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.7; overflow-wrap: anywhere; }
-        .ver-item-name { grid-area: name; margin: 0; color: var(--vh-ink) !important; font-family: var(--tm-font-heading) !important; font-size: var(--tm-heading-sub-size); font-weight: 700; letter-spacing: 0.03em; line-height: 1.5; overflow-wrap: anywhere; }
-        .ver-item-desc { grid-area: desc; color: var(--vh-muted) !important; font-family: var(--tm-font-body); font-size: 17px; line-height: 1.8; overflow-wrap: anywhere; }
+        .ver-item-card:hover, .ver-timeline-item:focus-visible .ver-item-card {
+            background: color-mix(in srgb, var(--vh-gold) 6%, transparent);
+        }
+        .ver-item-top { grid-area: top; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+        .ver-item-ver {
+            color: var(--vh-ink); font-family: var(--tm-font-heading);
+            font-size: var(--tm-heading-sub-size); font-weight: 700;
+            letter-spacing: 0.03em; line-height: 1.3; overflow-wrap: anywhere;
+        }
+        .ver-item-badge, .ver-item-tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            min-height: 32px; padding: 4px 8px;
+            border: 1px solid var(--vh-line); border-radius: var(--tm-radius-s);
+            color: var(--vh-muted); background: transparent;
+            font-family: var(--tm-font-body); font-size: 14px; font-weight: 700;
+            line-height: 1.5; overflow-wrap: anywhere;
+        }
+        .ver-badge-current { border-color: var(--vh-red); color: var(--vh-red); }
+        .ver-item-date {
+            grid-area: date; margin: 0; color: var(--vh-muted);
+            font-family: var(--tm-font-body); font-size: 14px; font-weight: 700;
+            letter-spacing: 0.03em; line-height: 1.7; overflow-wrap: anywhere;
+        }
+        .ver-item-name {
+            grid-area: name; margin: 0; color: var(--vh-ink);
+            font-family: var(--tm-font-heading); font-size: var(--tm-heading-sub-size);
+            font-weight: 700; letter-spacing: 0.03em; line-height: 1.5; overflow-wrap: anywhere;
+        }
+        .ver-item-desc {
+            grid-area: desc; color: var(--vh-muted);
+            font-family: var(--tm-font-body); font-size: 17px; line-height: 1.8; overflow-wrap: anywhere;
+        }
         .ver-item-tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-        .ver-item-tag { padding: 4px 8px; border: 1px solid var(--vh-line) !important; border-radius: var(--tm-radius-s) !important; color: var(--vh-muted) !important; background: transparent !important; font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
-        .ver-item-more { grid-area: more; display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; color: var(--vh-red) !important; font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; line-height: 1.5; opacity: 1 !important; }
+        .ver-item-more {
+            grid-area: more; display: inline-flex; align-items: center; gap: 4px;
+            min-height: 48px; margin-top: 8px; padding: 8px 0;
+            color: var(--vh-muted); font-family: var(--tm-font-body);
+            font-size: 14px; font-weight: 700; line-height: 1.5;
+        }
+        .ver-item-card:hover .ver-item-more, .ver-timeline-item:focus-visible .ver-item-more { color: var(--vh-red); }
 
-        .ver-detail-panel { background: var(--vh-paper) !important; transform: translateX(101%) !important; transition: transform 220ms var(--tm-easing) !important; }
-        .ver-detail-panel.active { transform: translateX(0) !important; }
-        .ver-detail-header { display: flex; align-items: center; gap: 16px; min-height: 80px; padding: 16px 40px !important; border-bottom: 1px solid var(--vh-line) !important; background: var(--vh-paper) !important; box-shadow: none; }
-        .ver-detail-title { min-width: 0; color: var(--vh-ink) !important; font-family: var(--tm-font-heading) !important; font-size: var(--tm-heading-sub-size) !important; font-weight: 700; letter-spacing: 0.03em; line-height: 1.5; overflow-wrap: anywhere; }
-        .ver-detail-scroll { padding: 32px 40px 40px !important; background: var(--vh-paper); overscroll-behavior: contain; }
-        .ver-detail-ver { margin-bottom: 8px; color: var(--vh-ink) !important; font-family: var(--tm-font-heading) !important; font-size: var(--tm-heading-section-size) !important; font-weight: 700; line-height: 1.4; text-shadow: none !important; overflow-wrap: anywhere; }
-        .ver-detail-dateline { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--vh-line); color: var(--vh-muted) !important; font-family: var(--tm-font-body) !important; font-size: 17px; font-weight: 700; line-height: 1.8; overflow-wrap: anywhere; }
-        .ver-detail-section { margin-bottom: 0; padding: 32px 0; border: 0; border-bottom: 1px solid var(--vh-line); border-radius: 0; background: transparent; }
-        .ver-detail-section h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 0; border: 0 !important; color: var(--vh-ink) !important; font-family: var(--tm-font-heading) !important; font-size: var(--tm-heading-sub-size); font-weight: 700; letter-spacing: 0.03em; line-height: 1.5; overflow-wrap: anywhere; }
+        /* 詳細: 名称は本文見出しで1回だけ、日付行は日付のみ */
+        .ver-detail-panel {
+            position: absolute; inset: 0; z-index: 2;
+            display: flex; flex-direction: column; overflow: hidden;
+            background: var(--vh-paper);
+            transform: translateX(101%);
+            transition: transform 220ms var(--tm-easing);
+        }
+        .ver-detail-panel.active { transform: translateX(0); }
+        .ver-detail-header {
+            display: flex; align-items: center; gap: 16px; flex-shrink: 0;
+            min-height: 80px; padding: 16px 40px;
+            border-bottom: 1px solid var(--vh-line); background: var(--vh-paper);
+        }
+        .ver-detail-title {
+            min-width: 0; color: var(--vh-ink);
+            font-family: var(--tm-font-heading); font-size: var(--tm-heading-sub-size);
+            font-weight: 700; letter-spacing: 0.03em; line-height: 1.5; overflow-wrap: anywhere;
+        }
+        .ver-detail-scroll {
+            flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+            padding: 32px 40px 40px; background: var(--vh-paper);
+        }
+        .ver-detail-ver {
+            margin: 0 0 8px; color: var(--vh-ink);
+            font-family: var(--tm-font-heading); font-size: var(--tm-heading-section-size);
+            font-weight: 700; line-height: 1.4; overflow-wrap: anywhere;
+        }
+        .ver-detail-dateline {
+            margin: 0 0 32px; padding-bottom: 24px;
+            border-bottom: 1px solid var(--vh-line);
+            color: var(--vh-muted); font-family: var(--tm-font-body);
+            font-size: 14px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere;
+        }
+        .ver-detail-section { padding: 32px 0; border-bottom: 1px solid var(--vh-line); }
+        .ver-detail-section h4 {
+            display: flex; align-items: center; gap: 8px; margin: 0 0 16px;
+            color: var(--vh-ink); font-family: var(--tm-font-heading);
+            font-size: var(--tm-heading-sub-size); font-weight: 700;
+            letter-spacing: 0.03em; line-height: 1.5; overflow-wrap: anywhere;
+        }
         .ver-detail-section h4 i { color: var(--vh-gold-text); font-size: 24px; flex: 0 0 auto; }
-        .ver-detail-change { display: flex; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--vh-line) !important; color: var(--vh-ink) !important; font-family: var(--tm-font-body); font-size: 17px; line-height: 1.8; overflow-wrap: anywhere; }
-        .ver-detail-change:last-child { border-bottom: 0 !important; }
+        .ver-detail-change {
+            display: flex; align-items: flex-start; gap: 16px;
+            padding: 16px 0; border-bottom: 1px solid var(--vh-line);
+            color: var(--vh-ink); font-family: var(--tm-font-body);
+            font-size: 17px; line-height: 1.8; overflow-wrap: anywhere;
+        }
+        .ver-detail-change:last-child { border-bottom: 0; }
         .ver-change-dot { flex: 0 0 auto; width: 8px; height: 8px; margin-top: 12px; border-radius: 50%; }
-        .ver-legend { margin-top: 32px; padding: 24px 0 0; border: 0 !important; border-top: 2px solid var(--vh-gold) !important; border-radius: 0 !important; background: transparent !important; }
-        .ver-legend-title { margin-bottom: 16px; color: var(--vh-muted) !important; font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; letter-spacing: 0.1em; }
+        .dot-new { background: var(--tm-accent); }
+        .dot-fix { background: var(--tm-gold); }
+        .dot-change { background: var(--tm-text-sub); }
+        .dot-remove { background: color-mix(in srgb, var(--tm-accent) 50%, var(--tm-surface)); }
+        .dot-infra { background: color-mix(in srgb, var(--tm-gold) 55%, var(--tm-text-sub)); }
+        .ver-legend { margin-top: 32px; padding: 24px 0 0; border-top: 2px solid var(--vh-gold); }
+        .ver-legend-title {
+            margin-bottom: 16px; color: var(--vh-muted);
+            font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; letter-spacing: 0.1em;
+        }
         .ver-legend-items { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-        .ver-legend-item { display: inline-flex; align-items: center; gap: 8px; color: var(--vh-muted) !important; font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; line-height: 1.5; }
+        .ver-legend-item {
+            display: inline-flex; align-items: center; gap: 8px; color: var(--vh-muted);
+            font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; line-height: 1.5;
+        }
         .ver-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+
+        /* 参照記事ツールチップ（body直下に1個、position:fixedでJS配置） */
         .ver-source-wrapper { flex: 0 0 auto; }
-        .ver-source-btn { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--vh-line) !important; border-radius: var(--tm-radius-s) !important; color: var(--vh-ink) !important; background: var(--vh-paper) !important; opacity: 1; cursor: pointer; }
+        .ver-source-btn {
+            display: grid; place-items: center; width: 48px; height: 48px;
+            border: 1px solid var(--vh-line, var(--tm-border)); border-radius: var(--tm-radius-s);
+            color: var(--vh-ink, var(--tm-text)); background: var(--vh-paper, var(--tm-surface));
+            cursor: pointer;
+            transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+        }
         .ver-source-btn svg { width: 20px; height: 20px; }
-        .ver-source-btn:hover, .ver-source-btn.active { border-color: var(--vh-gold) !important; color: var(--vh-red) !important; background: color-mix(in srgb, var(--vh-gold) 14%, var(--vh-paper)) !important; box-shadow: none !important; }
-        .ver-source-tooltip { width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--vh-line) !important; border-radius: var(--tm-radius-l) !important; color: var(--vh-ink); background: var(--vh-paper) !important; box-shadow: var(--tm-shadow-sheet) !important; }
-        .ver-source-tooltip-title { color: var(--vh-muted) !important; border-bottom-color: var(--vh-line) !important; font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; }
-        .ver-source-link-item { display: block; padding: 12px 16px; overflow-wrap: anywhere; }
-        .ver-source-link-item:hover { border-color: var(--vh-line); background: var(--vh-paper-soft); }
-        .ver-source-link-date { color: var(--vh-muted) !important; font-family: var(--tm-font-body); font-size: 14px; }
-        .ver-source-link-title { color: var(--vh-ink) !important; font-family: var(--tm-font-heading) !important; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+        .ver-source-btn:hover, .ver-source-btn.active {
+            border-color: var(--tm-gold); color: var(--tm-accent);
+            background: color-mix(in srgb, var(--tm-gold) 14%, var(--tm-surface));
+        }
+        .ver-source-tooltip {
+            position: fixed; z-index: calc(var(--tm-z-panel, 10000) + 2);
+            width: min(360px, calc(100vw - 32px));
+            max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain;
+            padding: 16px;
+            border: 1px solid var(--tm-border); border-radius: var(--tm-radius-l);
+            color: var(--tm-text); background: var(--tm-surface);
+            box-shadow: var(--tm-shadow-sheet);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transform: translateY(6px);
+            transition: opacity 150ms ease, visibility 150ms ease, transform 150ms ease;
+        }
+        .ver-source-tooltip.visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+        .ver-source-tooltip-title {
+            margin-bottom: 8px; padding-bottom: 8px;
+            border-bottom: 1px solid var(--tm-border);
+            color: var(--tm-text-sub); font-family: var(--tm-font-body);
+            font-size: 14px; font-weight: 700; letter-spacing: 0.1em;
+        }
+        .ver-source-link-item {
+            display: block; padding: 12px 16px; margin-bottom: 4px;
+            border: 1px solid transparent; border-radius: var(--tm-radius-s);
+            text-decoration: none; overflow-wrap: anywhere;
+            transition: background 150ms ease, border-color 150ms ease;
+        }
+        .ver-source-link-item:last-child { margin-bottom: 0; }
+        .ver-source-link-item:hover { border-color: var(--tm-border); background: var(--tm-bg); }
+        .ver-source-link-date { display: block; color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: 14px; }
+        .ver-source-link-title {
+            display: block; color: var(--tm-text);
+            font-family: var(--tm-font-heading); font-size: 17px; line-height: 1.6; overflow-wrap: anywhere;
+        }
+        .ver-history-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            min-height: 48px; margin-top: 8px; padding: 8px 16px;
+            border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s);
+            color: var(--tm-text); background: transparent;
+            font-family: var(--tm-font-body); font-size: 14px; font-weight: 700;
+            cursor: pointer; transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+        }
+        .ver-history-btn:hover {
+            border-color: var(--tm-gold); color: var(--tm-accent);
+            background: color-mix(in srgb, var(--tm-gold) 14%, var(--tm-surface));
+        }
         .ver-history-panel button:focus-visible,
         .ver-timeline-item:focus-visible,
         .ver-source-btn:focus-visible,
-        .ver-source-link-item:focus-visible { outline: 3px solid color-mix(in srgb, var(--vh-red) 55%, transparent); outline-offset: 3px; }
-
-        html.dark .ver-history-panel {
-            --vh-paper: var(--tm-surface);
-            --vh-paper-soft: var(--tm-bg);
-            --vh-ink: var(--tm-text);
-            --vh-muted: var(--tm-text-sub);
-            --vh-line: var(--tm-border);
-            --vh-red: var(--tm-accent);
-            --vh-gold: var(--tm-gold);
-            --vh-gold-text: var(--tm-gold-text);
-            background: var(--vh-paper) !important;
+        .ver-source-link-item:focus-visible,
+        .ver-history-btn:focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--tm-gold) 78%, var(--tm-surface));
+            outline-offset: 3px;
         }
-        html.dark .ver-panel-header,
-        html.dark .ver-panel-scroll,
-        html.dark .ver-detail-panel,
-        html.dark .ver-detail-scroll,
-        html.dark .ver-detail-header { background: var(--vh-paper) !important; }
-        html.dark .ver-panel-close,
-        html.dark .ver-detail-back,
-        html.dark .ver-source-btn { background: var(--vh-paper) !important; }
-        html.dark .ver-item-card:hover,
-        html.dark .ver-timeline-item:focus-visible .ver-item-card { background: var(--vh-paper-soft) !important; }
-        html.dark .ver-source-tooltip { background: var(--vh-paper) !important; }
-        html.dark .ver-timeline-item::before { border-color: var(--vh-paper); }
-        html.dark .ver-panel-close:hover,
-        html.dark .ver-detail-back:hover,
-        html.dark .ver-source-btn:hover,
-        html.dark .ver-source-btn.active { color: #fff !important; background: var(--tm-accent-solid) !important; }
 
         @media (max-width: 768px) {
-            .ver-history-panel { top: auto; bottom: 0; right: 0; width: 100%; height: min(92dvh, 860px); transform: translateY(24px) !important; border-radius: var(--tm-radius-l) var(--tm-radius-l) 0 0 !important; }
-            .ver-history-panel.active { transform: translateY(0) !important; }
-            .ver-panel-header { gap: 16px; padding: 24px 24px 24px !important; border-radius: var(--tm-radius-l) var(--tm-radius-l) 0 0; }
-            .ver-panel-title { font-size: var(--tm-heading-section-size) !important; }
-            .ver-panel-summary { font-size: 17px; }
-            .ver-panel-scroll { padding: 24px 24px calc(32px + env(safe-area-inset-bottom, 0px)) !important; }
-            .ver-timeline { padding-left: 32px; }
-            .ver-timeline::before { left: 7px; }
-            .ver-timeline-item::before { left: -30px; top: 36px; }
+            .ver-history-panel {
+                top: auto; left: 0; right: 0; bottom: 0;
+                width: 100%; height: min(92dvh, 860px);
+                border-radius: var(--tm-radius-l) var(--tm-radius-l) 0 0;
+                transform: translateY(24px);
+            }
+            .ver-history-panel.active { transform: translateY(0); }
+            .ver-panel-header { gap: 16px; padding: 24px; border-radius: var(--tm-radius-l) var(--tm-radius-l) 0 0; }
+            .ver-panel-scroll { padding: 24px 24px calc(32px + env(safe-area-inset-bottom, 0px)); }
+            .ver-panel-intro { padding-bottom: 24px; }
             .ver-item-card {
                 grid-template-columns: minmax(0, 1fr);
                 grid-template-areas: "top" "date" "name" "desc" "tags" "more";
-                row-gap: 8px;
-                padding: 24px 8px !important;
+                row-gap: 8px; padding: 24px 0;
             }
-            .ver-timeline-item.is-current .ver-item-card { padding-left: 16px !important; }
             .ver-item-top { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-            .ver-detail-header { min-height: 80px; padding: 16px 24px !important; }
-            .ver-detail-scroll { padding: 24px 24px calc(32px + env(safe-area-inset-bottom, 0px)) !important; }
+            .ver-detail-header { min-height: 80px; padding: 16px 24px; }
+            .ver-detail-scroll { padding: 24px 24px calc(32px + env(safe-area-inset-bottom, 0px)); }
             .ver-detail-section { padding: 24px 0; }
-            .ver-detail-change { gap: 12px; }
+            .ver-detail-change { gap: 16px; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .ver-history-overlay,
-            .ver-history-panel,
-            .ver-detail-panel,
-            .ver-item-card,
-            .ver-panel-close,
-            .ver-detail-back,
-            .ver-source-btn { transition-duration: 0.01ms !important; }
+            .ver-history-overlay, .ver-history-panel, .ver-detail-panel,
+            .ver-item-card, .ver-panel-close, .ver-detail-back,
+            .ver-source-btn, .ver-source-tooltip, .ver-history-btn {
+                transition-duration: 0.01ms;
+            }
         }
     </style>
         <style id="omikuji-result-pdf-print-style">
@@ -8777,7 +8346,7 @@ html.dark :is(#view-profile,#view-auth){--page-hero-ink:#f4ece5;--page-hero-mute
 
 /* Mobile-first hardening · 2026-12 */
 html { min-width:0; max-width:100%; scroll-padding-block:1rem; }
-@media (max-width:768px) { html { scroll-padding-top:calc(var(--tm-mobile-header-height,56px) + env(safe-area-inset-top,0px) + 12px); scroll-padding-bottom:calc(var(--tm-mobile-tab-height,64px) + env(safe-area-inset-bottom,0px) + 12px); } }
+@media (max-width:768px) { html { scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px); scroll-padding-bottom:calc(var(--tm-mobile-tab-height,64px) + env(safe-area-inset-bottom,0px) + 12px); } }
 body { min-width:0; max-width:100%; }
 #main-content { min-width:0!important; box-sizing:border-box; flex:1 1 auto; }
 #main-content > *, #main-content section, #main-content article, #main-content .view-section,
@@ -8794,7 +8363,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  html,body { width:100%; } body { overflow-x:clip; }
  #main-content .view-section { width:100%; }
  #main-content :where(.bento-grid,.grid,.row,[class*="grid"],.bento-card,.card,[class*="card"]) { min-width:0; max-width:100%; }
- #back-to-top-btn { right:max(14px,env(safe-area-inset-right))!important; bottom:calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom,0px) + 72px)!important; }
+ #back-to-top-btn { right:max(14px,env(safe-area-inset-right))!important; bottom:calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom,0px) + 80px)!important; }
  #main-content :where(button,.btn,[role="button"]) { max-width:100%; }
 }
 @media (max-width:420px) {
@@ -9031,28 +8600,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .cookie-banner.cookie-banner { left: calc(var(--tm-nav-width) + 20px); }
 }
 
-/* モバイル: 上部バー＋下部5タブ＋カテゴリシート */
-.tm-mobile-header, .tm-mobile-tabs, .tm-mobile-sheet { display: none; }
+/* モバイル: 下部5タブ＋カテゴリシート（上部バーは2026-12-20に撤去） */
+.tm-mobile-tabs, .tm-mobile-sheet { display: none; }
 @media (max-width: 768px) {
     #sidebar { display: none; }
-    .tm-mobile-header {
-        display: flex; align-items: center; gap: var(--tm-space-2);
-        position: fixed; top: 0; left: 0; right: 0; z-index: var(--tm-z-mobile-bar);
-        height: calc(var(--tm-mobile-header-height) + env(safe-area-inset-top, 0px));
-        padding: env(safe-area-inset-top, 0px) var(--tm-space-2) 0;
-        background: var(--tm-bg); border-bottom: 2px solid var(--tm-gold);
-    }
-    .tm-mobile-brand {
-        display: inline-flex; align-items: center; gap: var(--tm-space-1);
-        min-height: var(--tm-control-height); padding: 0 var(--tm-space-1);
-        background: transparent; border: 0; color: var(--tm-text); cursor: pointer;
-        font-family: var(--tm-font-heading); font-size: 20px; font-weight: 700; letter-spacing: .12em;
-    }
-    .tm-mobile-brand > span:first-child {
-        display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px;
-        border: 1px solid var(--tm-gold); border-radius: 50%; color: var(--tm-accent);
-        font-size: 18px; letter-spacing: 0; line-height: 1;
-    }
     .tm-mobile-tabs {
         display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--tm-z-mobile-bar);
         background: var(--tm-bg); border-top: 1px solid var(--tm-border);
@@ -9067,14 +8618,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }
     .mobile-tab-btn .bi { font-size: var(--tm-icon-size); line-height: 1; }
     .mobile-tab-btn.active { color: var(--tm-accent); font-weight: 700; box-shadow: inset 0 3px 0 var(--tm-accent); }
-    .mobile-tab-btn:focus-visible, .tm-mobile-brand:focus-visible, .tm-sheet-btn:focus-visible {
+    .mobile-tab-btn:focus-visible, .tm-sheet-btn:focus-visible {
         outline: 2px solid var(--tm-accent); outline-offset: -2px;
     }
     .tm-mobile-sheet {
         display: flex; flex-direction: column; gap: var(--tm-space-1);
         position: fixed; left: 0; right: 0; z-index: var(--tm-z-mobile-sheet);
         bottom: calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px));
-        max-height: min(70dvh, calc(100dvh - var(--tm-mobile-header-height) - var(--tm-mobile-tab-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); overflow-y: auto; overscroll-behavior: contain;
+        max-height: min(70dvh, calc(100dvh - var(--tm-mobile-tab-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); overflow-y: auto; overscroll-behavior: contain;
         padding: var(--tm-space-3) var(--tm-space-2) var(--tm-space-2);
         background: var(--tm-surface); border-top: 2px solid var(--tm-gold);
         border-radius: var(--tm-radius-l) var(--tm-radius-l) 0 0;
@@ -9094,7 +8645,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .tm-sheet-btn:active { background: color-mix(in srgb, var(--tm-gold) 14%, transparent); }
     #main-content {
         margin-left: 0; width: 100%;
-        padding: calc(var(--tm-mobile-header-height) + env(safe-area-inset-top, 0px) + var(--tm-space-2)) var(--tm-space-2) calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 136px);
+        padding: calc(env(safe-area-inset-top, 0px) + var(--tm-space-3)) var(--tm-space-2) calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 136px);
     }
     .cookie-banner.cookie-banner {
         left: max(12px, env(safe-area-inset-left, 0px));
@@ -9725,13 +9276,7 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
     </div>
     </nav>
 
-    <!-- モバイル用ヘッダー（段階2） -->
-    <header class="tm-mobile-header">
-        <button type="button" class="tm-mobile-brand" onclick="showView('home')" aria-label="天命乃杜のホームへ">
-            <span aria-hidden="true">天</span><span>天命乃杜</span>
-        </button>
-    </header>
-
+    <!-- モバイル上部バーは2026-12-20に撤去（デスクトップに無く、ホームは下部タブで到達できるため） -->
     <!-- モバイル用カテゴリシート（段階2） -->
     <div class="tm-mobile-sheet" id="mobile-sheet-fortune" role="dialog" aria-modal="false" aria-label="占う" hidden>
         <p class="tm-sheet-title">占う</p>
@@ -11954,7 +11499,7 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
                 <header class="draw-header-card omikuji-draw-v4-hero">
                     <div class="omikuji-draw-v4-copy">
                         <p class="omikuji-v4-eyebrow"><i class="bi bi-box-seam-fill" aria-hidden="true"></i> FORTUNE OFFERING</p>
-                        <h1 id="omikuji-draw-title" class="omikuji-v4-title">天命の授与所</h1>
+                        <div class="tm-help-heading-row"><h1 id="omikuji-draw-title" class="omikuji-v4-title">天命の授与所</h1><button class="tm-help-trigger" type="button" data-tm-help="draw" aria-label="「天命の授与所」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「天命の授与所」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button></div>
                         <p class="omikuji-v4-lead">背筋を伸ばし、深く呼吸を整えて心を静めます。<br>占いたい事柄を胸の内で唱えながら、天命の一枚をお選びください。</p>
                         <div class="omikuji-draw-v4-hero-meta" aria-label="授与の案内"><span><i class="bi bi-signpost-split" aria-hidden="true"></i> 参拝の流れ 02 / 03</span><span><i class="bi bi-hand-index-thumb" aria-hidden="true"></i> 一枚を選ぶ</span></div>
                     </div>
@@ -12395,7 +11940,7 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
     <header class="prefecture-observatory-hero">
         <div>
             <p class="prefecture-observatory-kicker"><i class="bi bi-map" aria-hidden="true"></i> REGIONAL FORTUNE OBSERVATORY</p>
-            <h2 class="prefecture-observatory-title">全国・土地の運気</h2>
+            <div class="tm-help-heading-row"><h2 class="prefecture-observatory-title">全国・土地の運気</h2><button class="tm-help-trigger" type="button" data-tm-help="prefecture" aria-label="「全国・土地の運気」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「全国・土地の運気」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button></div>
             <p class="prefecture-observatory-summary">47都道府県の「地の利」を、日ごとの巡りとして静かに読み解きます。気になる土地の位置と、その日の流れをランキングと地図からお確かめください。</p>
             <div class="prefecture-observatory-meta" aria-label="更新情報">
                 <strong id="pref-update-time">---</strong>
@@ -12714,7 +12259,7 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
         <!-- ビュー: 参拝証の発行（Ver.4.0 参拝証の道程テンプレート） -->
         <section id="view-auth" class="view-section auth-pilgrimage-view relative">
             <header class="auth-passport-hero tenmei-page-intro-card" aria-labelledby="auth-passport-title">
-<div class="auth-passport-copy tenmei-page-intro-copy"><p class="auth-passport-kicker tenmei-page-intro-kicker"><i class="bi bi-stars" aria-hidden="true"></i> MEMBER PASS OFFICE</p><h2 id="auth-passport-title" class="auth-passport-title tenmei-page-intro-title">参拝証の発行</h2><p class="auth-passport-lede tenmei-page-intro-description">杜で積み重ねる記録と、お気に入り、会員限定の導きをひとつの参拝証へ。ログイン・新規登録・Googleログインから、ご自身に合う方法をお選びください。</p></div><div class="auth-passport-mark tenmei-page-intro-mark" aria-hidden="true"><i class="bi bi-patch-check-fill"></i><span>MEMBER<br>PASS</span></div>
+<div class="auth-passport-copy tenmei-page-intro-copy"><p class="auth-passport-kicker tenmei-page-intro-kicker"><i class="bi bi-stars" aria-hidden="true"></i> MEMBER PASS OFFICE</p><div class="tm-help-heading-row"><h2 id="auth-passport-title" class="auth-passport-title tenmei-page-intro-title">参拝証の発行</h2><button class="tm-help-trigger" type="button" data-tm-help="auth-pass" aria-label="「参拝証」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「参拝証」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button></div><p class="auth-passport-lede tenmei-page-intro-description">杜で積み重ねる記録と、お気に入り、会員限定の導きをひとつの参拝証へ。ログイン・新規登録・Googleログインから、ご自身に合う方法をお選びください。</p></div><div class="auth-passport-mark tenmei-page-intro-mark" aria-hidden="true"><i class="bi bi-patch-check-fill"></i><span>MEMBER<br>PASS</span></div>
 </header>
 
             <div class="auth-pilgrimage-stack">
@@ -12847,7 +12392,7 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
     <header class="history-ledger-hero">
         <div class="history-ledger-hero-copy">
             <p class="history-ledger-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> TIMELINE OF DESTINY</p>
-            <h2 id="history-page-title" class="history-ledger-title">おみくじの轍</h2>
+            <div class="tm-help-heading-row"><h2 id="history-page-title" class="history-ledger-title">おみくじの轍</h2><button class="tm-help-trigger" type="button" data-tm-help="history" aria-label="「おみくじの轍」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「おみくじの轍」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button></div>
             <p class="history-ledger-summary">杜に刻まれた参拝の記録。あなたと、すべての参拝者が歩んだ天命の軌跡を辿ります。</p>
             <div class="history-ledger-meta" aria-label="UI刷新情報">
                 <time datetime="2026-08-17">UI刷新: 2026年8月17日</time>
@@ -13099,7 +12644,7 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
     <header class="news-bulletin-hero">
         <div class="news-bulletin-hero-copy">
             <p class="news-bulletin-eyebrow"><i class="bi bi-megaphone" aria-hidden="true"></i> OFFICIAL BULLETIN</p>
-            <h1 id="news-page-title">社務所だより</h1>
+            <div class="tm-help-heading-row"><h1 id="news-page-title">社務所だより</h1><button class="tm-help-trigger" type="button" data-tm-help="news" aria-label="「社務所だより」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「社務所だより」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button></div>
             <p class="news-bulletin-lead">杜の更新、重要なお知らせ、技術的なご報告を、時系列で静かに記録する公式の掲示録です。</p>
             <p id="news-results-summary" class="news-bulletin-summary" aria-live="polite">掲載記録を読み込み中です。</p>
         </div>
@@ -13168,7 +12713,7 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
         <div class="column-library-hero-copy">
             <p class="column-library-eyebrow"><i class="bi bi-bookshelf" aria-hidden="true"></i> SACRED READING LIBRARY</p>
             <div class="column-library-title-row">
-                <h1 id="column-page-title">神籤草子</h1>
+                <h1 id="column-page-title">神籤草子</h1><button class="tm-help-trigger" type="button" data-tm-help="column" aria-label="「神籤草子」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「神籤草子」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button>
                 <span id="column-library-count" class="column-library-count" aria-live="polite">全61篇を収録</span>
             </div>
             <p class="column-library-lead">おみくじ・神社・暦・作法を、日々の暮らしにつながる言葉として綴る、杜の読み物の書架です。</p>
@@ -22079,7 +21624,7 @@ async function renderSettingsDashboard() {
             </header>
             <section class="account-settings-v2-profile" aria-label="アカウント概要">
                 <span class="account-settings-v2-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
-                <div class="account-settings-v2-profile-main"><span class="rank-badge-base ${rankInfo.class}"><i class="bi ${rankInfo.icon}"></i> ${rankInfo.name}</span><h3>${safeName}</h3><p>${safeEmail}</p></div>
+                <div class="account-settings-v2-profile-main"><div class="tm-help-heading-row tm-help-heading-row--rank"><span class="rank-badge-base ${rankInfo.class}"><i class="bi ${rankInfo.icon}"></i> ${rankInfo.name}</span><button class="tm-help-trigger" type="button" data-tm-help="rank" aria-label="「称号」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「称号」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button></div><h3>${safeName}</h3><p>${safeEmail}</p></div>
             </section>
             <section class="account-settings-v2-section" aria-labelledby="account-details-heading">
                 <div class="account-settings-v2-section-head"><div><p class="account-settings-v2-kicker"><i class="bi bi-person-vcard" aria-hidden="true"></i> ACCOUNT DETAILS</p><h3 id="account-details-heading">登録情報</h3></div><p class="account-settings-v2-section-note">ユーザー名やパスワードを変更できます。</p></div>
@@ -23530,58 +23075,63 @@ window.applyTheme = function() {
     const verDetailData = {
                 v50: {
 ver: 'Ver. 5.0',
-name: '「紙面の杜」全画面の意匠と配置を組み直す大規模刷新',
+name: '「紙面の杜」主要画面の意匠と配置を組み直す大規模刷新',
 date: '2026年12月20日',
 sections: [
 {
-icon: 'bi-grid-1x2', title: '全画面・モーダル・通知を紙面の構成へ組み直し',
+icon: 'bi-grid-1x2', title: '主要画面・モーダル・通知を紙面の構成へ組み直し',
 changes: [
-{ type: 'change', text: 'ホーム、おみくじの心構え・授与所・結果、12星座、AI夢占い、デジタル御守、社務所だより、神籤草子、記事詳細、おみくじの轍、参拝の記録、全国・土地の運気、設定、アカウント、使い方、公開文書、開発者について、TENMEI Labsなど主要画面の配置と情報の順序を組み直しました。サービス状況の画面は従来の表示を維持しています。', sourceIds: [93]},
+{ type: 'change', text: 'ホーム、おみくじの心構え・授与所・結果、12星座、AI夢占い、デジタル御守、社務所だより、神籤草子、記事詳細、おみくじの轍、参拝の記録、全国・土地の運気、本日の傾向、ログイン（参拝証の発行）、設定、アカウント、使い方、公開文書、開発者について、TENMEI Labsなど主要画面の配置と情報の順序を組み直しました。サービス状況の画面は従来の表示を維持し、おみくじの結果札や御守本体の意匠も維持しています。', sourceIds: [93]},
 { type: 'change', text: '各種モーダルや通知、ボタン、入力欄、選択欄、日付欄を同じ意匠へそろえ、書体・文字の大きさ・余白・罫線・角丸・ボタンの形を統一しました。', sourceIds: [93]},
-{ type: 'change', text: 'スマートフォンの下部5分類タブと、パソコンの左側分類レール＋項目パネルという配置の違いは維持し、アイコンや文字、色、ボタンの形は端末によらず同じ意匠にそろえました。', sourceIds: [93]},
-{ type: 'note', text: 'おみくじの抽選や確率、参拝の記録、保存したデータ、アカウントの仕組みは変更していません。設定のやり直しや再登録も不要です。', sourceIds: [93]}
+{ type: 'change', text: 'ナビゲーションは、従来の開閉式サイドバーから、パソコンでは左レール＋項目パネル、スマートフォンでは下部5分類タブへ変更しました。開閉・ピン留めの設定は廃止しています。分類は「ホーム」「占う」「読む」「記録」「その他」の5つです。', sourceIds: [93]},
+{ type: 'note', text: '変わらないものは、おみくじの抽選・確率、参拝の記録、保存したデータです。変わったものには、AI案内の全画面表示、アカウント設定のショートカット追加、解説ボタンの追加、認証コードの入力回数の上限の明記、サイドバーの開閉設定の削除などがあります。', sourceIds: [93]}
+]
+},
+{
+icon: 'bi-layers', title: '土台の整理と規模',
+changes: [
+{ type: 'infra', text: '記事データを索引・社務所だより本文・神籤草子本文のJSONへ分離し、index.htmlを約2.89MBから約2.1MBへ軽量化しました。本文は記事を開く時に読み込みます。', sourceIds: [93]},
+{ type: 'change', text: '画面遷移にView Transitions APIを導入しました。対応ブラウザーでは滑らかに切り替わり、未対応の環境やアニメーションを減らす設定では即時に切り替わります。', sourceIds: [93]},
+{ type: 'note', text: '刷新の対象は24画面・モーダル17種・通知14種です（サービス状況画面は従来表示を維持）。', sourceIds: [93]}
 ]
 },
 {
 icon: 'bi-fonts', title: '読みやすさと見切れの改善',
 changes: [
 { type: 'change', text: '本文や補助文字の大きさ、行間、見出しの階層を見直し、長い見出しやボタン文言が途中で切れたり省略されたりしないよう折り返しと配置を調整しました。', sourceIds: [93]},
-{ type: 'fix', text: '記事詳細の右側目次バーで、長い見出しも横書きで全文を確認できる形にしました。', sourceIds: [93]},
+{ type: 'fix', text: '記事詳細の左側の目次レールで、長い見出しも横書きで全文を確認できる形にしました。', sourceIds: [93]},
 { type: 'fix', text: '「天命乃杜の使い方」のよくある質問で文字が縦に表示されていた問題と、おみくじ結果画面で注意書きが結果札と重なっていた問題を修正しました。', sourceIds: [93]},
-{ type: 'fix', text: 'ログイン（参拝証の発行）画面で「参拝証の道程」がスクロールに追従して重なっていた問題を修正し、スマートフォン表示での要素同士の重なりも見直しました。', sourceIds: [93]},
-{ type: 'fix', text: '一部のモーダルが画面からはみ出して見切れる問題を修正し、「更新の軌跡」の意匠も他のモーダルに合わせて統一しました。', sourceIds: [93]}
+{ type: 'fix', text: '2026年12月20日の追加修正で、ログイン（参拝証の発行）画面で「参拝証の道程」がスクロールに追従して重なっていた問題、スマートフォン表示での要素同士の重なり、一部のモーダルが画面からはみ出して見切れる問題を修正しました。ホームの公式Discord見出しの色、AI案内パネル表示中のランチャーの被り、候補列のフェード、最下部の余白も整えています。', sourceIds: [93]},
+{ type: 'change', text: '2026年12月20日の追加修正で、「更新の軌跡」を他のモーダルと社務所だより一覧の意匠へ再統一しました。旧い意匠の重なりを取り除き、見出し・一覧・詳細の配置を組み直しています。', sourceIds: [93]},
+{ type: 'new', text: '2026年12月20日の追加で、アカウント設定の称号や各画面の見出しなど、分かりにくい表示の横に解説ボタンを追加しました。押すと、その言葉の意味や条件を小さな面で確認できます。', sourceIds: [93]},
+{ type: 'fix', text: '2026年12月20日の追加修正で、AI案内ボタンがスマートフォンの下部タブ「その他」と重なる画面幅（641〜768pxなど）を修正し、モバイルだけにあった上部のアイコンと「天命乃杜」のバーを撤去してデスクトップと揃えました。ホームへは下部タブから移動できます。', sourceIds: [93]},
+{ type: 'note', text: '未確認の範囲として、768px幅やダークモード、実機のsafe-area、AI案内の長文回答、サイト内検索の索引への反映など、すべての組み合わせの確認は終わっていません。', sourceIds: [93]}
 ]
 },
 {
 icon: 'bi-chat-dots', title: '天命乃杜AI案内の見直しと全画面表示',
 changes: [
-{ type: 'change', text: 'AI案内は通常表示でも回答を読み進められるよう、上部の見出し・説明と質問ショートカットの占有を圧縮して会話領域を広げ、回答文の組版を整えました。', sourceIds: [93]},
+{ type: 'change', text: 'AI案内は、導入の見出し・説明を非表示にし、質問の候補は会話の下に1行の横スクロールで並べ、パネル自体を拡大して会話領域を広げました。回答文の組版も整えています。', sourceIds: [93]},
 { type: 'new', text: 'AI案内を全画面に広げて読める切替ボタンを追加しました。元の大きさへ戻すこともできます。', sourceIds: [93]},
 { type: 'fix', text: 'アカウント設定の存在しない「マイページ」への案内表示を改め、「おみくじの轍」「参拝の記録」「環境・表示設定」へのショートカット区画に整えました。', sourceIds: [93]}
 ]
 },
 {
-icon: 'bi-translate', title: '多言語表示の翻訳辞書を追随',
+icon: 'bi-translate', title: '多言語表示の翻訳を完了',
 changes: [
-{ type: 'change', text: '日本語以外の11言語に対応する静的な翻訳辞書について、今回の刷新で追加・変更した画面文言の翻訳を追随させました。', sourceIds: [93]}
+{ type: 'change', text: '日本語以外の11言語の静的な翻訳辞書は、Ver.4.4時点では原文3,895件に対して翻訳2,273件で未完了でした。Ver.5.0で原文全件に訳を収録し、2026年12月20日の追加修正後も原文4,200件のすべてに11言語の訳があります。辞書は言語別のファイルへ分割しています。', sourceIds: [93]}
 ]
 },
 {
 icon: 'bi-clock-history', title: 'Ver.5.0に至る経緯と更新の軌跡の再確認',
 changes: [
-{ type: 'note', text: 'Ver.5.0は2026年10月下旬の公開を目指していましたが、品質を優先して仕切り直し、その後も完成・公開の見通しが立っていないことをID91とID92でお伝えしてきました。今回は共通部品の統一から全体確認まで段階を踏み、既存の機能を保ちながら配置から組み直しました。', sourceIds: [90, 91, 92, 93]},
-{ type: 'change', text: '「更新の軌跡」の過去の記録を社務所だよりと突き合わせて再確認し、不足していた記録や古い記述を是正しました。', sourceIds: [93]}
-]
-},
-{
-icon: 'bi-shield-check', title: 'セキュリティ認証の再実装',
-changes: [
-{ type: 'infra', text: '不具合により撤去していたCloudflare Turnstileを、描画タイミングの修正とWorkerでのサーバーサイド検証の実装により再導入しました。', sourceIds: [77]}
+{ type: 'note', text: 'Ver.5.0は2026年10月下旬の公開を目指していましたが、品質を優先して仕切り直し、ID90では公開を見送り、ID91とID92でも完成・公開の見通しが立っていないことをお伝えしてきました。今回は記事データの分離と土台・ナビゲーションから始め、共通部品、占う画面、読む画面、記録の画面、その他の画面、全体確認の順に進めました。UIは2026年12月19日夜に先行して公開し、バージョン表記と記事ID93を含む正式公開は2026年12月20日です。', sourceIds: [90, 91, 92, 93]},
+{ type: 'change', text: '「更新の軌跡」の過去の記録を社務所だよりと突き合わせて再確認し、不足・誤配置だったID77（セキュリティ認証の再実装）とID79（公式Discord参拝所の開設）の2件を是正しました。ID77の記録はVer.3.0の詳細へ移しています。', sourceIds: [93]}
 ]
 }
 ]
 },
-        v44: {
+ v44: {
             ver: 'Ver. 4.4',
             name: '「記事体験と案内の充実」神籤草子・FAQ・共有・AI案内などの改善',
             date: '2026年12月6日',
@@ -24214,6 +23764,12 @@ changes: [
                         { type: 'change', text: '社務所だより・神籤草子の記事詳細ナビゲーションバーをbento-card形式に刷新。「ARTICLE DETAIL」ラベルを追加。', sourceIds: [78] },
                     ]
                 },
+                {
+                    icon: 'bi-shield-check', title: 'セキュリティ認証の再実装',
+                    changes: [
+                        { type: 'infra', text: '2026年5月19日に、不具合により撤去していたCloudflare Turnstileを、描画タイミングの修正とWorkerでのサーバーサイド検証の実装により再導入しました。（2026年12月20日の再確認で、Ver.5.0の記録からVer.3.0の記録へ移しました）', sourceIds: [77] },
+                    ]
+                }
             ]
         },
         v23: {
@@ -24631,7 +24187,7 @@ changes: [
         if (!data) return;
 
         verDetailOrigin = document.querySelector(`.ver-timeline-item[onclick*="openVerDetail('${key}')"]`);
-        document.getElementById('ver-detail-title').textContent = data.ver + '　' + data.name;
+        document.getElementById('ver-detail-title').textContent = data.ver;
 
         const dotMap = { new: 'dot-new', fix: 'dot-fix', change: 'dot-change', remove: 'dot-remove', infra: 'dot-infra' };
 
@@ -24639,8 +24195,8 @@ changes: [
         window._verTooltipMap = {};
 
         let html = `
-            <div class="ver-detail-ver">${data.ver}</div>
-            <div class="ver-detail-dateline">${data.date}<br>${data.name}</div>
+            <div class="ver-detail-ver">${data.name}</div>
+            <div class="ver-detail-dateline">${data.date}</div>
         `;
 
         data.sections.forEach(section => {
@@ -24692,11 +24248,11 @@ changes: [
             <div class="ver-legend">
                 <div class="ver-legend-title">変更種別の凡例</div>
                 <div class="ver-legend-items">
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#059669;"></span>新機能</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#2563eb;"></span>修正</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#d97706;"></span>変更</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#dc2626;"></span>廃止</span>
-                    <span class="ver-legend-item"><span class="ver-legend-dot" style="background:#7c3aed;"></span>インフラ</span>
+                    <span class="ver-legend-item"><span class="ver-legend-dot dot-new"></span>新機能</span>
+                    <span class="ver-legend-item"><span class="ver-legend-dot dot-fix"></span>修正</span>
+                    <span class="ver-legend-item"><span class="ver-legend-dot dot-change"></span>変更</span>
+                    <span class="ver-legend-item"><span class="ver-legend-dot dot-remove"></span>廃止</span>
+                    <span class="ver-legend-item"><span class="ver-legend-dot dot-infra"></span>インフラ</span>
                 </div>
             </div>
         `;
@@ -24946,17 +24502,14 @@ changes: [
     <div class="ver-history-overlay" id="ver-history-overlay" onclick="closeVerHistory()"></div>
     <div class="ver-history-panel" id="ver-history-panel">
 
-        <!-- パネルヘッダー -->
+        <!-- パネルヘッダー（utility型: eyebrow＋見出し＋右上×。リードと件数は本文冒頭） -->
         <div class="ver-panel-header">
             <div class="ver-panel-hero-copy">
-                <p class="ver-panel-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> UPDATE ARCHIVE</p>
-                <h2 class="ver-panel-title">更新の軌跡</h2>
-                <p class="ver-panel-summary">天命乃杜の歩みを、公開順に静かに辿ります。</p>
-                <p class="ver-panel-meta"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span class="ver-panel-meta-text">全<span id="ver-history-count">0</span>件の更新記録</span></p>
-            </div>
-            <div class="ver-panel-emblem" data-ver4-hero-emblem aria-hidden="true">
-                <i class="bi bi-clock-history"></i>
-                <span>UPDATE<br>ARCHIVE</span>
+                <p class="ver-panel-eyebrow">UPDATE ARCHIVE</p>
+                <div class="ver-panel-title-row">
+                    <h2 class="ver-panel-title">更新の軌跡</h2>
+                    <button class="tm-help-trigger" type="button" data-tm-help="ver-history" aria-label="「更新の軌跡」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「更新の軌跡」の解説</span><span class="tm-help-trigger__mark" aria-hidden="true">?</span></button>
+                </div>
             </div>
             <button class="ver-panel-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる">
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -24965,6 +24518,10 @@ changes: [
 
         <!-- バージョンリスト -->
         <div class="ver-panel-scroll">
+            <div class="ver-panel-intro">
+                <p class="ver-panel-summary">天命乃杜の歩みを、公開順に静かに辿ります。</p>
+                <p class="ver-panel-meta"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span class="ver-panel-meta-text">全<span id="ver-history-count">0</span>件の更新記録</span></p>
+            </div>
             <div class="ver-timeline">
                                 <div class="ver-timeline-item is-current" onclick="openVerDetail('v50')">
                 <div class="ver-item-card">
@@ -24973,14 +24530,14 @@ changes: [
                 <span class="ver-item-badge ver-badge-current"><i class="bi bi-patch-check-fill"></i>最新版</span>
                 </div>
                 <div class="ver-item-date">2026年12月20日リリース</div>
-                <div class="ver-item-name">「紙面の杜」全画面の意匠と配置を組み直す大規模刷新</div>
-                <div class="ver-item-desc">全画面・モーダル・通知を、紙の質感・明朝の見出し・朱の一点使いを軸にした紙面の構成へ組み直しました。AI案内の全画面表示を追加し、文字の見切れや目次表示も改善しています。機能や記録の扱いは変更していません。</div>
+                <div class="ver-item-name">「紙面の杜」主要画面の意匠と配置を組み直す大規模刷新</div>
+                <div class="ver-item-desc">主要画面・モーダル・通知を、紙の質感・明朝の見出し・朱の一点使いを軸にした紙面の構成へ組み直しました（サービス状況画面は従来表示を維持）。AI案内の全画面表示と、分かりにくい表示への解説ボタンを追加しています。おみくじの抽選・確率や保存データは変更していません。</div>
                 <div class="ver-item-tags">
-                <span class="ver-item-tag">全画面刷新</span>
+                <span class="ver-item-tag">主要画面刷新</span>
                 <span class="ver-item-tag">紙面構成</span>
                 <span class="ver-item-tag">AI案内全画面</span>
-                <span class="ver-item-tag">見切れ改善</span>
-                <span class="ver-item-tag">翻訳追随</span>
+                <span class="ver-item-tag">解説ボタン</span>
+                <span class="ver-item-tag">翻訳完了</span>
                 </div>
                 <div class="ver-item-more"><i class="bi bi-chevron-right"></i>詳細を見る</div>
                 </div>
@@ -26597,22 +26154,6 @@ try {
         .omikuji-draw-v4 .omikuji-v4-more-btn { width: 100%; }
     }
 
-    html.dark .ver-source-tooltip {
-        --vh-paper: #191414;
-        --vh-paper-soft: #241b19;
-        --vh-ink: #f5e8df;
-        --vh-muted: #c7b2a7;
-        --vh-line: rgba(238, 215, 195, 0.16);
-        --vh-red: #ea8a90;
-        background: var(--vh-paper) !important;
-        border-color: var(--vh-line) !important;
-        color: var(--vh-ink) !important;
-        box-shadow: 0 18px 42px rgba(0,0,0,0.58) !important;
-    }
-    html.dark .ver-source-tooltip-title { color: var(--vh-muted) !important; border-bottom-color: var(--vh-line) !important; }
-    html.dark .ver-source-link-date { color: var(--vh-muted) !important; }
-    html.dark .ver-source-link-title { color: var(--vh-ink) !important; }
-    html.dark .ver-source-link-item:hover { border-color: rgba(213, 179, 106, 0.28); background: var(--vh-paper-soft); }
     @media (prefers-reduced-motion: reduce) {
         #sidebar.sidebar-v4, #sidebar.sidebar-v4 .nav-btn, .sidebar-v4-skip-link, #back-to-top-btn {
             transition-duration: 0.01ms !important;
@@ -26631,7 +26172,7 @@ try {
         @media (max-width: 768px) {
             #back-to-top-btn {
                 right: max(14px, calc(14px + env(safe-area-inset-right, 0px)));
-                bottom: calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 72px);
+                bottom: calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 80px);
             }
         }
 
@@ -26822,7 +26363,7 @@ try {
         .status-refresh-button { margin-top: 0; }
 
         @media (max-width: 768px) {
-            .cookie-banner { right: max(12px, env(safe-area-inset-right, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 12px); width: auto; max-height: calc(100dvh - var(--tm-mobile-tab-height) - var(--tm-mobile-header-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px); border-radius: var(--tm-radius-l); }
+            .cookie-banner { right: max(12px, env(safe-area-inset-right, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 12px); width: auto; max-height: calc(100dvh - var(--tm-mobile-tab-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px); border-radius: var(--tm-radius-l); }
             .cookie-banner__inner { padding: 20px; }
             .cookie-banner h2 { font-size: 22px; }
             .cookie-banner__actions { display: grid; grid-template-columns: 1fr 1fr; }
@@ -28306,6 +27847,267 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
 
     <script src="assets/js/site-speech-reader.js"></script>
 <script src="assets/js/tenmei-mini-games.js" defer></script>
+
+    <!-- ===== 解説ボタン（共有ポップオーバー1個） =====
+         解説文は下の #tm-help-contents にDOMテキストとして持ち、静的翻訳の抽出対象にする。
+         用語キー（data-tm-help）→見出し・本文を1箇所で管理し、委譲イベント1本で処理する。 -->
+    <style id="tm-help-style">
+        .tm-help-heading-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .tm-help-heading-row > :is(h1, h2, h3) { margin: 0; }
+        .tm-help-heading-row--rank { margin-top: 0; }
+        .tm-help-trigger {
+            display: grid; place-items: center; flex: 0 0 auto;
+            width: 48px; min-width: 48px; height: 48px; padding: 0;
+            border: 0; border-radius: var(--tm-radius-s);
+            color: var(--tm-gold-text); background: transparent; cursor: pointer;
+            transition: background 150ms ease, color 150ms ease;
+        }
+        .tm-help-trigger__mark {
+            display: grid; place-items: center;
+            width: 24px; height: 24px;
+            border: 1.5px solid var(--tm-gold); border-radius: 50%;
+            font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; line-height: 1;
+            transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+        }
+        .tm-help-trigger:hover, .tm-help-trigger[aria-expanded="true"] {
+            color: var(--tm-accent);
+            background: color-mix(in srgb, var(--tm-gold) 14%, transparent);
+        }
+        .tm-help-trigger:hover .tm-help-trigger__mark,
+        .tm-help-trigger[aria-expanded="true"] .tm-help-trigger__mark { border-color: var(--tm-accent); }
+        .tm-help-trigger:focus-visible, .tm-help-popover__close:focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--tm-gold) 78%, var(--tm-surface));
+            outline-offset: 3px;
+        }
+        .tm-help-popover {
+            position: fixed; left: 16px; top: 16px;
+            z-index: calc(var(--tm-z-modal, 10060) + 5);
+            width: min(320px, calc(100vw - 32px));
+            max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+            box-sizing: border-box; padding: 24px;
+            border: 1px solid var(--tm-border); border-top: 2px solid var(--tm-gold);
+            border-radius: var(--tm-radius-l);
+            background: var(--tm-surface); color: var(--tm-text);
+            box-shadow: var(--tm-shadow-sheet);
+            font-family: var(--tm-font-body);
+            opacity: 0; transform: translateY(4px);
+            transition: opacity 150ms ease, transform 150ms ease;
+        }
+        .tm-help-popover[hidden] { display: none; }
+        .tm-help-popover.is-open { opacity: 1; transform: translateY(0); }
+        .tm-help-popover__head {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+        }
+        .tm-help-popover__title {
+            margin: 0; color: var(--tm-text);
+            font-family: var(--tm-font-heading); font-size: 20px; font-weight: 700;
+            letter-spacing: 0.03em; line-height: 1.5; overflow-wrap: anywhere;
+        }
+        .tm-help-popover__close {
+            display: grid; place-items: center; flex: 0 0 auto;
+            width: 48px; min-width: 48px; height: 48px; margin: -8px -8px 0 0; padding: 0;
+            border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s);
+            color: var(--tm-text); background: var(--tm-surface);
+            font-size: 20px; cursor: pointer;
+            transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+        }
+        .tm-help-popover__close:hover {
+            border-color: var(--tm-gold); color: var(--tm-accent);
+            background: color-mix(in srgb, var(--tm-gold) 14%, var(--tm-surface));
+        }
+        .tm-help-popover__body { margin-top: 8px; }
+        .tm-help-popover__body p {
+            margin: 0; color: var(--tm-text);
+            font-size: 17px; line-height: 1.8; overflow-wrap: anywhere;
+        }
+        .tm-help-popover__body p + p { margin-top: 8px; }
+        @media (prefers-reduced-motion: reduce) {
+            .tm-help-popover, .tm-help-trigger, .tm-help-trigger__mark, .tm-help-popover__close {
+                transition-duration: 0.01ms;
+            }
+        }
+        html.reduce-motion .tm-help-popover,
+        html.reduce-motion .tm-help-trigger,
+        html.reduce-motion .tm-help-trigger__mark,
+        html.reduce-motion .tm-help-popover__close { transition-duration: 0.01ms; }
+        @media print {
+            .tm-help-trigger, .tm-help-popover, #tm-help-contents { display: none !important; }
+        }
+    </style>
+    <div id="tm-help-popover" class="tm-help-popover" role="dialog" aria-labelledby="tm-help-popover-title" hidden>
+        <div class="tm-help-popover__head">
+            <h2 id="tm-help-popover-title" class="tm-help-popover__title"></h2>
+            <button class="tm-help-popover__close" type="button" aria-label="解説を閉じる"><span class="sr-only" aria-hidden="true">解説を閉じる</span><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </div>
+        <div id="tm-help-popover-body" class="tm-help-popover__body"></div>
+    </div>
+    <div id="tm-help-contents" hidden>
+        <section data-tm-help-content="rank">
+            <h3>称号（会員ランク）</h3>
+            <p>称号は、参拝の実績に応じて変わる会員ランクです。記録されたおみくじの回数で決まります。</p>
+            <p>一般参拝者（10回未満）、銅の氏子（10回以上）、銀の氏子（50回以上）、金の氏子（100回以上）、徳高き守り人（300回以上で、大吉が10回以上）の順に上がります。</p>
+        </section>
+        <section data-tm-help-content="history">
+            <h3>おみくじの轍</h3>
+            <p>引いたおみくじの履歴を辿る画面です。キーワードや条件で絞り込んで検索できます。</p>
+            <p>自分の記録だけでなく、他の参拝者の記録も表示されます。</p>
+        </section>
+        <section data-tm-help-content="column">
+            <h3>神籤草子</h3>
+            <p>おみくじ・神社・暦・作法にまつわるコラム（読み物）を集めた画面です。気になる題から、ひとつずつお読みいただけます。</p>
+        </section>
+        <section data-tm-help-content="news">
+            <h3>社務所だより</h3>
+            <p>運営からの公式のお知らせです。更新や重要なお知らせ、技術的なご報告を時系列で掲載しています。</p>
+        </section>
+        <section data-tm-help-content="draw">
+            <h3>天命の授与所</h3>
+            <p>おみくじを引く画面です。並んだ札の中から、気になる1枚を選んでください。</p>
+        </section>
+        <section data-tm-help-content="auth-pass">
+            <h3>参拝証</h3>
+            <p>参拝証は、天命乃杜の無料の会員登録です。発行すると、端末を替えても記録を引き継げるほか、お気に入り・AI夢占い・TENMEI Labsを利用できます。</p>
+        </section>
+        <section data-tm-help-content="prefecture">
+            <h3>全国・土地の運気</h3>
+            <p>都道府県ごとの運気を、独自のアルゴリズムで数値化して比べる画面です。「本日の三景」は、その日もっとも高い三つの土地です。</p>
+            <p>実際の気象や地質のデータとは関係のない娯楽です。</p>
+        </section>
+        <section data-tm-help-content="ver-history">
+            <h3>更新の軌跡</h3>
+            <p>バージョンごとの更新を辿る年表です。各記録の参照ボタンから、根拠になった社務所だよりの記事へ進めます。</p>
+        </section>
+    </div>
+    <script>
+    (function () {
+        var popover = document.getElementById('tm-help-popover');
+        var titleEl = document.getElementById('tm-help-popover-title');
+        var bodyEl = document.getElementById('tm-help-popover-body');
+        var contents = document.getElementById('tm-help-contents');
+        if (!popover || !titleEl || !bodyEl || !contents) return;
+        var currentTrigger = null;
+        var closeTimer = null;
+        var rafId = null;
+
+        function reducedMotion() {
+            return document.documentElement.classList.contains('reduce-motion') ||
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+        function setExpanded(trigger, value) {
+            if (trigger) trigger.setAttribute('aria-expanded', String(value));
+        }
+        function bottomLimit(popLeft, popWidth) {
+            var limit = window.innerHeight - 16;
+            var tabs = document.querySelector('.tm-mobile-tabs');
+            if (tabs && window.innerWidth <= 768) {
+                var tabRect = tabs.getBoundingClientRect();
+                if (tabRect.height > 0) limit = Math.min(limit, tabRect.top - 16);
+            }
+            var launcher = document.querySelector('.tenmei-ai-launcher');
+            if (launcher) {
+                var lr = launcher.getBoundingClientRect();
+                var style = window.getComputedStyle(launcher);
+                var visible = lr.width > 0 && style.visibility !== 'hidden' && style.opacity !== '0';
+                if (visible && popLeft < lr.right && popLeft + popWidth > lr.left) {
+                    limit = Math.min(limit, lr.top - 8);
+                }
+            }
+            return limit;
+        }
+        var safeTopCache = null;
+        function safeTop() {
+            if (safeTopCache !== null) return safeTopCache;
+            var probe = document.createElement('div');
+            probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';
+            document.body.appendChild(probe);
+            safeTopCache = probe.offsetHeight || 0;
+            probe.remove();
+            return safeTopCache;
+        }
+        function position() {
+            if (!currentTrigger || popover.hidden) return;
+            var topLimit = 16 + safeTop();
+            var rect = currentTrigger.getBoundingClientRect();
+            var width = popover.offsetWidth;
+            var left = Math.min(Math.max(16, rect.left), Math.max(16, window.innerWidth - width - 16));
+            var limit = bottomLimit(left, width);
+            popover.style.maxHeight = Math.max(160, limit - topLimit) + 'px';
+            var height = popover.offsetHeight;
+            var top;
+            if (rect.bottom + 8 + height <= limit) {
+                top = rect.bottom + 8;
+            } else if (rect.top - 8 - height >= topLimit) {
+                top = rect.top - 8 - height;
+            } else {
+                top = Math.min(Math.max(topLimit, rect.bottom + 8), Math.max(topLimit, limit - height));
+            }
+            popover.style.left = left + 'px';
+            popover.style.top = top + 'px';
+        }
+        function schedulePosition() {
+            if (rafId !== null) return;
+            rafId = window.requestAnimationFrame(function () { rafId = null; position(); });
+        }
+        function open(trigger) {
+            var key = trigger.getAttribute('data-tm-help');
+            var section = contents.querySelector('[data-tm-help-content="' + key + '"]');
+            if (!section) return;
+            if (closeTimer !== null) { window.clearTimeout(closeTimer); closeTimer = null; }
+            setExpanded(currentTrigger, false);
+            currentTrigger = trigger;
+            var heading = section.querySelector('h3');
+            titleEl.textContent = heading ? heading.textContent : '';
+            bodyEl.innerHTML = '';
+            Array.prototype.forEach.call(section.querySelectorAll('p'), function (p) {
+                bodyEl.appendChild(p.cloneNode(true));
+            });
+            popover.hidden = false;
+            popover.style.visibility = 'hidden';
+            position();
+            popover.style.visibility = '';
+            setExpanded(trigger, true);
+            window.requestAnimationFrame(function () { popover.classList.add('is-open'); });
+        }
+        function close(returnFocus) {
+            if (!currentTrigger && popover.hidden) return;
+            var trigger = currentTrigger;
+            currentTrigger = null;
+            setExpanded(trigger, false);
+            popover.classList.remove('is-open');
+            if (reducedMotion()) {
+                popover.hidden = true;
+            } else {
+                if (closeTimer !== null) window.clearTimeout(closeTimer);
+                closeTimer = window.setTimeout(function () { popover.hidden = true; closeTimer = null; }, 150);
+            }
+            if (returnFocus && trigger && document.contains(trigger)) trigger.focus();
+        }
+        document.addEventListener('click', function (event) {
+            var trigger = event.target.closest ? event.target.closest('[data-tm-help]') : null;
+            if (trigger) {
+                if (trigger === currentTrigger) close(false);
+                else open(trigger);
+                return;
+            }
+            if (event.target.closest && event.target.closest('.tm-help-popover__close')) {
+                close(true);
+                return;
+            }
+            if (currentTrigger && !(event.target.closest && event.target.closest('#tm-help-popover'))) {
+                close(false);
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !currentTrigger) return;
+            event.preventDefault();
+            event.stopPropagation();
+            close(true);
+        }, true);
+        window.addEventListener('resize', schedulePosition);
+        window.addEventListener('scroll', schedulePosition, true);
+        window.addEventListener('popstate', function () { close(false); });
+    })();
+    </script>
 </body>
 
 

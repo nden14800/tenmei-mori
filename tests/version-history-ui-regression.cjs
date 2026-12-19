@@ -16,9 +16,10 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
   'id="ver-history-overlay"',
   'id="ver-history-panel"',
   'class="ver-panel-header"',
-  'class="ver-panel-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> UPDATE ARCHIVE',
+  'class="ver-panel-eyebrow">UPDATE ARCHIVE',
   '<h2 class="ver-panel-title">更新の軌跡</h2>',
-  'class="ver-panel-emblem" data-ver4-hero-emblem',
+  'class="ver-panel-intro"',
+  'id="ver-history-count"',
   'class="ver-panel-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる"',
   'id="ver-detail-panel"',
   'id="ver-detail-content"',
@@ -105,24 +106,41 @@ assert.equal(historyItems, 25, `更新の軌跡の履歴件数が変わってい
   'verDetailOrigin = document.querySelector(`.ver-timeline-item[onclick*="openVerDetail(\'${key}\')"]`);',
 ].forEach((text) => requireText(text, `更新の軌跡のキーボード・フォーカス規則が失われています: ${text}`));
 
+// 2026-12-20: 旧ver系CSS層を削除し version-history-v5-style を正本化したため、
+// 外周余白・影・ダーク規則などの契約文字列を新正本の実物へ更新した（検査自体は維持）。
+// あわせて既存の欠落カンマ（ver-source-btn行）を修正した。
 [
   '.ver-history-panel {',
-  'width: min(calc(100% - 48px), 960px);',
-  'height: min(calc(100% - 48px), 860px);',
-  'border-radius: var(--tm-radius-l) !important;',
+  'width: min(960px, calc(100vw - 32px));',
+  'height: min(860px, calc(100dvh - 32px));',
+  'border-radius: var(--tm-radius-l);',
   '.ver-panel-header {',
-  'box-shadow: inset 0 2px 0 var(--vh-gold), var(--tm-shadow-sheet) !important;',
-  '.ver-panel-emblem[data-ver4-hero-emblem] { display: none; }',
+  'border-top: 2px solid var(--vh-gold);',
+  'box-shadow: var(--tm-shadow-sheet);',
+  '.ver-panel-emblem[data-ver4-hero-emblem] { display: none !important; }',
   '.ver-item-card {',
   'grid-template-columns: 168px minmax(0, 1fr);',
-  'border-bottom: 1px solid var(--vh-line) !important;',
-  '.ver-source-btn { display: grid; place-items: center; width: 48px; height: 48px;'
+  'border-bottom: 1px solid var(--vh-line);',
+  'display: grid; place-items: center; width: 48px; height: 48px;',
   '.ver-detail-section {',
-  'html.dark .ver-history-panel {',
+  '--vh-paper: var(--tm-surface);',
   '@media (max-width: 768px) {',
-  '.ver-history-panel { top: auto; bottom: 0; right: 0; width: 100%; height: min(92dvh, 860px);',
+  'top: auto; left: 0; right: 0; bottom: 0;',
+  'width: 100%; height: min(92dvh, 860px);',
   '@media (prefers-reduced-motion: reduce) {',
 ].forEach((text) => requireText(text, `更新の軌跡のVer.5.0意匠規則が失われています: ${text}`));
+
+// 2026-12-20追加: 解説ポップオーバーとモバイル上部バー撤去、AIランチャーのタブ回避帯。
+[
+  'id="tm-help-popover"',
+  'id="tm-help-contents"',
+  'data-tm-help="rank"',
+  'data-tm-help="ver-history"',
+].forEach((text) => requireText(text, `解説ボタンの契約が失われています: ${text}`));
+assert(!html.includes('class="tm-mobile-header"'), 'モバイル上部バーが復活しています。');
+const aiCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/tenmei-ai-agent.css'), 'utf8');
+assert(aiCss.includes('@media(max-width:768px){.tenmei-ai-launcher'), 'AIランチャーのタブ回避が768px帯を覆っていません。');
+assert(aiCss.includes('@media(min-width:769px) and (max-height:520px)'), '低高さ規則がタブ表示帯から除外されていません。');
 
 console.log('更新の軌跡Ver.5.0 UI回帰テストに合格しました。');
 console.log(JSON.stringify({
