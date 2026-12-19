@@ -1186,47 +1186,27 @@
             justify-content: center;
             flex-direction: column;
             width: 100%;
-            max-width: 620px;
-            padding: 0 32px;
-        }/* 中央の朱印マーク（天命乃杜の紋） */
-        .cd-mark {
-            width: 78px;
-            height: 78px;
-            border-radius: 50%;
-            background: #b91c1c;
-            color: #fefce8;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.1rem;
-            font-weight: 900;
-            font-family: 'Zen Old Mincho', serif;
-            box-shadow: 0 0 0 3px rgba(185,28,28,0.15);
-            margin-bottom: 28px;
-        }/* 波線の二重ライン */
-        .cd-wave-line {
-            width: 100%;
-            height: 12px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M0 6 C 5 0, 15 0, 20 6 C 25 12, 35 12, 40 6' fill='none' stroke='%23b91c1c' stroke-width='1.6'/%3E%3C/svg%3E");
-            background-repeat: repeat-x;
-            background-size: 40px 12px;
-            margin: 22px 0;
+            max-width: 720px;
+            padding: 0 24px;
+            box-sizing: border-box;
         }/* メインタイトル「結果が出るまで」 */
         .cd-title {
-            font-size: 1.9rem;
-            font-weight: 900;
-            color: #b91c1c;
-            letter-spacing: 0.35em;
+            margin: 0;
+            font-family: var(--tm-font-heading);
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 700;
+            color: var(--tm-text);
+            letter-spacing: 0.08em;
+            line-height: 1.3;
             text-align: center;
-            white-space: nowrap;
         }/* サブ説明文 */
-        .cd-sub { font-size: 0.95rem; color: var(--tm-text-sub); letter-spacing: 0.1em; margin-top: 32px; text-align: center; line-height: 1.8; }/* 数字＋秒 */
+        .cd-sub { font-size: 17px; color: var(--tm-text-sub); letter-spacing: 0.04em; margin: 16px 0 0; text-align: center; line-height: 1.8; }/* 数字＋秒 */
         .cd-number-row {
             display: flex;
             align-items: baseline;
             gap: 6px;
             margin-top: 10px;
-        }#countdown-number { font-size: 4.2rem; font-weight: 700; color: var(--tm-text); line-height: 1; font-family: 'Zen Old Mincho', serif; animation: cd-num-pop 0.3s ease-out both; }.cd-unit { font-size: 1.1rem; color: var(--tm-text); font-weight: 500; }
+        }#countdown-number { font-size: 6rem; font-weight: 700; color: var(--tm-text); line-height: 1; font-family: var(--tm-font-heading); animation: cd-num-pop 0.3s ease-out both; }.cd-unit { font-size: 1.5rem; color: var(--tm-text-sub); font-weight: 700; }
 
         @keyframes cd-num-pop {0% { opacity: 0.2; transform: translateY(4px); }100% { opacity: 1;   transform: translateY(0); }
         }/* --- おみくじ結果カード (新デザイン修正版) --- */
@@ -14360,44 +14340,38 @@ html.dark body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.a
                         border-radius: 16px !important;
                         box-shadow: 0 10px 22px rgba(155, 20, 28, 0.22) !important;
                     }
+                    /* Ver.5.0 段階4組み直し: 演出の挙動は不変更、意匠のみ紙面へ */
                     #countdown-overlay {
-                        padding: 16px;
-                        background: rgba(20, 14, 12, 0.88);
-                        backdrop-filter: blur(14px);
-                        -webkit-backdrop-filter: blur(14px);
+                        padding: 24px;
+                        background: var(--tm-bg);
+                        box-sizing: border-box;
                     }
                     #countdown-inner.omikuji-countdown-v4-surface {
-                        width: min(100%, 620px);
-                        min-height: 420px;
-                        padding: clamp(28px, 5vw, 48px);
-                        border: 1px solid rgba(196, 160, 89, 0.72);
-                        border-radius: 28px;
-                        background: radial-gradient(circle at 85% 12%, rgba(196, 160, 89, 0.14), transparent 22rem), linear-gradient(145deg, #3d1719, #1f1614);
-                        box-shadow: inset 0 0 0 12px transparent, 0 22px 60px rgba(0, 0, 0, 0.38);
-                    }
-                    #countdown-inner.omikuji-countdown-v4-surface::before {
-                        content: '';
-                        position: absolute;
-                        inset: 12px;
-                        border: 1px solid rgba(241, 215, 150, 0.38);
-                        border-radius: 20px;
-                        pointer-events: none;
+                        width: min(100%, 720px);
+                        min-height: 0;
+                        padding: clamp(40px, 6vw, 64px) 24px;
+                        border: 0;
+                        border-top: 2px solid var(--tm-gold);
+                        border-radius: 0;
+                        background: transparent;
+                        box-shadow: none;
                     }
                     #countdown-inner .omikuji-v4-eyebrow,
                     #countdown-inner .cd-title,
                     #countdown-inner .cd-sub,
                     #countdown-inner .cd-number-row { position: relative; z-index: 1; }
-                    #countdown-inner .omikuji-v4-mark { margin: 12px 0 20px; }
+                    /* 装飾の英字小見出しと円形印は非表示（DOM・文言は不変更） */
+                    #countdown-inner .omikuji-v4-eyebrow, #countdown-inner .omikuji-v4-mark[data-ver4-hero-emblem] { display: none !important; }
                     #countdown-inner .cd-title {
                         margin: 0;
-                        color: #fffaf0;
-                        font-size: clamp(1.9rem, 5vw, 2.75rem);
-                        letter-spacing: 0.1em;
+                        color: var(--tm-text);
+                        font-size: clamp(2rem, 6vw, 3rem);
+                        letter-spacing: 0.08em;
                     }
-                    #countdown-inner .cd-sub { margin-top: 12px; color: rgba(255, 250, 240, 0.76); }
-                    #countdown-inner .cd-number-row { margin-top: 22px; }
-                    #countdown-inner #countdown-number,
-                    #countdown-inner .cd-unit { color: #f2c25b; }
+                    #countdown-inner .cd-sub { margin-top: 16px; color: var(--tm-text-sub); }
+                    #countdown-inner .cd-number-row { margin-top: 0; }
+                    #countdown-inner #countdown-number { color: var(--tm-text); }
+                    #countdown-inner .cd-unit { color: var(--tm-text-sub); }
                     html:not(.dark) .omikuji-mindset-v4-hero,
                     html:not(.dark) .omikuji-draw-v4-hero {
                         background: radial-gradient(circle at 88% 18%, rgba(196, 160, 89, 0.16), transparent 26rem), linear-gradient(135deg, #fff5f5, #fffaf0);
@@ -14412,13 +14386,6 @@ html.dark body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.a
                         background: rgba(255, 255, 255, 0.58);
                         box-shadow: inset 0 0 0 7px rgba(168, 42, 47, 0.1), 0 12px 24px rgba(57, 37, 28, 0.08);
                     }
-                    html:not(.dark) #countdown-overlay { background: rgba(255, 250, 242, 0.88); }
-                    html:not(.dark) #countdown-inner.omikuji-countdown-v4-surface {
-                        background: radial-gradient(circle at 85% 12%, rgba(196, 160, 89, 0.16), transparent 22rem), linear-gradient(145deg, #fff8f3, #fffdf8);
-                        border-color: var(--card-border);
-                    }
-                    html:not(.dark) #countdown-inner .cd-title { color: var(--text-main); }
-                    html:not(.dark) #countdown-inner .cd-sub { color: var(--text-sub); }
                     @media (max-width: 700px) {
                         .omikuji-mindset-v4,
                         .omikuji-draw-v4 { width: min(100% - 24px, 960px) !important; padding-bottom: 32px !important; }
@@ -14428,7 +14395,7 @@ html.dark body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.a
                         .omikuji-mindset-v4 > .space-y-4 { grid-template-columns: 1fr; }
                         .omikuji-draw-sticky { top: 8px; }
                         .omikuji-draw-v4 #omikuji-pool { min-height: 280px; padding: 20px !important; border-radius: 20px; }
-                        #countdown-inner.omikuji-countdown-v4-surface { min-height: 0; border-radius: 24px; }
+                        #countdown-inner.omikuji-countdown-v4-surface { min-height: 0; padding: 40px 16px; }
                     }
                     @media (prefers-reduced-motion: reduce) {
                         .omikuji-mindset-v4 *, .omikuji-draw-v4 *, #countdown-overlay * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
@@ -15016,64 +14983,63 @@ html.dark body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.a
                         display: flex;
                         flex-direction: column;
                         align-items: center;
-                        min-height: 505px;
+                        min-height: 0;
                         text-align: center;
                     }
                     .omikuji-countdown-v4-stage {
                         display: flex;
                         align-items: center;
                         justify-content: space-between;
-                        width: min(100%, 420px);
-                        margin-bottom: 17px;
-                        padding-bottom: 11px;
-                        border-bottom: 1px solid rgba(241, 215, 150, 0.22);
-                        color: rgba(255,250,240,0.76);
-                        font-family: 'Zen Kaku Gothic New', sans-serif;
-                        font-size: 0.67rem;
-                        font-weight: 800;
-                        letter-spacing: 0.06em;
+                        gap: 24px;
+                        width: min(100%, 480px);
+                        margin-bottom: 40px;
+                        padding-bottom: 16px;
+                        border-bottom: 1px solid var(--tm-border);
+                        color: var(--tm-text-sub);
+                        font-family: var(--tm-font-body);
+                        font-size: 14px;
+                        font-weight: 700;
+                        letter-spacing: 0.08em;
+                        line-height: 1.5;
                     }
-                    .omikuji-countdown-v4-stage span:first-child { display: inline-flex; align-items: center; gap: 0.38rem; color: #f0d488; }
-                    #countdown-inner .omikuji-v4-mark { margin: 2px 0 16px; }
-                    #countdown-inner .cd-title { font-size: clamp(1.7rem, 4vw, 2.35rem); letter-spacing: 0.06em; }
-                    #countdown-inner .cd-sub { max-width: 28rem; margin-bottom: 0; font-family: 'Shippori Mincho', serif; line-height: 1.85; }
+                    .omikuji-countdown-v4-stage span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+                    .omikuji-countdown-v4-stage span:first-child i { color: var(--tm-gold); }
+                    #countdown-inner .cd-sub { max-width: 32em; margin-bottom: 0; font-family: var(--tm-font-heading); font-size: 1.125rem; line-height: 1.8; }
+                    /* 主役は残り秒数: リングと数字を大きくする（進行アニメーションは不変更） */
                     .omikuji-countdown-v4-ring {
                         position: relative;
                         display: grid;
-                        width: 142px;
-                        height: 142px;
+                        width: 240px;
+                        height: 240px;
                         place-items: center;
-                        margin: 20px 0 14px;
+                        margin: 40px 0 32px;
                     }
                     .omikuji-countdown-v4-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-                    .omikuji-countdown-v4-ring circle { fill: none; stroke-width: 5; }
-                    .omikuji-countdown-v4-ring-track { stroke: rgba(241, 215, 150, 0.18); }
+                    .omikuji-countdown-v4-ring circle { fill: none; stroke-width: 2.5; }
+                    .omikuji-countdown-v4-ring-track { stroke: var(--tm-border); }
                     .omikuji-countdown-v4-ring-progress {
-                        stroke: #f2c25b;
+                        stroke: var(--tm-accent);
                         stroke-linecap: round;
                         stroke-dasharray: 326.73;
                         stroke-dashoffset: 0;
-                        filter: drop-shadow(0 0 5px rgba(242, 194, 91, 0.48));
                         animation: omikuji-countdown-v4-progress 5s linear forwards;
                     }
                     .omikuji-countdown-v4-ring .cd-number-row { margin: 0; }
-                    .omikuji-countdown-v4-ring #countdown-number { font-size: 3.35rem; line-height: 1; }
+                    .omikuji-countdown-v4-ring #countdown-number { font-size: 6rem; line-height: 1; }
                     .omikuji-countdown-v4-note {
                         display: inline-flex;
                         align-items: center;
-                        gap: 0.45rem;
-                        max-width: 29rem;
+                        gap: 8px;
+                        max-width: 32em;
                         margin: 0;
-                        color: rgba(255,250,240,0.62);
-                        font-size: 0.68rem;
-                        line-height: 1.6;
+                        color: var(--tm-text-sub);
+                        font-size: 14px;
+                        line-height: 1.8;
                     }
+                    .omikuji-countdown-v4-note i { color: var(--tm-gold); }
                     @keyframes omikuji-countdown-v4-progress { to { stroke-dashoffset: 326.73; } }
                     html:not(.dark) .omikuji-mindset-v4-hero-meta span,
                     html:not(.dark) .omikuji-draw-v4-hero-meta span { border-color: rgba(168, 42, 47, 0.18); color: var(--text-sub); background: rgba(255,255,255,0.5); }
-                    html:not(.dark) .omikuji-countdown-v4-stage { border-color: rgba(168,42,47,0.16); color: var(--text-sub); }
-                    html:not(.dark) .omikuji-countdown-v4-stage span:first-child { color: var(--accent-red); }
-                    html:not(.dark) .omikuji-countdown-v4-note { color: var(--text-sub); }
                     @media (max-width: 700px) {
                         .omikuji-v4-panel-heading,
                         .omikuji-draw-v4-pool-head { align-items: start; flex-direction: column; gap: 10px; }
@@ -15095,8 +15061,10 @@ html.dark body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.a
                         .omikuji-draw-v4-explore { align-items: stretch; flex-direction: column; }
                         .omikuji-v4-more-btn { width: 100%; }
                         .omikuji-draw-v4 #omikuji-pool { min-height: 250px; padding-top: 22px !important; }
-                        #countdown-inner.omikuji-countdown-v4-surface { min-height: 0; padding: 28px 24px; }
-                        .omikuji-countdown-v4-stage { width: 100%; }
+                        #countdown-inner.omikuji-countdown-v4-surface { min-height: 0; padding: 40px 16px; }
+                        .omikuji-countdown-v4-stage { width: 100%; margin-bottom: 32px; }
+                        .omikuji-countdown-v4-ring { width: 208px; height: 208px; margin: 32px 0 24px; }
+                        .omikuji-countdown-v4-ring #countdown-number { font-size: 5rem; }
                     }
                     @media (prefers-reduced-motion: reduce) {
                         .omikuji-countdown-v4-ring-progress { animation: none; stroke-dashoffset: 112; }
