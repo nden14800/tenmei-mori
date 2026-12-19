@@ -31,6 +31,25 @@ assert(foundation.includes(':root.dark'), 'ダークモード用トークン（:
 assert(foundation.includes('--tm-bg: #0d0d0d') && foundation.includes('--tm-accent: #b83b42') && foundation.includes('--tm-gold: #e2bd68'), 'ダークモードの背景・主色・金トークンが不足しています。');
 assert(foundation.includes('--tm-border: rgba(226, 189, 104, .22)'), 'ダークモードの罫線トークン（見本5の罫色）が不足しています。');
 
+// 共通部品統一（2026-12-19 ローカル準備）: 背景幕・シート影・重なり優先順位
+for (const token of [
+  '--tm-backdrop: rgba(26, 26, 26, .52)', '--tm-backdrop: rgba(0, 0, 0, .66)',
+  '--tm-shadow-sheet:', '--tm-z-mobile-sheet: 1199', '--tm-z-mobile-bar: 1200',
+  '--tm-z-rail: 1300', '--tm-z-lock: 2000', '--tm-z-modal: 3000', '--tm-z-confirm: 9000',
+  '--tm-z-panel: 10000', '--tm-z-ai: 10001', '--tm-z-banner: 10002', '--tm-z-reading: 10050',
+  '--tm-z-tutorial: 99999', '--tm-z-toast: 100100',
+]) {
+  assert(foundation.includes(token), `共通部品統一トークンが不足しています: ${token}`);
+}
+// モーダルはモバイルで下部シート、トーストは上部バーの下、ボタン/入力は48px
+for (const token of [
+  'margin: auto auto 0', 'env(safe-area-inset-bottom, 0px)',
+  '--tm-mobile-header-height, 56px', '--tm-z-toast, 100100',
+  'min-height:var(--tm-control-height,48px)',
+]) {
+  assert(html.includes(token), `共通部品統一の定義が不足しています: ${token}`);
+}
+
 // 共通部品
 for (const cls of ['.tm-btn', '.tm-btn-primary', '.tm-input', '.tm-card', '.tm-heading', '.tm-list-row', '.tm-tab', '.tm-badge', '.tm-empty', '.tm-loading']) {
   assert(foundation.includes(cls), `共通部品が不足しています: ${cls}`);
