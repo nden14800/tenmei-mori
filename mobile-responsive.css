@@ -226,9 +226,10 @@ table {
 }
 
 
-/* Ver.4 cross-screen hero parity: account settings + member pass.
-   Keep the page-specific content, but share the same paper, type scale,
-   frame, emblem, and responsive rhythm as the other sidebar page heroes. */
+/* Ver.5.0 hero parity: account settings + member pass.
+   output.css の @import 経由で読み込まれるため、index.html 側の
+   段階7紙面意匠（金の上罫＋大きな見出し）と同値に保つ。
+   ここが旧Ver.4値だと !important で紙面意匠を上書きしてしまう。 */
 #view-profile,
 #view-auth {
   --page-hero-ink: var(--tm-text, #1a1a1a);
@@ -244,51 +245,24 @@ table {
 
 html body #view-profile .account-settings-hero,
 html body #view-auth .auth-passport-hero {
-  position: relative !important;
-  isolation: isolate !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  align-items: center !important;
-  gap: clamp(24px, 5vw, 52px) !important;
-  min-height: var(--ver4-hero-min-height, 258px) !important;
-  margin: 0 0 var(--ver4-section-gap, 24px) !important;
-  padding: var(--ver4-hero-padding, clamp(28px, 5vw, 48px)) !important;
-  overflow: hidden !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: clamp(48px, 8vw, 80px) 0 40px !important;
+  overflow: visible !important;
   box-sizing: border-box !important;
-  border: 1px solid var(--page-hero-line) !important;
-  border-radius: var(--tm-radius-l, 16px) !important;
-  background:
-    radial-gradient(circle at 91% 16%, var(--page-hero-wash), transparent 25%),
-    radial-gradient(circle at 6% 100%, rgba(159, 29, 37, .11), transparent 33%),
-    linear-gradient(135deg, #fffdfa 0%, #fbf4ec 58%, #f3e7dc 100%) !important;
-  color: var(--page-hero-ink) !important;
-  box-shadow: 0 15px 34px var(--page-hero-shadow) !important;
+  border: 0 !important;
+  border-top: 2px solid var(--tm-gold, #c5a059) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--tm-text, #1a1a1a) !important;
+  box-shadow: none !important;
 }
 html body #view-profile .account-settings-hero::before,
-html body #view-auth .auth-passport-hero::before {
-  position: absolute !important;
-  inset: var(--ver4-hero-inner-inset, 12px) !important;
-  z-index: 0 !important;
-  border: 1px solid var(--page-hero-inner) !important;
-  border-radius: var(--tm-radius-l, 16px) !important;
-  content: "" !important;
-  pointer-events: none !important;
-}
+html body #view-auth .auth-passport-hero::before,
 html body #view-profile .account-settings-hero::after,
 html body #view-auth .auth-passport-hero::after {
-  position: absolute !important;
-  z-index: 0 !important;
-  top: -96px !important;
-  right: -58px !important;
-  width: 252px !important;
-  height: 252px !important;
-  border: 1px solid color-mix(in srgb, var(--page-hero-accent) 14%, transparent) !important;
-  border-radius: 50% !important;
-  box-shadow:
-    0 0 0 22px color-mix(in srgb, var(--page-hero-gold) 6%, transparent),
-    0 0 0 46px color-mix(in srgb, var(--page-hero-accent) 4%, transparent) !important;
-  content: "" !important;
-  pointer-events: none !important;
+  display: none !important;
+  content: none !important;
 }
 html body #view-profile .account-settings-hero > *,
 html body #view-auth .auth-passport-hero > * {
@@ -301,136 +275,38 @@ html body #view-auth .auth-passport-copy {
 }
 html body #view-profile .account-settings-hero-kicker,
 html body #view-auth .auth-passport-kicker {
-  display: flex !important;
-  align-items: center !important;
-  gap: .45rem !important;
-  margin: 0 0 .55rem !important;
-  color: var(--page-hero-accent) !important;
-  font-family: var(--tm-font-body, 'Zen Kaku Gothic New', sans-serif) !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  letter-spacing: .15em !important;
-  line-height: 1.35 !important;
-}
-html body #view-profile .account-settings-hero-kicker i,
-html body #view-auth .auth-passport-kicker i {
-  color: var(--page-hero-gold) !important;
-  font-size: 14px !important;
+  display: none !important;
 }
 html body #view-profile #account-settings-hero-title,
 html body #view-auth .auth-passport-title {
   margin: 0 !important;
-  color: var(--page-hero-ink) !important;
+  color: var(--tm-text, #1a1a1a) !important;
   font-family: var(--tm-font-heading, 'Shippori Mincho', serif) !important;
   font-size: var(--tm-heading-main-size, clamp(2rem, 6vw + .75rem, 3.75rem)) !important;
   font-weight: 700 !important;
-  letter-spacing: .035em !important;
+  letter-spacing: .04em !important;
   line-height: 1.2 !important;
+  overflow-wrap: anywhere !important;
 }
 html body #view-profile .account-settings-hero-lead,
 html body #view-auth .auth-passport-lede {
-  max-width: 620px !important;
-  margin: .85rem 0 0 !important;
-  color: var(--page-hero-muted) !important;
-  font-family: var(--tm-font-body, 'Zen Kaku Gothic New', sans-serif) !important;
-  font-size: 17px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.9 !important;
+  max-width: 36em !important;
+  margin: 24px 0 0 !important;
+  color: var(--tm-text, #1a1a1a) !important;
+  font-family: var(--tm-font-heading, 'Shippori Mincho', serif) !important;
+  font-size: var(--tm-text-lead-size, 1.375rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: .04em !important;
+  line-height: 1.8 !important;
 }
 html body #view-profile .account-settings-hero-mark,
 html body #view-auth .auth-passport-mark {
-  display: grid !important;
-  width: 128px !important;
-  min-width: 128px !important;
-  height: 128px !important;
-  place-items: center !important;
-  align-content: center !important;
-  gap: .45rem !important;
-  padding: 0 !important;
-  border: 1px solid color-mix(in srgb, var(--page-hero-gold) 48%, var(--card-border)) !important;
-  border-radius: 50% !important;
-  background: color-mix(in srgb, var(--card-bg) 86%, #fff 14%) !important;
-  color: var(--page-hero-accent) !important;
-  box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--page-hero-gold) 10%, transparent) !important;
-  text-align: center !important;
-}
-html body #view-profile .account-settings-hero-mark > i,
-html body #view-auth .auth-passport-mark > i {
-  color: var(--page-hero-accent) !important;
-  font-size: 2.05rem !important;
-  line-height: 1 !important;
-}
-html body #view-profile .account-settings-hero-mark > span,
-html body #view-auth .auth-passport-mark > span {
-  display: block !important;
-  margin: 0 !important;
-  color: var(--page-hero-muted) !important;
-  font-family: 'Zen Kaku Gothic New', sans-serif !important;
-  font-size: .62rem !important;
-  font-weight: 800 !important;
-  letter-spacing: .13em !important;
-  line-height: 1.35 !important;
-  text-align: center !important;
-}
-html.dark body #view-profile,
-html.dark body #view-auth {
-  --page-hero-ink: #f4ece5;
-  --page-hero-muted: #c9bbb0;
-  --page-hero-accent: #e4a4a5;
-  --page-hero-gold: #d5b36a;
-  --page-hero-line: rgba(213, 179, 106, .30);
-  --page-hero-inner: rgba(213, 179, 106, .18);
-  --page-hero-shadow: rgba(0, 0, 0, .30);
-  --page-hero-wash: rgba(213, 179, 106, .14);
-}
-html.dark body #view-profile .account-settings-hero,
-html.dark body #view-auth .auth-passport-hero {
-  background:
-    radial-gradient(circle at 91% 16%, var(--page-hero-wash), transparent 25%),
-    radial-gradient(circle at 6% 100%, rgba(159, 29, 37, .20), transparent 33%),
-    linear-gradient(135deg, #181313 0%, #211918 58%, #151212 100%) !important;
-}
-html.dark body #view-profile .account-settings-hero-mark,
-html.dark body #view-auth .auth-passport-mark {
-  background: rgba(24, 20, 20, .72) !important;
+  display: none !important;
 }
 @media (max-width: 760px) {
   html body #view-profile .account-settings-hero,
   html body #view-auth .auth-passport-hero {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 18px !important;
-    min-height: 0 !important;
-    padding: 24px 20px !important;
-    border-radius: var(--tm-radius-l, 16px) !important;
-  }
-  html body #view-profile .account-settings-hero::before,
-  html body #view-auth .auth-passport-hero::before {
-    inset: 9px !important;
-    border-radius: var(--tm-radius-l, 16px) !important;
-  }
-  html body #view-profile .account-settings-hero-mark,
-  html body #view-auth .auth-passport-mark {
-    width: 98px !important;
-    min-width: 98px !important;
-    height: 98px !important;
-    justify-self: start !important;
-  }
-}
-@media (max-width: 460px) {
-  html body #view-profile #account-settings-hero-title,
-  html body #view-auth .auth-passport-title {
-    letter-spacing: .055em !important;
-  }
-  html body #view-profile .account-settings-hero-mark,
-  html body #view-auth .auth-passport-mark {
-    width: 84px !important;
-    min-width: 84px !important;
-    height: 84px !important;
-  }
-  html body #view-profile .account-settings-hero-mark > span,
-  html body #view-auth .auth-passport-mark > span {
-    font-size: .5rem !important;
+    padding: 48px 0 32px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
