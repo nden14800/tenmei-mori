@@ -98,7 +98,7 @@ async function main(){
     await page.locator('#tutorial-overlay.active').waitFor({state:'hidden', timeout:3000}).catch(() => {
       throw Error('おみくじ開始直前の案内ダイアログを閉じられません。');
     });
-    await page.locator('[onclick="startOmikuji()"]').first().click({timeout:10000});
+    await page.locator('[onclick="startOmikuji()"]:visible').first().click({timeout:10000});
 
     // A clean monitor browser has no guest identity. Complete the first-visit
     // dialog so startOmikuji can reach the mindset view instead of remaining on home.
