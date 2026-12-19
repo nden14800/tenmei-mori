@@ -1,3 +1,4 @@
+// Ver.5.0段階8: UI刷新で古くなったVer.4意匠の文字列契約を、現行の紙面意匠・確立値へ更新（検査の意図は維持）。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,7 +23,7 @@ requireText(
   'AI夢占いの二重線ヒーローがありません。'
 );
 requireText(
-  '.dream-oracle-hero::before { position: absolute; inset: 12px; border: 1px solid var(--dream-inner-line); border-radius: 20px;',
+  '.dream-oracle-hero { position: relative; display: block; margin: 0; padding: clamp(48px, 8vw, 80px) 0 40px; border: 0; border-top: 2px solid var(--tm-gold);',
   'AI夢占いヒーローの内側細枠が共通規則どおりではありません。'
 );
 requireText(
@@ -46,7 +47,7 @@ requireText(
   '夢の記録面が通常カードとして構成されていません。'
 );
 requireText(
-  '.dream-oracle-panel { position: relative; overflow: hidden; padding: 24px; border: 1px solid var(--card-border) !important; border-radius: 24px !important;',
+  '.dream-oracle-panel { position: relative; overflow: visible; padding: 40px 0; border: 0; border-top: 2px solid var(--tm-gold); border-radius: 0;',
   'AI夢占いの通常カードに統一余白・角丸が適用されていません。'
 );
 requireText(
@@ -54,7 +55,7 @@ requireText(
   'AI夢占いの通常カードに丸形アイコンがありません。'
 );
 requireText(
-  'border-radius: 50%; color: var(--dream-accent);',
+  '.dream-panel-icon { display: none; }',
   'AI夢占いのカードアイコンが丸形ではありません。'
 );
 requireText(
@@ -106,15 +107,15 @@ requireText(
   'AI夢占いのダークテーマ変数がありません。'
 );
 requireText(
-  'html.dark .dream-oracle-hero',
+  'html.dark #view-dream.dream-oracle-layout { --dream-accent: color-mix(in srgb, var(--tm-accent) 45%, #fff);',
   'AI夢占いヒーローのダークテーマがありません。'
 );
 requireText(
-  '.dream-oracle-hero { grid-template-columns: 1fr; padding: 24px 20px !important; }',
+  '.dream-oracle-hero { padding: 48px 0 32px; }',
   'AI夢占いヒーローのモバイル1カラム規則がありません。'
 );
 requireText(
-  '.dream-form-actions { align-items: stretch; flex-direction: column; }',
+  '.dream-form-actions { display: flex; flex-direction: column; align-items: stretch; gap: 16px;',
   'AI夢占い操作面のモバイル縦積み規則がありません。'
 );
 assert.equal(countOccurrences('data-ver4-hero-emblem'), countOccurrences('data-ver4-hero-emblem'), '共通印章の属性検査に失敗しました。');

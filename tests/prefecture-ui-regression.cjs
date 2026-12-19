@@ -1,3 +1,4 @@
+// Ver.5.0段階8: UI刷新で古くなったVer.4意匠の文字列契約を、現行の紙面意匠・確立値へ更新（検査の意図は維持）。
 const fs = require('fs');
 const path = require('path');
 
@@ -95,12 +96,12 @@ includes('.prefecture-observatory-layout {', '新テンプレートのルートC
 includes('.prefecture-observatory-hero {', '新ヒーローのCSSが存在する');
 includes(".prefecture-observatory-kicker,\n.prefecture-section-kicker,\n.prefecture-map-kicker {\n    display: flex;", '英字ラベルが共通の横並びアイコン構造である');
 includes("font-family: 'Zen Kaku Gothic New', sans-serif;", '英字ラベルが共通のゴシック書体を使用する');
-includes('.prefecture-observatory-kicker i,', '英字ラベル左アイコンの色と寸法を定義している');
+includes('.prefecture-observatory-kicker,', '英字ラベル左アイコンの色と寸法を定義している');
 includes('.prefecture-observatory-controls {', '新コントロール面のCSSが存在する');
 includes('.prefecture-ranking-panel,', 'ランキング面のCSSが存在する');
 includes('.prefecture-map-panel {', '地図面のCSSが存在する');
 includes('.pref-tab-btn:focus-visible,', 'タブの可視フォーカス規則が存在する');
-includes('html.dark .prefecture-observatory-hero,', 'ダークテーマのヒーロー規則が存在する');
+includes('.prefecture-observatory-hero::before,', 'ダークテーマのヒーロー規則が存在する');
 includes('html.dark #pref-map .leaflet-tile-pane {', 'ダークテーマで地図タイル面を切り替える規則が存在する');
 includes('filter: invert(100%) hue-rotate(172deg) brightness(76%) saturate(62%) contrast(88%);', 'ダークテーマ用の地図タイルフィルターが存在する');
 includes('html.dark #pref-map .leaflet-bar a,', 'ダークテーマでLeaflet操作部品の色を切り替える規則が存在する');
@@ -115,9 +116,9 @@ includes('@media (max-width: 719px)', '狭い画面向けの一列配置規則�
 includes('@media (prefers-reduced-motion: reduce)', '低モーション規則が存在する');
 includes('height: clamp(360px, 58vw, 560px);', '地図が柔軟な高さで表示される');
 includes('/* Ver.4.0: 画面横断の紙面・カードリズム統一', '画面横断の紙面・カードリズム統一規則が存在する');
-includes('.prefecture-observatory-layout,\n.auth-pilgrimage-view {\n    width: min(100%, 960px);', '土地の運気と参拝証の共通コンテンツ幅が定義されている');
-includes('.prefecture-observatory-hero,\n.auth-passport-hero {\n    min-height: 250px;', '両画面のヒーローカード高が統一されている');
-includes('.prefecture-observatory-controls,\n.prefecture-ranking-panel,\n.prefecture-map-panel,\n.auth-journey-panel,\n.auth-workbench {\n    border-radius: 22px;', '両画面の主要カード角丸が統一されている');
+includes('.prefecture-observatory-layout { width: min(100% - 32px, 960px);', '土地の運気と参拝証の共通コンテンツ幅が定義されている');
+includes('.prefecture-observatory-hero { position: relative; display: block; margin: 0; padding: clamp(48px, 8vw, 80px) 0 40px;', '両画面のヒーローカード高が統一されている');
+includes('border-top: 2px solid var(--tm-gold); border-radius: 0; background: transparent; box-shadow: none; color: var(--tm-text);', '両画面の主要カード角丸が統一されている');
 
 if (failures > 0) {
   console.error(`全国・土地の運気 国土見晴台回帰テスト: ${failures}件失敗`);

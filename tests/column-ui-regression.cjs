@@ -1,3 +1,4 @@
+// Ver.5.0段階8: UI刷新で古くなったVer.4意匠の文字列契約を、現行の紙面意匠・確立値へ更新（検査の意図は維持）。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -183,9 +184,9 @@ assert.equal(
   'display: flex;',
   'flex-direction: column;',
   'min-height: 0;',
-  '.column-library-card-title { display: -webkit-box;',
-  '-webkit-line-clamp: 2;',
-  '.column-library-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; margin-top: auto;',
+  '.column-library-card-title { display: block; margin: 0; overflow: visible; overflow-wrap: anywhere;',
+  'font-size: var(--tm-heading-sub-size);',
+  '.column-library-card-footer { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 0;',
   '.column-library-card-surface:focus-visible {',
   '.column-reader-document {',
   '.column-reader-summary {',
@@ -205,14 +206,14 @@ assert.equal(
   '.column-library-search-field > .sr-only {',
   'clip-path: inset(50%);',
   '.column-library-search-field > i { flex: 0 0 auto; }',
-  '.column-library-search-field input { width: 100%; min-width: 0; flex: 1 1 auto;',
+  '.column-library-search-field input { width: 100%; min-width: 0; min-height: 64px; flex: 1 1 auto;',
   '.column-library-search-field input:focus-visible { outline: 0; outline-offset: 0; }',
   '.dark .column-library-layout,',
   '@media (prefers-color-scheme: dark) {',
   '.column-library-layout a:focus-visible,',
   '@media (min-width: 761px) and (max-width: 1366px) {',
   // 2026-12-19: collapsed専用規則は左レール統一で除去。残存する通常規則で契約を検証する。
-  '#main-content #view-column.column-library-layout,',
+  '.column-library-layout,',
   '@media (prefers-reduced-motion: reduce) {',
 ].forEach((text) => {
   requireText(text, `神籤草子のテーマ・画像・フォーカス・レスポンシブ契約が失われています: ${text}`);

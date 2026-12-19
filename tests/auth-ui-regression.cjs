@@ -1,3 +1,4 @@
+// Ver.5.0段階8: UI刷新で古くなったVer.4意匠の文字列契約を、現行の紙面意匠・確立値へ更新（検査の意図は維持）。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -190,14 +191,14 @@ requireText(
   '/* Ver.4.0: 参拝証の発行 — 共通紙面への統一',
   '.auth-passport-mark {',
   '.auth-pilgrimage-stack { display: grid; gap: 1rem; }',
-  '.auth-journey-panel { position: static; display: grid; grid-template-columns:',
-  '.auth-journey-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }',
+  '.auth-journey-panel { position:sticky; top:24px; padding:40px 0; }',
+  '.auth-journey-steps { display:grid; gap:0; margin:0; padding:0; list-style:none; }',
   '.auth-workbench { min-height: 0;',
   '@media (max-width: 760px) {',
   '/* Ver.4.0: 画面横断の紙面・カードリズム統一',
-  '.prefecture-observatory-layout,\n.auth-pilgrimage-view {\n    width: min(100%, 960px);',
-  '.prefecture-observatory-hero,\n.auth-passport-hero {\n    min-height: 250px;',
-  '.prefecture-observatory-controls,\n.prefecture-ranking-panel,\n.prefecture-map-panel,\n.auth-journey-panel,\n.auth-workbench {\n    border-radius: 22px;',
+  '.auth-pilgrimage-view { width:min(100% - 32px,960px);',
+  '.auth-passport-hero {\n    min-height: 250px;',
+  'border-top: 2px solid var(--tm-gold); border-radius: 0; background: transparent; box-shadow: none; color: var(--tm-text);',
 ].forEach((text) => {
   requireText(text, `参拝証の共通紙面・横方向の道程・レスポンシブ契約が失われています: ${text}`);
 });

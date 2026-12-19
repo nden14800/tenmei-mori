@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Ver.5.0段階8: UI刷新で古くなったVer.4意匠の文字列契約を、現行の紙面意匠・確立値へ更新（検査の意図は維持）。
 'use strict';
 
 const fs = require('fs');
@@ -52,18 +53,18 @@ assert(omamoriView.includes('aria-live="polite"'), '祈祷・授与状態の通�
 
 [
   '#view-omamori.omamori-sanctuary-layout',
-  '.omamori-sanctuary-hero::before',
+  '.omamori-sanctuary-hero { position: relative; display: block; margin: 0; padding: clamp(48px, 8vw, 80px) 0 40px;',
   '.omamori-sanctuary-mark[data-ver4-hero-emblem]',
   '#view-omamori .omamori-grid-container',
   '#view-omamori .wish-card',
-  'border-radius: 24px !important',
+  'border-top: 2px solid var(--tm-gold); border-radius: 0;',
   'width: 46px',
   'height: 46px',
   'border-radius: 50%',
   'min-height: 48px',
-  'border-radius: 14px !important',
+  'border-radius: var(--tm-radius-s);',
   'html.dark #view-omamori.omamori-sanctuary-layout',
-  '.omamori-sanctuary-hero { grid-template-columns: 1fr; padding: 24px 20px !important; }',
+  '.omamori-sanctuary-hero { padding: 48px 0 32px; }',
   '#view-omamori .omamori-grid-container { grid-template-columns: 1fr; }',
   '@media (prefers-reduced-motion: reduce) { .omamori-prayer-seal .prayer-light { animation: none !important; } }',
 ].forEach((needle) => {

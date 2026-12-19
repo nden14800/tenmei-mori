@@ -1,3 +1,4 @@
+// Ver.5.0段階8: UI刷新で古くなったVer.4意匠の文字列契約を、現行の紙面意匠・確立値へ更新（検査の意図は維持）。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -94,8 +95,8 @@ assert.equal(
 
 [
   '.about-codex-layout {',
-  '.dark .about-codex-layout {',
-  '@media (prefers-color-scheme: dark) {\n    html:not(.light) .about-codex-layout {',
+  '.about-codex-layout { width:min(100% - 32px,960px);',
+  '--about-red:var(--tm-accent);',
   '#view-about #about-pdf-btn:focus-visible,',
   '#view-about.printing .about-codex-hero {',
   '#view-about.printing .about-codex-chapter > div {',
@@ -123,14 +124,14 @@ requireSectionText('id="about-revision-snapshot"', '過去版本文スナップ�
 requireSectionText('onclick="openDocumentHistory(\'about\')"', '以前の版を開く操作が保持されていません。');
 [
   '<style id="about-v40-card-system">',
-  '.about-codex-content { display: grid; gap: 1.25rem;',
+  '#view-about #about-content-area {',
   'gap: 1.25rem !important;',
-  'border-radius: 22px !important;',
+  'border-top:2px solid var(--tm-gold); border-radius:0; background:transparent;',
   'writing-mode: vertical-rl !important;',
-  'background: var(--about-red) !important;',
-  'outline: 3px solid var(--about-gold) !important;',
+  '#view-about .about-codex-chapter-label { display:none; }',
+  'outline:2px solid var(--tm-accent); outline-offset:2px;',
 ].forEach((text) => {
-  requireText(text, `v4.0のAboutカードスタイルまたは操作性が保持されていません: ${text}`);
+  requireText(text, `Ver.5.0のAbout紙面スタイルまたは操作性が保持されていません: ${text}`);
 });
 assert.equal(
   html.includes('<style id="about-document-card-polish">'),
