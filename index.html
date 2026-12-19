@@ -7157,13 +7157,13 @@ body.theme-newyear {
 
     /* 読書中レール：線は常に見える。ラベルはクリック時だけ一時表示。 */
     .article-toc-rail { position: fixed; top: 50%; left: var(--tm-nav-width, 104px); z-index: var(--tm-z-reading, 10050); display: block; transform: translateY(-50%); pointer-events: none; }
-    .article-toc-rail__list { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin: 0; padding: 0; list-style: none; }
+    .article-toc-rail__list { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--toc-rail-gap, 16px); margin: 0; padding: 0; list-style: none; }
     .article-toc-rail__item {
         position: relative;
         margin: 0;
         padding: 0;
     }
-    .article-toc-rail__link { position: relative; display: inline-flex; align-items: center; width: 32px; height: 24px; padding: 0; color: var(--tm-text-sub); font-size: 0; line-height: 1; text-decoration: none; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+    .article-toc-rail__link { position: relative; display: inline-flex; align-items: center; width: 32px; height: var(--toc-rail-item-h, 24px); padding: 0; color: var(--tm-text-sub); font-size: 0; line-height: 1; text-decoration: none; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
     .article-toc-rail__link:focus-visible { outline: 2px solid var(--tm-accent); outline-offset: 2px; border-radius: var(--tm-radius-s); }
     /* 項目の点。今読んでいる項目は、後から重なる共通のつまみが示す */
     .article-toc-rail__link::before { content: ''; display: block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: color-mix(in srgb, var(--tm-text-sub) 42%, transparent); transition: transform 260ms cubic-bezier(.22, 1, .36, 1), opacity 260ms ease; }
@@ -7176,7 +7176,7 @@ body.theme-newyear {
 
     /* 軌道と進捗（読んだ分だけ伸びる）。位置はCSSだけで決める */
     .article-toc-rail__track,
-    .article-toc-rail__progress { position: absolute; top: 12px; bottom: 12px; left: 10px; width: 2px; border-radius: 999px; pointer-events: none; }
+    .article-toc-rail__progress { position: absolute; top: calc(var(--toc-rail-item-h, 24px) / 2); bottom: calc(var(--toc-rail-item-h, 24px) / 2); left: 10px; width: 2px; border-radius: 999px; pointer-events: none; }
     .article-toc-rail__track { background: color-mix(in srgb, var(--tm-text-sub) 16%, transparent); }
     .article-toc-rail__progress { transform-origin: top center; transform: scaleY(var(--article-progress, 0)); background: var(--tm-accent); }
 
@@ -7184,7 +7184,7 @@ body.theme-newyear {
     .article-toc-rail__thumb { position: absolute; top: 0; left: 9px; width: 4px; height: 24px; border-radius: 999px; background: var(--tm-accent); box-shadow: 0 0 0 3px var(--tm-bg); opacity: 0; pointer-events: none; transition: transform 460ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease; }
 
     /* 項目名。今読んでいる項目を文字で添える（広い画面では常時、狭い画面ではホバー中のみ） */
-    .article-toc-rail__caption { position:absolute; top:0; left:40px; display:none; width:max-content; max-width:min(360px, calc(100vw - 176px)); height:auto; min-height:24px; max-height:calc(100dvh - 32px); padding:8px 12px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; overflow-wrap:anywhere; word-break:normal; writing-mode:horizontal-tb; text-orientation:mixed; color:var(--tm-text); background:var(--tm-surface); border:1px solid var(--tm-border); border-top:2px solid var(--tm-gold); border-radius:var(--tm-radius-s); box-shadow:var(--tm-shadow-sheet); font-family:var(--tm-font-body); font-size:14px; font-weight:700; line-height:1.6; letter-spacing:.02em; white-space:normal; text-overflow:clip; opacity:0; pointer-events:auto; box-sizing:border-box; transition:transform 460ms cubic-bezier(.22,1,.36,1),opacity 220ms ease; }
+    .article-toc-rail__caption { position:absolute; top:0; left:40px; display:none; width:min(320px, calc(100vw - 176px)); max-width:calc(100vw - 176px); height:auto; min-height:24px; max-height:calc(100dvh - 32px); padding:8px 12px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; overflow-wrap:anywhere; word-break:normal; writing-mode:horizontal-tb; text-orientation:mixed; color:var(--tm-text); background:var(--tm-surface); border:1px solid var(--tm-border); border-top:2px solid var(--tm-gold); border-radius:var(--tm-radius-s); box-shadow:var(--tm-shadow-sheet); font-family:var(--tm-font-body); font-size:14px; font-weight:700; line-height:1.6; letter-spacing:.02em; white-space:normal; text-overflow:clip; opacity:0; pointer-events:auto; box-sizing:border-box; transition:transform 460ms cubic-bezier(.22,1,.36,1),opacity 220ms ease; }
     .article-toc-rail__caption.is-swap {
         animation: articleTocRailSwap 260ms ease-out;
     }
@@ -21948,7 +21948,7 @@ async function renderSettingsDashboard() {
             .account-settings-v2 .account-settings-v2-section-head { align-items:center; }
             .account-settings-v2-heading { display:flex; align-items:center; gap:11px; min-width:0; }
             .account-settings-v2-heading-icon { display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border:0; border-radius:0; color:var(--tm-gold-text); background:transparent; box-shadow:none; font-size:var(--tm-icon-size); }
-            .account-settings-v2-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 48px; }
+            .account-settings-v2-shortcuts { display:grid; grid-template-columns:minmax(0,1fr); }
             .account-settings-v2-shortcut { display:flex; align-items:center; gap:16px; width:100%; min-width:0; min-height:96px; padding:24px 0; border:0; border-top:1px solid var(--tm-border); border-radius:0; color:var(--tm-text); background:transparent; box-shadow:none; text-align:left; cursor:pointer; transition:background .15s; box-sizing:border-box; }
             .account-settings-v2-shortcut:hover { transform:none; border-color:var(--tm-border); background:color-mix(in srgb,var(--tm-gold) 10%,transparent); box-shadow:none; }
             .account-settings-v2-shortcut:focus-visible { outline:3px solid color-mix(in srgb,var(--accent-red) 35%,transparent); outline-offset:3px; }
@@ -22033,6 +22033,13 @@ async function renderSettingsDashboard() {
                 <span class="account-settings-v2-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
                 <div class="account-settings-v2-profile-main"><span class="rank-badge-base ${rankInfo.class}"><i class="bi ${rankInfo.icon}"></i> ${rankInfo.name}</span><h3>${safeName}</h3><p>${safeEmail}</p></div>
             </section>
+            <div class="account-settings-v2-shortcuts">
+                <button type="button" class="account-settings-v2-shortcut" onclick="showView('history')">
+                    <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+                    <span class="account-settings-v2-shortcut-copy"><strong>おみくじの轍</strong><small>これまでの参拝履歴や運勢の記録を確認します。</small></span>
+                    <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
+                </button>
+            </div>
             <section class="account-settings-v2-section" aria-labelledby="account-details-heading">
                 <div class="account-settings-v2-section-head"><div><p class="account-settings-v2-kicker"><i class="bi bi-person-vcard" aria-hidden="true"></i> ACCOUNT DETAILS</p><h3 id="account-details-heading">登録情報</h3></div><p class="account-settings-v2-section-note">ユーザー名やパスワードを変更できます。</p></div>
                 <div class="account-settings-v2-card">
@@ -22052,16 +22059,6 @@ async function renderSettingsDashboard() {
                         <span class="account-settings-v2-status ${authMethod === 'google' || authMethod === 'both' ? 'is-connected' : authMethod === 'email' ? 'is-unconnected' : 'is-unknown'}"><i class="bi ${authMethod === 'google' || authMethod === 'both' ? 'bi-check-circle-fill' : authMethod === 'email' ? 'bi-dash-circle' : 'bi-question-circle'}"></i> ${authMethod === 'google' ? 'Googleのみ' : authMethod === 'both' ? '連携済み' : authMethod === 'email' ? '未連携' : '確認不可'}</span>
                     </div>
                     ${authMethod === 'both' ? '<button type="button" onclick="disconnectGoogleAccount()" class="account-settings-v2-secondary"><i class="bi bi-link-45deg"></i> Google連携を解除</button>' : authMethod === 'email' ? '<button type="button" onclick="connectGoogleAccount()" class="account-settings-v2-secondary">' + googleBrandMark + ' Googleアカウントと連携</button>' : authMethod === 'google' ? '<p class="account-settings-v2-help">このアカウントはGoogleログインを利用しています。メールアドレスとパスワードによるログインは設定されていません。</p>' : '<p class="account-settings-v2-help">ログイン方法を取得できないため、連携操作を表示していません。ページを再読み込みしてください。</p>'}
-                </div>
-            </section>
-            <section class="account-settings-v2-section" aria-labelledby="account-shortcuts-heading">
-                <div class="account-settings-v2-section-head"><div><p class="account-settings-v2-kicker"><i class="bi bi-grid-1x2" aria-hidden="true"></i> RECORDS</p><h3 id="account-shortcuts-heading">参拝の記録へのショートカット</h3></div><p class="account-settings-v2-section-note">これまでの参拝履歴や運勢の記録へすばやくアクセスできます。</p></div>
-                <div class="account-settings-v2-shortcuts">
-                    <button type="button" class="account-settings-v2-shortcut" onclick="showView('history')">
-                        <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
-                        <span class="account-settings-v2-shortcut-copy"><strong>おみくじの轍</strong><small>これまでの参拝履歴や運勢の記録を確認します。</small></span>
-                        <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
-                    </button>
                 </div>
             </section>
             <section class="account-settings-v2-section" aria-labelledby="account-actions-heading">
