@@ -12,7 +12,7 @@ const historyHtml = html.match(/<div class="ver-history-overlay"[\s\S]*?<\/body>
 assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。');
 
 [
-  '<style id="version-history-v4-style">',
+  '<style id="version-history-v5-style">',
   'id="ver-history-overlay"',
   'id="ver-history-panel"',
   'class="ver-panel-header"',
@@ -22,10 +22,14 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
   'class="ver-panel-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる"',
   'id="ver-detail-panel"',
   'id="ver-detail-content"',
-].forEach((text) => requireText(text, `更新の軌跡のVer.4.0構造が失われています: ${text}`));
+].forEach((text) => requireText(text, `更新の軌跡の構造が失われています: ${text}`));
 
 [
-  '運勢・天命乃杜 <strong>Ver. 4.4</strong>',
+  '運勢・天命乃杜 <strong>Ver. 5.0</strong>',
+  '2026年12月19日リリース',
+  "openVerDetail('v50')",
+  'v50: {',
+  "ver: 'Ver. 5.0'",
   '2026年10月23日リリース',
   "openVerDetail('v43')",
   "v43: {",
@@ -73,7 +77,7 @@ assert(historyHtml.includes("openVerDetail('v40')"), 'Ver.4.0が以前の版と�
 assert(historyHtml.includes("openVerDetail('beta')"), '最古のalpha 0.1履歴が復元されていません。');
 
 const historyItems = (historyHtml.match(/class="ver-timeline-item/g) || []).length;
-assert.equal(historyItems, 24, `更新の軌跡の履歴件数が変わっています（期待値: 24、実際: ${historyItems}）。`);
+assert.equal(historyItems, 25, `更新の軌跡の履歴件数が変わっています（期待値: 25、実際: ${historyItems}）。`);
 
 [
   "openVerDetail('v40')",
@@ -103,34 +107,32 @@ assert.equal(historyItems, 24, `更新の軌跡の履歴件数が変わってい
 
 [
   '.ver-history-panel {',
-  'width: min(calc(100% - 48px), var(--ver4-content-width, 960px));',
+  'width: min(calc(100% - 48px), 960px);',
   'height: min(calc(100% - 48px), 860px);',
-  'border-radius: var(--ver4-hero-radius, 28px) !important;',
+  'border-radius: var(--tm-radius-l) !important;',
   '.ver-panel-header {',
-  'min-height: var(--ver4-hero-min-height, 258px);',
-  '.ver-panel-header::before {',
-  'inset: var(--ver4-hero-inner-inset, 12px);',
-  '.ver-panel-emblem[data-ver4-hero-emblem] {',
-  'width: 128px;',
-  'height: 128px;',
+  'box-shadow: inset 0 2px 0 var(--vh-gold), var(--tm-shadow-sheet) !important;',
+  '.ver-panel-emblem[data-ver4-hero-emblem] { display: none; }',
   '.ver-item-card {',
-  'padding: var(--ver4-card-padding, 24px) !important;',
-  'border-radius: var(--ver4-card-radius, 24px) !important;',
+  'grid-template-columns: 168px minmax(0, 1fr);',
+  'border-bottom: 1px solid var(--vh-line) !important;',
+  '.ver-source-btn { display: grid; place-items: center; width: 48px; height: 48px;'
   '.ver-detail-section {',
   'html.dark .ver-history-panel {',
   '@media (max-width: 768px) {',
-  '.ver-history-panel { top: 16px; right: 16px; width: calc(100% - 32px);',
+  '.ver-history-panel { top: auto; bottom: 0; right: 0; width: 100%; height: min(92dvh, 860px);',
   '@media (prefers-reduced-motion: reduce) {',
-].forEach((text) => requireText(text, `更新の軌跡のVer.4.0意匠規則が失われています: ${text}`));
+].forEach((text) => requireText(text, `更新の軌跡のVer.5.0意匠規則が失われています: ${text}`));
 
-console.log('更新の軌跡Ver.4.3 UI回帰テストに合格しました。');
+console.log('更新の軌跡Ver.5.0 UI回帰テストに合格しました。');
 console.log(JSON.stringify({
   archiveHeroContract: true,
-  twentyThreeHistoryItemsPreserved: true,
-  ver43LatestReleasePresent: true,
+  twentyFiveHistoryItemsPreserved: true,
+  ver50LatestReleasePresent: true,
+  ver44ArchivedReleasePresent: true,
   ver42ArchivedReleasePresent: true,
   ver40ArchivedReleasePresent: true,
-  homeVersionLabelUpdatedTo43: true,
+  homeVersionLabelUpdatedTo50: true,
   customChoiceAndDateControlsDocumented: true,
   detailAndSourceLinkContractsPreserved: true,
   keyboardAndFocusContractsPresent: true,

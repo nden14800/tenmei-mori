@@ -62,11 +62,13 @@ assert(article.includes('画面内で見えている見出し（最大8件）') 
 assert(article.includes('第36版') && article.includes('第37版') && article.includes('第38版') && article.includes('第28版'), '公開文書の改定履歴が不足しています。');
 assert(article.includes('第三者ライセンス一覧') && article.includes('アカウント設定画面'), '関連する画面改善の説明がありません。');
 
-assert(html.includes('<strong>Ver. 4.4</strong>'), 'ホームの現行バージョン表記が更新されていません。');
+assert(html.includes('<strong>Ver. 5.0</strong>'), 'ホームの現行バージョン表記がVer.5.0に更新されていません。');
+assert(html.includes("openVerDetail('v50')") && html.includes('v50: {'), '更新の軌跡にVer.5.0がありません。');
 assert(html.includes("openVerDetail('v44')"), '更新の軌跡にVer.4.4がありません。');
 assert(html.includes("v44: {") && html.includes("記事体験とFAQを改善") && html.includes("HTML/CSS図解"), 'Ver.4.4の詳細データがありません。');
 assert(articlesIndex.news.some((item) => item.id === 91), '前号ID91が保持されていません。');
-assert.strictEqual(articlesIndex.news[0].id, 92, '最新記事が先頭にありません。');
+assert.strictEqual(articlesIndex.news[0].id, 93, '最新記事ID93が先頭にありません。');
+assert(articlesIndex.news[0].title.includes('Ver.5.0'), 'ID93がVer.5.0の記事ではありません。');
 assert.equal(archive.documents.privacy.current.edition, 38, 'プライバシーポリシーの現行版が第38版ではありません。');
 assert(archive.documents.privacy.versions.some((v) => v.edition === 37), '第37版の公開文書アーカイブがありません。');
 
@@ -74,4 +76,4 @@ assert(html.includes('function shareToInstagram()') && html.includes('function s
 assert(html.includes('function shareToBluesky()') && html.includes('function shareToOtherApps()'), 'Bluesky・その他アプリ共有がありません。');
 assert(html.includes('leaflet-gesture-handling@1.2.2') && html.includes('leaflet.locatecontrol@0.81.0'), '地図ライブラリのバージョン固定がありません。');
 
-console.log('Ver.4.4・社務所だよりID92の事実確認回帰テストに合格しました。');
+console.log('Ver.5.0・社務所だよりID93およびID92の事実確認回帰テストに合格しました。');
