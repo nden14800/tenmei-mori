@@ -60,7 +60,11 @@ for (const language of manifest.languages) {
   assert.ok(!fs.existsSync(path.join(directory, `${language}.json`)), `${language}の旧機械翻訳辞書が復活しています`);
 }
 
-const curated = JSON.parse(read('assets/data/static-translations/curated.json'));
+const curatedByLanguage = Object.fromEntries(manifest.languages.map((language) => [
+    language,
+    JSON.parse(read(`assets/data/static-translations/curated.${language}.json`)),
+  ]));
+  const curated = { schemaVersion: curatedByLanguage.en.schemaVersion, generationVersion: curatedByLanguage.en.generationVersion, languages: Object.fromEntries(manifest.languages.map((language) => [language, curatedByLanguage[language].entries])) };
 assert.equal(curated.schemaVersion, 1, 'ChatGPT翻訳辞書のスキーマが不正です');
 assert.deepEqual(Object.keys(curated.languages).sort(), [...manifest.languages].sort(), 'ChatGPT翻訳辞書の対象言語が一致しません');
 const curatedKeys = Object.keys(curated.languages.en);
@@ -73,7 +77,7 @@ assert.equal(curated.languages.en['おみくじ'], 'Omikuji');
 assert.equal(curated.languages.en['ログイン'], 'Log in');
 assert.equal(curated.languages.ko['ログイン'], '로그인');
 assert.equal(curated.languages.zh_hant['プライバシーポリシー'], '隱私權政策');
-assert.ok(translationModule.includes('curated.json'), 'ChatGPT翻訳辞書がランタイムで読み込まれていません');
+assert.ok(translationModule.includes("curated.' + language + '.json"), 'ChatGPT翻訳辞書がランタイムで読み込まれていません');
 assert.ok(!translationModule.includes('legacyTranslations'), 'ランタイムが旧機械翻訳辞書を参照しています');
 assert.equal(manifest.curatedGenerationVersion, curated.generationVersion, 'マニフェストの生成版がChatGPT翻訳辞書と一致しません');
 
@@ -161,5 +165,5 @@ console.log(JSON.stringify({
   status: 'ok',
   languages: manifest.languages.length,
   entryCount: manifest.entryCount,
-  translationBytes: fs.statSync(path.join(directory, 'curated.json')).size,
+  translationBytes: manifest.languages.reduce((sum, language) => sum + fs.statSync(path.join(directory, `curated.${language}.json`)).size, 0),
 }, null, 2));

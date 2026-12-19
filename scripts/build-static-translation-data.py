@@ -144,10 +144,20 @@ def main() -> None:
         raise RuntimeError("No Japanese visible strings were extracted")
     source_fingerprint = fingerprint(sources)
 
-    curated = json.loads((OUTPUT_DIR / "curated.json").read_text(encoding="utf-8"))
-    dictionaries = curated.get("languages", {})
-    if sorted(dictionaries) != sorted(LANGUAGES):
-        raise RuntimeError("Curated dictionary must contain exactly the supported languages")
+    dictionaries = {}
+    generation_versions = set()
+    for language in LANGUAGES:
+        curated = json.loads((OUTPUT_DIR / f"curated.{language}.json").read_text(encoding="utf-8"))
+        if curated.get("language") != language:
+            raise RuntimeError(f"Curated dictionary language mismatch: {language}")
+        entries = curated.get("entries", {})
+        if curated.get("entryCount") != len(entries):
+            raise RuntimeError(f"Curated dictionary entryCount mismatch: {language}")
+        generation_versions.add(curated.get("generationVersion", 1))
+        dictionaries[language] = entries
+    if len(generation_versions) != 1:
+        raise RuntimeError("Curated dictionaries must share one generationVersion")
+    generation_version = generation_versions.pop()
     key_sets = {language: set(dictionaries[language]) for language in LANGUAGES}
     expected_keys = key_sets["en"]
     if not expected_keys or any(keys != expected_keys for keys in key_sets.values()):
@@ -170,8 +180,8 @@ def main() -> None:
             "notice": "The runtime loads only the same-origin ChatGPT-authored curated dictionary. No machine-translation fallback is available and page text is not sent to a translation API.",
             "generatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         },
-        "curatedFile": "curated.json",
-        "curatedGenerationVersion": curated.get("generationVersion", 1),
+        "curatedFiles": {language: f"curated.{language}.json" for language in LANGUAGES},
+        "curatedGenerationVersion": generation_version,
         "curatedEntryCount": len(expected_keys),
     }
     if args.dry_run:

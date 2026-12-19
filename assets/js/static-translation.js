@@ -21,7 +21,6 @@ const state = {
     originalAttributes: new WeakMap(),
     dictionaries: new Map(),
     dictionaryPromises: new Map(),
-    curatedPromise: null,
     translating: false,
     pendingLanguage: null,
     observed: false,
@@ -163,26 +162,17 @@ function restoreJapanese() {
     document.documentElement.lang = 'ja';
 }
 
-async function loadCuratedDictionary() {
-    if (!state.curatedPromise) {
-        state.curatedPromise = fetch('/assets/data/static-translations/curated.json', { credentials: 'same-origin' })
-            .then((response) => {
-                if (!response.ok) throw new Error('curated_dictionary_http_' + response.status);
-                return response.json();
-            })
-            .catch((error) => {
-                state.curatedPromise = null;
-                throw error;
-            });
-    }
-    return state.curatedPromise;
+async function loadCuratedDictionary(language) {
+    const response = await fetch('/assets/data/static-translations/curated.' + language + '.json', { credentials: 'same-origin' });
+    if (!response.ok) throw new Error('curated_dictionary_http_' + response.status);
+    return response.json();
 }
 
 async function loadTranslationDictionary(language) {
     if (state.dictionaries.has(language)) return state.dictionaries.get(language);
     if (!state.dictionaryPromises.has(language)) {
-        const promise = loadCuratedDictionary().then((curated) => {
-            const dictionary = curated?.languages?.[language];
+        const promise = loadCuratedDictionary(language).then((curated) => {
+            const dictionary = curated?.language === language ? curated?.entries : null;
             if (!dictionary || typeof dictionary !== 'object') {
                 throw new Error('curated_translation_language_missing_' + language);
             }
