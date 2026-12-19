@@ -33805,6 +33805,55 @@ html.dark #view-home.view-section { --home-paper:#111; --home-paper-soft:#111; -
   #view-result:not(.printing) .omikuji-v4-mark[data-ver4-hero-emblem] { width:104px; height:104px; min-width:104px; }
   #view-result:not(.printing) .result-v4-consult { max-width:none; }
 }
+/* ===== 段階3R-2: 見本5との差の修正 ===== */
+/* 背景: 4画面の囲み面をやめ、背景に直接載せる。光（金・朱）は画面固定の疑似要素で出す */
+#view-home.view-section, #view-omikuji-mindset.view-section, #view-draw.view-section, #view-result.view-section { background:none !important; }
+body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.active, #view-result.active)::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(60% 50% at 8% 0,rgba(197,160,89,.16),transparent 70%),radial-gradient(50% 60% at 100% 55%,rgba(185,28,28,.08),transparent 70%);
+}
+html.dark body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.active, #view-result.active)::before {
+  background:radial-gradient(60% 50% at 8% 0,rgba(197,160,89,.20),transparent 70%),radial-gradient(50% 60% at 100% 55%,rgba(185,28,28,.22),transparent 70%);
+}
+/* 見出し行: 見出しと補足文が狭い幅に押し込まれて折り返さないようにする */
+#view-omikuji-mindset .omikuji-v4-panel-heading { flex-direction:column; align-items:flex-start; gap:6px; }
+#view-draw .omikuji-v4-panel-heading, #view-draw .omikuji-draw-v4-pool-head { flex-wrap:wrap; }
+#view-draw .omikuji-v4-panel-heading > p, #view-draw .omikuji-draw-v4-pool-head > p { flex:0 1 auto; max-width:none; text-align:right; }
+#view-draw .omikuji-v4-panel-heading > div, #view-draw .omikuji-draw-v4-pool-head > div { flex:1 1 auto; min-width:max-content; }
+@media (min-width:1101px) {
+  #view-omikuji-mindset.view-section.active { padding-top:64px; }
+  #view-omikuji-mindset .omikuji-mindset-v4-hero { top:40px; }
+  #view-omikuji-mindset .omikuji-mindset-v4-ritual .omikuji-v4-panel-heading > p { max-width:none; }
+}
+@media (max-width:760px) {
+  /* ホーム: 最初の画面に題字・札・主ボタンが入るよう詰める */
+  #view-home .home-v4-catchphrase { display:none; }
+  #view-home .home-v4-lead { font-size:16px; line-height:1.7; }
+  #view-home .home-v4-greeting-row > div { gap:2px 14px; }
+  #view-home .home-v4-hero { padding-top:14px; }
+  #view-home .home-v4-animation { height:236px; margin-top:0; }
+  #view-home .home-v4-actions { margin-top:10px; gap:10px; }
+  #view-home .home-v4-kicker { margin-bottom:0; }
+  #view-home .home-v4-title { font-size:64px; }
+  /* 引く画面・結果: 印と見出しを1行目、導入文は全幅 */
+  #view-draw .omikuji-draw-v4-hero, #view-result:not(.printing) .omikuji-result-v4-hero {
+    display:grid !important; grid-template-columns:auto minmax(0,1fr); column-gap:16px; row-gap:6px; align-items:center;
+  }
+  #view-draw .omikuji-draw-v4-copy, #view-result:not(.printing) .omikuji-v4-hero-copy { display:contents; }
+  #view-draw .omikuji-draw-v4-hero .omikuji-v4-mark[data-ver4-hero-emblem], #view-result:not(.printing) .omikuji-v4-mark[data-ver4-hero-emblem] { grid-column:1; grid-row:1 / span 2; }
+  #view-draw .omikuji-draw-v4-copy > .omikuji-v4-eyebrow, #view-result:not(.printing) .omikuji-v4-hero-copy > .omikuji-v4-eyebrow { grid-column:2; grid-row:1; align-self:end; margin:0; }
+  #view-draw .omikuji-draw-v4-copy > h1, #view-result:not(.printing) .omikuji-v4-hero-copy > h1 { grid-column:2; grid-row:2; align-self:start; margin:0; }
+  #view-draw .omikuji-draw-v4-copy > :not(.omikuji-v4-eyebrow):not(h1), #view-result:not(.printing) .omikuji-v4-hero-copy > :not(.omikuji-v4-eyebrow):not(h1) { grid-column:1 / -1; }
+  #view-omikuji-mindset .omikuji-v4-hero-copy { gap:12px; }
+  #view-home .home-v4-animation .home-v4-seal[data-ver4-hero-emblem] { display:none !important; }
+  #view-omikuji-mindset .omikuji-v4-title, #view-draw .omikuji-v4-title, #view-result .omikuji-v4-title { font-size:26px !important; letter-spacing:.02em; line-height:1.4; }
+  .s3r-flow li, .omikuji-mindset-v4-progress li { flex-direction:column; flex-wrap:nowrap; gap:2px; align-items:flex-start; }
+  .s3r-flow li strong, .omikuji-mindset-v4-progress li strong { font-size:15px; line-height:1.4; }
+  .omikuji-mindset-v4-progress li small { font-size:14px; line-height:1.4; }
+  .omikuji-v4-panel-heading h2 { font-size:23px; letter-spacing:.02em; }
+  #view-draw .omikuji-v4-panel-heading > p, #view-draw .omikuji-draw-v4-pool-head > p { text-align:left; font-size:14px; }
+  .s3r-flow li strong { font-size:14px; letter-spacing:0; }
+}
 @media (prefers-reduced-motion:reduce) {
   #view-home *, #view-omikuji-mindset *, #view-draw *, #view-result * { animation:none !important; transition:none !important; }
 }
