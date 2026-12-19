@@ -33205,30 +33205,44 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
     outline: 2px solid var(--tm-accent); outline-offset: 2px;
 }
 
-/* PC: 左固定ナビ（アイコン＋文字ラベルを常時表示） */
+/* PC: 左の細いレール（天の印＋アイコン）。マウスを重ねる／タップすると項目名つきで開く（刷新前からの開閉の仕組みを使う） */
 @media (min-width: 769px) {
+    :root { --tm-nav-width: 76px; --tm-nav-width-open: 248px; }
     #sidebar.sidebar-v4 {
         left: 0; top: 0; bottom: 0; width: var(--tm-nav-width);
         border-radius: 0; border-right: 1px solid var(--tm-border);
-        background: var(--tm-surface); box-shadow: none;
+        background: var(--tm-surface); box-shadow: none; overflow-x: hidden; border-right: 0; margin: 0; max-width: none;
+        transition: width var(--tm-duration-view) var(--tm-easing), box-shadow var(--tm-duration-view) var(--tm-easing);
+        z-index: 1300;
     }
-    #sidebar .nav-toggle-area { display: none; }
-    #sidebar .nav-text { display: block; opacity: 1; font-family: var(--tm-font-body); font-size: var(--tm-text-nav-size); }
-    #sidebar.sidebar-v4 .nav-group-title {
+    body.sidebar-pinned #sidebar.sidebar-v4 { width: var(--tm-nav-width-open); box-shadow: var(--tm-shadow); }
+    #sidebar .nav-toggle-area { display: block; padding: var(--tm-space-2) 0 var(--tm-space-1); }
+    #sidebar .nav-toggle-btn { min-height: var(--tm-control-height); justify-content: flex-start; }
+    #sidebar .nav-toggle-btn .nav-icon-kanji { width: 48px; height: 48px; flex: 0 0 48px; margin-left: 14px; border-radius: 10px; background: #b91c1c; color: #c5a059; font-family: 'Zen Old Mincho','Shippori Mincho',serif; font-weight: 900; font-size: 26px; display: grid; place-items: center; }
+    #sidebar .nav-toggle-label { display: none; }
+    body.sidebar-pinned #sidebar .nav-toggle-label { display: block; opacity: 1; font-family: var(--tm-font-heading); font-weight: 700; margin-left: 10px; }
+    #sidebar .nav-text { display: none; opacity: 1; font-family: var(--tm-font-body); font-size: var(--tm-text-nav-size); white-space: nowrap; }
+    body.sidebar-pinned #sidebar .nav-text { display: block; }
+    #sidebar.sidebar-v4 .nav-group-title { display: none; }
+    body.sidebar-pinned #sidebar.sidebar-v4 .nav-group-title {
         display: block; height: auto; max-height: none; overflow: visible; opacity: 1;
         margin: var(--tm-space-3) var(--tm-space-2) var(--tm-space-1);
         color: var(--tm-text-sub); font-size: var(--tm-text-sub-size); font-weight: 700; letter-spacing: .08em;
     }
+    #sidebar .nav-group + .nav-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--tm-border); }
+    body.sidebar-pinned #sidebar .nav-group + .nav-group { border-top: 0; margin-top: 0; padding-top: 0; }
     #sidebar .nav-btn {
         justify-content: flex-start; min-height: var(--tm-control-height);
         border-radius: var(--tm-radius-s); color: var(--tm-text);
         font-family: var(--tm-font-body); font-size: var(--tm-text-nav-size);
+        position: relative;
     }
     #sidebar .nav-btn.active {
         background: color-mix(in srgb, var(--tm-accent) 12%, var(--tm-surface));
         color: var(--tm-accent); font-weight: 700;
     }
-    #sidebar .nav-icon-box { width: 34px; flex: 0 0 34px; }
+    #sidebar .nav-btn.active::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--tm-accent); }
+    #sidebar .nav-icon-box { width: 48px; flex: 0 0 48px; }
     #main-content {
         margin-left: var(--tm-nav-width);
         width: calc(100% - var(--tm-nav-width));
@@ -33806,6 +33820,13 @@ html.dark #view-home.view-section { --home-paper:#111; --home-paper-soft:#111; -
   #view-result:not(.printing) .result-v4-consult { max-width:none; }
 }
 /* ===== 段階3R-2: 見本5との差の修正 ===== */
+/* PC左レール: 閉じている間は項目名と見出しを隠す（刷新前から残る !important の表示規則に勝つため、ここに置く） */
+@media (min-width: 769px) {
+  body:not(.sidebar-pinned) #sidebar .nav-toggle-label,
+  body:not(.sidebar-pinned) #sidebar .nav-text,
+  body:not(.sidebar-pinned) #sidebar.sidebar-v4 .nav-group-title { display:none !important; }
+  #sidebar .nav-toggle-end-icon { display:none !important; }
+}
 /* 背景: 4画面の囲み面をやめ、背景に直接載せる。光（金・朱）は画面固定の疑似要素で出す */
 #view-home.view-section, #view-omikuji-mindset.view-section, #view-draw.view-section, #view-result.view-section { background:none !important; }
 body:has(#view-home.active, #view-omikuji-mindset.active, #view-draw.active, #view-result.active)::before {
