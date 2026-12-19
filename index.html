@@ -21948,7 +21948,7 @@ async function renderSettingsDashboard() {
             .account-settings-v2 .account-settings-v2-section-head { align-items:center; }
             .account-settings-v2-heading { display:flex; align-items:center; gap:11px; min-width:0; }
             .account-settings-v2-heading-icon { display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border:0; border-radius:0; color:var(--tm-gold-text); background:transparent; box-shadow:none; font-size:var(--tm-icon-size); }
-            .account-settings-v2-shortcuts { display:grid; grid-template-columns:minmax(0,1fr); }
+            .account-settings-v2-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 48px; }
             .account-settings-v2-shortcut { display:flex; align-items:center; gap:16px; width:100%; min-width:0; min-height:96px; padding:24px 0; border:0; border-top:1px solid var(--tm-border); border-radius:0; color:var(--tm-text); background:transparent; box-shadow:none; text-align:left; cursor:pointer; transition:background .15s; box-sizing:border-box; }
             .account-settings-v2-shortcut:hover { transform:none; border-color:var(--tm-border); background:color-mix(in srgb,var(--tm-gold) 10%,transparent); box-shadow:none; }
             .account-settings-v2-shortcut:focus-visible { outline:3px solid color-mix(in srgb,var(--accent-red) 35%,transparent); outline-offset:3px; }
@@ -22033,13 +22033,6 @@ async function renderSettingsDashboard() {
                 <span class="account-settings-v2-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
                 <div class="account-settings-v2-profile-main"><span class="rank-badge-base ${rankInfo.class}"><i class="bi ${rankInfo.icon}"></i> ${rankInfo.name}</span><h3>${safeName}</h3><p>${safeEmail}</p></div>
             </section>
-            <div class="account-settings-v2-shortcuts">
-                <button type="button" class="account-settings-v2-shortcut" onclick="showView('history')">
-                    <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
-                    <span class="account-settings-v2-shortcut-copy"><strong>おみくじの轍</strong><small>これまでの参拝履歴や運勢の記録を確認します。</small></span>
-                    <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
-                </button>
-            </div>
             <section class="account-settings-v2-section" aria-labelledby="account-details-heading">
                 <div class="account-settings-v2-section-head"><div><p class="account-settings-v2-kicker"><i class="bi bi-person-vcard" aria-hidden="true"></i> ACCOUNT DETAILS</p><h3 id="account-details-heading">登録情報</h3></div><p class="account-settings-v2-section-note">ユーザー名やパスワードを変更できます。</p></div>
                 <div class="account-settings-v2-card">
@@ -22059,6 +22052,26 @@ async function renderSettingsDashboard() {
                         <span class="account-settings-v2-status ${authMethod === 'google' || authMethod === 'both' ? 'is-connected' : authMethod === 'email' ? 'is-unconnected' : 'is-unknown'}"><i class="bi ${authMethod === 'google' || authMethod === 'both' ? 'bi-check-circle-fill' : authMethod === 'email' ? 'bi-dash-circle' : 'bi-question-circle'}"></i> ${authMethod === 'google' ? 'Googleのみ' : authMethod === 'both' ? '連携済み' : authMethod === 'email' ? '未連携' : '確認不可'}</span>
                     </div>
                     ${authMethod === 'both' ? '<button type="button" onclick="disconnectGoogleAccount()" class="account-settings-v2-secondary"><i class="bi bi-link-45deg"></i> Google連携を解除</button>' : authMethod === 'email' ? '<button type="button" onclick="connectGoogleAccount()" class="account-settings-v2-secondary">' + googleBrandMark + ' Googleアカウントと連携</button>' : authMethod === 'google' ? '<p class="account-settings-v2-help">このアカウントはGoogleログインを利用しています。メールアドレスとパスワードによるログインは設定されていません。</p>' : '<p class="account-settings-v2-help">ログイン方法を取得できないため、連携操作を表示していません。ページを再読み込みしてください。</p>'}
+                </div>
+            </section>
+            <section class="account-settings-v2-section" aria-labelledby="account-shortcuts-heading">
+                <div class="account-settings-v2-section-head"><div><p class="account-settings-v2-kicker"><i class="bi bi-grid-1x2" aria-hidden="true"></i> SHORTCUTS</p><h3 id="account-shortcuts-heading">ショートカット</h3></div><p class="account-settings-v2-section-note">参拝履歴・参拝の記録・表示設定へすばやくアクセスできます。</p></div>
+                <div class="account-settings-v2-shortcuts">
+                    <button type="button" class="account-settings-v2-shortcut" onclick="showView('history')">
+                        <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+                        <span class="account-settings-v2-shortcut-copy"><strong>おみくじの轍</strong><small>これまでの参拝履歴や運勢の記録を確認します。</small></span>
+                        <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="account-settings-v2-shortcut" onclick="showView('stats')">
+                        <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-bar-chart-line-fill"></i></span>
+                        <span class="account-settings-v2-shortcut-copy"><strong>参拝の記録</strong><small>参拝数や運勢の傾向を確認します。</small></span>
+                        <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="account-settings-v2-shortcut" onclick="showView('settings')">
+                        <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-sliders2"></i></span>
+                        <span class="account-settings-v2-shortcut-copy"><strong>環境・表示設定</strong><small>テーマや表示方法を変更します。</small></span>
+                        <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
+                    </button>
                 </div>
             </section>
             <section class="account-settings-v2-section" aria-labelledby="account-actions-heading">
