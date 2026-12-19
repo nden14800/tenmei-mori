@@ -16,8 +16,9 @@ assert(foundation, '土台スタイルブロック（tenmei-design-foundation）
 
 // トークン
 for (const token of [
-  '--tm-bg: #FAF7F0', '--tm-surface: #FFFFFF', '--tm-text: #1C1B19', '--tm-text-sub: #55514A',
-  '--tm-accent: #B7282E', '--tm-gold: #A8843A',
+  // 配色は見本5の実装値が正本（2026-12-19 共通部品統一で旧指定値から移行）
+  '--tm-bg: #f5f4f0', '--tm-surface: #fff', '--tm-text: #1a1a1a', '--tm-text-sub: #555',
+  '--tm-accent: #b91c1c', '--tm-gold: #c5a059', '--tm-border: #e2e2e2',
   '--tm-font-heading:', '--tm-font-body:', '--tm-text-body-size: 17px', '--tm-text-sub-size: 14px',
   '--tm-line-height-body: 1.8', '--tm-space-1: 8px', '--tm-radius-s: 8px', '--tm-radius-l: 16px',
   '--tm-duration-fast: 150ms', '--tm-duration-view: 300ms', '--tm-control-height: 48px',
@@ -27,7 +28,8 @@ for (const token of [
   assert(foundation.includes(token), `土台トークンが不足しています: ${token}`);
 }
 assert(foundation.includes(':root.dark'), 'ダークモード用トークン（:root.dark）が不足しています。');
-assert(foundation.includes('#141312') && foundation.includes('#E4575C'), 'ダークモードの背景・主色トークンが不足しています。');
+assert(foundation.includes('--tm-bg: #0d0d0d') && foundation.includes('--tm-accent: #b83b42') && foundation.includes('--tm-gold: #e2bd68'), 'ダークモードの背景・主色・金トークンが不足しています。');
+assert(foundation.includes('--tm-border: rgba(226, 189, 104, .22)'), 'ダークモードの罫線トークン（見本5の罫色）が不足しています。');
 
 // 共通部品
 for (const cls of ['.tm-btn', '.tm-btn-primary', '.tm-input', '.tm-card', '.tm-heading', '.tm-list-row', '.tm-tab', '.tm-badge', '.tm-empty', '.tm-loading']) {
