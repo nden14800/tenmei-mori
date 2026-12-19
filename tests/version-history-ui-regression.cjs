@@ -26,7 +26,7 @@ assert(historyHtml, '更新の軌跡のパネルHTMLを抽出できません。'
 
 [
   '運勢・天命乃杜 <strong>Ver. 5.0</strong>',
-  '2026年12月19日リリース',
+  '2026年12月20日リリース',
   "openVerDetail('v50')",
   'v50: {',
   "ver: 'Ver. 5.0'",
