@@ -659,13 +659,13 @@
     }/* グループタイトル — 閉じた時は高さゼロで非表示 */
     .nav-group-title {
         display: block !important;
-        height: auto !important;
+        height: auto;
         min-height: 0 !important;
         max-height: none !important;
         opacity: 1 !important;
         overflow: visible !important;
-        margin: 8px 4px 4px !important;
-        padding: 0 !important;
+        margin: 8px 4px 4px;
+        padding: 0;
         pointer-events: auto !important;
 
         font-family: var(--tm-font-body);
@@ -11744,28 +11744,14 @@ html.dark #view-home.view-section { --home-red-deep:var(--tm-accent); }
   #sidebar .nav-group:first-child .nav-btn.active { background:transparent; box-shadow:none; }
   /* 分類を押した時に右へ出る項目 */
   /* 項目は、レール右隣の面（パネル）に縦に並べる。面は ::after、項目は絶対配置で重ねる */
-  /* パネルが画面外へ出ないよう、項目高さを画面高に合わせて縮め（通常56px）、
-     分類グループの下端基準で上端が16pxより上へ出る分だけ下へずらす。
-     レールは5分類×76px＋罫4px=384pxが画面中央に置かれるため、各分類の下端は
-     画面中央から 占う-39px／読む+38px／記録+115px／その他+192px。JSの位置計算は不変更。 */
-  #sidebar .nav-group.is-open {
-    z-index:5;
-    --nav-panel-item:min(56px, calc((100dvh - 56px) / var(--n,4)));
-    --nav-panel-h:calc(var(--n,4) * var(--nav-panel-item) + 24px);
-    --nav-panel-shift:0px;
-  }
-  #sidebar .nav-group:nth-child(2).is-open { --nav-panel-shift:max(0px, calc(var(--nav-panel-h) - 50dvh + 55px)); }
-  #sidebar .nav-group:nth-child(3).is-open { --nav-panel-shift:max(0px, calc(var(--nav-panel-h) - 50dvh - 22px)); }
-  #sidebar .nav-group:nth-child(4).is-open { --nav-panel-shift:max(0px, calc(var(--nav-panel-h) - 50dvh - 99px)); }
-  #sidebar .nav-group:nth-child(5).is-open { --nav-panel-shift:max(0px, calc(var(--nav-panel-h) - 50dvh - 176px)); }
-  #sidebar .nav-group.is-open::after {
-    content:''; position:absolute; left:calc(100% + 8px); bottom:0; width:248px; height:var(--nav-panel-h); max-height:calc(100dvh - 32px); transform:translateY(var(--nav-panel-shift));
-    background:var(--tm-surface); border:1px solid var(--tm-border); border-top:2px solid var(--tm-gold); border-radius:var(--tm-radius-l); box-shadow:var(--tm-shadow-sheet); z-index:-1; pointer-events:none;
-  }
-  #sidebar .nav-group.is-open .nav-btn {
-    display:flex !important; flex-direction:row !important; align-items:center; position:absolute; left:calc(100% + 16px); bottom:calc(12px + (var(--n,4) - 1 - var(--i,0)) * var(--nav-panel-item)); top:auto; width:232px !important; max-width:none !important; height:var(--nav-panel-item) !important; min-height:var(--nav-panel-item) !important; transform:translateY(var(--nav-panel-shift));
-    padding:0 16px 0 8px; gap:8px; border-radius:var(--tm-radius-s); background:transparent; overflow:visible !important; color:var(--tm-text);
-  }
+  /* パネルは画面中央に固定配置する（position:fixed、左112px）。
+     項目高さは画面高に合わせて縮める（通常56px）ため、パネル高は常に
+     100dvh-32px以下で、上下16px以上の余白を保って画面内に収まる。
+     以前は分類グループの下端基準＋分類別補正だったが、旧タイトル規則の
+     !important がレールの76px指定を打ち消して実寸が想定とずれ、見切れた。 */
+  #sidebar .nav-group.is-open { z-index:5; --nav-panel-item:min(56px, calc((100dvh - 56px) / var(--n,4))); --nav-panel-h:calc(var(--n,4) * var(--nav-panel-item) + 24px); --nav-panel-top:calc((100dvh - var(--nav-panel-h)) / 2); }
+  #sidebar .nav-group.is-open::after { content:''; position:fixed; left:112px; top:var(--nav-panel-top); width:248px; height:var(--nav-panel-h); max-height:calc(100dvh - 32px); background:var(--tm-surface); border:1px solid var(--tm-border); border-top:2px solid var(--tm-gold); border-radius:var(--tm-radius-l); box-shadow:var(--tm-shadow-sheet); z-index:-1; pointer-events:none; box-sizing:border-box; }
+  #sidebar .nav-group.is-open .nav-btn { display:flex !important; flex-direction:row !important; align-items:center; position:fixed; left:120px; top:calc(var(--nav-panel-top) + 12px + var(--i,0) * var(--nav-panel-item)); width:232px !important; max-width:none !important; height:var(--nav-panel-item) !important; min-height:var(--nav-panel-item) !important; padding:0 16px 0 8px; gap:8px; border-radius:var(--tm-radius-s); background:transparent; overflow:visible !important; color:var(--tm-text); box-sizing:border-box; }
   #sidebar .nav-group.is-open .nav-btn .nav-text { display:block !important; font-family:var(--tm-font-body); font-size:var(--tm-text-body-size); font-weight:500; letter-spacing:.02em; line-height:1.3; white-space:normal; overflow-wrap:anywhere; max-width:none !important; width:auto !important; opacity:1 !important; overflow:visible !important; transform:none !important; flex:1 1 auto; text-align:left; }
   #sidebar .nav-group.is-open .nav-btn.active { background:color-mix(in srgb, var(--tm-accent) 10%, transparent); color:var(--tm-accent); font-weight:700; box-shadow:inset 3px 0 0 var(--tm-accent); }
   #sidebar .nav-group.is-open .nav-btn.active .nav-text { font-weight:700; }
@@ -28720,7 +28706,7 @@ try {
     #sidebar.sidebar-v4 .nav-btn.active { color: var(--sidebar-v4-accent) !important; background: color-mix(in srgb, var(--sidebar-v4-accent) 8%, transparent) !important; }
     #sidebar.sidebar-v4 .nav-btn.active::before { left: 3px; top: 12px; bottom: 12px; width: 2px; border-radius: 999px; background: var(--sidebar-v4-accent); }
     #sidebar.sidebar-v4 .nav-btn:hover { color: var(--tm-text); }
-    #sidebar.sidebar-v4 .nav-btn:active { transform: translateY(var(--nav-panel-shift, 0px)) scale(0.97); }
+    #sidebar.sidebar-v4 .nav-btn:active { transform: scale(0.97); }
     #sidebar.sidebar-v4 .nav-btn:focus-visible { outline: 2px solid var(--tm-accent); outline-offset: -2px; }
     #sidebar.sidebar-v4 .nav-text { color: inherit; font-family: var(--tm-font-body); font-size: var(--tm-text-nav-size); font-weight: 500; letter-spacing: 0.04em; }
     @media (max-width: 560px) {
