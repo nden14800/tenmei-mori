@@ -155,6 +155,7 @@ export default {
             "Access-Control-Allow-Methods": "GET, POST, OPTIONS, DELETE, PATCH",
             "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Guest-Id, Signature, Signature-Agent, Signature-Input",
             "Access-Control-Allow-Credentials": "true",
+            "Access-Control-Expose-Headers": "X-Guest-Id-Rotated, X-Guest-Id-Revoked",
             "Access-Control-Max-Age": "86400"
         };
 
@@ -726,6 +727,129 @@ export default {
             // UUID想定の簡易フォーマットチェック（不正値の混入を防ぐ）
             if (!/^[a-zA-Z0-9-]{8,64}$/.test(gid)) return null;
             return gid;
+        }
+
+        // ---------------------------------------------------------
+        // 既存ゲストIDの移行（2026-12-20実施）
+        // ---------------------------------------------------------
+        // 旧仕様ではゲストIDが history / guest_profiles へ平文で保存され、
+        // 過去に全体履歴APIの応答へ含まれていたため、既存IDは露出済みとして扱う。
+        // 旧ID提示そのものが唯一の本人証明である以上、正規利用者と、露出IDを
+        // 先に使った第三者を完全には区別できない。そのため移行は次の方式で
+        // なりすまし可能期間と影響を最小化する。
+        //   1. 旧ID（平文行が残るID）が提示された最初のリクエストで即時ローテーション:
+        //      256-bit乱数の新IDを発行し、記録を新IDのハッシュキーへ付け替えて
+        //      応答ヘッダー X-Guest-Id-Rotated で新IDを返す。旧IDはその時点で無効。
+        //   2. DBには新IDも平文保存せず "sha256:<hash>" だけを保存する
+        //      （将来DBや応答が漏れても、そのまま本人証明として使えない）。
+        //   3. 旧IDの受付期限は2027-03-20 00:00 JST。期限後に提示された旧IDは
+        //      拒否し、残存する平文行は失効キーへ掃除する（記録自体は全体履歴に
+        //      残るが、旧IDでは二度と参照できない）。期限までに一度も提示され
+        //      なかった旧IDも、期限後のゲスト系リクエストで順次掃除される。
+        // 同時提示（複数タブ等）の競合は guest_id_migrations への一回限りの
+        // クレームで直列化する。クレームに負けたリクエストは新キーで処理だけ
+        // 行い、新ID自体は受け取らない（勝った側がlocalStorageへ保存する）。
+        const GUEST_ID_LEGACY_DEADLINE_MS = Date.parse("2027-03-20T00:00:00+09:00");
+
+        async function guestStorageKey(guestId) {
+            return "sha256:" + await sha256Hex(`guest-id:${guestId}`);
+        }
+
+        async function ensureGuestIdMigrationTable() {
+            await runSQL(
+                "CREATE TABLE IF NOT EXISTS guest_id_migrations (old_hash TEXT PRIMARY KEY, new_key TEXT NOT NULL, rotated_at INTEGER NOT NULL)"
+            );
+        }
+
+        // 期限後に残った平文ゲストID行を失効させる（冪等・分割実行）。
+        // 失効キーは提示IDから導出できない固定値のため、旧IDでは照合できない。
+        async function sweepExpiredLegacyGuestIds() {
+            const remaining = await runSQL(
+                "SELECT id FROM history WHERE guest_id IS NOT NULL AND guest_id NOT LIKE 'sha256:%' AND guest_id NOT LIKE 'revoked:%' LIMIT 1"
+            );
+            if (remaining.length) {
+                await runSQL(
+                    "UPDATE history SET guest_id = 'revoked:legacy' WHERE id IN (SELECT id FROM history WHERE guest_id IS NOT NULL AND guest_id NOT LIKE 'sha256:%' AND guest_id NOT LIKE 'revoked:%' LIMIT 500)"
+                );
+            }
+            await runSQL(
+                "DELETE FROM guest_profiles WHERE guest_id NOT LIKE 'sha256:%'"
+            );
+        }
+
+        // 提示されたゲストIDをDB照合用キーへ解決する。
+        // 戻り値: { key, rotatedId? } / { revoked: true } / null（IDなし）
+        async function resolveGuestId(presentedId) {
+            if (!presentedId) return null;
+            const expired = Date.now() >= GUEST_ID_LEGACY_DEADLINE_MS;
+            if (expired) await sweepExpiredLegacyGuestIds().catch(() => {});
+
+            const profileRows = await runSQL(
+                "SELECT guest_id FROM guest_profiles WHERE guest_id = ? LIMIT 1",
+                [presentedId]
+            );
+            let hasLegacyRows = profileRows.length > 0;
+            if (!hasLegacyRows) {
+                const historyRows = await runSQL(
+                    "SELECT id FROM history WHERE guest_id = ? LIMIT 1",
+                    [presentedId]
+                );
+                hasLegacyRows = historyRows.length > 0;
+            }
+
+            if (!hasLegacyRows) {
+                // 新形式ID（移行済み・新規発行）: ハッシュキーで照合するだけ。
+                return { key: await guestStorageKey(presentedId) };
+            }
+
+            if (expired) {
+                // 期限後の旧IDは受け付けず、その場で失効させる。
+                await runSQL(
+                    "UPDATE history SET guest_id = 'revoked:legacy' WHERE guest_id = ?",
+                    [presentedId]
+                ).catch(() => {});
+                await runSQL(
+                    "DELETE FROM guest_profiles WHERE guest_id = ?",
+                    [presentedId]
+                ).catch(() => {});
+                return { revoked: true };
+            }
+
+            // 旧IDの初回提示: クレームを取れたリクエストだけが新IDを発行する。
+            await ensureGuestIdMigrationTable();
+            const oldHash = await sha256Hex(`guest-id-legacy:${presentedId}`);
+            const newGuestId = generateSessionToken();
+            const newKey = await guestStorageKey(newGuestId);
+            const claimed = await runSQL(
+                "INSERT INTO guest_id_migrations (old_hash, new_key, rotated_at) VALUES (?, ?, ?) ON CONFLICT(old_hash) DO NOTHING RETURNING old_hash",
+                [oldHash, newKey, Date.now()]
+            );
+            if (claimed.length) {
+                await runSQL("UPDATE history SET guest_id = ? WHERE guest_id = ?", [newKey, presentedId]);
+                await runSQL("UPDATE guest_profiles SET guest_id = ? WHERE guest_id = ?", [newKey, presentedId]);
+                return { key: newKey, rotatedId: newGuestId };
+            }
+            // 同時提示の敗者・再提示: 既に発行済みの新キーで処理だけ行う。
+            // 付け替えが途中で止まっていた場合に備え、残行の移動も冪等に行う。
+            const existing = await runSQL(
+                "SELECT new_key FROM guest_id_migrations WHERE old_hash = ?",
+                [oldHash]
+            );
+            if (existing.length) {
+                const existingKey = existing[0].new_key;
+                await runSQL("UPDATE history SET guest_id = ? WHERE guest_id = ?", [existingKey, presentedId]).catch(() => {});
+                await runSQL("UPDATE guest_profiles SET guest_id = ? WHERE guest_id = ?", [existingKey, presentedId]).catch(() => {});
+                return { key: existingKey };
+            }
+            return { key: await guestStorageKey(presentedId) };
+        }
+
+        // 移行結果をクライアントへ伝える応答ヘッダー。
+        function guestMigrationHeaders(resolvedGuest) {
+            if (!resolvedGuest) return {};
+            if (resolvedGuest.rotatedId) return { "X-Guest-Id-Rotated": resolvedGuest.rotatedId };
+            if (resolvedGuest.revoked) return { "X-Guest-Id-Revoked": "1" };
+            return {};
         }
 
         async function verifySession(req) {
@@ -1334,7 +1458,9 @@ export default {
                 }
 
                 const session = await verifySession(request);
-                const guestId = session ? null : getGuestId(request);
+                const resolvedGuest = session ? null : await resolveGuestId(getGuestId(request));
+                const guestId = resolvedGuest && !resolvedGuest.revoked ? resolvedGuest.key : null;
+                const guestHeaders = guestMigrationHeaders(resolvedGuest);
 
                 // 1. カウンターを先に更新して、今回の番号を取得する
                 await runSQL("UPDATE counter SET count = count + 1 WHERE id = 1");
@@ -1387,15 +1513,17 @@ export default {
                 // session も guestId もない場合（参拝者名を未設定のまま強制送信された等）は
                 // 全体カウンターのみ反映し、個人の履歴・統計には残さない
 
-                return new Response(JSON.stringify({ success: true, count: currentTotal }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                return new Response(JSON.stringify({ success: true, count: currentTotal }), { headers: { ...corsHeaders, ...guestHeaders, "Content-Type": "application/json" } });
             } catch (e) { console.error("Draw error:", e); return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 400, headers: corsHeaders }); }
         }
 
         if (url.pathname === "/api/history" && method === "GET") {
             try {
                 const session = await verifySession(request);
-                const guestId = session ? null : getGuestId(request);
-                if (!session && !guestId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
+                const resolvedGuest = session ? null : await resolveGuestId(getGuestId(request));
+                const guestId = resolvedGuest && !resolvedGuest.revoked ? resolvedGuest.key : null;
+                const guestHeaders = guestMigrationHeaders(resolvedGuest);
+                if (!session && !guestId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, ...guestHeaders } });
 
                 let rows;
                 if (session) {
@@ -1415,7 +1543,7 @@ export default {
                     unlucky: parseJsonOr(row.unlucky, {})
                 }));
 
-                return new Response(JSON.stringify({ history }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                return new Response(JSON.stringify({ history }), { headers: { ...corsHeaders, ...guestHeaders, "Content-Type": "application/json" } });
             } catch(e) {
                 console.error("History error:", e);
                 return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
@@ -1427,7 +1555,9 @@ export default {
                 const params = new URL(request.url).searchParams;
                 
                 const session = await verifySession(request);
-                const guestId = session ? null : getGuestId(request);
+                const resolvedGuest = session ? null : await resolveGuestId(getGuestId(request));
+                const guestId = resolvedGuest && !resolvedGuest.revoked ? resolvedGuest.key : null;
+                const guestHeaders = guestMigrationHeaders(resolvedGuest);
 
                 let username = "";
                 if (session) {
@@ -1509,7 +1639,7 @@ export default {
                     totalItems, 
                     page, 
                     perPage: limit 
-                }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }), { headers: { ...corsHeaders, ...guestHeaders, "Content-Type": "application/json" } });
             } catch(e) {
                 console.error("Global history error:", e);
                 return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
@@ -1652,7 +1782,7 @@ if (url.pathname === "/api/user/profile" && method === "GET") {
                 averageFortunes: averageStats,
                 totalUsers: totalUsers
             }
-        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }), { headers: { ...corsHeaders, ...guestHeaders, "Content-Type": "application/json" } });
     } catch(e) { console.error("User profile error:", e); return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders }); }
 }
 
@@ -1660,8 +1790,10 @@ if (url.pathname === "/api/user/profile" && method === "GET") {
 // クエリパラメータでの他人指定はできない（/api/user/profileとは異なりURLで晒さない）
 if (url.pathname === "/api/guest/profile" && method === "GET") {
     try {
-        const guestId = getGuestId(request);
-        if (!guestId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
+        const resolvedGuest = await resolveGuestId(getGuestId(request));
+        const guestId = resolvedGuest && !resolvedGuest.revoked ? resolvedGuest.key : null;
+        const guestHeaders = guestMigrationHeaders(resolvedGuest);
+        if (!guestId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, ...guestHeaders } });
 
         const cRows = await runSQL("SELECT user_count FROM counter WHERE id = 1");
         const totalUsers = cRows.length ? Number(cRows[0].user_count) : 1;
@@ -1695,7 +1827,7 @@ if (url.pathname === "/api/guest/profile" && method === "GET") {
                 averageFortunes: averageStats,
                 totalUsers: totalUsers
             }
-        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }), { headers: { ...corsHeaders, ...guestHeaders, "Content-Type": "application/json" } });
     } catch(e) { console.error("Guest profile error:", e); return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders }); }
 }
 

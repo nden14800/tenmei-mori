@@ -15483,6 +15483,10 @@ window.renderPrefectureMap = function() {
 // これ以降のAPIリクエストはX-Guest-Idヘッダーで送信され、サーバー側は
 // このIDのみを本人確認の根拠とする（＝IDを知らない第三者は他人の記録を見られない）。
 // localStorageのデータが消えると同じゲストとしては二度とアクセスできない（再発行扱い）。
+// 既存IDは過去に露出していたため、サーバーは初回提示時に新IDへ即時ローテーションし、
+// X-Guest-Id-Rotatedヘッダーで新IDを返す（authFetchがlocalStorageへ保存する）。
+// 移行期限（2027-03-20）を過ぎた旧IDは X-Guest-Id-Revoked で失効が通知され、
+// 新しいIDを発行し直す（旧記録とは紐付かない）。
 // ==========================================================
 const GUEST_ID_KEY = 'tenmei_guest_id';
 const GUEST_NAME_KEY = 'tenmei_guest_name';
@@ -15495,24 +15499,23 @@ function getGuestName() {
     try { return localStorage.getItem(GUEST_NAME_KEY); } catch(e) { return null; }
 }
 
+// ゲストIDは本人確認の根拠のため、暗号学的乱数だけで生成する
+// （Math.randomへのフォールバックは推測可能になるため使わない）。
+function generateGuestId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 function setGuestName(name) {
     const trimmed = (name || '').trim().slice(0, 20);
     if (!trimmed) return false;
     try {
         if (!getGuestId()) {
-            // ゲストIDは本人確認の根拠のため、暗号学的乱数だけで生成する
-            // （Math.randomへのフォールバックは推測可能になるため使わない）。
-            let guestId;
-            if (crypto.randomUUID) {
-                guestId = crypto.randomUUID();
-            } else {
-                const bytes = crypto.getRandomValues(new Uint8Array(16));
-                bytes[6] = (bytes[6] & 0x0f) | 0x40;
-                bytes[8] = (bytes[8] & 0x3f) | 0x80;
-                const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-                guestId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-            }
-            localStorage.setItem(GUEST_ID_KEY, guestId);
+            localStorage.setItem(GUEST_ID_KEY, generateGuestId());
         }
         localStorage.setItem(GUEST_NAME_KEY, trimmed);
     } catch(e) { return false; }
@@ -15623,15 +15626,30 @@ async function authFetch(url, options = {}) {
     const isSessionMigrationCheck = requestUrl.origin === window.location.origin
         && requestUrl.pathname === '/api/auth/check';
     const legacyToken = isSessionMigrationCheck ? localStorage.getItem('auth_token') : null;
+    let sentGuestId = null;
     if (legacyToken) {
         options.headers['Authorization'] = `Bearer ${legacyToken}`;
     } else {
-        const gid = getGuestId();
-        if (gid) options.headers['X-Guest-Id'] = gid;
+        sentGuestId = getGuestId();
+        if (sentGuestId) options.headers['X-Guest-Id'] = sentGuestId;
     }
     options.credentials = 'same-origin';
 
-    return fetch(url, options);
+    const response = await fetch(url, options);
+
+    // 既存ゲストIDの移行: サーバーが新IDへローテーションした場合は保存し直し、
+    // 期限切れで失効した場合は新しいIDを発行する。別タブが先に保存し直して
+    // いた場合は上書きしない（送信したIDが現在の保存値と一致するときだけ反映）。
+    if (sentGuestId && getGuestId() === sentGuestId) {
+        const rotatedId = response.headers.get('X-Guest-Id-Rotated');
+        if (rotatedId && /^[a-zA-Z0-9-]{8,64}$/.test(rotatedId)) {
+            try { localStorage.setItem(GUEST_ID_KEY, rotatedId); } catch(e) {}
+        } else if (response.headers.get('X-Guest-Id-Revoked') === '1') {
+            try { localStorage.setItem(GUEST_ID_KEY, generateGuestId()); } catch(e) {}
+        }
+    }
+
+    return response;
 }
 
 // ==========================================================

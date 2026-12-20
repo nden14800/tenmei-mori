@@ -151,6 +151,23 @@ expect(!/Math\.random\(\).*900000/.test(worker), '認証コード生成にMath.r
 expect(!worker.includes('tenmei-mori-fallback'), '認証用暗号鍵に固定フォールバック秘密値が残っています。');
 expect(/crypto\.getRandomValues\(codeBytes\)/.test(worker), '認証コード生成に暗号学的乱数が使われていません。');
 
+// 既存ゲストID移行（2026-12-20）: 露出済み旧IDは初回提示で即時ローテーションし、
+// DBには新IDのハッシュだけを保存する。期限後は旧IDを拒否して平文行を失効させる。
+expect(worker.includes('const GUEST_ID_LEGACY_DEADLINE_MS = Date.parse("2027-03-20T00:00:00+09:00")'), 'ゲストID移行の受付期限（2027-03-20 JST）がありません。');
+expect(/async function resolveGuestId\(presentedId\)/.test(worker), 'ゲストID解決・移行関数がありません。');
+expect(worker.includes('"sha256:" + await sha256Hex(`guest-id:${guestId}`)'), 'ゲストIDのハッシュ保存キーがありません。');
+expect(worker.includes('CREATE TABLE IF NOT EXISTS guest_id_migrations'), 'ゲストID移行クレーム表の作成がありません。');
+expect(worker.includes('ON CONFLICT(old_hash) DO NOTHING RETURNING old_hash'), 'ゲストID移行の一回限りクレームがありません。');
+expect(worker.includes('"UPDATE history SET guest_id = ? WHERE guest_id = ?"'), '履歴のゲストID付け替えがありません。');
+expect(worker.includes('"UPDATE guest_profiles SET guest_id = ? WHERE guest_id = ?"'), 'ゲストプロフィールのID付け替えがありません。');
+expect(worker.includes('"X-Guest-Id-Rotated": resolvedGuest.rotatedId'), 'ローテーションした新ゲストIDの応答ヘッダーがありません。');
+expect(worker.includes('"X-Guest-Id-Revoked": "1"'), '期限切れ旧ゲストIDの失効通知ヘッダーがありません。');
+expect(worker.includes("guest_id = 'revoked:legacy'"), '期限後の平文ゲストID行の失効処理がありません。');
+expect((worker.match(/resolveGuestId\(getGuestId\(request\)\)/g) || []).length === 4, 'ゲスト系4エンドポイントすべてが移行解決を通っていません。');
+expect(index.includes("response.headers.get('X-Guest-Id-Rotated')"), 'クライアントがローテーションした新ゲストIDを受け取っていません。');
+expect(index.includes("response.headers.get('X-Guest-Id-Revoked')"), 'クライアントが旧ゲストIDの失効通知を受け取っていません。');
+expect(/function generateGuestId\(\)/.test(index), 'ゲストID生成関数がありません。');
+
 if (failures.length > 0) {
   console.error('セキュリティ回帰テストに失敗しました。');
   failures.forEach((failure) => console.error(`- ${failure}`));
