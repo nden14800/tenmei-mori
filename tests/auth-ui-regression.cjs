@@ -190,7 +190,8 @@ requireText(
 [
   '/* Ver.4.0: 参拝証の発行 — 共通紙面への統一',
   '.auth-passport-mark {',
-  '.auth-pilgrimage-stack { display: grid; gap: 1rem; }',
+  '.auth-pilgrimage-stack { display: grid; }', // 2026-12-20: gapは後段規則が実効値のため、死に宣言削除に合わせて検査を分離
+  '.auth-pilgrimage-stack {\n    gap: 1rem;\n}',
   '.auth-journey-panel { position:static; display:grid; grid-template-columns:minmax(220px,.32fr) minmax(0,.68fr); column-gap:40px; padding:32px 0;',
   '.auth-journey-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin:0; padding:0; list-style:none;',
   '.auth-workbench { min-height:0; padding:40px 0; }',

@@ -61,7 +61,7 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
 [
   '<style id="zodiac-ver4-ui-style">',
   '#view-zodiac.zodiac-oracle-layout {',
-  'width: min(100% - 32px, var(--ver4-content-width)) !important;',
+  '#view-zodiac.zodiac-oracle-layout { width: min(100% - 32px, 960px) !important;', // 2026-12-20: --ver4-content-width経由の旧幅宣言は960px指定に上書きされる死に宣言だったため実効値で検査
   '.zodiac-oracle-hero {',
   'grid-template-columns: minmax(0, 1fr) auto;',
   // 2026-12-20: 旧#view-status上書き規則の削除で当該宣言が消えたため、紙面化した星座ヒーローの実宣言で検査する。
@@ -78,7 +78,7 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
   'z-index: 160;',
   'overflow: visible;',
   '.zodiac-ranking-stack.hidden { display: none !important; }',
-  'padding: var(--ver4-card-padding);',
+  'padding: 40px 0;', // 2026-12-20: --ver4-card-padding経由の旧余白は後段40px指定に上書きされる死に宣言だったため実効値で検査
   '.zodiac-ranking-panel { position: relative; overflow: visible; padding: 40px 0;',
   '.zodiac-input-grid {',
   '.zodiac-input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));',

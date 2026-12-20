@@ -122,7 +122,7 @@ function requireIn(section, text, message) {
   '.omikuji-result-v4-hero{',
   '.result-v4-consult,',
   '.profile-bento-grid > .stats-card-interactive {',
-  'html:not(.dark) .omikuji-mindset-v4-hero,',
+  'html:not(.dark) .omikuji-mindset-v4-hero-meta span,', // 2026-12-20: html:not(.dark)旧ヒーロー本体規則は紙面化規則に上書きされる死に宣言だったため、残るライト用メタ規則で検査
   'html:not(.dark) .omikuji-result-v4-hero{',
   '@media (max-width: 700px) {',
 ].forEach((text) => requireIn(ver4StyleBlock, text, `Ver.4.0共通意匠規則が失われています: ${text}`));

@@ -146,7 +146,7 @@ requireText(
   '参拝者名ゲートの補助操作に十分な操作面積がありません。'
 );
 requireText(
-  'min-height: 364px;',
+  'min-height: 384px;', // 2026-12-20: 364pxは後段384pxに上書きされる死に宣言だったため実効値で検査
   '四つの背景ぼかし案内カードに共通の高さ基準がありません。'
 );
 requireText(
@@ -154,7 +154,7 @@ requireText(
   'LabsとAI夢占いの主操作が共通カードの下端基準へ揃いません。'
 );
 requireText(
-  '.visitor-name-gate-actions {\n    display: grid;\n    gap: 8px;\n    margin-top: auto;',
+  '.visitor-name-gate-actions {\n    display: grid;\n    margin-top: auto;', // 2026-12-20: gap:8pxは後段指定に上書きされる死に宣言だったため削除に合わせて検査を更新
   '参拝記録とおみくじの轍の操作群が共通カードの下端基準へ揃いません。'
 );
 forbidText(

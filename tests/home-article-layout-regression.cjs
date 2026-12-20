@@ -58,15 +58,15 @@ function requireHomeText(text, message) {
 
 [
   '#view-home.view-section {',
-  'width: min(100% - 32px, var(--ver4-content-width)) !important;',
+  'width:min(100%,960px) !important;', // 2026-12-20: --ver4-content-width経由の旧幅宣言は後段の960px指定に上書きされる死に宣言だったため実効値で検査
   '#view-home .home-v4-hero {',
   // 2026-12-20: 旧#view-status上書き規則の削除で当該宣言が消えたため、紙面化したホームヒーローの実宣言で検査する。
   'padding:clamp(48px,8vw,80px) 0 40px; overflow:visible; display:grid;',
   '#view-home .home-v4-hero::before { position: absolute; inset: var(--ver4-hero-inner-inset);',
-  '#view-home .home-v4-seal[data-ver4-hero-emblem] { display: grid; width: 128px;',
+  '#view-home .home-v4-animation .home-v4-seal[data-ver4-hero-emblem] { display:none !important; }', // 2026-12-20: 印章の表示規則は非表示指定に上書きされる死に宣言だったため実効規則で検査
   '#view-home .home-v4-side { display: grid; grid-column: 2;',
-  '#view-home .home-v4-counter,',
-  '#view-home .home-v4-section-card {',
+  '#view-home .home-v4-counter {', // 2026-12-20: 死に宣言削除で複合セレクタ規則が消えたため実効規則で検査
+  '#view-home .home-v4-section-card, #view-home .home-v4-anniv {', // 2026-12-20: 同上、紙面化した実効規則で検査
   'border-radius: var(--ver4-card-radius);',
   'html.dark #view-home.view-section {',
   '@media (max-width: 768px) {',

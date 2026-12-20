@@ -101,7 +101,7 @@ includes('.prefecture-observatory-controls {', '新コントロール面のCSS�
 includes('.prefecture-ranking-panel,', 'ランキング面のCSSが存在する');
 includes('.prefecture-map-panel {', '地図面のCSSが存在する');
 includes('.pref-tab-btn:focus-visible,', 'タブの可視フォーカス規則が存在する');
-includes('.prefecture-observatory-hero::before,', 'ダークテーマのヒーロー規則が存在する');
+includes('.prefecture-observatory-hero::before { display: none;', 'ヒーロー装飾を紙面意匠で無効化する規則が存在する'); // 2026-12-20: ダーク用装飾規則は無効化指定に上書きされる死に宣言だったため実効規則で検査
 includes('html.dark #pref-map .leaflet-tile-pane {', 'ダークテーマで地図タイル面を切り替える規則が存在する');
 includes('filter: invert(100%) hue-rotate(172deg) brightness(76%) saturate(62%) contrast(88%);', 'ダークテーマ用の地図タイルフィルターが存在する');
 includes('html.dark #pref-map .leaflet-bar a,', 'ダークテーマでLeaflet操作部品の色を切り替える規則が存在する');
