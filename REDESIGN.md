@@ -619,6 +619,7 @@
 - SRI: Bootstrap Icons、Leaflet一式（CSS/JS 4種×2）、html-to-imageの固定バージョンCDN資産へintegrity（sha384、2026-12-20にCDNから取得して計算）＋crossoriginを付与し、動的読み込みユーティリティにも対応。CSP許可ドメイン（cdnjs/unpkg/jsdelivr）と整合。TurnstileとGoogle Fontsは固定バージョンでないため対象外
 - 翻訳追随: 原文4,200→4,213件（追加29件・削除16件）を11言語＋manifestへ同一pushで反映。generationVersion 76→77。軌跡・AI知識・記事ID93の件数表記も4,213件へ整合。キー集合の完全一致を機械確認
 - テスト契約: pagination-unified（境界付け替え＋削除関数の不在検査）、omikuji-account（profile-v4存在検査→不在検査、セレクタ末尾カンマ変化への追随）、dream-ui / privacy-ui（未使用変数削除に伴い実使用変数の検査へ）、home-article / zodiac-crossscreen（旧#view-status上書き削除に伴い紙面ヒーローの実宣言検査へ）を理由コメント付きで等価更新。検査の削除はない。テスト自体はローカル実行していない
-- 未実施・判断: 死に宣言の全削除、旧変数のダーク値寄せ（未使用変数は削除し、使用中の旧変数は見た目が変わるため維持）、書体ウェイト削減、トリガーファイル残骸（.cloudflare-pages-deploy-trigger / .timezone-fix-trigger）の削除可否はpush手段と合わせて報告に明記
+- 未実施・判断: 死に宣言の全削除、旧変数のダーク値寄せ（未使用変数は削除し、使用中の旧変数は見た目が変わるため維持）、書体ウェイト削減。トリガーファイル残骸（.cloudflare-pages-deploy-trigger / .timezone-fix-trigger）は参照がないことを確認して削除済み
+- push実績: 全24ファイル一括（約11.8MB）と翻訳のみ（約9.0MB）はMCPのHTTP 413で送れなかったため、本体12ファイル→翻訳6言語→翻訳5言語＋manifest→トリガー削除2件の順で分割した。中間の翻訳6言語時点ではSecurity regression checksがキー集合不一致で1回失敗し、最終状態では成功している。本体push時点ではSecurity・Onboarding・Refresh・Columnとも成功
 - 未確認: 目視（プロフィール保存後の設定復帰、他ユーザープロフィール、view-status強制表示、ミニゲーム3種、Labs合言葉、認証戻るボタン、AI要約フィードバック、使い方/設定/状況の紙面、解説ポップオーバー3件、トーストタイトル。360/390/768/1366px×ライト/ダーク）、関連テスト実行、本番反映、実機safe-area、AI案内長文回答、pagefind検索索引。静的確認（構文チェック、原文インベントリ再抽出と辞書キー一致、CSSセレクタ監査、件数計測）のみ実施し、リポジトリのコード・テスト・生成スクリプトは実行していない
 
