@@ -168,6 +168,25 @@ expect(index.includes("response.headers.get('X-Guest-Id-Rotated')"), 'クライ�
 expect(index.includes("response.headers.get('X-Guest-Id-Revoked')"), 'クライアントが旧ゲストIDの失効通知を受け取っていません。');
 expect(/function generateGuestId\(\)/.test(index), 'ゲストID生成関数がありません。');
 
+// アカウント列挙対策（2026-12-20）: ログイン失敗は未登録／パスワード不一致を
+// 区別できない同一文言・同一ステータスとし、登録済みメールへの再登録は
+// 新規登録と同じ成功応答＋本人宛て案内メールで扱う。タイミング差は
+// ダミーハッシュへのPBKDF2照合で揃える。
+expect(worker.includes('const AUTH_CREDENTIAL_ERROR_MESSAGE = "メールアドレスまたはパスワードが正しくありません。入力内容をご確認ください。";'), 'ログイン失敗の統一文言がありません。');
+expect(!worker.includes('ユーザー登録されていません'), '未登録であることを明かす旧文言が残っています。');
+expect(!worker.includes('そのメールアドレスは既に登録されています'), '登録済みであることを明かす旧文言が残っています。');
+expect(!worker.includes('"パスワードが違います"'), 'パスワード不一致だけを明かす旧文言が残っています。');
+expect(!worker.includes('"パスワード不一致"'), 'パスワード不一致だけを明かす旧文言が残っています。');
+expect(!worker.includes('reason=user_not_found'), 'マジックリンクでユーザー不在を区別する応答が残っています。');
+expect(/async function verifyLoginPassword\(password, user\)/.test(worker), 'タイミング差を揃えるログイン検証がありません。');
+expect(worker.includes('const DUMMY_PASSWORD_HASH = "pbkdf2$" + PBKDF2_ITERATIONS + "$" + "0".repeat(64);'), 'ダミーハッシュへの照合がありません。');
+expect((worker.match(/await verifyLoginPassword\(password, user\)/g) || []).length === 2, '認証コード送信とログイン検証の双方がタイミング調整付き検証を通っていません。');
+expect(/function buildAlreadyRegisteredEmailHtml\(username\)/.test(worker), '登録済みメール本人宛ての案内メールがありません。');
+const authSend = between(worker, 'if (url.pathname === "/api/auth/send" && method === "POST") {', '// ログイン・登録検証');
+expect(authSend.includes('buildAlreadyRegisteredEmailHtml(rows[0].username || "参拝者")'), '登録済みメールへの再登録で案内メールを送っていません。');
+expect((authSend.match(/JSON\.stringify\(\{ success: true \}\)/g) || []).length === 2, '登録済みメールへの再登録が新規登録と同じ成功応答になっていません。');
+expect(!index.includes("magicReason === 'user_not_found'"), 'フロントにユーザー不在を区別する表示分岐が残っています。');
+
 if (failures.length > 0) {
   console.error('セキュリティ回帰テストに失敗しました。');
   failures.forEach((failure) => console.error(`- ${failure}`));

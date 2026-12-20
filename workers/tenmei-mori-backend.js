@@ -28,6 +28,10 @@ const OAUTH_LOGIN_STATE_COOKIE = "tenmei_google_login_state";
 const OAUTH_CONNECT_STATE_TTL_SECONDS = 10 * 60; // 10分
 const SESSION_TTL_MS = COOKIE_MAX_AGE * 1000; // 発行時刻からの絶対期限（30日）
 const GENERIC_ERROR_MESSAGE = "処理に失敗しました。時間をおいてもう一度お試しください。";
+// アカウント列挙対策（2026-12-20）: ログイン失敗は未登録の場合とパスワードが合わない場合を
+// 区別できない同一文言・同一ステータスで返す。登録済みメールへの再登録も、
+// 画面上は新規登録と同じ成功応答とし、案内はメール本文でのみ伝える。
+const AUTH_CREDENTIAL_ERROR_MESSAGE = "メールアドレスまたはパスワードが正しくありません。入力内容をご確認ください。";
 
 // メンテナンスモード設定
 const MAINTENANCE_MODE = {
@@ -667,6 +671,39 @@ export default {
             return { subject, htmlContent };
         }
 
+        // 登録済みメールアドレスで新規登録が試みられた場合に、本人宛てへ送る案内メール。
+        // 画面・API応答では新規登録と同じ成功として扱い（アカウント列挙対策）、
+        // 既に登録済みであることはメールを受け取れる本人にだけ伝える。
+        // 認証コードは含めないため、このメールだけではログインできない。
+        function buildAlreadyRegisteredEmailHtml(username) {
+            const safeUsername = escapeHtmlText(username);
+            const subject = "【天命乃杜】アカウントに関するお知らせ";
+            const htmlContent = `
+              <div style="background-color: #f7f5f0; padding: 40px 0; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'MS PMincho', serif; color: #2b2b2b;">
+                <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.06);">
+                  <div style="background-color: #b91c1c; height: 4px; width: 100%;"></div>
+                  <div style="padding: 40px 30px;">
+                    <div style="text-align: center; margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px;">
+                      <h2 style="color: #b91c1c; margin: 0; font-size: 22px; letter-spacing: 0.1em; font-weight: bold;">運勢・天命乃杜</h2>
+                    </div>
+                    <p style="font-size: 16px; margin-bottom: 20px;">${safeUsername} 様</p>
+                    <p style="font-size: 15px; line-height: 1.8; margin-bottom: 28px;">
+                      このメールアドレスでは、既に天命乃杜のアカウントが登録されています。<br>
+                      新規登録ではなく、ログイン画面からログインをお試しください。
+                    </p>
+                    <p style="font-size: 13px; color: #666; line-height: 1.6; border-top: 1px dotted #ccc; padding-top: 15px;">
+                      ※お心当たりがない場合は、お手数ですがこのメールを削除してください。アカウントへの変更は行われていません。
+                    </p>
+                    <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #999;">
+                      <p style="margin: 0;">運勢・天命乃杜 運営事務局</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+            return { subject, htmlContent };
+        }
+
         // 【新形式】PBKDF2-HMAC-SHA256でストレッチング（反復計算）を行う。
         // 保存形式: "pbkdf2$<反復回数>$<ハッシュ16進数>"
         // 先頭に "pbkdf2$" を付けることで、DBに保存された値が新形式か
@@ -707,6 +744,25 @@ export default {
             const legacyCandidate = await hashPasswordLegacySHA256(password, salt);
             const valid = legacyCandidate === storedHash;
             return { valid, needsUpgrade: valid }; // 旧形式で一致した場合のみ移行対象
+        }
+
+        // ログイン検証のタイミング差対策（アカウント列挙対策）。
+        // 未登録メールでは通常パスワード照合自体が行われず、登録済み＋誤パスワード
+        // （PBKDF2照合あり）より速く応答してしまうため、未登録時と旧形式
+        // （高速なSHA-256照合）・Googleのみ（照合なし）の場合は、実在しない
+        // ダミーハッシュに対して同じPBKDF2照合を実行して処理時間を揃える。
+        const DUMMY_PASSWORD_SALT = "tenmei-mori-dummy-salt";
+        const DUMMY_PASSWORD_HASH = "pbkdf2$" + PBKDF2_ITERATIONS + "$" + "0".repeat(64);
+        async function verifyLoginPassword(password, user) {
+            if (!user) {
+                await verifyPassword(password, DUMMY_PASSWORD_SALT, DUMMY_PASSWORD_HASH);
+                return { valid: false, needsUpgrade: false };
+            }
+            const result = await verifyPassword(password, user.salt, user.password_hash);
+            if (!result.valid && !(typeof user.password_hash === "string" && user.password_hash.startsWith("pbkdf2$"))) {
+                await verifyPassword(password, DUMMY_PASSWORD_SALT, DUMMY_PASSWORD_HASH);
+            }
+            return result;
         }
 
         function getCookie(req, name) {
@@ -1046,15 +1102,44 @@ export default {
 
                 if (mode === 'login') {
                     const rows = await runSQL("SELECT username, salt, password_hash FROM users WHERE email = ?", [email]);
-                    if (!rows.length) throw new Error("ユーザー登録されていません");
-                    const user = rows[0];
-                    mailName = user.username;
-                    
-                    const result = await verifyPassword(password, user.salt, user.password_hash);
-                    if (!result.valid) throw new Error("パスワードが違います");
+                    const user = rows.length ? rows[0] : null;
+                    if (user) mailName = user.username;
+
+                    // 未登録でも誤パスワードでも、文言・ステータス・処理時間を揃える
+                    // （アカウント列挙対策）。どちらかは応答から判別できない。
+                    const result = await verifyLoginPassword(password, user);
+                    if (!result.valid) throw new Error(AUTH_CREDENTIAL_ERROR_MESSAGE);
                 } else {
-                    const rows = await runSQL("SELECT email FROM users WHERE email = ?", [email]);
-                    if (rows.length > 0) throw new Error("そのメールアドレスは既に登録されています");
+                    const rows = await runSQL("SELECT username FROM users WHERE email = ?", [email]);
+                    if (rows.length > 0) {
+                        // 登録済みメールへの再登録: 画面・API応答は新規登録と同じ
+                        // 成功（{ success: true }）とし、既に登録済みであることは
+                        // 本人宛ての案内メールでのみ伝える（アカウント列挙対策）。
+                        // 認証コードは発行せず、既存の認証コード行にも触れないため、
+                        // 進行中のログイン手続きを妨げない。新規登録側のDB書き込みと
+                        // 処理時間を近づけるため、無害な照会を1回挟む。
+                        await runSQL("SELECT email FROM users WHERE email = ?", [email]).catch(() => {});
+                        if (env.MAILEROO_API_KEY) {
+                            const { subject, htmlContent } = buildAlreadyRegisteredEmailHtml(rows[0].username || "参拝者");
+                            ctx.waitUntil(fetch("https://smtp.maileroo.com/api/v2/emails", {
+                                method: "POST",
+                                headers: {
+                                    "accept": "application/json",
+                                    "X-Api-Key": env.MAILEROO_API_KEY,
+                                    "content-type": "application/json"
+                                },
+                                body: JSON.stringify({
+                                    from: { address: env.MAILEROO_SENDER_EMAIL, display_name: "運勢・天命乃杜" },
+                                    to: [{ address: email, display_name: rows[0].username || "参拝者" }],
+                                    subject,
+                                    html: htmlContent
+                                })
+                            }).then(async (r) => {
+                                if (!r.ok) console.error("Maileroo Error:", r.status, await r.text());
+                            }).catch(e => console.error("Maileroo Error:", e)));
+                        }
+                        return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                    }
                 }
 
                 const codeBytes = new Uint32Array(1);
@@ -1114,7 +1199,7 @@ export default {
             } catch (e) {
                 // 利用者向けに意図した文言だけをそのまま返し、DBエラー等の
                 // 内部情報（e.message）は応答へ露出させない。
-                const knownMessages = ["ユーザー登録されていません", "パスワードが違います", "そのメールアドレスは既に登録されています"];
+                const knownMessages = [AUTH_CREDENTIAL_ERROR_MESSAGE];
                 const message = knownMessages.includes(e && e.message) ? e.message : GENERIC_ERROR_MESSAGE;
                 if (message === GENERIC_ERROR_MESSAGE) console.error("Auth send error:", e);
                 return new Response(JSON.stringify({ error: message }), { status: 400, headers: corsHeaders });
@@ -1171,10 +1256,11 @@ export default {
                 if (isLogin) {
                     // ログイン時は人数を増やさない
                     const users = await runSQL("SELECT username, salt, password_hash FROM users WHERE email = ?", [email]);
-                    if (!users.length) return new Response(JSON.stringify({ success: false, message: "ユーザーが見つかりません" }), { status: 404, headers: corsHeaders });
-                    const user = users[0];
-                    const result = await verifyPassword(password, user.salt, user.password_hash);
-                    if (!result.valid) return new Response(JSON.stringify({ success: false, message: "パスワード不一致" }), { status: 401, headers: corsHeaders });
+                    const user = users.length ? users[0] : null;
+                    // 未登録でも誤パスワードでも同一文言・同一ステータス（401）で返す
+                    // （アカウント列挙対策）。処理時間もverifyLoginPasswordで揃える。
+                    const result = await verifyLoginPassword(password, user);
+                    if (!result.valid) return new Response(JSON.stringify({ success: false, message: AUTH_CREDENTIAL_ERROR_MESSAGE }), { status: 401, headers: corsHeaders });
                     username = user.username;
                     // 旧形式（ソルト付きSHA-256のみ）のハッシュで検証に成功した場合、
                     // ログインできた今このタイミングで平文パスワードがわかっているので、
@@ -1254,7 +1340,7 @@ export default {
 
                 const users = await runSQL("SELECT username FROM users WHERE email = ?", [email]);
                 if (!users.length) {
-                    return Response.redirect(`${frontendUrl}/?magic_login=error&reason=user_not_found`, 302);
+                    return Response.redirect(`${frontendUrl}/?magic_login=error&reason=invalid`, 302);
                 }
 
                 // ワンタイム使用: 検証成功と同時に認証コード自体も無効化する

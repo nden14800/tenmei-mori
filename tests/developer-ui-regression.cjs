@@ -51,7 +51,13 @@ requireText(
 );
 requireText(
   'class="developer-study-repository-list"',
-  '公開リポジトリの独立した一覧構造がありません。'
+  '公開リポジトリと関連ソースの独立した一覧構造がありません。'
+);
+// 2026-12-20: 一覧3件のうちtenmei-mori/statusは独立リポジトリではなく本体の
+// サブディレクトリのため、見出しを「公開リポジトリ」から実態に合う名称へ改称した。
+requireText(
+  '<h2 id="developer-repositories-title" class="developer-study-pane-title">公開リポジトリと関連ソース</h2>',
+  '公開リポジトリと関連ソースの見出しがありません。'
 );
 assert.equal(
   countText('developer-header-hero-card'),
@@ -111,7 +117,7 @@ requireText(
 );
 requireText(
   '.developer-study-repository:focus,',
-  '公開リポジトリの可視フォーカス規則がありません。'
+  '公開リポジトリと関連ソースの可視フォーカス規則がありません。'
 );
 requireText(
   'border-top:2px solid var(--tm-gold); border-radius:0; background:transparent;',
