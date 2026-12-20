@@ -35,7 +35,7 @@ assert(foundation.includes('--tm-border: rgba(226, 189, 104, .22)'), 'ダーク�
 for (const token of [
   '--tm-backdrop: rgba(26, 26, 26, .52)', '--tm-backdrop: rgba(0, 0, 0, .66)',
   '--tm-shadow-sheet:', '--tm-z-mobile-sheet: 1199', '--tm-z-mobile-bar: 1200',
-  '--tm-z-rail: 1300', '--tm-z-lock: 2000', '--tm-z-modal: 3000', '--tm-z-confirm: 9000',
+  '--tm-z-rail: 1300', '--tm-z-lock: 2000', '--tm-z-modal: 10060', '--tm-z-confirm: 10070',
   '--tm-z-panel: 10000', '--tm-z-ai: 10001', '--tm-z-banner: 10002', '--tm-z-reading: 10050',
   '--tm-z-tutorial: 99999', '--tm-z-toast: 100100',
 ]) {

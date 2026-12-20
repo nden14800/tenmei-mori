@@ -131,7 +131,10 @@ requireText(
 requireText('id="view-site-history"', '天命乃杜の変遷ビューがありません。');
 requireText('天命乃杜の変遷 ― UIと機能の歩み', '変遷の見出しがありません。');
 requireText('data-era-panel', '変遷の時代区分がありません。');
-requireText('当時の実際の画面を、過去のコミットから撮影した画像です。', '実物である旨の明示がありません。');
+requireText('画面画像は過去のコミットを2026年12月20日に展開して再現撮影したものです。', '再現撮影である旨の明示がありません。');
+requireText('data-compare', '変遷の時代比較がありません。');
+requireText('tmh-lightbox', '変遷の画像拡大がありません。');
+requireText('遷移期', '変遷の遷移期がありません。');
 requireText("showView('site-history')", '変遷への導線がありません。');
 
 console.log('開発者について画面の回帰テストに合格しました。');
