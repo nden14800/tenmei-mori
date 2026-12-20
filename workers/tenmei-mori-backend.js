@@ -1868,7 +1868,7 @@ if (url.pathname === "/api/user/profile" && method === "GET") {
                 averageFortunes: averageStats,
                 totalUsers: totalUsers
             }
-        }), { headers: { ...corsHeaders, ...guestHeaders, "Content-Type": "application/json" } });
+        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     } catch(e) { console.error("User profile error:", e); return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders }); }
 }
 

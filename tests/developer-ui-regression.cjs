@@ -131,7 +131,7 @@ requireText(
 requireText('id="view-site-history"', '天命乃杜の変遷ビューがありません。');
 requireText('天命乃杜の変遷 ― UIと機能の歩み', '変遷の見出しがありません。');
 requireText('data-era-panel', '変遷の時代区分がありません。');
-requireText('当時の実際の画面です。過去のコミットから取り出し、スクリプトと外部通信を止めた状態で表示しています。', '実物である旨の明示がありません。');
+requireText('当時の実際の画面を、過去のコミットから撮影した画像です。', '実物である旨の明示がありません。');
 requireText("showView('site-history')", '変遷への導線がありません。');
 
 console.log('開発者について画面の回帰テストに合格しました。');
