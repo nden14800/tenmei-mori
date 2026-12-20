@@ -8,6 +8,13 @@ const cron = read('status/functions/api/cron/check.ts');
 const failsafe = read('.github/workflows/status-cron-failsafe.yml');
 const vite = read('status/vite.config.ts');
 const statusPage = read('status/src/pages/StatusPage.tsx');
+const browserHealthNotice = read('status/src/components/BrowserHealthNotice.tsx');
+const monitorStatusHeader = read('status/src/components/MonitorStatusHeader.tsx');
+const publishHealthHistory = read('tests/publish-health-history.cjs');
+const statusIndexHtml = read('status/index.html');
+const statusIndexCss = read('status/src/index.css');
+const jaLocale = read('status/src/i18n/locales/ja.ts');
+const enLocale = read('status/src/i18n/locales/en.ts');
 const packageJson = JSON.parse(read('status/package.json'));
 const statusApi = read('status/functions/api/monitors/status.ts');
 const mcpServer = read('workers/tenmei-mori-mcp.js');
@@ -61,5 +68,63 @@ assert.match(mcpServer, /const monitors = Object\.fromEntries\(/, 'MCP must proj
 assert.match(mcpServer, /const recentIncidents =/, 'MCP must expose a bounded recent incident summary.');
 assert.doesNotMatch(mcpServer, /toolResult\(await result\.json\(\)\)/, 'MCP must not return the full UI history payload to agents.');
 
+
+// --- 表示上限（全件描画でページが無限に伸びないこと） ---
+assert.match(statusPage, /const MONTHLY_PAGE_SIZE = 12/, 'Monthly history must initially show at most 12 entries.');
+assert.match(statusPage, /const INCIDENT_PAGE_SIZE = 10/, 'Incident history must initially show at most 10 entries.');
+assert.match(statusPage, /filteredMonthlyHistory\.slice\(0, visibleMonthlyCount\)/, 'Monthly history rendering must be capped by the visible count.');
+assert.match(statusPage, /incidentHistory\.slice\(0, visibleIncidentCount\)/, 'Incident history rendering must be capped by the visible count.');
+assert.match(statusPage, /current \+ MONTHLY_PAGE_SIZE/, 'Monthly "show more" must reveal 12 more entries at a time.');
+assert.match(statusPage, /current \+ INCIDENT_PAGE_SIZE/, 'Incident "show more" must reveal 10 more entries at a time.');
+assert.ok(statusPage.includes('さらに表示'), 'Capped lists need a "さらに表示" control.');
+assert.match(statusPage, /yearlyHistoryForDisplay\.filter\(\(item\) => item\.year === latestHistoryYear\)/, 'Yearly history must initially show only the latest year.');
+assert.ok(statusPage.includes('すべての年を表示') && statusPage.includes('折りたたむ'), 'Yearly history needs expand/collapse controls for all years.');
+assert.match(statusPage, /setVisibleMonthlyCount\(MONTHLY_PAGE_SIZE\)[\s\S]*?\[selectedHistoryYear, selectedHistoryMonitor\]/, 'Changing the monthly filter must reset the visible count.');
+assert.ok(statusPage.includes('件中') && statusPage.includes('件表示'), 'Capped lists must state how many of the total are shown.');
+
+// --- health-summary優先取得とフォールバック ---
+assert.ok(
+  statusPage.indexOf('/health-summary.json') !== -1 &&
+    statusPage.indexOf('/health-summary.json') < statusPage.indexOf('/health-history.json'),
+  'StatusPage must try health-summary.json before the full health-history.json.'
+);
+assert.doesNotMatch(statusPage, /cache: 'no-store'/, 'Browser history must use default cache (ETag revalidation), not no-store full downloads.');
+assert.match(statusPage, /cache: 'default'/, 'Browser history fetch must explicitly use default cache.');
+assert.ok(statusPage.includes('browserHealthSummary.monthly'), 'Monthly/yearly history must be built from summary monthly data when present.');
+assert.ok(statusPage.includes('browserHealthSummary.daily'), 'Daily history must be built from summary daily data when present.');
+assert.ok(statusPage.includes('browserHealthSummary.recentSamples'), 'Recent checks must be built from summary recentSamples when present.');
+assert.ok(publishHealthHistory.includes("status/public/health-summary.json"), 'Publish script must generate status/public/health-summary.json.');
+for (const field of ['generatedAt', 'latestSampleAt', 'monthly', 'daily', 'recentSamples']) {
+  assert.ok(publishHealthHistory.includes(field), `health-summary.json must contain ${field}.`);
+}
+assert.match(publishHealthHistory, /48 \* 60 \* 60 \* 1000/, 'Summary recentSamples must cover the last 48 hours.');
+assert.match(publishHealthHistory, /timeZone: 'Asia\/Tokyo'/, 'Summary monthly/daily buckets must use Asia/Tokyo.');
+assert.match(publishHealthHistory, /function mapBrowserOverallStatus/, 'Summary status mapping must mirror StatusPage mapBrowserOverallStatus.');
+assert.match(publishHealthHistory, /state:item\?\.state\|\|'unknown'/, 'New history samples must store component state only, without detail payloads.');
+assert.match(publishHealthHistory, /90\*24\*60\*60\*1000/, 'Full health history must keep its 90-day retention.');
+
+// --- 鮮度表示とAPI取得失敗の可視化 ---
+assert.doesNotMatch(browserHealthNotice, /if \(state === 'operational'\) return null/, 'Fresh operational browser health must still show its last check time.');
+assert.ok(browserHealthNotice.includes('実ブラウザ監視：正常'), 'Operational browser health must show a small normal-status line.');
+assert.ok(browserHealthNotice.includes('約${elapsedMinutes}分前'), 'Browser health notice must show elapsed minutes, including when stale.');
+assert.match(monitorStatusHeader, /checkIntervalMinutes\?: number/, 'MonitorStatusHeader must accept an optional expected check interval.');
+assert.match(monitorStatusHeader, /Math\.max\(expectedIntervalMinutes \* 5, 10\)/, 'Stale threshold must be max(expected interval x5, 10 minutes).');
+assert.ok(monitorStatusHeader.includes('約${elapsedMinutes}分前'), 'Header last update must include relative elapsed time.');
+assert.ok(monitorStatusHeader.includes('データが古くなっています'), 'Header must warn when the data is stale.');
+assert.ok(statusPage.includes('checkIntervalMinutes={checkIntervalMinutes}'), 'StatusPage must pass the expected interval to MonitorStatusHeader.');
+assert.ok(statusPage.includes('statusFetchFailed'), 'Status API failures must be tracked instead of staying silent.');
+assert.ok(statusPage.includes('前回取得したデータを表示しています'), 'API failure banner must say previous data is being shown.');
+assert.ok(statusPage.includes('初回の取得に失敗しました'), 'API failure banner must cover the first-load failure case.');
+
+// --- Ver.5.0紙面意匠と文字サイズ下限 ---
+for (const family of ['Shippori+Mincho', 'Zen+Kaku+Gothic+New', 'Zen+Old+Mincho', 'display=swap']) {
+  assert.ok(statusIndexHtml.includes(family), `Status index.html must load ${family}.`);
+}
+assert.ok(statusIndexCss.includes('--background: 48 20% 95.1%'), 'Light background must use the Ver.5.0 paper token (#f5f4f0).');
+assert.ok(statusIndexCss.includes('--gold:'), 'Paper design gold token must exist for rules/marks.');
+assert.match(statusIndexCss, /h1, h2, h3 \{[\s\S]*?Shippori Mincho/, 'Headings must use Shippori Mincho.');
+assert.match(statusIndexCss, /\.text-xs \{[\s\S]*?font-size: 14px/, 'text-xs must be raised to the 14px floor.');
+assert.ok(jaLocale.includes('直近10件を表示し') && jaLocale.includes('さらに表示'), 'Japanese incident description must explain the 10-item initial view.');
+assert.ok(enLocale.includes('10 most recent incidents') && enLocale.includes('Show more'), 'English incident description must explain the 10-item initial view.');
 
 console.log('Status source/security/build regression checks passed.');

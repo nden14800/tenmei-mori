@@ -55,6 +55,32 @@ interface LongTermSummary {
   uptime: number
 }
 
+interface BrowserHealthSample {
+  at: string
+  overall?: string
+  components?: Record<string, { state?: string }>
+}
+
+interface BrowserHealthSummaryMonthly {
+  period: string
+  checks: number
+  operational: number
+  degraded: number
+  down: number
+  maintenance: number
+}
+
+interface BrowserHealthSummary {
+  generatedAt?: string
+  latestSampleAt?: string | null
+  monthly: BrowserHealthSummaryMonthly[]
+  daily: DailyHistoryPoint[]
+  recentSamples: BrowserHealthSample[]
+}
+
+const MONTHLY_PAGE_SIZE = 12
+const INCIDENT_PAGE_SIZE = 10
+
 interface IncidentHistoryItem {
   id: string
   monitorId: string
@@ -122,7 +148,13 @@ export default function StatusPage() {
   const [checkIntervalMinutes, setCheckIntervalMinutes] = useState<number>(1)
   const [incidentHistory, setIncidentHistory] = useState<IncidentHistoryItem[]>([])
   const [longTermHistory, setLongTermHistory] = useState<LongTermSummary[]>([])
-  const [browserHealthSamples, setBrowserHealthSamples] = useState<Array<{ at: string; overall?: string; components?: Record<string, { state?: string }> }>>([])
+  const [browserHealthSamples, setBrowserHealthSamples] = useState<BrowserHealthSample[]>([])
+  const [browserHealthSummary, setBrowserHealthSummary] = useState<BrowserHealthSummary | null>(null)
+  const [statusFetchFailed, setStatusFetchFailed] = useState(false)
+  const [hasLoadedStatus, setHasLoadedStatus] = useState(false)
+  const [showAllHistoryYears, setShowAllHistoryYears] = useState(false)
+  const [visibleMonthlyCount, setVisibleMonthlyCount] = useState(MONTHLY_PAGE_SIZE)
+  const [visibleIncidentCount, setVisibleIncidentCount] = useState(INCIDENT_PAGE_SIZE)
   const [selectedHistoryYear, setSelectedHistoryYear] = useState<string>('all')
   const [selectedHistoryMonitor, setSelectedHistoryMonitor] = useState<string>('all')
   const [expandedIncidentDetails, setExpandedIncidentDetails] = useState<Record<string, boolean>>({})
@@ -152,25 +184,30 @@ export default function StatusPage() {
 
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}api/monitors/status`)
-      if (response.ok) {
-        const data = await response.json()
-
-        const elapsed = Date.now() - startTime
-        const minDelay = 300
-
-        if (elapsed < minDelay) {
-          await new Promise(resolve => setTimeout(resolve, minDelay - elapsed))
-        }
-
-        setKvMonitors(normalizeMonitorCollection(data.monitors))
-        setActiveMaintenances(data.maintenances || [])
-        setLastUpdate(typeof data.lastUpdate === 'string' && Number.isFinite(Date.parse(data.lastUpdate)) ? data.lastUpdate : '')
-        setCheckIntervalMinutes(data.checkIntervalMinutes || 1)
-        setIncidentHistory(Array.isArray(data.incidentHistory) ? data.incidentHistory : [])
-        setLongTermHistory(Array.isArray(data.longTermHistory) ? data.longTermHistory : [])
+      if (!response.ok) {
+        throw new Error(`Monitor status HTTP ${response.status}`)
       }
+      const data = await response.json()
+
+      const elapsed = Date.now() - startTime
+      const minDelay = 300
+
+      if (elapsed < minDelay) {
+        await new Promise(resolve => setTimeout(resolve, minDelay - elapsed))
+      }
+
+      setKvMonitors(normalizeMonitorCollection(data.monitors))
+      setActiveMaintenances(data.maintenances || [])
+      setLastUpdate(typeof data.lastUpdate === 'string' && Number.isFinite(Date.parse(data.lastUpdate)) ? data.lastUpdate : '')
+      setCheckIntervalMinutes(data.checkIntervalMinutes || 1)
+      setIncidentHistory(Array.isArray(data.incidentHistory) ? data.incidentHistory : [])
+      setLongTermHistory(Array.isArray(data.longTermHistory) ? data.longTermHistory : [])
+      setHasLoadedStatus(true)
+      setStatusFetchFailed(false)
     } catch (error) {
+      // 無言で古い表示を続けず、警告バナーで取得失敗を知らせる。
       console.error('Failed to fetch monitor status:', error)
+      setStatusFetchFailed(true)
     } finally {
       setLoading(false)
     }
@@ -185,13 +222,61 @@ export default function StatusPage() {
 
   useEffect(() => {
     let active = true
-    const base = window.location.pathname.startsWith('/status') ? '/status/health-history.json' : '/health-history.json'
+    const prefix = window.location.pathname.startsWith('/status') ? '/status' : ''
+    const summaryUrl = `${prefix}/health-summary.json`
+    const historyUrl = `${prefix}/health-history.json`
+    const sanitizeSamples = (samples: Array<{ at?: string; overall?: string; components?: Record<string, { state?: string }> }> | undefined): BrowserHealthSample[] =>
+      Array.isArray(samples)
+        ? samples
+            .filter((sample) => typeof sample.at === 'string' && Number.isFinite(Date.parse(sample.at)))
+            .map((sample) => ({ at: sample.at!, overall: sample.overall, components: sample.components }))
+        : []
     const loadBrowserHistory = async () => {
+      // 軽量な集計済みsummaryを優先し、無い環境では従来の全量historyへ
+      // フォールバックする。cacheはdefaultにしてETag再検証に任せ、
+      // 60秒ごとの全量再取得を避ける。
       try {
-        const response = await fetch(base, { cache: 'no-store' })
+        const response = await fetch(summaryUrl, { cache: 'default' })
+        if (!response.ok) throw new Error(`Health summary HTTP ${response.status}`)
+        const data = await response.json() as Partial<BrowserHealthSummary>
+        if (!Array.isArray(data.monthly) || !Array.isArray(data.daily) || !Array.isArray(data.recentSamples)) {
+          throw new Error('Health summary has an unexpected shape')
+        }
+        const monthly = data.monthly
+          .filter((item) => typeof item?.period === 'string' && /^\d{4}-\d{2}$/.test(item.period))
+          .map((item) => ({
+            period: item.period,
+            checks: Math.max(0, Number(item.checks) || 0),
+            operational: Math.max(0, Number(item.operational) || 0),
+            degraded: Math.max(0, Number(item.degraded) || 0),
+            down: Math.max(0, Number(item.down) || 0),
+            maintenance: Math.max(0, Number(item.maintenance) || 0),
+          }))
+        const daily = data.daily
+          .filter((item) => typeof item?.date === 'string' && ['operational', 'maintenance', 'degraded', 'down'].includes(item.status))
+          .map((item) => ({ date: item.date, status: item.status }))
+        if (active) {
+          setBrowserHealthSummary({
+            generatedAt: typeof data.generatedAt === 'string' ? data.generatedAt : undefined,
+            latestSampleAt: typeof data.latestSampleAt === 'string' ? data.latestSampleAt : null,
+            monthly,
+            daily,
+            recentSamples: sanitizeSamples(data.recentSamples),
+          })
+          setBrowserHealthSamples([])
+        }
+        return
+      } catch {
+        // summaryが無い・壊れている環境では従来経路へ進む。
+      }
+      try {
+        const response = await fetch(historyUrl, { cache: 'default' })
         if (!response.ok) return
         const data = await response.json() as { samples?: Array<{ at?: string; overall?: string; components?: Record<string, { state?: string }> }> }
-        if (active) setBrowserHealthSamples(Array.isArray(data.samples) ? data.samples.filter((sample) => typeof sample.at === 'string' && Number.isFinite(Date.parse(sample.at))).map((sample) => ({ at: sample.at!, overall: sample.overall, components: sample.components })) : [])
+        if (active) {
+          setBrowserHealthSummary(null)
+          setBrowserHealthSamples(sanitizeSamples(data.samples))
+        }
       } catch {
         // Keep the normal uptime history available if browser history cannot be loaded.
       }
@@ -200,6 +285,11 @@ export default function StatusPage() {
     const interval = window.setInterval(loadBrowserHistory, 60_000)
     return () => { active = false; window.clearInterval(interval) }
   }, [])
+
+  // 月別フィルタを変えたら表示件数を初期値へ戻す。
+  useEffect(() => {
+    setVisibleMonthlyCount(MONTHLY_PAGE_SIZE)
+  }, [selectedHistoryYear, selectedHistoryMonitor])
 
   useEffect(() => {
     const STALE_MS = 60 * 1000
@@ -221,7 +311,10 @@ export default function StatusPage() {
 
   const monitorsInMaintenance = new Set(activeMaintenances.flatMap((maintenance) => maintenance.affectedServices))
   const fallbackTimestamp = lastUpdate || new Date().toISOString()
-  const orderedBrowserSamples = [...browserHealthSamples].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  // summary取得時は直近48時間分だけが手元にある。月別・日別は集計済み値を
+  // 使い、直近表示はrecentSamplesから従来どおり組み立てる。
+  const effectiveBrowserSamples = browserHealthSummary ? browserHealthSummary.recentSamples : browserHealthSamples
+  const orderedBrowserSamples = [...effectiveBrowserSamples].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
   const recognizedBrowserSamples: Array<{ at: string; overall?: string; components?: Record<string, { state?: string }>; status: MonitorStatus }> = orderedBrowserSamples.flatMap((sample) => {
     const status = mapBrowserOverallStatus(sample.overall, sample.components)
     return status ? [{ ...sample, status }] : []
@@ -234,12 +327,18 @@ export default function StatusPage() {
       return timestamp >= now - 24 * 60 * 60 * 1000 && timestamp <= now
     })
     .map((sample) => ({ t: sample.at, s: sample.status }))
-  const browserDailyHistory = Object.values(recognizedBrowserSamples.reduce<Record<string, DailyHistoryPoint>>((acc, sample) => {
-    const date = getTokyoDateKey(sample.at)
-    const previous = acc[date]
-    acc[date] = previous ? { date, status: getWorstStatus(previous.status, sample.status) } : { date, status: sample.status }
-    return acc
-  }, {})).sort((a, b) => a.date.localeCompare(b.date))
+  const browserDailyHistory = browserHealthSummary
+    ? Object.values(browserHealthSummary.daily.reduce<Record<string, DailyHistoryPoint>>((acc, day) => {
+        const previous = acc[day.date]
+        acc[day.date] = previous ? { date: day.date, status: getWorstStatus(previous.status, day.status) } : { date: day.date, status: day.status }
+        return acc
+      }, {})).sort((a, b) => a.date.localeCompare(b.date))
+    : Object.values(recognizedBrowserSamples.reduce<Record<string, DailyHistoryPoint>>((acc, sample) => {
+        const date = getTokyoDateKey(sample.at)
+        const previous = acc[date]
+        acc[date] = previous ? { date, status: getWorstStatus(previous.status, sample.status) } : { date, status: sample.status }
+        return acc
+      }, {})).sort((a, b) => a.date.localeCompare(b.date))
 
   // Ignore legacy combined totals: their checks cannot be attributed to a monitor.
   // Keep only the most complete cumulative snapshot for each monitor/month.
@@ -266,7 +365,20 @@ export default function StatusPage() {
     }, {}))
 
   // Browser observations belong to the existing public-site monitor, not a new row.
-  const browserHistorySummaries: LongTermSummary[] = Object.values(recognizedBrowserSamples.reduce<Record<string, LongTermSummary>>((acc, sample) => {
+  // summaryのmonthlyは全量samplesから集計済みのため、そのまま月別・年別に使う。
+  const browserHistorySummaries: LongTermSummary[] = browserHealthSummary
+    ? browserHealthSummary.monthly.map((item) => ({
+        period: item.period,
+        monitorId: 'tenmei-mori',
+        monitorName: language === 'ja' ? '運勢・天命乃杜' : 'Tenmei no Mori public website',
+        checks: item.checks,
+        operational: item.operational,
+        degraded: item.degraded,
+        down: item.down,
+        maintenance: item.maintenance,
+        uptime: item.checks > 0 ? ((item.operational + item.maintenance) / item.checks) * 100 : 100,
+      }))
+    : Object.values(recognizedBrowserSamples.reduce<Record<string, LongTermSummary>>((acc, sample) => {
     const dateParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit' }).formatToParts(new Date(sample.at))
     const yearPart = dateParts.find((part) => part.type === 'year')?.value
     const monthPart = dateParts.find((part) => part.type === 'month')?.value
@@ -319,6 +431,20 @@ export default function StatusPage() {
     }, {})
   ).sort((a, b) => b.year.localeCompare(a.year) || a.monitorName.localeCompare(b.monitorName))
   const availableHistoryYears = [...new Set(yearlyHistoryForDisplay.map((item) => item.year))].sort((a, b) => b.localeCompare(a))
+
+  // 全件描画でページが無限に伸びないよう、初期表示に上限を付ける。
+  // 年別は最新年のカードのみ、月別は12件ずつ、過去の障害は10件ずつ開く。
+  const latestHistoryYear = availableHistoryYears[0]
+  const visibleYearlyHistory = showAllHistoryYears
+    ? yearlyHistoryForDisplay
+    : yearlyHistoryForDisplay.filter((item) => item.year === latestHistoryYear)
+  const filteredMonthlyHistory = historyForDisplay
+    .filter((item) => (selectedHistoryYear === 'all' || item.period.startsWith(selectedHistoryYear)) && (selectedHistoryMonitor === 'all' || item.monitorId === selectedHistoryMonitor))
+    .slice()
+    .sort((a, b) => b.period.localeCompare(a.period))
+  const visibleMonthlyHistory = filteredMonthlyHistory.slice(0, visibleMonthlyCount)
+  const visibleIncidentHistory = incidentHistory.slice(0, visibleIncidentCount)
+  const showMoreButtonClass = 'inline-flex min-h-12 items-center justify-center rounded-lg border border-border bg-card px-5 py-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-foreground/30 hover:bg-muted/50'
 
   const getDisplayMonitorData = (monitorId: string): MonitorData | undefined => {
     const monitorData = kvMonitors[monitorId]
@@ -403,11 +529,29 @@ export default function StatusPage() {
                 overallStatus={overallStatus}
                 lastUpdate={lastUpdate}
                 language={language}
+                checkIntervalMinutes={checkIntervalMinutes}
               />
             )}
           </div>
 
           <BrowserHealthNotice language={language} onStatusChange={handleBrowserHealthStatus} />
+
+          {!loading && statusFetchFailed && (
+            <section role="alert" aria-live="polite" className="mb-8 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100 sm:p-5">
+              <h2 className="font-semibold">
+                {language === 'ja' ? '最新のステータスを取得できませんでした' : 'The latest status could not be loaded'}
+              </h2>
+              <p className="mt-1 text-sm opacity-90">
+                {hasLoadedStatus
+                  ? (language === 'ja'
+                      ? '前回取得したデータを表示しています。自動で再取得を試みます。'
+                      : 'Showing the data from the last successful load. Retrying automatically.')
+                  : (language === 'ja'
+                      ? '初回の取得に失敗しました。自動で再取得を試みます。'
+                      : 'The first load failed. Retrying automatically.')}
+              </p>
+            </section>
+          )}
 
           {!loading && activeMaintenances.length > 0 && (
             <div className="mb-8 space-y-4">
@@ -426,11 +570,11 @@ export default function StatusPage() {
           )}
 
           <div className="mb-8">
-            <h2 className="mb-5 text-lg font-semibold text-foreground sm:text-xl">
+            <h2 className="status-section-heading mb-5 text-lg font-semibold text-foreground sm:text-xl">
               {t.uptimeTitle}
             </h2>
 
-            <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
               {loading ? (
                 <>
                   {monitors.map((monitor) => (
@@ -456,14 +600,19 @@ export default function StatusPage() {
           <section className="mb-8">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">{language === 'ja' ? '年別稼働履歴' : 'Yearly uptime history'}</h2>
+                <h2 className="status-section-heading text-lg font-semibold text-foreground">{language === 'ja' ? '年別稼働履歴' : 'Yearly uptime history'}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{language === 'ja' ? 'カードを押すと、対象サービス・年で月別履歴を絞り込んで移動します。' : 'Select a card to filter monthly history by monitor and year.'}</p>
               </div>
-              <span className="text-xs text-muted-foreground">{availableHistoryYears.length} {language === 'ja' ? '年分' : 'years'}</span>
+              <span className="text-xs text-muted-foreground">
+                {availableHistoryYears.length} {language === 'ja' ? '年分' : 'years'}
+                {'・'}
+                {language === 'ja' ? `全${yearlyHistoryForDisplay.length}件中${visibleYearlyHistory.length}件表示` : `Showing ${visibleYearlyHistory.length} of ${yearlyHistoryForDisplay.length}`}
+              </span>
             </div>
             {yearlyHistoryForDisplay.length > 0 ? (
+              <>
               <div className="grid gap-3 sm:grid-cols-2">
-                {yearlyHistoryForDisplay.map((item) => {
+                {visibleYearlyHistory.map((item) => {
                   const isSelected = selectedHistoryYear === item.year && selectedHistoryMonitor === item.monitorId
                   const yearMonths = historyForDisplay.filter((month) => month.monitorId === item.monitorId && month.period.startsWith(item.year))
                   const totalDown = yearMonths.reduce((sum, month) => sum + month.down, 0)
@@ -516,6 +665,24 @@ export default function StatusPage() {
                   )
                 })}
               </div>
+              {availableHistoryYears.length > 1 && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-muted-foreground">
+                    {language === 'ja' ? `全${yearlyHistoryForDisplay.length}件中${visibleYearlyHistory.length}件表示` : `Showing ${visibleYearlyHistory.length} of ${yearlyHistoryForDisplay.length}`}
+                  </span>
+                  <button
+                    type="button"
+                    aria-expanded={showAllHistoryYears}
+                    onClick={() => setShowAllHistoryYears((current) => !current)}
+                    className={showMoreButtonClass}
+                  >
+                    {showAllHistoryYears
+                      ? (language === 'ja' ? '折りたたむ' : 'Show fewer years')
+                      : (language === 'ja' ? 'すべての年を表示' : 'Show all years')}
+                  </button>
+                </div>
+              )}
+              </>
             ) : (
               <div className="rounded-xl border border-border bg-card px-4 py-5 text-sm text-muted-foreground sm:px-6">
                 {language === 'ja' ? '年別履歴はまだありません。監視結果が保存されると、ここに集計されます。' : 'No yearly history yet. Saved monitoring results will be summarized here.'}
@@ -526,7 +693,7 @@ export default function StatusPage() {
           <section id="monthly-uptime-history" className="mb-8 scroll-mt-6">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">{language === 'ja' ? '月別稼働履歴' : 'Monthly uptime history'}</h2>
+                <h2 className="status-section-heading text-lg font-semibold text-foreground">{language === 'ja' ? '月別稼働履歴' : 'Monthly uptime history'}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{language === 'ja' ? 'HTTP応答と実ブラウザでの操作確認を、実際の確認回数ベースで集計します。未確認の時間を推定で補完しません。' : 'HTTP responses and real-browser interaction checks are counted as observed checks; periods without data are not inferred.'}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -535,7 +702,7 @@ export default function StatusPage() {
                   id="history-monitor-filter"
                   value={selectedHistoryMonitor}
                   onChange={(event) => setSelectedHistoryMonitor(event.target.value)}
-                  className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className="min-h-12 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm"
                 >
                   <option value="all">{language === 'ja' ? 'すべての監視対象' : 'All monitors'}</option>
                   {monitors.map((monitor) => <option key={monitor.id} value={monitor.id}>{monitor.name}</option>)}
@@ -545,7 +712,7 @@ export default function StatusPage() {
                   id="history-year-filter"
                   value={selectedHistoryYear}
                   onChange={(event) => setSelectedHistoryYear(event.target.value)}
-                  className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className="min-h-12 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm"
                 >
                   <option value="all">{language === 'ja' ? 'すべて' : 'All years'}</option>
                   {availableHistoryYears.map((year) => <option key={year} value={year}>{year}</option>)}
@@ -554,11 +721,7 @@ export default function StatusPage() {
             </div>
             {historyForDisplay.length > 0 ? (
               <div className="space-y-3">
-                {historyForDisplay
-                  .filter((item) => (selectedHistoryYear === 'all' || item.period.startsWith(selectedHistoryYear)) && (selectedHistoryMonitor === 'all' || item.monitorId === selectedHistoryMonitor))
-                  .slice()
-                  .sort((a, b) => b.period.localeCompare(a.period))
-                  .map((item) => {
+                {visibleMonthlyHistory.map((item) => {
                     const total = Math.max(0, item.checks)
                     const segments = [
                       { key: 'operational', label: language === 'ja' ? '正常' : 'Operational', value: item.operational, color: 'bg-green-500', text: 'text-green-700 dark:text-green-400' },
@@ -596,9 +759,25 @@ export default function StatusPage() {
                       </article>
                     )
                   })}
-                {historyForDisplay.filter((item) => (selectedHistoryYear === 'all' || item.period.startsWith(selectedHistoryYear)) && (selectedHistoryMonitor === 'all' || item.monitorId === selectedHistoryMonitor)).length === 0 && (
+                {filteredMonthlyHistory.length === 0 && (
                   <div className="rounded-xl border border-border bg-card px-4 py-5 text-sm text-muted-foreground">
                     {language === 'ja' ? 'この年の月別履歴はありません。' : 'No monthly history is available for this year.'}
+                  </div>
+                )}
+                {filteredMonthlyHistory.length > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <span className="text-xs text-muted-foreground">
+                      {language === 'ja' ? `全${filteredMonthlyHistory.length}件中${visibleMonthlyHistory.length}件表示` : `Showing ${visibleMonthlyHistory.length} of ${filteredMonthlyHistory.length}`}
+                    </span>
+                    {visibleMonthlyHistory.length < filteredMonthlyHistory.length && (
+                      <button
+                        type="button"
+                        onClick={() => setVisibleMonthlyCount((current) => current + MONTHLY_PAGE_SIZE)}
+                        className={showMoreButtonClass}
+                      >
+                        {language === 'ja' ? 'さらに表示' : 'Show more'}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -612,16 +791,19 @@ export default function StatusPage() {
           <section className="mb-8">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">{t.incidentHistoryTitle}</h2>
+                <h2 className="status-section-heading text-lg font-semibold text-foreground">{t.incidentHistoryTitle}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t.incidentHistoryDescription}</p>
               </div>
               <span className="shrink-0 text-xs text-muted-foreground">
                 {incidentHistory.length} {t.incidentCountLabel}
+                {'・'}
+                {language === 'ja' ? `全${incidentHistory.length}件中${visibleIncidentHistory.length}件表示` : `Showing ${visibleIncidentHistory.length} of ${incidentHistory.length}`}
               </span>
             </div>
             {incidentHistory.length > 0 ? (
-              <div className="overflow-hidden rounded-lg border border-border bg-card">
-                {incidentHistory.map((incident) => (
+              <>
+              <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+                {visibleIncidentHistory.map((incident) => (
                   <article key={incident.id} className="relative overflow-hidden border-b border-border px-4 py-4 last:border-0 sm:px-5">
                     <div className={cn("absolute inset-y-0 left-0 w-1", incident.resolvedAt ? "bg-green-500" : "bg-red-500")} />
                     <div className="pl-2">
@@ -691,6 +873,21 @@ export default function StatusPage() {
                   </article>
                 ))}
               </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-muted-foreground">
+                  {language === 'ja' ? `全${incidentHistory.length}件中${visibleIncidentHistory.length}件表示` : `Showing ${visibleIncidentHistory.length} of ${incidentHistory.length}`}
+                </span>
+                {visibleIncidentHistory.length < incidentHistory.length && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleIncidentCount((current) => current + INCIDENT_PAGE_SIZE)}
+                    className={showMoreButtonClass}
+                  >
+                    {language === 'ja' ? 'さらに表示' : 'Show more'}
+                  </button>
+                )}
+              </div>
+              </>
             ) : (
               <div className="rounded-lg border border-border bg-card px-4 py-5 text-sm text-muted-foreground sm:px-6">
                 {language === 'ja' ? '記録されている障害はまだありません。今後発生したダウンはここに保存されます。' : 'No incidents have been recorded yet. Future outages will be saved here.'}
@@ -699,7 +896,7 @@ export default function StatusPage() {
           </section>
 
           <div className="mt-8 border-t border-border pt-6 sm:mt-10">
-            <h3 className="mb-2 text-base font-semibold text-foreground">
+            <h3 className="status-section-heading mb-2 text-base font-semibold text-foreground">
               {t.aboutTitle}
             </h3>
             <p className="text-sm text-muted-foreground leading-relaxed">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Info, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Language } from '../i18n/translations'
 import type { MonitorStatus } from '../lib/status'
@@ -74,6 +74,17 @@ export default function BrowserHealthNotice({
   const state = health?.overall?.state || 'unknown'
   const browserCheckedAt = health?.lastBrowserCheckAt ? Date.parse(health.lastBrowserCheckAt) : checkedAt
   const timestamp = Number.isFinite(browserCheckedAt) ? new Date(browserCheckedAt).toLocaleString(locale) : null
+  const timeLabel = Number.isFinite(browserCheckedAt)
+    ? new Date(browserCheckedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+    : null
+  const elapsedMinutes = Number.isFinite(browserCheckedAt)
+    ? Math.max(0, Math.round((Date.now() - browserCheckedAt) / 60_000))
+    : null
+  const elapsedLabel = elapsedMinutes === null
+    ? null
+    : ja
+      ? (elapsedMinutes === 0 ? '1分未満前' : `約${elapsedMinutes}分前`)
+      : (elapsedMinutes === 0 ? 'less than 1 min ago' : `about ${elapsedMinutes} min ago`)
   const components = Object.entries(health?.components || {}).filter(
     ([key, value]) => key !== 'ai' && value?.state && value.state !== 'operational' && value.state !== 'external',
   )
@@ -96,14 +107,27 @@ export default function BrowserHealthNotice({
                 : (ja ? '15分以内の確認結果がないため、以前の結果を現在の障害としては扱いません。' : 'No check result from the last 15 minutes is available, so the last-known result is not treated as a current incident.')}
             </p>
             {health?.overall?.detail && <p className="mt-2 text-sm opacity-90">{ja ? '最後の記録：' : 'Last recorded result: '}{health.overall.detail}</p>}
-            {timestamp && <p className="mt-2 text-xs opacity-75">{ja ? '最終監視チェック：' : 'Last browser check: '}{timestamp}</p>}
+            {timestamp && <p className="mt-2 text-xs opacity-75">{ja ? '最終監視チェック：' : 'Last browser check: '}{timestamp}{elapsedLabel ? (ja ? `（${elapsedLabel}）` : ` (${elapsedLabel})`) : ''}</p>}
           </div>
         </div>
       </section>
     )
   }
 
-  if (state === 'operational') return null
+  if (state === 'operational') {
+    // 正常時も確認時刻を出す。無表示だと「監視が止まっている」のか
+    // 「正常」なのか区別できないため、小さな1行だけ常時表示する。
+    return (
+      <p role="status" aria-live="polite" className="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-500" aria-hidden="true" />
+        <span>
+          {ja
+            ? `実ブラウザ監視：正常（最終確認 ${timeLabel ?? '—'}${elapsedLabel ? `・${elapsedLabel}` : ''}）`
+            : `Real-browser monitor: operational (last checked ${timeLabel ?? '—'}${elapsedLabel ? `, ${elapsedLabel}` : ''})`}
+        </span>
+      </p>
+    )
+  }
   const isOutage = state === 'outage'
   const isMaintenance = state === 'maintenance'
   const isUnknown = state === 'unknown' || state === 'external'
@@ -142,7 +166,7 @@ export default function BrowserHealthNotice({
               ))}
             </ul>
           )}
-          {timestamp && <p className="mt-2 text-xs opacity-75">{ja ? '監視チェック日時：' : 'Last monitor check: '}{timestamp}</p>}
+          {timestamp && <p className="mt-2 text-xs opacity-75">{ja ? '監視チェック日時：' : 'Last monitor check: '}{timestamp}{elapsedLabel ? (ja ? `（${elapsedLabel}）` : ` (${elapsedLabel})`) : ''}</p>}
           {(health?.stateChangedAt || health?.checkedAt) && (
             <p className="mt-1 text-xs opacity-75">
               {ja ? '状態が最後に変化した時刻：' : 'Status last changed: '}

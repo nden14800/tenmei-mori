@@ -55,7 +55,7 @@ export const en: Translations = {
     status: 'Status',
     sponsor: 'Sponsor',
     incidentHistoryTitle: 'Incident history',
-    incidentHistoryDescription: 'All stored incidents are shown here, including incidents older than 30 days.',
+    incidentHistoryDescription: 'The 10 most recent incidents are shown first; use “Show more” to load older ones, including incidents older than 30 days.',
     incidentCountLabel: 'incidents',
     incidentStarted: 'Started',
     incidentResolvedAt: 'Resolved',
