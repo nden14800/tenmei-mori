@@ -24042,9 +24042,10 @@ try {
         tsubaki:   ['🌺','椿の花','深い緑の中に、椿の花がひとつ。静かな美しさに気づく日です。','flower',['🌺','🌸','✧']],
         matsuri:   ['🏮','小さなお祭り','境内に祭り囃子が響き、提灯の灯りがひとつずつともりました。','festival',['🏮','🎆','✨']],
         suzune:    ['🔔','鈴音','鈴の音がひとつ、澄んで響きました。小さな幸運に気づけますように。','bell',['🔔','🎐','✦']],
-        minigame:  ['🎮','杜のミニゲーム','境内の片隅に、小さな遊び場がひらきました。記憶・ひらめき・反射神経の3つの遊びを楽しめます。','secret',['🎮','🃏','🏮']]
+        minigame:  ['🎮','杜のミニゲーム','境内の片隅に、小さな遊び場がひらきました。記憶・ひらめき・反射神経の3つの遊びを楽しめます。','secret',['🎮','🃏','🏮']],
+        ichinen:   ['🏮','天命乃杜、一周年の記録','2025年12月10日の開設準備室から、12月25日のプレオープン、2026年1月2日の正式公開へ。小さく始まった杜が、今日まで歩みを重ねてきました。ここに最初の一年を刻みます。','festival',['🏮','🌸','✨']]
     };
-    var aliases = { tenmei:'tenmei', maintenance:'maintenance', arigatou:'arigatou', arigato:'arigatou', 'ありがとう':'arigatou', koukoku:'koukoku' };
+    var aliases = { tenmei:'tenmei', maintenance:'maintenance', arigatou:'arigatou', arigato:'arigatou', 'ありがとう':'arigatou', koukoku:'koukoku', ichinen:'ichinen', shunen:'ichinen', anniversary:'ichinen', '一周年':'ichinen' };
     Object.keys(eggs).forEach(function (word) { aliases[word] = word; });
     function resolveSecretWord(value) { var key = normalizeSecretWord(value); return aliases[key] || null; }
     window.__tenmeiHiddenEffectsSuppressed = false;
@@ -24155,7 +24156,26 @@ try {
             var title = document.createElement('h2'); title.className = 'tenmei-egg-title'; title.textContent = data[1];
             var message = document.createElement('p'); message.className = 'tenmei-egg-message'; message.textContent = data[2];
             var ornament = document.createElement('div'); ornament.className = 'tenmei-egg-ornament'; ornament.textContent = '✦  ·  ✧  ·  ✦'; ornament.setAttribute('aria-hidden','true');
-            card.appendChild(close); card.appendChild(icon); card.appendChild(title); card.appendChild(message); card.appendChild(ornament); stage.appendChild(card);
+            card.appendChild(close); card.appendChild(icon); card.appendChild(title); card.appendChild(message);
+            if (key === 'ichinen') {
+                var milestones = [
+                    ['2025.12.10', 'サイト開設準備室', '最初の案内'],
+                    ['2025.12.25', 'プレオープン', '一部機能を先行公開'],
+                    ['2026.01.02', '正式リリース', '「運勢・天命乃杜」を公開'],
+                    ['2027.01.02', '正式公開一周年', '最初の一年の節目']
+                ];
+                var timeline = document.createElement('ol'); timeline.className = 'tenmei-egg-anniversary';
+                milestones.forEach(function (item) {
+                    var row = document.createElement('li');
+                    var date = document.createElement('time'); date.textContent = item[0];
+                    var detail = document.createElement('span');
+                    var heading = document.createElement('strong'); heading.textContent = item[1];
+                    var note = document.createElement('small'); note.textContent = item[2];
+                    detail.appendChild(heading); detail.appendChild(note); row.appendChild(date); row.appendChild(detail); timeline.appendChild(row);
+                });
+                card.appendChild(timeline);
+            }
+            card.appendChild(ornament); stage.appendChild(card);
             data[4].forEach(function (symbol, i) {
                 var particle = document.createElement('span'); particle.className = 'tenmei-egg-particle egg-particle-' + (i % 3);
                 particle.textContent = symbol; particle.setAttribute('aria-hidden','true'); particle.style.setProperty('--egg-index',String(i)); particle.style.left=(10+i*24)+'%'; particle.style.top=(16+i*17)+'%'; particle.style.animationDelay=(-i*0.31)+'s'; if(i===1){particle.style.left='auto';particle.style.right='14%';} if(i===2){particle.style.left='50%';particle.style.top='auto';particle.style.bottom='12%';} stage.appendChild(particle);
@@ -24189,6 +24209,7 @@ try {
           '.tenmei-egg-theme-thread .tenmei-egg-card{background:linear-gradient(145deg,#fff5f4,#f5dada);border-color:#d8a3a3}.tenmei-egg-theme-secret{background:radial-gradient(ellipse at 50% 45%,rgba(81,55,91,.75),rgba(13,9,18,.96))}.tenmei-egg-theme-secret .tenmei-egg-card{background:linear-gradient(145deg,#241a2e,#3a2946);color:#f7edff;border-color:rgba(215,175,255,.55)}',
           '.tenmei-egg-theme-ink .tenmei-egg-card,.tenmei-egg-theme-mirror .tenmei-egg-card{background:linear-gradient(145deg,#f9fbff,#e1e8f2)}.tenmei-egg-theme-tea .tenmei-egg-card{background:linear-gradient(145deg,#fffdf3,#e9dfc8)}.tenmei-egg-theme-flower .tenmei-egg-card{background:linear-gradient(145deg,#fff8fb,#f2dce8)}',
           '.tenmei-egg-theme-bell .tenmei-egg-icon{animation:eggBell .8s ease-in-out 3}.tenmei-egg-theme-gold .tenmei-egg-icon{animation:eggGlow 1.5s ease-in-out infinite}',
+          '.tenmei-egg-anniversary{display:grid;gap:0;margin:20px 0 0;padding:0;list-style:none;text-align:left}.tenmei-egg-anniversary li{display:grid;grid-template-columns:94px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid rgba(150,120,75,.22);font-size:14px;line-height:1.65}.tenmei-egg-anniversary time{color:#987a4a;font-variant-numeric:tabular-nums;font-weight:700}.tenmei-egg-anniversary strong,.tenmei-egg-anniversary small{display:block}.tenmei-egg-anniversary strong{font-size:14px}.tenmei-egg-anniversary small{margin-top:2px;font-size:14px;opacity:.78}',
           '@keyframes eggFade{from{opacity:0}to{opacity:1}}@keyframes eggCard{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes eggFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes eggParticle{0%,100%{transform:translate3d(0,12px,0) rotate(-8deg);opacity:.25}50%{transform:translate3d(8px,-18px,0) rotate(10deg);opacity:1}}@keyframes eggBell{0%,100%{transform:rotate(0)}25%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}@keyframes eggGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,200,70,0))}50%{filter:drop-shadow(0 0 18px rgba(255,200,70,.8))}}',
           '@media(max-width:480px){.tenmei-egg-stage{padding:14px}.tenmei-egg-card{padding:32px 24px 24px;border-radius:var(--tm-radius-l,16px)}.tenmei-egg-title{font-size:18px}.tenmei-egg-message{font-size:14px}.tenmei-egg-particle{font-size:24px}}@media(prefers-reduced-motion:reduce){.tenmei-egg-stage,.tenmei-egg-card,.tenmei-egg-icon,.tenmei-egg-particle{animation:none!important;transition:none!important}}'
         ].join('');
@@ -24284,6 +24305,7 @@ try {
             var now=new Date(),md=(now.getMonth()+1)+'/'+now.getDate();
             var seasonal={
                 '1/1':'新年あけましておめでとうございます。今年も天命乃杜をよろしくお願いいたします。',
+                '1/2':'天命乃杜は本日、正式公開から一周年を迎えました。最初の一年をともに見守ってくださり、ありがとうございます。',
                 '2/3':'今日は節分です。心の中の鬼を払い、良き運を招き入れましょう。',
                 '3/20':'昼と夜が等しくなる春分の日。心と身体のバランスを整える日です。',
                 '4/8':'花まつりの日です。身近な誰かへの感謝を、改めて思い出してみませんか。',
