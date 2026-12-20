@@ -26,7 +26,7 @@ const cssStart = html.indexOf('<style id="tenmei-pagination-unified-refresh">');
 const cssEnd = html.indexOf('</style>', cssStart);
 assert(cssStart >= 0 && cssEnd > cssStart, '共通ページネーションCSSがありません。');
 const css = html.slice(cssStart, cssEnd);
-assert(css.includes('.pagination-page-input') && css.includes('var(--input-bg)') && css.includes('var(--card-border)'), 'ページ指定入力欄が共通フォームの配色・境界線トークンを利用していません。');
+assert(css.includes('.pagination-page-input') && css.includes('var(--tm-surface)') && css.includes('var(--tm-border)'), 'ページ指定入力欄が共通フォームの配色・境界線トークンを利用していません。');
 assert(css.includes('@media(max-width:430px)'), 'スマートフォン向けのコンパクト表示がありません。');
 assert(css.includes('prefers-reduced-motion'), '動きを抑える設定への配慮がありません。');
 

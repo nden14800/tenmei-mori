@@ -179,7 +179,7 @@ assert.equal(
   '.column-library-layout,',
   '.column-reader-layout {',
   '.column-library-list {',
-  '.column-library-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-items: stretch;',
+  '.column-library-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }',
   '.column-library-card {',
   'display: flex;',
   'flex-direction: column;',

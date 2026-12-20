@@ -116,7 +116,7 @@ function requireIn(section, text, message) {
   '.profile-v4-context {',
   '.profile-v4-dashboard-overview,',
   'grid-template-columns: minmax(0, 1fr) 128px;',
-  'border-radius: 28px !important;',
+  'border-radius: 28px;',
   'inset: 12px;',
   '.omikuji-v4-mark[data-ver4-hero-emblem] {',
   'width: 128px;',
@@ -156,9 +156,7 @@ assert(accountRenderer.includes("let authMethod = null;"), 'ログイン方式�
 assert(accountRenderer.includes('取得できませんでした。ページを再読み込みして確認してください。'), 'ログイン方式の取得失敗時に誤った状態を表示してはいけません。');
 assert(accountRenderer.includes('Google連携済み') === false, '旧Google連携ステータスの文言が残っています。');
 assert(accountRenderer.includes('Googleのみ'), 'Google専用ログイン状態を明確に表示してください。');
-assert(accountRenderer.includes('padding:var(--ver4-card-padding)'), 'アカウント概要カードは共通カード余白を使用してください。');
-assert(accountRenderer.includes('border-radius:var(--ver4-card-radius)'), 'アカウント概要カードは共通カード角丸を使用してください。');
-assert(accountRenderer.includes('box-shadow:0 8px 22px rgba(57,37,28,.05)'), 'アカウント概要カードは他画面と同じカード影を使用してください。');
+assert(accountRenderer.includes('padding:40px 0; border:0; border-top:2px solid var(--tm-gold); border-radius:0; background:transparent; box-shadow:none;'), 'アカウント概要は他画面と同じ紙面意匠（金罫・透明背景・影なし）を使用してください。');
 assert(!accountRenderer.includes('account-settings-v2-settings-link'), '環境・表示設定への重複導線をアカウント画面に置いてはいけません。');
 assert(!accountRenderer.includes('.account-settings-v2-hero { display:flex'), 'アカウント設定だけの独自ヒーローCSSを残してはいけません。');
 assert(!accountRenderer.includes('AppConfig.toggle('), '環境・表示設定の操作をアカウント画面に重複配置してはいけません。');

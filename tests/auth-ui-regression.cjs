@@ -191,14 +191,14 @@ requireText(
   '/* Ver.4.0: 参拝証の発行 — 共通紙面への統一',
   '.auth-passport-mark {',
   '.auth-pilgrimage-stack { display: grid; gap: 1rem; }',
-  '.auth-journey-panel { position:sticky; top:24px; padding:40px 0; }',
-  '.auth-journey-steps { display:grid; gap:0; margin:0; padding:0; list-style:none; }',
-  '.auth-workbench { min-height: 0;',
+  '.auth-journey-panel { position:static; display:grid; grid-template-columns:minmax(220px,.32fr) minmax(0,.68fr); column-gap:40px; padding:32px 0;',
+  '.auth-journey-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin:0; padding:0; list-style:none;',
+  '.auth-workbench { min-height:0; padding:40px 0; }',
   '@media (max-width: 760px) {',
   '/* Ver.4.0: 画面横断の紙面・カードリズム統一',
-  '.auth-pilgrimage-view { width:min(100% - 32px,960px);',
+  '.auth-pilgrimage-view { width:min(100%,960px);',
   '.auth-passport-hero {\n    min-height: 250px;',
-  'border-top: 2px solid var(--tm-gold); border-radius: 0; background: transparent; box-shadow: none; color: var(--tm-text);',
+  'border-top:2px solid var(--tm-gold); border-radius:0; background:transparent; box-shadow:none;',
 ].forEach((text) => {
   requireText(text, `参拝証の共通紙面・横方向の道程・レスポンシブ契約が失われています: ${text}`);
 });

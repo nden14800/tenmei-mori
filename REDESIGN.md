@@ -589,3 +589,4 @@
 - Security regression checks（11件）: 翻訳辞書を言語グループごとに分割pushした中間状態で、11言語のキー集合・件数・generationVersion・manifestの完全一致チェックに違反していた。最終状態では全て成功。再発防止は「翻訳追随は11言語＋manifestを1回のpushにまとめる」運用（複数コミットでも1pushならCIはheadのみ）。
 - Refresh static translation manifest（10件）: 1件は上記中間状態で生成スクリプトが異常終了。残り9件は、生成スクリプトが `generatedAt` を毎回更新するため原文不変でもbotコミットが発生し、連続pushやstatusスナップショットbotと競合してpushが拒否されていた。実質項目が不変なら `generatedAt` を保持するよう生成スクリプトを修正した。ワークフロー側の競合対策（最新main取得＋リトライ、pathsの `curated.json`→`curated.*.json`）はworkflows権限がないため手動変更が必要。
 - 記事分析ダッシュボードSync（7件）: 本体の辞書言語別分割で旧 `curated.json` が削除されたのに対し、ダッシュボード同期スクリプトが旧ファイル存在を必須としていた。2026-12-20朝の毎日更新（ee8c135）で言語別対応済み・成功回復。記事追加時に毎日更新前のSyncが監査で落ちる再発条件は残る。
+- 続報（同日）: 上記修正でStep5・Step14は成功に転じた。残るStep6〜13の失敗7ファイル（omikuji-account / auth / column-ui / pagination-unified / records-footer-controls / zodiac-crossscreen / ai-help-desk）も同種の旧文字列契約残存と特定し、紙面意匠・共通トークン・実寸法の等価検査へ一括更新した。実装側の変更はなし。

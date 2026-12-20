@@ -60,9 +60,8 @@ assert.equal(
   'width: 128px;',
   'height: 128px;',
   'box-shadow: inset 0 0 0 7px',
-  '.dark #view-stats .stats-record-hero {',
-  '.dark #view-stats .stats-record-meta span,',
-  'html:not(.light) #view-stats .stats-record-meta span {',
+  '.dark .stats-record-layout {',
+  '#view-stats .stats-record-meta span {',
   'border: 0 !important;',
   'background: transparent !important;',
   '@media (max-width: 768px) {',
@@ -107,7 +106,7 @@ requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足し�
   'aria-label="次のページへ"',
   'aria-label="最後のページへ"',
   'aria-label="移動するページ番号"',
-  '.modern-pagination.ver4-pagination {',
+  '.modern-pagination.ver4-pagination{',
 ].forEach((text) => requireText(text, `記事一覧ページネーションのVer.4.0操作契約が不足しています: ${text}`));
 
 [
