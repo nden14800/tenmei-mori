@@ -126,7 +126,9 @@ requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足し�
   '.tenmei-choice__popover,',
   '.tenmei-date__popover {',
   '#view-history .history-control-bar.is-control-expanded { z-index: 160; }',
-  'datetime="2026-08-17">UI刷新: 2026年8月17日</time>',
+  // UI刷新日時は利用者に意味がなく古くなるため2026-12-20に削除。メタ行は記録の種類のみ表示する。
+  '<div class="history-ledger-meta">',
+  '<span>参拝履歴・統計記録</span>',
   "root.closest('.history-control-bar, .zodiac-ranking-panel')?.classList.add('is-control-expanded');",
   "root.closest('.history-control-bar, .zodiac-ranking-panel')?.classList.remove('is-control-expanded');",
   // 段階2: モバイルの本文余白は下部タブ基準の土台ブロックで担う（旧サイドバー54pxオフセット規則は削除）

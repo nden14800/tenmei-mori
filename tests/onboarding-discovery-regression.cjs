@@ -46,7 +46,7 @@ for (const expected of [
 }
 assert.ok(resultSection.indexOf('result-v4-action-group--discover') < resultSection.indexOf('id="result-ai-consult"'), '機能発見カードは結果画面の上部に配置してください。');
 assert.ok(!resultSection.includes('aria-label="使い方 guide tracking>'), '機能発見カードのアクセシビリティラベルが壊れています。');
-assert.ok(html.includes('UI刷新: 2026年8月17日'), 'おみくじの轍の古い日付が更新日と誤認されないようUI刷新日として表示してください。');
+assert.ok(!html.includes('UI刷新:'), 'おみくじの轍にUI刷新日時を表示しないでください（利用者に意味がなく古くなるため2026-12-20に削除）。');
 assert.ok(!html.includes('更新: 2026年8月17日'), '古い更新日表記が残っています。');
 
 for (const expected of [
