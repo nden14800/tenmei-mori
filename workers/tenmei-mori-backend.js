@@ -24,7 +24,10 @@ const isAllowedOrigin = (candidate) => {
 const COOKIE_NAME = "tenmei_session";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30日
 const OAUTH_CONNECT_STATE_COOKIE = "tenmei_google_connect_state";
+const OAUTH_LOGIN_STATE_COOKIE = "tenmei_google_login_state";
 const OAUTH_CONNECT_STATE_TTL_SECONDS = 10 * 60; // 10分
+const SESSION_TTL_MS = COOKIE_MAX_AGE * 1000; // 発行時刻からの絶対期限（30日）
+const GENERIC_ERROR_MESSAGE = "処理に失敗しました。時間をおいてもう一度お試しください。";
 
 // メンテナンスモード設定
 const MAINTENANCE_MODE = {
@@ -82,6 +85,59 @@ async function loadAIGuideKnowledge(question) {
     } catch (_) {
         return "";
     }
+}
+
+
+// 記事要約の正本照合用。クライアント申告の本文・題名・文字数を信用せず、
+// 公開済みの記事索引・本文JSONからサーバー側で取得した内容だけを要約・キャッシュする
+// （存在しない記事IDや改変した本文で要約キャッシュを汚染させない）。
+const ARTICLE_INDEX_URL = "https://tenmei-mori.pages.dev/assets/data/articles-index.json";
+const ARTICLE_BODY_URLS = {
+    news: "https://tenmei-mori.pages.dev/assets/data/news-articles.json",
+    column: "https://tenmei-mori.pages.dev/assets/data/column-articles.json"
+};
+
+function stripArticleHtmlToText(html) {
+    let text = String(html || "");
+    // 表示上のAI生成開示は記事本文・要約素材に含めない（フロントと同じ扱い）。
+    text = text.replace(/<([a-z0-9]+)\b[^>]*class="[^"]*ai-image-disclosure[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, " ");
+    text = text.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ");
+    text = text.replace(/<[^>]+>/g, " ");
+    text = text
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+            const codePoint = parseInt(hex, 16);
+            return codePoint <= 0x10FFFF ? String.fromCodePoint(codePoint) : " ";
+        })
+        .replace(/&#(\d+);/g, (_, dec) => {
+            const codePoint = parseInt(dec, 10);
+            return codePoint <= 0x10FFFF ? String.fromCodePoint(codePoint) : " ";
+        })
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, "<")
+        .replace(/&gt;/gi, ">")
+        .replace(/&amp;/gi, "&");
+    return text.replace(/\s+/g, " ").trim();
+}
+
+async function loadCanonicalArticleEntry(articleType, articleId) {
+    const response = await fetch(ARTICLE_INDEX_URL, { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!response.ok) throw new Error("article index unavailable");
+    const payload = await response.json();
+    const list = articleType === "news" ? payload?.news : payload?.columns;
+    if (!Array.isArray(list)) throw new Error("article index unavailable");
+    return list.find((item) => item && Number(item.id) === Number(articleId)) || null;
+}
+
+async function loadCanonicalArticleText(articleType, articleId) {
+    const response = await fetch(ARTICLE_BODY_URLS[articleType], { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!response.ok) throw new Error("article body unavailable");
+    const payload = await response.json();
+    if (!payload || !Array.isArray(payload.articles)) throw new Error("article body unavailable");
+    const article = payload.articles.find((item) => item && Number(item.id) === Number(articleId));
+    if (!article || typeof article.content !== "string") return null;
+    return stripArticleHtmlToText(article.content);
 }
 
 
@@ -303,8 +359,9 @@ export default {
                         lastUpdate: state.lastUpdate || rows[0].updated_at || null
                     }), { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
                 }
-                const body = await request.json();
-                if (!body || typeof body !== "object" || !body.monitors || typeof body.monitors !== "object") return new Response(JSON.stringify({ error: "Invalid status state" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                const parsedStatus = await readBoundedJson(request, 4 * 1024 * 1024 + 65536);
+                const body = parsedStatus.ok ? parsedStatus.body : null;
+                if (!body || typeof body !== "object" || !body.monitors || typeof body.monitors !== "object") return new Response(JSON.stringify({ error: "Invalid status state" }), { status: parsedStatus.ok ? 400 : parsedStatus.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 const payload = JSON.stringify({ monitors: body.monitors, incidentHistory: Array.isArray(body.incidentHistory) ? body.incidentHistory : [], longTermHistory: Array.isArray(body.longTermHistory) ? body.longTermHistory : [], lastUpdate: typeof body.lastUpdate === "string" ? body.lastUpdate : new Date().toISOString() });
                 if (payload.length > 4 * 1024 * 1024) return new Response(JSON.stringify({ error: "Status state too large" }), { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 const updatedAt = new Date().toISOString();
@@ -353,41 +410,114 @@ export default {
 
         // Google連携のstateは、URLに載っても認証情報にならない十分な乱数だけで構成する。
         // 連携対象のメールアドレスはstateに含めず、ハッシュ化したstateをTursoに短時間保存する。
-        function createGoogleConnectState() {
-            const bytes = crypto.getRandomValues(new Uint8Array(32));
-            const encoded = btoa(String.fromCharCode(...bytes))
+        function base64UrlEncode(bytes) {
+            return btoa(String.fromCharCode(...bytes))
                 .replace(/\+/g, '-')
                 .replace(/\//g, '_')
                 .replace(/=+$/, '');
-            return `connect_${encoded}`;
+        }
+
+        function createOAuthState(prefix) {
+            return `${prefix}_${base64UrlEncode(crypto.getRandomValues(new Uint8Array(32)))}`;
+        }
+
+        function createGoogleConnectState() {
+            return createOAuthState("connect");
+        }
+
+        function createGoogleLoginState() {
+            return createOAuthState("login");
+        }
+
+        function makeOAuthStateCookie(name, state, maxAge) {
+            return `${name}=${state}; Path=/api/auth/google; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax`;
+        }
+
+        function clearOAuthStateCookie(name) {
+            return `${name}=; Path=/api/auth/google; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
         }
 
         function makeGoogleConnectStateCookie(state, maxAge) {
-            return `${OAUTH_CONNECT_STATE_COOKIE}=${state}; Path=/api/auth/google; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax`;
+            return makeOAuthStateCookie(OAUTH_CONNECT_STATE_COOKIE, state, maxAge);
         }
 
         function clearGoogleConnectStateCookie() {
-            return `${OAUTH_CONNECT_STATE_COOKIE}=; Path=/api/auth/google; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
+            return clearOAuthStateCookie(OAUTH_CONNECT_STATE_COOKIE);
         }
 
-        // Googleログイン用のstateパラメータに署名を付けるためのHMAC-SHA256ヘルパー。
-        // Googleアカウント連携用のstateは、この署名済みペイロードではなく、上記の
-        // 一回限り乱数チケットとHttpOnly Cookieの照合を使う。いずれのフローでも
-        // 生のセッショントークンやメールアドレスをURLに含めない。
+        // PKCE（RFC 7636）: verifierはstateチケットと一緒にサーバー側へ短時間だけ保存し、
+        // GoogleへはS256チャレンジだけを渡す。認可コードを横取りされても交換できない。
+        function createCodeVerifier() {
+            return base64UrlEncode(crypto.getRandomValues(new Uint8Array(32)));
+        }
+
+        async function createCodeChallenge(verifier) {
+            const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+            return base64UrlEncode(new Uint8Array(digest));
+        }
+
+        // OAuth stateチケット（ログイン・連携共通）。state自体は保存せずハッシュだけを
+        // 一回限り・10分期限で保持し、コールバックではHttpOnly Cookieとも照合する。
+        async function ensureOAuthStateTicketTable() {
+            await runSQL(
+                "CREATE TABLE IF NOT EXISTS oauth_state_tickets (state_hash TEXT PRIMARY KEY, mode TEXT NOT NULL, email TEXT, code_verifier TEXT, return_origin TEXT, expires_at INTEGER NOT NULL)"
+            );
+        }
+
+        function timingSafeEqualText(a, b) {
+            if (typeof a !== "string" || typeof b !== "string") return false;
+            const aBytes = new TextEncoder().encode(a);
+            const bBytes = new TextEncoder().encode(b);
+            let diff = aBytes.length ^ bBytes.length;
+            const len = Math.max(aBytes.length, bBytes.length);
+            for (let i = 0; i < len; i++) diff |= (aBytes[i] ?? 0) ^ (bBytes[i] ?? 0);
+            return diff === 0;
+        }
+
+        function escapeHtmlText(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function isValidEmailAddress(email) {
+            return typeof email === "string"
+                && email.length >= 3 && email.length <= 254
+                && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email);
+        }
+
+        function isValidUsernameInput(username) {
+            const trimmed = typeof username === "string" ? username.trim() : "";
+            return trimmed.length >= 1 && trimmed.length <= 20
+                && !/[\u0000-\u001F\u007F]/.test(trimmed);
+        }
+
+        // LIKE検索のワイルドカード（%・_）を検索語として扱わせない。
+        function escapeLikePattern(value) {
+            return String(value).replace(/[\\%_]/g, (ch) => "\\" + ch);
+        }
+
+        function parseJsonOr(value, fallback) {
+            try {
+                const parsed = JSON.parse(value);
+                return parsed ?? fallback;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        // 必須シークレットの検証。以前はGoogleログイン用stateの固定ペイロード署名に
+        // 使っていたが、署名済みでも同じstateを再利用できてしまうため、ログインも
+        // 連携と同じ一回限り乱数チケット＋HttpOnly Cookie照合へ統一した。
+        // いずれのフローでも生のセッショントークンやメールアドレスをURLに含めない。
         function requireSecret(secret) {
             if (typeof secret !== "string" || secret.length < 16) {
                 throw new Error("Server Configuration Error: required secret is missing");
             }
             return secret;
-        }
-
-        async function signState(payloadJson, secret) {
-            const key = await crypto.subtle.importKey(
-                "raw", new TextEncoder().encode(requireSecret(secret)),
-                { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-            );
-            const sigBuffer = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payloadJson));
-            return btoa(String.fromCharCode(...new Uint8Array(sigBuffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         }
 
         // 新規登録フォームでは「8文字以上」をフロントエンドだけでチェックしていたが、
@@ -448,16 +578,21 @@ export default {
         // 最終的に移行し、HTML組み立てもWorker側に統合した。
         // テンプレートの内容・文言・スタイルはGAS版と完全に同一。
         function buildAuthEmailHtml(username, authCode, type, magicLink) {
+            // 宛名・コード・リンクはHTML本文へ埋め込むため必ずエスケープする
+            // （ユーザー名にHTMLを含められてもメール本文へ注入させない）。
+            const safeUsername = escapeHtmlText(username);
+            const safeAuthCode = escapeHtmlText(authCode);
+            const safeMagicLink = magicLink ? escapeHtmlText(magicLink) : null;
             const subject = (type === 'register')
                 ? "【天命乃杜】ご登録の認証コード"
                 : "【天命乃杜】ログイン認証のお知らせ";
 
             let magicBlock = "";
-            if (magicLink) {
+            if (safeMagicLink) {
                 magicBlock = `
                     <!-- ワンクリックログイン（プライマリCTA） -->
                     <div style="text-align: center; margin-bottom: 28px;">
-                      <a href="${magicLink}" target="_blank" rel="noopener"
+                      <a href="${safeMagicLink}" target="_blank" rel="noopener"
                          style="display: inline-block; background-color: #b91c1c; color: #ffffff; text-decoration: none;
                                 font-size: 16px; font-weight: bold; letter-spacing: 0.08em; padding: 16px 40px;
                                 border-radius: 6px; box-shadow: 0 3px 8px rgba(185,28,28,0.3);">
@@ -465,7 +600,7 @@ export default {
                       </a>
                       <p style="font-size: 12px; color: #999; margin: 10px 0 0;">
                         ボタンが押せない場合は、以下のURLをブラウザに貼り付けてください。<br>
-                        <span style="word-break: break-all; color: #b91c1c;">${magicLink}</span>
+                        <span style="word-break: break-all; color: #b91c1c;">${safeMagicLink}</span>
                       </p>
                     </div>
 
@@ -503,14 +638,14 @@ export default {
                     </div>
 
                     <!-- 宛名 -->
-                    <p style="font-size: 16px; margin-bottom: 20px;">${username} 様</p>
+                    <p style="font-size: 16px; margin-bottom: 20px;">${safeUsername} 様</p>
 
                     ${magicBlock}
 
                     <!-- 認証コード -->
                     <div style="background-color: #fffcf2; border: 1px solid #d4af37; border-radius: 8px; padding: 25px; margin: 10px 0 30px; text-align: center;">
                       <span style="font-size: 13px; color: #b91c1c; display: block; margin-bottom: 8px; letter-spacing: 0.05em;">認証コード</span>
-                      <span style="font-size: 32px; font-weight: bold; color: #2b2b2b; letter-spacing: 0.2em;">${authCode}</span>
+                      <span style="font-size: 32px; font-weight: bold; color: #2b2b2b; letter-spacing: 0.2em;">${safeAuthCode}</span>
                     </div>
 
                     <!-- 注意書き -->
@@ -603,15 +738,50 @@ export default {
                     token = authHeader.substring(7);
                 }
             }
-            if (!token) return null;
-            
+            if (!token || typeof token !== "string" || token.length > 256) return null;
+
             try {
-                // セッション確認は軽量なクエリ
-                const rows = await runSQL("SELECT email FROM sessions WHERE token = ?", [token]);
-                return rows.length > 0 ? { email: rows[0].email, token } : null;
+                // セッショントークンはDBへ平文保存せずSHA-256ハッシュで照合する
+                // （マジックリンクのトークンと同じ方式。DBが漏れてもそのまま使えない）。
+                // 移行期間として旧平文行も照合し、成功したらその場でハッシュへ置換する
+                // ため、既存ログインは切れない。
+                const tokenHash = await sha256Hex(token);
+                const rows = await runSQL(
+                    "SELECT email, token, created_at FROM sessions WHERE token = ? OR token = ?",
+                    [tokenHash, token]
+                );
+                if (!rows.length) return null;
+                const row = rows.find((r) => r.token === tokenHash) || rows[0];
+
+                // created_at（発行時刻）から30日の絶対期限。Cookieの再発行で延ばさない。
+                const createdAt = Number(row.created_at);
+                if (!Number.isFinite(createdAt) || Date.now() - createdAt > SESSION_TTL_MS) {
+                    await runSQL("DELETE FROM sessions WHERE token = ?", [row.token]).catch(() => {});
+                    return null;
+                }
+
+                if (row.token !== tokenHash) {
+                    // 旧平文行をハッシュへ移行する（失敗しても今回の認証は通す）。
+                    await runSQL("UPDATE sessions SET token = ? WHERE token = ?", [tokenHash, row.token]).catch(() => {});
+                }
+                return { email: row.email, token, tokenHash, createdAt, expiresAt: createdAt + SESSION_TTL_MS };
             } catch (e) {
                 return null;
             }
+        }
+
+        // 新規セッション発行。Cookieへ載せる生トークンは呼び出し側へ返し、
+        // DBにはハッシュだけを保存する。
+        async function createSession(email) {
+            const token = generateSessionToken();
+            const tokenHash = await sha256Hex(token);
+            await runSQL("INSERT INTO sessions (token, email, created_at) VALUES (?, ?, ?)", [tokenHash, email, Date.now()]);
+            return token;
+        }
+
+        function makeSessionCookie(token, maxAge = COOKIE_MAX_AGE) {
+            const boundedMaxAge = Math.min(COOKIE_MAX_AGE, Math.max(0, Math.floor(maxAge)));
+            return `${COOKIE_NAME}=${token}; Path=/; Max-Age=${boundedMaxAge}; Secure; HttpOnly; SameSite=Lax`;
         }
 
         // JSON本文はContent-Lengthだけでなく、実際に読み取ったバイト数でも制限する。
@@ -702,12 +872,25 @@ export default {
                     }), { status: 429, headers: corsHeaders });
                 }
 
-                let { email, username, password, mode, cf_turnstile_token } = await request.json();
+                const parsedSend = await readBoundedJson(request, 8192);
+                if (!parsedSend.ok || !parsedSend.body || typeof parsedSend.body !== "object") {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: parsedSend.ok ? 400 : parsedSend.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
+                let { email, username, password, mode, cf_turnstile_token } = parsedSend.body;
+
+                // メール形式・モード・ユーザー名・パスワード長をサーバー側でも検証する
+                // （フロントの形式チェックは直接APIを叩けば素通りするため）。
+                if (typeof email !== "string" || !isValidEmailAddress(email.trim().toLowerCase())
+                    || (mode !== 'login' && mode !== 'register')
+                    || typeof password !== "string" || password.length > 1024
+                    || (mode === 'register' && !isValidUsernameInput(username))) {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
 
                 // ==========================================
                 // Cloudflare Turnstile 検証
                 // ==========================================
-                if (!cf_turnstile_token) {
+                if (!cf_turnstile_token || typeof cf_turnstile_token !== "string" || cf_turnstile_token.length > 2048) {
                     return new Response(JSON.stringify({ error: "セキュリティチェックが完了していません" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 }
                 const turnstileRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -720,16 +903,25 @@ export default {
                     })
                 });
                 const turnstileData = await turnstileRes.json();
-                if (!turnstileData.success) {
+                // successだけでなく、どのホスト・どのアクション向けに発行された
+                // トークンかも照合する（別サイト／別用途のトークン流用を防ぐ）。
+                // フロントは現状action未指定のため空文字を許可し、指定する場合は
+                // login/registerのみ受け付ける。
+                const turnstileHostname = typeof turnstileData.hostname === "string" ? turnstileData.hostname : "";
+                const turnstileAction = typeof turnstileData.action === "string" ? turnstileData.action : "";
+                const hostnameOk = turnstileHostname === "tenmei-mori.pages.dev"
+                    || /^[a-z0-9-]{1,63}\.tenmei-mori\.pages\.dev$/i.test(turnstileHostname);
+                const actionOk = turnstileAction === "" || turnstileAction === "login" || turnstileAction === "register";
+                if (!turnstileData.success || !hostnameOk || !actionOk) {
                     return new Response(JSON.stringify({ error: "セキュリティチェックに失敗しました。もう一度お試しください。" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 }
                 // ==========================================
 
                 email = email.toLowerCase().trim();
-                let mailName = username || "参拝者";
+                let mailName = (typeof username === "string" && username.trim()) ? username.trim() : "参拝者";
 
                 if (mode === 'login') {
-                    const rows = await runSQL("SELECT * FROM users WHERE email = ?", [email]);
+                    const rows = await runSQL("SELECT username, salt, password_hash FROM users WHERE email = ?", [email]);
                     if (!rows.length) throw new Error("ユーザー登録されていません");
                     const user = rows[0];
                     mailName = user.username;
@@ -762,8 +954,11 @@ export default {
                     magicLink = `https://tenmei-mori-backend.nden14800.workers.dev/api/auth/magic-verify?token=${encodeURIComponent(magicToken)}&email=${encodeURIComponent(email)}`;
                 }
 
+                // 認証コード自体も平文保存せず、メールアドレスと結び付けた
+                // SHA-256ハッシュで保存する（検証側は旧平文行も移行期間として許容）。
+                const codeHash = "sha256:" + await sha256Hex(`auth-code:${email}:${code}`);
                 await runSQL("DELETE FROM auth_codes WHERE email = ?", [email]);
-                await runSQL("INSERT INTO auth_codes (email, code, created_at, magic_token_hash) VALUES (?, ?, ?, ?)", [email, code, now, magicTokenHash]);
+                await runSQL("INSERT INTO auth_codes (email, code, created_at, magic_token_hash) VALUES (?, ?, ?, ?)", [email, codeHash, now, magicTokenHash]);
 
                 // 【BrevoからMailerooへ再移行】
                 // 従来はGoogle Apps Script（MailApp、無料枠1日100通）→ Brevo
@@ -793,7 +988,12 @@ export default {
 
                 return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 400, headers: corsHeaders });
+                // 利用者向けに意図した文言だけをそのまま返し、DBエラー等の
+                // 内部情報（e.message）は応答へ露出させない。
+                const knownMessages = ["ユーザー登録されていません", "パスワードが違います", "そのメールアドレスは既に登録されています"];
+                const message = knownMessages.includes(e && e.message) ? e.message : GENERIC_ERROR_MESSAGE;
+                if (message === GENERIC_ERROR_MESSAGE) console.error("Auth send error:", e);
+                return new Response(JSON.stringify({ error: message }), { status: 400, headers: corsHeaders });
             }
         }
 
@@ -813,8 +1013,19 @@ export default {
                     }), { status: 429, headers: corsHeaders });
                 }
 
-                let { email, password, username, code } = await request.json();
+                const parsedAuth = await readBoundedJson(request, 8192);
+                if (!parsedAuth.ok || !parsedAuth.body || typeof parsedAuth.body !== "object") {
+                    return new Response(JSON.stringify({ success: false, message: "入力内容をご確認ください。" }), { status: parsedAuth.ok ? 400 : parsedAuth.status, headers: corsHeaders });
+                }
+                let { email, password, username, code } = parsedAuth.body;
+                if (typeof email !== "string" || typeof password !== "string" || password.length > 1024
+                    || typeof code !== "string" || !/^\d{6}$/.test(code)) {
+                    return new Response(JSON.stringify({ success: false, message: "入力内容をご確認ください。" }), { status: 400, headers: corsHeaders });
+                }
                 email = email.toLowerCase().trim();
+                if (!isValidEmailAddress(email)) {
+                    return new Response(JSON.stringify({ success: false, message: "入力内容をご確認ください。" }), { status: 400, headers: corsHeaders });
+                }
                 // メールアドレス単位の検証回数上限（確認コードの総当たり対策）。コードの有効期間と同じ5分間に5回まで。
                 const emailRate = await checkRateLimit(email, 'auth_code_email', 5, 300);
                 if (!emailRate.allowed) {
@@ -823,14 +1034,19 @@ export default {
                 }
                 const isLogin = url.pathname.includes("login");
 
-                const codes = await runSQL("SELECT * FROM auth_codes WHERE email = ?", [email]);
-                if (!codes.length || codes[0].code !== code || (Date.now() - codes[0].created_at > 300000)) {
+                const codes = await runSQL("SELECT code, created_at FROM auth_codes WHERE email = ?", [email]);
+                // 保存値はハッシュ化済み（旧平文行は移行期間としてそのまま照合）。
+                const expectedCodeHash = "sha256:" + await sha256Hex(`auth-code:${email}:${code}`);
+                const storedCode = codes.length ? String(codes[0].code ?? "") : "";
+                const codeMatches = timingSafeEqualText(storedCode, expectedCodeHash)
+                    || timingSafeEqualText(storedCode, code);
+                if (!codes.length || !codeMatches || (Date.now() - codes[0].created_at > 300000)) {
                     return new Response(JSON.stringify({ success: false, message: "認証コードが無効か期限切れです" }), { status: 401, headers: corsHeaders });
                 }
 
                 if (isLogin) {
                     // ログイン時は人数を増やさない
-                    const users = await runSQL("SELECT * FROM users WHERE email = ?", [email]);
+                    const users = await runSQL("SELECT username, salt, password_hash FROM users WHERE email = ?", [email]);
                     if (!users.length) return new Response(JSON.stringify({ success: false, message: "ユーザーが見つかりません" }), { status: 404, headers: corsHeaders });
                     const user = users[0];
                     const result = await verifyPassword(password, user.salt, user.password_hash);
@@ -873,16 +1089,16 @@ export default {
                     await runSQL("UPDATE counter SET user_count = user_count + 1 WHERE id = 1");
                 }
         
-                // セッション発行処理 (既存のまま)
-                const token = generateSessionToken();
-                await runSQL("INSERT INTO sessions (token, email, created_at) VALUES (?, ?, ?)", [token, email, Date.now()]);
+                // セッション発行処理（DBにはトークンのハッシュだけを保存）
+                const token = await createSession(email);
                 await runSQL("DELETE FROM auth_codes WHERE email = ?", [email]);
-                const cookie = `${COOKIE_NAME}=${token}; Path=/; Max-Age=${COOKIE_MAX_AGE}; Secure; HttpOnly; SameSite=Lax`;
+                const cookie = makeSessionCookie(token);
                 return new Response(JSON.stringify({ success: true, username }), {
                     headers: { ...corsHeaders, "Content-Type": "application/json", "Set-Cookie": cookie, "Cache-Control": "no-store, max-age=0" }
                 });
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 400, headers: corsHeaders });
+                console.error("Auth verify error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 400, headers: corsHeaders });
             }
         }
 
@@ -899,7 +1115,7 @@ export default {
                     return Response.redirect(`${frontendUrl}/?magic_login=error&reason=invalid`, 302);
                 }
 
-                const codes = await runSQL("SELECT * FROM auth_codes WHERE email = ?", [email]);
+                const codes = await runSQL("SELECT magic_token_hash, created_at FROM auth_codes WHERE email = ?", [email]);
                 if (!codes.length || !codes[0].magic_token_hash) {
                     return Response.redirect(`${frontendUrl}/?magic_login=error&reason=invalid`, 302);
                 }
@@ -920,9 +1136,8 @@ export default {
                 // ワンタイム使用: 検証成功と同時に認証コード自体も無効化する
                 await runSQL("DELETE FROM auth_codes WHERE email = ?", [email]);
 
-                const sessionToken = generateSessionToken();
-                await runSQL("INSERT INTO sessions (token, email, created_at) VALUES (?, ?, ?)", [sessionToken, email, Date.now()]);
-                const cookie = `${COOKIE_NAME}=${sessionToken}; Path=/; Max-Age=${COOKIE_MAX_AGE}; Secure; HttpOnly; SameSite=Lax`;
+                const sessionToken = await createSession(email);
+                const cookie = makeSessionCookie(sessionToken);
                 const exchangeCode = await makeExchangeCode(sessionToken, env.GOOGLE_CLIENT_SECRET);
 
                 return new Response(null, {
@@ -944,8 +1159,9 @@ export default {
         // コードは2分だけ有効で、それを過ぎると解読できても失敗させる。
         if (url.pathname === "/api/auth/exchange" && method === "POST") {
             try {
-                const { code } = await request.json();
-                if (!code) {
+                const parsedExchange = await readBoundedJson(request, 4096);
+                const code = parsedExchange.ok && parsedExchange.body ? parsedExchange.body.code : null;
+                if (!code || typeof code !== "string" || code.length > 2048) {
                     return new Response(JSON.stringify({ error: "invalid" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 }
                 let payload;
@@ -981,26 +1197,36 @@ export default {
                     throw e;
                 }
 
-                const activeSession = await runSQL("SELECT email FROM sessions WHERE token = ?", [payload.t]);
-                if (!activeSession.length) {
+                const payloadTokenHash = await sha256Hex(String(payload.t));
+                const activeSession = await runSQL(
+                    "SELECT email, token, created_at FROM sessions WHERE token = ? OR token = ?",
+                    [payloadTokenHash, payload.t]
+                );
+                const activeRow = activeSession.find((r) => r.token === payloadTokenHash) || activeSession[0];
+                const activeCreatedAt = activeRow ? Number(activeRow.created_at) : NaN;
+                if (!activeRow || !Number.isFinite(activeCreatedAt) || Date.now() - activeCreatedAt > SESSION_TTL_MS) {
                     return new Response(JSON.stringify({ error: "invalid_or_expired" }), {
                         status: 401,
                         headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store, max-age=0" }
                     });
                 }
-                const sessionCookie = `${COOKIE_NAME}=${payload.t}; Path=/; Max-Age=${COOKIE_MAX_AGE}; Secure; HttpOnly; SameSite=Lax`;
+                if (activeRow.token !== payloadTokenHash) {
+                    await runSQL("UPDATE sessions SET token = ? WHERE token = ?", [payloadTokenHash, activeRow.token]).catch(() => {});
+                }
+                const sessionCookie = makeSessionCookie(payload.t, (activeCreatedAt + SESSION_TTL_MS - Date.now()) / 1000);
                 return new Response(JSON.stringify({ success: true }), {
                     headers: { ...corsHeaders, "Content-Type": "application/json", "Set-Cookie": sessionCookie, "Cache-Control": "no-store, max-age=0" }
                 });
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Exchange error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
         if (url.pathname === "/api/auth/logout" && method === "POST") {
             const session = await verifySession(request);
             if (session) {
-                await runSQL("DELETE FROM sessions WHERE token = ?", [session.token]);
+                await runSQL("DELETE FROM sessions WHERE token = ? OR token = ?", [session.tokenHash, session.token]);
             }
             const cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
             return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json", "Set-Cookie": cookie } });
@@ -1011,7 +1237,9 @@ export default {
             if (session) {
                 const rows = await runSQL("SELECT username FROM users WHERE email = ?", [session.email]);
                 if(rows.length) {
-                    const cookie = `${COOKIE_NAME}=${session.token}; Path=/; Max-Age=${COOKIE_MAX_AGE}; Secure; HttpOnly; SameSite=Lax`;
+                    // Cookieの有効期間はセッション発行時刻からの絶対期限までの残り時間。
+                    // 確認のたびに30日へ延ばすスライディング再発行はしない。
+                    const cookie = makeSessionCookie(session.token, (session.expiresAt - Date.now()) / 1000);
                     return new Response(JSON.stringify({ loggedIn: true, username: rows[0].username, email: session.email }), {
                         headers: { ...corsHeaders, "Content-Type": "application/json", "Set-Cookie": cookie, "Cache-Control": "no-store, max-age=0", "Vary": "Origin" }
                     });
@@ -1078,7 +1306,33 @@ export default {
                 }
                 // ▲▲▲ 追加ここまで ▲▲▲
 
-                const body = await request.json();
+                const parsedDraw = await readBoundedJson(request, 16384);
+                if (!parsedDraw.ok || !parsedDraw.body || typeof parsedDraw.body !== "object") {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: parsedDraw.ok ? 400 : parsedDraw.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
+                const body = parsedDraw.body;
+
+                // クライアント申告の結果を無検証で統計・履歴へ入れない。
+                // 結果は12段階の許可リスト、各フィールドは実データに余裕を持たせた
+                // 長さ上限で検証し、不正ならカウンターを進める前に拒否する。
+                const allowedResults = ["大吉", "中吉", "小吉", "吉", "半吉", "末吉", "末小吉", "凶", "小凶", "半凶", "末凶", "大凶"];
+                const isShortText = (value, max) => typeof value === "string" && value.length <= max
+                    && !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value);
+                const validDetail = Array.isArray(body.detail) && body.detail.length <= 16
+                    && body.detail.every((item) => item && typeof item === "object"
+                        && isShortText(item.title, 40) && isShortText(item.content, 200));
+                const validItemSet = (value, keys) => value && typeof value === "object" && !Array.isArray(value)
+                    && Object.keys(value).every((key) => keys.includes(key))
+                    && keys.every((key) => value[key] === undefined || isShortText(value[key], 100));
+                if (!allowedResults.includes(body.result)
+                    || !isShortText(body.poem, 200)
+                    || !validDetail
+                    || !validItemSet(body.lucky, ["item", "spot", "color", "person"])
+                    || !validItemSet(body.unlucky, ["item", "spot", "person"])
+                    || (body.username !== undefined && !isShortText(body.username, 100))) {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
+
                 const session = await verifySession(request);
                 const guestId = session ? null : getGuestId(request);
 
@@ -1134,7 +1388,7 @@ export default {
                 // 全体カウンターのみ反映し、個人の履歴・統計には残さない
 
                 return new Response(JSON.stringify({ success: true, count: currentTotal }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-            } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 400, headers: corsHeaders }); }
+            } catch (e) { console.error("Draw error:", e); return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 400, headers: corsHeaders }); }
         }
 
         if (url.pathname === "/api/history" && method === "GET") {
@@ -1148,21 +1402,23 @@ export default {
                     const uRows = await runSQL("SELECT username FROM users WHERE email = ?", [session.email]);
                     const username = uRows.length ? uRows[0].username : "";
                     // guest_id IS NULL: ゲストが同名を名乗った場合に登録会員の履歴へ混入するのを防ぐ
-                    rows = await runSQL("SELECT * FROM history WHERE username = ? AND guest_id IS NULL ORDER BY timestamp DESC LIMIT 100", [username]);
+                    // guest_idは本人確認の根拠（ベアラー相当）のため応答へ含めない。
+                    rows = await runSQL("SELECT id, username, result, poem, detail, lucky, unlucky, timestamp, issue_number FROM history WHERE username = ? AND guest_id IS NULL ORDER BY timestamp DESC LIMIT 100", [username]);
                 } else {
-                    rows = await runSQL("SELECT * FROM history WHERE guest_id = ? ORDER BY timestamp DESC LIMIT 100", [guestId]);
+                    rows = await runSQL("SELECT id, username, result, poem, detail, lucky, unlucky, timestamp, issue_number FROM history WHERE guest_id = ? ORDER BY timestamp DESC LIMIT 100", [guestId]);
                 }
-                
+
                 const history = rows.map(row => ({
                     ...row,
-                    detail: JSON.parse(row.detail),
-                    lucky: JSON.parse(row.lucky),
-                    unlucky: JSON.parse(row.unlucky)
+                    detail: parseJsonOr(row.detail, []),
+                    lucky: parseJsonOr(row.lucky, {}),
+                    unlucky: parseJsonOr(row.unlucky, {})
                 }));
 
                 return new Response(JSON.stringify({ history }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("History error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -1179,11 +1435,13 @@ export default {
                     username = uRows.length ? uRows[0].username : "";
                 }
 
-                const page = parseInt(params.get("page") || "1");
+                const parsedPage = parseInt(params.get("page") || "1", 10);
+                const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? Math.min(parsedPage, 100000) : 1;
                 const limit = 30; // おみくじの轍はAI夢占いと1ページ30件で統一
                 const offset = (page - 1) * limit;
 
-                let sql = "SELECT * FROM history";
+                // guest_idは本人確認の根拠のため、全体履歴の応答へ絶対に含めない。
+                let sql = "SELECT id, username, result, poem, detail, lucky, unlucky, timestamp, issue_number FROM history";
                 let countSql = "SELECT COUNT(*) as cnt FROM history";
                 let whereClauses = [];
                 let queryParams = [];
@@ -1193,8 +1451,8 @@ export default {
                     queryParams.push(params.get("type"));
                 }
                 if (params.get("keyword")) {
-                    whereClauses.push("username LIKE ?");
-                    queryParams.push(`%${params.get("keyword")}%`);
+                    whereClauses.push("username LIKE ? ESCAPE '\\'");
+                    queryParams.push(`%${escapeLikePattern(params.get("keyword").slice(0, 100))}%`);
                 }
                 if (params.get("dateStart")) {
                     const startTs = new Date(params.get("dateStart")).setHours(0,0,0,0);
@@ -1217,14 +1475,11 @@ export default {
                     countSql += whereStr;
                 }
 
-                // 検索条件に一致する全レコードを取得してから、サーバー側でページ分割する。
-                // Turso/SQLiteのネストしたROW_NUMBER()によるページングを使わず、
-                // 検索結果そのものを確定させてからJavaScript側で切り出す。
-                // これによりページ2以降も、フィルタ条件を維持したまま確実に取得できる。
-                sql += " ORDER BY timestamp DESC, id DESC";
+                // ページ分割はSQL側のLIMIT/OFFSETで行い、検索条件に一致する
+                // 全レコードをWorkerへ読み込まない。
+                sql += " ORDER BY timestamp DESC, id DESC LIMIT ? OFFSET ?";
 
-                const allRows = await runSQL(sql, queryParams);
-                const rows = allRows.slice(offset, offset + limit);
+                const rows = await runSQL(sql, [...queryParams, limit, offset]);
                 const countRows = await runSQL(countSql, queryParams);
                 const totalItems = Number(countRows[0].cnt);
 
@@ -1243,9 +1498,9 @@ export default {
 
                 const globalHistory = rows.map(row => ({
                     ...row,
-                    detail: JSON.parse(row.detail),
-                    lucky: JSON.parse(row.lucky),
-                    unlucky: JSON.parse(row.unlucky)
+                    detail: parseJsonOr(row.detail, []),
+                    lucky: parseJsonOr(row.lucky, {}),
+                    unlucky: parseJsonOr(row.unlucky, {})
                 }));
 
                 return new Response(JSON.stringify({ 
@@ -1256,7 +1511,8 @@ export default {
                     perPage: limit 
                 }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Global history error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -1267,14 +1523,25 @@ export default {
                 
                 if (method === "GET") {
                     const rows = await runSQL("SELECT data FROM favorites WHERE email = ?", [session.email]);
-                    return new Response(JSON.stringify({ favorites: rows.length ? JSON.parse(rows[0].data) : [] }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                    return new Response(JSON.stringify({ favorites: rows.length ? parseJsonOr(rows[0].data, []) : [] }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 } else {
-                    const { favorites } = await request.json();
+                    const rate = await checkRateLimit(clientIP, "favorites_write", 60, 60);
+                    if (!rate.allowed) return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: corsHeaders });
+                    const parsedFavorites = await readBoundedJson(request, 8192);
+                    const favorites = parsedFavorites.ok && parsedFavorites.body ? parsedFavorites.body.favorites : null;
+                    const validFavorites = Array.isArray(favorites) && favorites.length <= 20
+                        && favorites.every((item) => item && typeof item === "object"
+                            && typeof item.sign === "string" && item.sign.length <= 40
+                            && typeof item.blood === "string" && item.blood.length <= 40);
+                    if (!validFavorites) {
+                        return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: parsedFavorites.ok ? 400 : parsedFavorites.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                    }
                     await runSQL("INSERT INTO favorites (email, data) VALUES (?, ?) ON CONFLICT(email) DO UPDATE SET data = ?", [session.email, JSON.stringify(favorites), JSON.stringify(favorites)]);
                     return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 }
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Favorites error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -1285,14 +1552,21 @@ export default {
 
                 if (method === "GET") {
                     const rows = await runSQL("SELECT data FROM settings WHERE email = ?", [session.email]);
-                    return new Response(JSON.stringify({ settings: rows.length ? JSON.parse(rows[0].data) : {} }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                    return new Response(JSON.stringify({ settings: rows.length ? parseJsonOr(rows[0].data, {}) : {} }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 } else {
-                    const { settings } = await request.json();
+                    const rate = await checkRateLimit(clientIP, "settings_write", 60, 60);
+                    if (!rate.allowed) return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: corsHeaders });
+                    const parsedSettings = await readBoundedJson(request, 16384);
+                    const settings = parsedSettings.ok && parsedSettings.body ? parsedSettings.body.settings : null;
+                    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+                        return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: parsedSettings.ok ? 400 : parsedSettings.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                    }
                     await runSQL("INSERT INTO settings (email, data) VALUES (?, ?) ON CONFLICT(email) DO UPDATE SET data = ?", [session.email, JSON.stringify(settings), JSON.stringify(settings)]);
                     return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 }
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Settings error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -1313,8 +1587,8 @@ export default {
                 let params = [];
                 
                 if (query) {
-                    sql += " WHERE u.username LIKE ? LIMIT 5";
-                    params.push(`%${query}%`);
+                    sql += " WHERE u.username LIKE ? ESCAPE '\\' LIMIT 5";
+                    params.push(`%${escapeLikePattern(query.slice(0, 100))}%`);
                 } else {
                     sql += " ORDER BY u.created_at DESC LIMIT 5";
                 }
@@ -1330,8 +1604,9 @@ export default {
 
                 return new Response(JSON.stringify(results), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
-            } 
+                console.error("User search error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
+            }
  }
 
 
@@ -1357,7 +1632,9 @@ if (url.pathname === "/api/user/profile" && method === "GET") {
         fortunes.forEach(f => { userStats[f] = 0; averageStats[f] = 0; });
 
         personalRows.forEach(row => {
-            userStats[row.result] = Number(row.cnt);
+            if (Object.prototype.hasOwnProperty.call(userStats, row.result)) {
+                userStats[row.result] = Number(row.cnt);
+            }
             userTotal += Number(row.cnt);
         });
 
@@ -1376,7 +1653,7 @@ if (url.pathname === "/api/user/profile" && method === "GET") {
                 totalUsers: totalUsers
             }
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    } catch(e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders }); }
+    } catch(e) { console.error("User profile error:", e); return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders }); }
 }
 
 // 未ログイン参拝者（ゲスト）自身の統計。X-Guest-Idヘッダーからのみ本人特定するため、
@@ -1399,7 +1676,9 @@ if (url.pathname === "/api/guest/profile" && method === "GET") {
         fortunes.forEach(f => { userStats[f] = 0; averageStats[f] = 0; });
 
         personalRows.forEach(row => {
-            userStats[row.result] = Number(row.cnt);
+            if (Object.prototype.hasOwnProperty.call(userStats, row.result)) {
+                userStats[row.result] = Number(row.cnt);
+            }
             userTotal += Number(row.cnt);
         });
 
@@ -1417,7 +1696,7 @@ if (url.pathname === "/api/guest/profile" && method === "GET") {
                 totalUsers: totalUsers
             }
         }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    } catch(e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders }); }
+    } catch(e) { console.error("Guest profile error:", e); return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders }); }
 }
 
 // ★New!24: 今日は何の日（whatistoday.cyou APIをTursoに日次キャッシュして返す）
@@ -1470,7 +1749,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
             headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
     } catch (e) {
-        return new Response(JSON.stringify({ items: [], error: e.message }), {
+        console.error("Today anniversary error:", e);
+        return new Response(JSON.stringify({ items: [], error: GENERIC_ERROR_MESSAGE }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
     }
@@ -1481,7 +1761,13 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 const session = await verifySession(request);
                 if (!session) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
                 
-                const { bio, title, icon, color, banner } = await request.json();
+                const detailsRate = await checkRateLimit(clientIP, "user_update_details", 30, 60);
+                if (!detailsRate.allowed) return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: corsHeaders });
+                const parsedDetails = await readBoundedJson(request, 8192);
+                if (!parsedDetails.ok || !parsedDetails.body || typeof parsedDetails.body !== "object") {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: parsedDetails.ok ? 400 : parsedDetails.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
+                const { bio, title, icon, color, banner } = parsedDetails.body;
                 const hasInvalidControlCharacter = (value) => /[ -]/.test(value);
                 const allowedIcons = new Set(['bi-person', 'bi-flower1', 'bi-star', 'bi-heart', 'bi-moon-stars', 'bi-sun', 'bi-sun-fill', 'bi-tree', 'bi-cloud', 'bi-droplet', 'bi-lightning', 'bi-clipboard-check-fill', 'bi-gem', 'bi-fire', 'bi-snow']);
                 const allowedColors = new Set(['gray', 'red', 'blue', 'green', 'yellow', 'purple', 'pink', 'black']);
@@ -1506,7 +1792,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 
                 return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Update details error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -1515,7 +1802,17 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 const session = await verifySession(request);
                 if (!session) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
 
-                const { newUsername, newPassword, currentPassword } = await request.json();
+                const updateRate = await checkRateLimit(clientIP, "user_update", 30, 60);
+                if (!updateRate.allowed) return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: corsHeaders });
+                const parsedUpdate = await readBoundedJson(request, 8192);
+                if (!parsedUpdate.ok || !parsedUpdate.body || typeof parsedUpdate.body !== "object") {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: parsedUpdate.ok ? 400 : parsedUpdate.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
+                const { newUsername, newPassword, currentPassword } = parsedUpdate.body;
+                if ((newPassword !== undefined && newPassword !== null && (typeof newPassword !== "string" || newPassword.length > 1024))
+                    || (currentPassword !== undefined && currentPassword !== null && (typeof currentPassword !== "string" || currentPassword.length > 1024))) {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
 
                 // 【Fix④】ユーザー名のバリデーション（空文字・長すぎ・制御文字を拒否）
                 if (newUsername !== undefined && newUsername !== null) {
@@ -1555,13 +1852,21 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                         return new Response(JSON.stringify({ error: "現在のパスワードが正しくありません。" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                     }
 
-                    const hash = await hashPassword(newPassword, rows[0].salt);
-                    await runSQL("UPDATE users SET password_hash = ? WHERE email = ?", [hash, session.email]);
+                    // パスワード変更時はソルトも再生成し、自セッション以外の
+                    // セッションをすべて失効させる（盗まれたセッションの締め出し）。
+                    const newSalt = generateSalt();
+                    const hash = await hashPassword(newPassword, newSalt);
+                    await runSQL("UPDATE users SET password_hash = ?, salt = ? WHERE email = ?", [hash, newSalt, session.email]);
+                    await runSQL(
+                        "DELETE FROM sessions WHERE email = ? AND token != ? AND token != ?",
+                        [session.email, session.tokenHash, session.token]
+                    );
                 }
 
                 return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("User update error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -1572,6 +1877,13 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
             try {
                 const session = await verifySession(request);
                 if (!session) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+                const deleteRate = await checkRateLimit(clientIP, "user_delete", 10, 60);
+                if (!deleteRate.allowed) return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: corsHeaders });
+                const parsedDelete = await readBoundedJson(request, 4096);
+                if (!parsedDelete.ok) {
+                    return new Response(JSON.stringify({ error: "入力内容をご確認ください。" }), { status: parsedDelete.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                }
 
                 const email = session.email;
                 
@@ -1595,6 +1907,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 await runSQL("DELETE FROM summary_feedback WHERE user_email = ?", [email]);
                 await runSQL("DELETE FROM settings WHERE email = ?", [email]);
                 await runSQL("DELETE FROM sessions WHERE email = ?", [email]);
+                await runSQL("DELETE FROM oauth_state_tickets WHERE email = ?", [email]).catch(() => {});
+                await runSQL("DELETE FROM oauth_connect_states WHERE email = ?", [email]).catch(() => {});
                 await runSQL("DELETE FROM auth_codes WHERE email = ?", [email]);
                 await runSQL("DELETE FROM verification_requests WHERE user_email = ?", [email]);
                 await runSQL("DELETE FROM users WHERE email = ?", [email]);
@@ -1610,9 +1924,9 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
             } catch(e) {
                 console.error("Delete Error:", e);
                 // エラー時も必ず JSON ヘッダーを返す
-                return new Response(JSON.stringify({ error: e.message }), { 
-                    status: 500, 
-                    headers: { ...corsHeaders, "Content-Type": "application/json" } 
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), {
+                    status: 500,
+                    headers: { ...corsHeaders, "Content-Type": "application/json" }
                 });
             }
         }
@@ -1633,18 +1947,34 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                         headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
                     });
                 }
+                const connectRate = await checkRateLimit(clientIP, "google_connect_start", 20, 60);
+                if (!connectRate.allowed) {
+                    return new Response(JSON.stringify({ error: "Too Many Requests" }), {
+                        status: 429,
+                        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
+                    });
+                }
 
                 const state = createGoogleConnectState();
                 const stateHash = await sha256Hex(state);
                 const expiresAt = Math.floor(Date.now() / 1000) + OAUTH_CONNECT_STATE_TTL_SECONDS;
+                const codeVerifier = createCodeVerifier();
+                const codeChallenge = await createCodeChallenge(codeVerifier);
+                const returnOrigin = isAllowedOrigin(origin) ? origin : ALLOWED_ORIGIN;
 
                 await runSQL(
                     "CREATE TABLE IF NOT EXISTS oauth_connect_states (state_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL)"
                 );
+                await ensureOAuthStateTicketTable();
                 runSQL("DELETE FROM oauth_connect_states WHERE expires_at < ?", [Math.floor(Date.now() / 1000)]).catch(() => {});
+                runSQL("DELETE FROM oauth_state_tickets WHERE expires_at < ?", [Math.floor(Date.now() / 1000)]).catch(() => {});
                 await runSQL(
                     "INSERT INTO oauth_connect_states (state_hash, email, expires_at) VALUES (?, ?, ?)",
                     [stateHash, session.email, expiresAt]
+                );
+                await runSQL(
+                    "INSERT INTO oauth_state_tickets (state_hash, mode, email, code_verifier, return_origin, expires_at) VALUES (?, 'connect', ?, ?, ?, ?)",
+                    [stateHash, session.email, codeVerifier, returnOrigin, expiresAt]
                 );
 
                 const redirectUri = "https://tenmei-mori-backend.nden14800.workers.dev/api/auth/google/callback";
@@ -1654,11 +1984,20 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 googleAuthUrl.searchParams.set("response_type", "code");
                 googleAuthUrl.searchParams.set("scope", "openid email profile");
                 googleAuthUrl.searchParams.set("state", state);
+                googleAuthUrl.searchParams.set("code_challenge", codeChallenge);
+                googleAuthUrl.searchParams.set("code_challenge_method", "S256");
                 googleAuthUrl.searchParams.set("access_type", "online");
                 googleAuthUrl.searchParams.set("prompt", "select_account");
 
+                // stateをHttpOnly Cookieにも保存し、コールバックで照合する。
+                // この応答は同一オリジンBFF経由で返るため、CookieはPages側ドメインに付く。
                 return new Response(JSON.stringify({ success: true, redirectUrl: googleAuthUrl.toString() }), {
-                    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
+                    headers: {
+                        ...corsHeaders,
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store",
+                        "Set-Cookie": makeGoogleConnectStateCookie(state, OAUTH_CONNECT_STATE_TTL_SECONDS)
+                    }
                 });
             } catch (e) {
                 console.error("Google connect start error:", e);
@@ -1669,28 +2008,62 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
             }
         }
 
-        // Googleログイン開始。ログインフローには署名済みstateを使い、URLにセッショントークンは含めない。
+        // Googleログイン開始。連携と同じ一回限り乱数チケット＋HttpOnly Cookie＋PKCEを使い、
+        // URLにセッショントークンは含めない（旧・固定ペイロード署名stateは再利用可能なため廃止）。
         if (url.pathname === "/api/auth/google/redirect" && method === "GET") {
             const mode = url.searchParams.get("mode") || "login";
             if (mode !== "login") {
                 return new Response("Not Found", { status: 404 });
             }
 
-            const statePayloadJson = JSON.stringify({ mode: "login" });
-            const stateSig = await signState(statePayloadJson, env.GOOGLE_CLIENT_SECRET);
-            const state = btoa(statePayloadJson) + "." + stateSig;
+            try {
+                const loginStartRate = await checkRateLimit(clientIP, "google_login_start", 60, 60);
+                if (!loginStartRate.allowed) {
+                    return Response.redirect(`${ALLOWED_ORIGIN}/?google_error=server_error`, 302);
+                }
+                const state = createGoogleLoginState();
+                const stateHash = await sha256Hex(state);
+                const expiresAt = Math.floor(Date.now() / 1000) + OAUTH_CONNECT_STATE_TTL_SECONDS;
+                const codeVerifier = createCodeVerifier();
+                const codeChallenge = await createCodeChallenge(codeVerifier);
+                // 開始元（本番／プレビュー）をRefererから引き継ぎ、完了後に同じ画面へ戻す。
+                let returnOrigin = ALLOWED_ORIGIN;
+                try {
+                    const refererOrigin = new URL(request.headers.get("Referer") || "").origin;
+                    if (isAllowedOrigin(refererOrigin)) returnOrigin = refererOrigin;
+                } catch (_) {}
 
-            const redirectUri = "https://tenmei-mori-backend.nden14800.workers.dev/api/auth/google/callback";
-            const googleAuthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-            googleAuthUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
-            googleAuthUrl.searchParams.set("redirect_uri", redirectUri);
-            googleAuthUrl.searchParams.set("response_type", "code");
-            googleAuthUrl.searchParams.set("scope", "openid email profile");
-            googleAuthUrl.searchParams.set("state", state);
-            googleAuthUrl.searchParams.set("access_type", "online");
-            googleAuthUrl.searchParams.set("prompt", "select_account");
+                await ensureOAuthStateTicketTable();
+                runSQL("DELETE FROM oauth_state_tickets WHERE expires_at < ?", [Math.floor(Date.now() / 1000)]).catch(() => {});
+                await runSQL(
+                    "INSERT INTO oauth_state_tickets (state_hash, mode, email, code_verifier, return_origin, expires_at) VALUES (?, 'login', NULL, ?, ?, ?)",
+                    [stateHash, codeVerifier, returnOrigin, expiresAt]
+                );
 
-            return Response.redirect(googleAuthUrl.toString(), 302);
+                const redirectUri = "https://tenmei-mori-backend.nden14800.workers.dev/api/auth/google/callback";
+                const googleAuthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+                googleAuthUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+                googleAuthUrl.searchParams.set("redirect_uri", redirectUri);
+                googleAuthUrl.searchParams.set("response_type", "code");
+                googleAuthUrl.searchParams.set("scope", "openid email profile");
+                googleAuthUrl.searchParams.set("state", state);
+                googleAuthUrl.searchParams.set("code_challenge", codeChallenge);
+                googleAuthUrl.searchParams.set("code_challenge_method", "S256");
+                googleAuthUrl.searchParams.set("access_type", "online");
+                googleAuthUrl.searchParams.set("prompt", "select_account");
+
+                return new Response(null, {
+                    status: 302,
+                    headers: {
+                        "Location": googleAuthUrl.toString(),
+                        "Set-Cookie": makeOAuthStateCookie(OAUTH_LOGIN_STATE_COOKIE, state, OAUTH_CONNECT_STATE_TTL_SECONDS),
+                        "Cache-Control": "no-store"
+                    }
+                });
+            } catch (e) {
+                console.error("Google login start error:", e);
+                return Response.redirect(`${ALLOWED_ORIGIN}/?google_error=server_error`, 302);
+            }
         }
 
         // Googleからのコールバック処理
@@ -1698,74 +2071,136 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
             const code = url.searchParams.get("code");
             const stateParam = url.searchParams.get("state");
             const errorParam = url.searchParams.get("error");
-            const frontendUrl = ALLOWED_ORIGIN;
+            let frontendUrl = ALLOWED_ORIGIN;
+            const isConnectState = typeof stateParam === "string" && stateParam.startsWith("connect_");
+            const isLoginState = typeof stateParam === "string" && stateParam.startsWith("login_");
+            const stateCookieName = isConnectState ? OAUTH_CONNECT_STATE_COOKIE : OAUTH_LOGIN_STATE_COOKIE;
+            const redirectClearingState = (path) => new Response(null, {
+                status: 302,
+                headers: {
+                    "Location": `${frontendUrl}${path}`,
+                    "Set-Cookie": clearOAuthStateCookie(stateCookieName),
+                    "Cache-Control": "no-store"
+                }
+            });
 
             if (errorParam) {
-                return Response.redirect(`${frontendUrl}/?google_error=${encodeURIComponent(errorParam)}`, 302);
+                return redirectClearingState(`/?google_error=${encodeURIComponent(errorParam)}`);
             }
             if (!code) {
-                return Response.redirect(`${frontendUrl}/?google_error=no_code`, 302);
+                return redirectClearingState(`/?google_error=no_code`);
+            }
+            if (!isConnectState && !isLoginState) {
+                // 旧・固定ペイロード署名stateなど、乱数チケットでないstateは受け付けない。
+                return redirectClearingState(`/?google_error=state_invalid`);
             }
 
             try {
-                // stateはフローごとに厳格に検証する。無効なstateをログインとして継続しない。
-                // 連携用stateはTursoのハッシュ済み短命チケットとHttpOnly Cookieの両方で照合し、
-                // DELETE ... RETURNINGによって同時リクエストでも一度だけ消費する。
+                // stateは、Tursoの一回限りチケット（ハッシュ保存・10分期限）と
+                // 開始時に発行したHttpOnly Cookieの両方で照合する。
+                // GoogleはWorkerドメインへ直接戻る一方、state Cookieは同一オリジン
+                // BFF経由でPages側ドメインに付いているため、Cookieが見えない初回は
+                // Pages側のコールバックURLへ一度だけ転送し、そこで照合する
+                // （認可コードは未交換のまま引き継ぐ。チケットはまだ消費しない）。
                 let stateData = null;
                 const nowSeconds = Math.floor(Date.now() / 1000);
-                const isConnectState = typeof stateParam === "string" && stateParam.startsWith("connect_");
+                const stateHash = await sha256Hex(stateParam);
+                const cookieState = getCookie(request, stateCookieName);
+                const cookieMatches = timingSafeEqualText(cookieState || "", stateParam);
+                const viaPages = url.searchParams.get("via") === "pages";
 
-                if (isConnectState) {
-                    // CSPRNG state is short-lived, bound to the account in Turso, and consumed once.
-                    // Google redirects directly to this Worker, so do not depend on a Pages-origin cookie.
-                    const stateHash = await sha256Hex(stateParam);
-                    const consumedStates = await runSQL(
-                        "DELETE FROM oauth_connect_states WHERE state_hash = ? AND expires_at >= ? RETURNING email",
-                        [stateHash, nowSeconds]
-                    );
-                    if (!consumedStates.length || !consumedStates[0].email) {
+                await ensureOAuthStateTicketTable();
+                const ticketRows = await runSQL(
+                    "SELECT mode, email, return_origin, expires_at FROM oauth_state_tickets WHERE state_hash = ?",
+                    [stateHash]
+                );
+                const ticket = ticketRows.length ? ticketRows[0] : null;
+                if (ticket && isAllowedOrigin(ticket.return_origin)) {
+                    frontendUrl = ticket.return_origin;
+                }
+
+                if (!cookieMatches && !viaPages) {
+                    // 移行期間: 旧方式で開始済みの連携（Cookie未発行・PKCEなし）は、
+                    // 旧チケットが残っている場合だけそのまま完了させる（最長10分）。
+                    // 新規開始分は必ず新チケットとCookieを持つため、この経路には入らない。
+                    if (isConnectState && !ticket) {
+                        const legacyRows = await runSQL(
+                            "SELECT email, expires_at FROM oauth_connect_states WHERE state_hash = ?",
+                            [stateHash]
+                        ).catch(() => []);
+                        if (legacyRows.length && Number(legacyRows[0].expires_at) >= nowSeconds) {
+                            const consumedLegacy = await runSQL(
+                                "DELETE FROM oauth_connect_states WHERE state_hash = ? AND expires_at >= ? RETURNING email",
+                                [stateHash, nowSeconds]
+                            );
+                            if (consumedLegacy.length && consumedLegacy[0].email) {
+                                stateData = { mode: "connect", email: consumedLegacy[0].email, codeVerifier: null };
+                            }
+                        }
+                    }
+                    if (!stateData) {
+                        const forwardUrl = new URL(`${frontendUrl}/api/auth/google/callback`);
+                        forwardUrl.searchParams.set("code", code);
+                        forwardUrl.searchParams.set("state", stateParam);
+                        forwardUrl.searchParams.set("via", "pages");
                         return new Response(null, {
                             status: 302,
-                            headers: {
-                                "Location": `${frontendUrl}/?google_error=connect_state_invalid`,
-                                "Set-Cookie": clearGoogleConnectStateCookie()
-                            }
+                            headers: { "Location": forwardUrl.toString(), "Cache-Control": "no-store" }
                         });
-                    }
-                    stateData = { mode: "connect", email: consumedStates[0].email };
-                } else {
-                    try {
-                        const [b64Payload, sig] = (stateParam || "").split(".");
-                        const payloadJson = atob(b64Payload || "");
-                        const expectedSig = await signState(payloadJson, env.GOOGLE_CLIENT_SECRET);
-                        const parsed = JSON.parse(payloadJson);
-                        if (sig && sig === expectedSig && parsed.mode === "login") {
-                            stateData = { mode: "login" };
-                        }
-                    } catch {}
-
-                    if (!stateData) {
-                        return Response.redirect(`${frontendUrl}/?google_error=state_invalid`, 302);
                     }
                 }
 
-                // codeをaccess_tokenに交換
+                if (!stateData) {
+                    if (!cookieMatches) {
+                        return redirectClearingState(`/?google_error=${isConnectState ? "connect_state_invalid" : "state_invalid"}`);
+                    }
+                    // DELETE ... RETURNINGでチケットを一度だけ消費する。
+                    const consumed = await runSQL(
+                        "DELETE FROM oauth_state_tickets WHERE state_hash = ? AND expires_at >= ? RETURNING mode, email, code_verifier, return_origin",
+                        [stateHash, nowSeconds]
+                    );
+                    if (!consumed.length) {
+                        return redirectClearingState(`/?google_error=${isConnectState ? "connect_state_invalid" : "state_invalid"}`);
+                    }
+                    const consumedTicket = consumed[0];
+                    const expectedMode = isConnectState ? "connect" : "login";
+                    if (consumedTicket.mode !== expectedMode
+                        || (expectedMode === "connect" && !consumedTicket.email)) {
+                        return redirectClearingState(`/?google_error=${isConnectState ? "connect_state_invalid" : "state_invalid"}`);
+                    }
+                    if (isAllowedOrigin(consumedTicket.return_origin)) {
+                        frontendUrl = consumedTicket.return_origin;
+                    }
+                    if (isConnectState) {
+                        // 旧テーブル側の控えも消しておく（再利用防止）。
+                        await runSQL("DELETE FROM oauth_connect_states WHERE state_hash = ?", [stateHash]).catch(() => {});
+                    }
+                    stateData = {
+                        mode: consumedTicket.mode,
+                        email: consumedTicket.email || null,
+                        codeVerifier: consumedTicket.code_verifier || null
+                    };
+                }
+
+                // codeをaccess_tokenに交換（PKCE verifierがある場合は必ず添える）
+                const tokenParams = {
+                    code,
+                    client_id: env.GOOGLE_CLIENT_ID,
+                    client_secret: env.GOOGLE_CLIENT_SECRET,
+                    redirect_uri: "https://tenmei-mori-backend.nden14800.workers.dev/api/auth/google/callback",
+                    grant_type: "authorization_code"
+                };
+                if (stateData.codeVerifier) tokenParams.code_verifier = stateData.codeVerifier;
                 const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
                     method: "POST",
                     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: new URLSearchParams({
-                        code,
-                        client_id: env.GOOGLE_CLIENT_ID,
-                        client_secret: env.GOOGLE_CLIENT_SECRET,
-                        redirect_uri: "https://tenmei-mori-backend.nden14800.workers.dev/api/auth/google/callback",
-                        grant_type: "authorization_code"
-                    })
+                    body: new URLSearchParams(tokenParams)
                 });
 
                 const tokenData = await tokenRes.json();
                 if (!tokenData.access_token) {
-                    console.error("Google token exchange failed:", tokenData);
-                    return Response.redirect(`${frontendUrl}/?google_error=token_failed`, 302);
+                    console.error("Google token exchange failed:", tokenData && tokenData.error);
+                    return redirectClearingState(`/?google_error=token_failed`);
                 }
 
                 // Googleユーザー情報を取得
@@ -1774,8 +2209,14 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 });
                 const googleUser = await userInfoRes.json();
 
-                const googleId = googleUser.id;
-                const googleEmail = googleUser.email.toLowerCase();
+                const googleId = googleUser && googleUser.id;
+                const googleEmail = googleUser && typeof googleUser.email === "string"
+                    ? googleUser.email.toLowerCase() : "";
+                // メールアドレスがGoogle側で確認済みでないアカウントは、
+                // 既存アカウントとの紐付け・新規作成の根拠にしない。
+                if (!googleId || !googleEmail || googleUser.verified_email !== true) {
+                    return redirectClearingState(`/?google_error=email_not_verified`);
+                }
                 const googleName = googleUser.name || googleEmail.split("@")[0];
 
                 // ==============================
@@ -1787,27 +2228,21 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                     // Googleのみのアカウントはコネクト不可
                     const userRows = await runSQL("SELECT auth_method FROM users WHERE email = ?", [userEmail]);
                     if (!userRows.length) {
-                        return Response.redirect(`${frontendUrl}/?google_error=user_not_found`, 302);
+                        return redirectClearingState(`/?google_error=user_not_found`);
                     }
                     if (userRows[0].auth_method === "google") {
-                        return Response.redirect(`${frontendUrl}/?google_error=google_only_cannot_connect`, 302);
+                        return redirectClearingState(`/?google_error=google_only_cannot_connect`);
                     }
 
                     // このgoogle_idが別アカウントで使われていないか確認
                     const existingGoogle = await runSQL("SELECT email FROM users WHERE google_id = ?", [googleId]);
                     if (existingGoogle.length > 0 && existingGoogle[0].email !== userEmail) {
-                        return Response.redirect(`${frontendUrl}/?google_error=google_id_already_used`, 302);
+                        return redirectClearingState(`/?google_error=google_id_already_used`);
                     }
 
                     // google_idを紐付け、auth_methodを'both'に更新
                     await runSQL("UPDATE users SET google_id = ?, auth_method = 'both' WHERE email = ?", [googleId, userEmail]);
-                    return new Response(null, {
-                        status: 302,
-                        headers: {
-                            "Location": `${frontendUrl}/?google_connect=success`,
-                            "Set-Cookie": clearGoogleConnectStateCookie()
-                        }
-                    });
+                    return redirectClearingState(`/?google_connect=success`);
                 }
 
                 // ==============================
@@ -1819,24 +2254,19 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 if (existingByGoogleId.length > 0) {
                     // 既存Googleユーザーとしてログイン
                     const user = existingByGoogleId[0];
-                    const sessionToken = generateSessionToken();
-                    await runSQL("INSERT INTO sessions (token, email, created_at) VALUES (?, ?, ?)", [sessionToken, user.email, Date.now()]);
-                    const cookie = `${COOKIE_NAME}=${sessionToken}; Path=/; Max-Age=${COOKIE_MAX_AGE}; Secure; HttpOnly; SameSite=Lax`;
+                    const sessionToken = await createSession(user.email);
                     const exchangeCode = await makeExchangeCode(sessionToken, env.GOOGLE_CLIENT_SECRET);
-                    return new Response(null, {
-                        status: 302,
-                        headers: {
-                            ...corsHeaders,
-                            "Location": `${frontendUrl}/?google_login=success&code=${encodeURIComponent(exchangeCode)}`,
-                            "Set-Cookie": cookie
-                        }
-                    });
+                    const successHeaders = new Headers(corsHeaders);
+                    successHeaders.set("Location", `${frontendUrl}/?google_login=success&code=${encodeURIComponent(exchangeCode)}`);
+                    successHeaders.append("Set-Cookie", makeSessionCookie(sessionToken));
+                    successHeaders.append("Set-Cookie", clearOAuthStateCookie(stateCookieName));
+                    return new Response(null, { status: 302, headers: successHeaders });
                 }
 
                 // 2. 同じメールアドレスがメール認証で登録済みの場合 → エラー（手動コネクトを促す）
                 const existingByEmail = await runSQL("SELECT email, auth_method FROM users WHERE email = ?", [googleEmail]);
                 if (existingByEmail.length > 0) {
-                    return Response.redirect(`${frontendUrl}/?google_error=email_already_registered`, 302);
+                    return redirectClearingState(`/?google_error=email_already_registered`);
                 }
 
                 // 3. 新規ユーザー作成（Googleのみ）
@@ -1844,7 +2274,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 let finalUsername = googleName;
                 const existingUsername = await runSQL("SELECT username FROM users WHERE username = ?", [googleName]);
                 if (existingUsername.length > 0) {
-                    finalUsername = googleName + "_" + Math.floor(Math.random() * 9000 + 1000);
+                    const suffixBytes = crypto.getRandomValues(new Uint32Array(1));
+                    finalUsername = googleName + "_" + String(1000 + (suffixBytes[0] % 9000));
                 }
 
                 await runSQL(
@@ -1857,22 +2288,17 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 );
                 await runSQL("UPDATE counter SET user_count = user_count + 1 WHERE id = 1");
 
-                const sessionToken = generateSessionToken();
-                await runSQL("INSERT INTO sessions (token, email, created_at) VALUES (?, ?, ?)", [sessionToken, googleEmail, Date.now()]);
-                const cookie = `${COOKIE_NAME}=${sessionToken}; Path=/; Max-Age=${COOKIE_MAX_AGE}; Secure; HttpOnly; SameSite=Lax`;
+                const sessionToken = await createSession(googleEmail);
                 const exchangeCode = await makeExchangeCode(sessionToken, env.GOOGLE_CLIENT_SECRET);
-                return new Response(null, {
-                    status: 302,
-                    headers: {
-                        ...corsHeaders,
-                        "Location": `${frontendUrl}/?google_login=success&code=${encodeURIComponent(exchangeCode)}`,
-                        "Set-Cookie": cookie
-                    }
-                });
+                const newUserHeaders = new Headers(corsHeaders);
+                newUserHeaders.set("Location", `${frontendUrl}/?google_login=success&code=${encodeURIComponent(exchangeCode)}`);
+                newUserHeaders.append("Set-Cookie", makeSessionCookie(sessionToken));
+                newUserHeaders.append("Set-Cookie", clearOAuthStateCookie(stateCookieName));
+                return new Response(null, { status: 302, headers: newUserHeaders });
 
             } catch (e) {
                 console.error("Google callback error:", e);
-                return Response.redirect(`${frontendUrl}/?google_error=server_error`, 302);
+                return redirectClearingState(`/?google_error=server_error`);
             }
         }
 
@@ -1885,7 +2311,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 const authMethod = rows.length ? (rows[0].auth_method || "email") : "email";
                 return new Response(JSON.stringify({ auth_method: authMethod }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Auth method error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -1894,6 +2321,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
             try {
                 const session = await verifySession(request);
                 if (!session) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                const disconnectRate = await checkRateLimit(clientIP, "google_disconnect", 20, 60);
+                if (!disconnectRate.allowed) return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 const rows = await runSQL("SELECT auth_method FROM users WHERE email = ?", [session.email]);
                 if (!rows.length) return new Response(JSON.stringify({ error: "user_not_found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 if (rows[0].auth_method !== "both") {
@@ -1902,7 +2331,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 await runSQL("UPDATE users SET google_id = NULL, auth_method = 'email' WHERE email = ?", [session.email]);
                 return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch(e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+                console.error("Google disconnect error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
             }
         }
 
@@ -2119,7 +2549,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                     const extra = await onComplete(answer, responseTimeMs, modelUsed) || {};
                     await writer.write(encoder.encode("data: " + JSON.stringify({done:true,text:answer,model_used:modelUsed,response_time_ms:responseTimeMs,...extra}) + "\n\n"));
                 } catch (e) {
-                    try { await writer.write(encoder.encode("data: " + JSON.stringify({error:e.message || "AI応答中にエラーが発生しました"}) + "\n\n")); } catch (_) {}
+                    console.error("AI stream error:", e);
+                    try { await writer.write(encoder.encode("data: " + JSON.stringify({error:"AI応答中にエラーが発生しました"}) + "\n\n")); } catch (_) {}
                 } finally {
                     try { await writer.close(); } catch (_) {}
                 }
@@ -2247,7 +2678,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 const prompt = `今日引いたおみくじの結果は「${safeOmikujiType}」でした。参拝者の悩み・気になっていることは次の通りです：「${worry.trim()}」\\n\\nこの内容を踏まえた、短い一言アドバイスをください。`;
                 return await streamUnifiedAIResponse(prompt, systemPrompt, 192, async () => ({}), [], 120);
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Worry consult error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -2276,7 +2708,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                     return { interpretation };
                 }, [], 150);
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Dream fortune error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }        // ② 過去の夢の履歴取得
         if (url.pathname === "/api/dream-history" && method === "GET") {
@@ -2285,7 +2718,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 if (!session) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
 
                 const params = new URL(request.url).searchParams;
-                const page = parseInt(params.get("page") || "1");
+                const parsedDreamPage = parseInt(params.get("page") || "1", 10);
+                const page = Number.isFinite(parsedDreamPage) && parsedDreamPage >= 1 ? Math.min(parsedDreamPage, 100000) : 1;
                 const limit = 30;
                 const offset = (page - 1) * limit;
 
@@ -2306,7 +2740,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                     perPage: limit
                 }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Dream history error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
@@ -2315,16 +2750,32 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
             try {
                 const parsed = await readBoundedJson(request, 32768);
                 if (!parsed.ok) return new Response(JSON.stringify({ error: parsed.status === 413 ? "記事の送信内容が大きすぎます。" : "送信内容を読み取れませんでした。" }), { status: parsed.status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
-                const { articleType, articleId, articleText, articleTitle, originalCharCount: clientOriginalCharCount } = parsed.body || {};
-                if (typeof articleType !== "string" || !articleType.trim() || articleType.length > 80 ||
-                    (typeof articleId !== "string" && typeof articleId !== "number") ||
-                    String(articleId).length > 120 ||
-                    (articleTitle != null && (typeof articleTitle !== "string" || articleTitle.length > 200))) {
+                const { articleType, articleId, articleText } = parsed.body || {};
+                // articleTypeは実在する2区分だけ、articleIdは正の整数だけを受け付ける。
+                // 本文・題名・文字数はクライアント申告を使わず正本から取得する。
+                const articleIdNumber = Number(articleId);
+                if ((articleType !== "news" && articleType !== "column")
+                    || !Number.isInteger(articleIdNumber) || articleIdNumber <= 0 || articleIdNumber > 1000000) {
                     return new Response(JSON.stringify({ error: "記事情報が正しくありません。" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
                 }
                 if (typeof articleText === "string" && articleText.length > 6000) {
                     return new Response(JSON.stringify({ error: "要約対象の記事本文は6000文字以内です。" }), { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
                 }
+
+                // 正本の記事索引で実在を確認してからキャッシュを返す。
+                // 索引取得に失敗した場合は、既存キャッシュがあるときだけそれを返し、
+                // 未検証の新規要約は作らない（キャッシュ汚染防止と可用性の両立）。
+                let canonicalEntry = null;
+                let canonicalIndexAvailable = true;
+                try {
+                    canonicalEntry = await loadCanonicalArticleEntry(articleType, articleIdNumber);
+                } catch (_) {
+                    canonicalIndexAvailable = false;
+                }
+                if (canonicalIndexAvailable && !canonicalEntry) {
+                    return new Response(JSON.stringify({ error: "記事が見つかりません。" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+                }
+
                 const cached = await runSQL(
                     "SELECT summary_text, model_used, original_char_count, summary_char_count, response_time_ms FROM article_summaries WHERE article_type = ? AND article_id = ? LIMIT 1",
                     [articleType, articleId]
@@ -2332,9 +2783,8 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                 if (cached.length > 0) {
                     return new Response(JSON.stringify({ cached: true, ...cached[0] }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 }
-
-                if (!articleText || typeof articleText !== "string") {
-                    return new Response(JSON.stringify({ error: "articleText is required" }), { status: 400, headers: corsHeaders });
+                if (!canonicalIndexAvailable || !canonicalEntry) {
+                    return new Response(JSON.stringify({ error: "要約を一時的に利用できません。時間をおいてもう一度お試しください。" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
                 }
 
                 // 【Fix②】ここから先は実際にAI推論を新規に走らせる場合のみ通る経路。
@@ -2348,17 +2798,26 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                     return new Response(JSON.stringify({ error: msg, message: msg }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
                 }
 
-                // 「元の文字数」は記事冒頭に表示される文字数（記事全文・空白除去済み）と一致させる。
-                // articleText はAIに渡すために6000文字で切り詰められているため、
-                // その長さ(articleText.length)をそのまま使うと長い記事で表示とズレてしまう。
-                // クライアントから送られてくる切り詰め前ベースの文字数を優先し、
-                // 万一未指定の場合のみ articleText.length にフォールバックする。
-                const originalCharCount = (typeof clientOriginalCharCount === "number" && clientOriginalCharCount > 0)
-                    ? clientOriginalCharCount
-                    : articleText.length;
+                // 要約素材は正本本文からサーバー側で作る（6000文字切り詰めは従来どおり）。
+                let canonicalText = null;
+                try {
+                    canonicalText = await loadCanonicalArticleText(articleType, articleIdNumber);
+                } catch (_) {
+                    canonicalText = null;
+                }
+                if (!canonicalText) {
+                    return new Response(JSON.stringify({ error: "要約を一時的に利用できません。時間をおいてもう一度お試しください。" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+                }
+                const articleTextForSummary = canonicalText.slice(0, 6000);
+                const canonicalTitle = typeof canonicalEntry.title === "string" && canonicalEntry.title
+                    ? canonicalEntry.title.slice(0, 200) : "記事";
+                // 「元の文字数」は正本索引のchars（記事冒頭表示と同値）を優先する。
+                const originalCharCount = (typeof canonicalEntry.chars === "number" && canonicalEntry.chars > 0)
+                    ? canonicalEntry.chars
+                    : canonicalText.replace(/\s/g, "").length;
                 const startTime = Date.now();
                 const systemPrompt = "あなたは日本語の記事要約アシスタントです。提供された記事本文だけを根拠に、150文字以内で主要な事実・主張・結論を簡潔にまとめてください。本文にない情報、日付、数値、人物の発言、因果関係を追加しないでください。本文に情報がない点は推測で補わず、記事の意見や予測は事実と区別してください。回答はプレーンテキストのみとし、Markdown記号（**など）、表、コードブロックを使わないでください。";
-                const prompt = `以下は「${articleTitle || "記事"}」という記事の本文です。\n\n${articleText}\n\nこの記事を150文字以内で要約してください。`;
+                const prompt = `以下は「${canonicalTitle}」という記事の本文です。\n\n${articleTextForSummary}\n\nこの記事を150文字以内で要約してください。`;
                 const modelUsed = "@cf/zai-org/glm-4.7-flash";
 const messages = [{ role: "system", content: systemPrompt }, { role: "user", content: prompt }];
 
@@ -2421,10 +2880,12 @@ if (delta) {
                         const summaryCharCount = summaryText.length;
                         const jstNow2 = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
 
-                        await runSQL(
-                            "INSERT INTO article_summaries (article_type, article_id, summary_text, model_used, original_char_count, summary_char_count, response_time_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                            [articleType, articleId, summaryText, modelUsed, originalCharCount, summaryCharCount, responseTimeMs, jstNow2.toISOString()]
-                        );
+                        if (summaryText) {
+                            await runSQL(
+                                "INSERT OR IGNORE INTO article_summaries (article_type, article_id, summary_text, model_used, original_char_count, summary_char_count, response_time_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                                [articleType, articleId, summaryText, modelUsed, originalCharCount, summaryCharCount, responseTimeMs, jstNow2.toISOString()]
+                            );
+                        }
 
                         await writer.write(encoder.encode(`data: ${JSON.stringify({
                             done: true,
@@ -2436,7 +2897,8 @@ if (delta) {
                         })}\n\n`));
                     } catch (e) {
                         try {
-                            await writer.write(encoder.encode(`data: ${JSON.stringify({ error: e.message || "要約中にエラーが発生しました" })}\n\n`));
+                            console.error("Summarize stream error:", e);
+                            await writer.write(encoder.encode(`data: ${JSON.stringify({ error: "要約中にエラーが発生しました" })}\n\n`));
                         } catch (_) { /* 書き込み失敗時は何もしない */ }
                     } finally {
                         try { await writer.close(); } catch (_) { /* 既に閉じている場合は無視 */ }
@@ -2445,14 +2907,26 @@ if (delta) {
 
                 return new Response(readable, { headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Summarize error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 
         if (url.pathname === "/api/summary-feedback" && method === "POST") {
             try {
-                const { articleType, articleId, vote, detailText } = await request.json();
-                if (!articleType || !articleId || (vote !== "like" && vote !== "dislike")) {
+                const feedbackRate = await checkRateLimit(clientIP, "summary_feedback", 30, 60);
+                if (!feedbackRate.allowed) return new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: corsHeaders });
+                const parsedFeedback = await readBoundedJson(request, 8192);
+                if (!parsedFeedback.ok || !parsedFeedback.body || typeof parsedFeedback.body !== "object") {
+                    return new Response(JSON.stringify({ error: "invalid params" }), { status: parsedFeedback.ok ? 400 : parsedFeedback.status, headers: corsHeaders });
+                }
+                const { articleType, articleId, vote, detailText } = parsedFeedback.body;
+                const feedbackArticleId = Number(articleId);
+                if ((articleType !== "news" && articleType !== "column")
+                    || !Number.isInteger(feedbackArticleId) || feedbackArticleId <= 0 || feedbackArticleId > 1000000
+                    || (vote !== "like" && vote !== "dislike")
+                    || (detailText !== null && detailText !== undefined
+                        && (typeof detailText !== "string" || detailText.length > 1000))) {
                     return new Response(JSON.stringify({ error: "invalid params" }), { status: 400, headers: corsHeaders });
                 }
                 const session = await verifySession(request);
@@ -2475,7 +2949,8 @@ if (delta) {
                 );
                 return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
             } catch (e) {
-                return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+                console.error("Summary feedback error:", e);
+                return new Response(JSON.stringify({ error: GENERIC_ERROR_MESSAGE }), { status: 500, headers: corsHeaders });
             }
         }
 

@@ -590,3 +590,17 @@
 - Refresh static translation manifest（10件）: 1件は上記中間状態で生成スクリプトが異常終了。残り9件は、生成スクリプトが `generatedAt` を毎回更新するため原文不変でもbotコミットが発生し、連続pushやstatusスナップショットbotと競合してpushが拒否されていた。実質項目が不変なら `generatedAt` を保持するよう生成スクリプトを修正した。ワークフロー側の競合対策（最新main取得＋リトライ、pathsの `curated.json`→`curated.*.json`）はworkflows権限がないため手動変更が必要。
 - 記事分析ダッシュボードSync（7件）: 本体の辞書言語別分割で旧 `curated.json` が削除されたのに対し、ダッシュボード同期スクリプトが旧ファイル存在を必須としていた。2026-12-20朝の毎日更新（ee8c135）で言語別対応済み・成功回復。記事追加時に毎日更新前のSyncが監査で落ちる再発条件は残る。
 - 続報（同日）: 上記修正でStep5・Step14は成功に転じた。残るStep6〜13の失敗7ファイル（omikuji-account / auth / column-ui / pagination-unified / records-footer-controls / zodiac-crossscreen / ai-help-desk）も同種の旧文字列契約残存と特定し、紙面意匠・共通トークン・実寸法の等価検査へ一括更新した。実装側の変更はなし。
+
+## セキュリティ修正（2026-12-20、バックエンド＋最小フロント）
+
+点検結果に基づき、機能・API応答形状を維持したまま次を実施した。index.htmlは `showToast` のエスケープとゲストID生成の2箇所のみ変更し、UI刷新担当の範囲には触れていない。公開文書本文・ワークフローは変更していない。
+
+- ゲストID露出の遮断: `/api/history`・`/api/history/global` を明示カラム化し、本人確認の根拠である `guest_id` を応答から除去。全体履歴のページングは全件取得＋JS切り出しからSQLの `LIMIT/OFFSET` へ変更し、ページ番号・検索語（LIKEワイルドカード含む）も検証した
+- セッション: トークンはSHA-256ハッシュで保存（旧平文行は照合成功時にハッシュへ移行し既存ログインを維持）、`created_at` から30日の絶対期限を判定し `/api/auth/check` のスライディング再発行を残り期間までの再発行へ変更。パスワード変更時はソルト再生成＋自セッション以外の全セッションを失効
+- Google OAuth: ログイン用stateの固定ペイロード署名（再利用可能）を廃止し、ログイン・連携とも一回限り乱数チケット（ハッシュ保存・10分期限）＋HttpOnly Cookie照合＋PKCE（S256）へ統一。GoogleはWorkerドメインへ戻る一方state CookieはPages側ドメインに付くため、Cookieが見えない初回コールバックはPages側コールバックURLへ一度転送して照合する。旧方式で開始済みの連携は旧チケットが残る場合のみ完了させる移行経路を残した。`verified_email` が真でないGoogleアカウントは紐付け・新規作成に使わない
+- 認証メール: 宛名・コード・リンクをHTMLエスケープし、`/api/auth/send` でメール形式・モード・ユーザー名・パスワード長を検証。認証コードはメールアドレスと結び付けたSHA-256ハッシュで保存（旧平文行は移行期間として照合許容）。Turnstileは `success` に加えhostname（本番／プレビュー）とaction（現状フロント未指定のため空、またはlogin/register）を照合
+- クライアント申告データの検証: `/api/draw` は結果12段階の許可リストと各フィールド長さ上限をカウンター更新前に検証。`/api/summarize` は `articleType` をnews/columnに限定し、正本の記事索引で実在確認、本文・題名・文字数は正本JSONからサーバー側で取得してから生成・キャッシュ（クライアント申告本文は使わない。索引取得失敗時は既存キャッシュのみ返し新規生成しない）。書き込み系（favorites／user/settings／user/update／update_details／delete／summary-feedback／Google連携開始・解除、認証系、exchange、draw、ステータス状態）へ本文サイズ上限とレート制限を展開
+- その他: エラー応答の `e.message` 露出を汎用文言へ統一（認証送信の意図した利用者向け文言は維持）、`showToast` をtextContent組み立てへ、ゲストID生成のMath.randomフォールバックを暗号学的乱数へ、AI案内のリンクを公式2ドメイン・同一オリジン・既知公式外部リンク（Discord招待／GitHub／YouTube）だけに制限、`.gitignore`（`.dev.vars*`・`.env*`）を追加
+- 表示文言: index.htmlの表示文言変更なし（翻訳追随不要）。バックエンドの新規エラー文言は「入力内容をご確認ください。」「処理に失敗しました。時間をおいてもう一度お試しください。」「記事が見つかりません。」「要約を一時的に利用できません。時間をおいてもう一度お試しください。」等で、静的翻訳辞書の対象外
+- 未実施（理由付き）: 既存ゲストIDの移行（新ID発行＋付け替え）は影響が大きいため未実施で、露出経路の遮断のみ行った。アカウント列挙対策の文言統一はUX影響のため未実施。CSP `script-src-attr` 除去はインラインonclick全廃が必要なため未実施。SRI付与（Bootstrap Icons／Leaflet／html-to-image）はindex.html担当と競合するため未実施。Turnstile actionのフロント指定もindex.html担当範囲のため未実施（サーバー側は空／login／registerのみ許可）
+- 未確認: リポジトリのコード・テストはローカル実行せず静的確認のみ。実ログイン（メール／Google／連携）、要約生成、履歴表示の本番動作とCI結果はpush後に確認する

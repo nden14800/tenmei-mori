@@ -16,6 +16,17 @@ const headings=Array.from(document.querySelectorAll("h1,h2,h3")).filter(isVisibl
 const controls=Array.from(document.querySelectorAll("button,[role=button],a[href]")).filter(isVisible).map(function(node){const r=node.getBoundingClientRect();const label=clean(node.getAttribute("aria-label")||node.getAttribute("title")||node.innerText||node.textContent);if(!label)return null;const zone=r.top<window.innerHeight/3?"上部":r.top<window.innerHeight*2/3?"中央":"下部";return {label:label,zone:zone};}).filter(Boolean).slice(0,12);
 return {pageTitle:clean(document.title)||"",headings:headings,controls:controls};
 }
+// AI回答中のリンクは公式2ドメイン・同一オリジン・既知の公式外部リンク先だけを
+// リンク化する（モデルが生成した任意の外部URLへ誘導させない）。許可外は文字列表示。
+function isAllowedAiGuideLink(url){
+if(url.origin===window.location.origin)return url.protocol==="https:"||url.protocol==="http:";
+if(url.protocol!=="https:")return false;
+if(url.hostname==="tenmei-mori.pages.dev"||url.hostname==="tenmei-mori-status.pages.dev")return true;
+if(url.hostname==="discord.gg"&&url.pathname==="/Ys6hpbNdcV")return true;
+if(url.hostname==="github.com"&&(url.pathname==="/nden14800"||url.pathname.startsWith("/nden14800/")))return true;
+if(url.hostname==="www.youtube.com"&&url.pathname==="/@nden148-x2g")return true;
+return false;
+}
 function renderInlineMarkdown(parent,source){
 const tokenPattern=/(\*\*[^*\n]+?\*\*|__[^_\n]+?__|\`[^\`]+?\`|\*[^*\n]+?\*|_[^_\n]+?_|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
 let cursor=0,match;
@@ -30,7 +41,7 @@ const imageMatch=token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
 const linkMatch=token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
 if(imageMatch){node=document.createTextNode(imageMatch[1]||"画像");}
 else if(linkMatch){
-try{const url=new URL(linkMatch[2],window.location.origin);if(url.protocol==="https:"||url.protocol==="http:"){node=document.createElement("a");node.href=url.href;node.textContent=linkMatch[1];node.rel="noopener noreferrer";node.target="_blank";}}
+try{const url=new URL(linkMatch[2],window.location.origin);if(isAllowedAiGuideLink(url)){node=document.createElement("a");node.href=url.href;node.textContent=linkMatch[1];node.rel="noopener noreferrer";node.target="_blank";}}
 catch(_){}
 if(!node)node=document.createTextNode(linkMatch[1]);
 }

@@ -14517,22 +14517,41 @@ function escapeHtml(str) {
         if (type === 'warning') iconClass = 'bi-exclamation-triangle-fill';
         if (type === 'error') iconClass = 'bi-x-circle-fill';
 
+        const safeType = ['info', 'success', 'warning', 'error'].includes(type) ? type : 'info';
         const toast = document.createElement('div');
-        toast.className = `toast-notification toast-${type}`;
-        toast.setAttribute('role', type === 'error' || type === 'warning' ? 'alert' : 'status');
-        toast.setAttribute('aria-live', type === 'error' || type === 'warning' ? 'assertive' : 'polite');
+        toast.className = `toast-notification toast-${safeType}`;
+        toast.setAttribute('role', safeType === 'error' || safeType === 'warning' ? 'alert' : 'status');
+        toast.setAttribute('aria-live', safeType === 'error' || safeType === 'warning' ? 'assertive' : 'polite');
         toast.setAttribute('aria-atomic', 'true');
 
-        // HTML構造
-        toast.innerHTML = `
-            <div class="toast-icon-area"><i class="bi ${iconClass}"></i></div>
-            <div class="toast-content">
-                <div class="toast-title">${title}</div>
-                <div class="toast-msg">${message.replace(/\n/g, '<br>')}</div>
-            </div>
-            <button class="toast-close" onclick="dismissToast(this.parentElement)"><i class="bi bi-x"></i></button>
-            <div class="toast-progress"></div>
-        `;
+        // title/messageはtextContentで組み立てる（HTMLとして解釈させない）。
+        // 改行だけは従来どおり<br>として表示する。
+        const iconArea = document.createElement('div');
+        iconArea.className = 'toast-icon-area';
+        const iconEl = document.createElement('i');
+        iconEl.className = `bi ${iconClass}`;
+        iconArea.appendChild(iconEl);
+        const contentEl = document.createElement('div');
+        contentEl.className = 'toast-content';
+        const titleEl = document.createElement('div');
+        titleEl.className = 'toast-title';
+        titleEl.textContent = String(title ?? '');
+        const msgEl = document.createElement('div');
+        msgEl.className = 'toast-msg';
+        String(message ?? '').split('\n').forEach((line, index) => {
+            if (index > 0) msgEl.appendChild(document.createElement('br'));
+            msgEl.appendChild(document.createTextNode(line));
+        });
+        contentEl.append(titleEl, msgEl);
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'toast-close';
+        closeBtn.setAttribute('onclick', 'dismissToast(this.parentElement)');
+        const closeIcon = document.createElement('i');
+        closeIcon.className = 'bi bi-x';
+        closeBtn.appendChild(closeIcon);
+        const progressEl = document.createElement('div');
+        progressEl.className = 'toast-progress';
+        toast.append(iconArea, contentEl, closeBtn, progressEl);
 
         // コンテナの先頭に挿入する（＝常に最新のものがidx 0＝最前面になる）
         container.prepend(toast);
@@ -16346,7 +16365,19 @@ function setGuestName(name) {
     if (!trimmed) return false;
     try {
         if (!getGuestId()) {
-            localStorage.setItem(GUEST_ID_KEY, (crypto.randomUUID ? crypto.randomUUID() : 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2)));
+            // ゲストIDは本人確認の根拠のため、暗号学的乱数だけで生成する
+            // （Math.randomへのフォールバックは推測可能になるため使わない）。
+            let guestId;
+            if (crypto.randomUUID) {
+                guestId = crypto.randomUUID();
+            } else {
+                const bytes = crypto.getRandomValues(new Uint8Array(16));
+                bytes[6] = (bytes[6] & 0x0f) | 0x40;
+                bytes[8] = (bytes[8] & 0x3f) | 0x80;
+                const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+                guestId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+            }
+            localStorage.setItem(GUEST_ID_KEY, guestId);
         }
         localStorage.setItem(GUEST_NAME_KEY, trimmed);
     } catch(e) { return false; }
