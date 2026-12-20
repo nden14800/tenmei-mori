@@ -95,7 +95,7 @@ assert.equal(
 
 [
   '.about-codex-layout {',
-  '.about-codex-layout { width:min(100% - 32px,960px);',
+  '.about-codex-layout { width:min(100%,960px); max-width:960px;',
   '--about-red:var(--tm-accent);',
   '#view-about #about-pdf-btn:focus-visible,',
   '#view-about.printing .about-codex-hero {',

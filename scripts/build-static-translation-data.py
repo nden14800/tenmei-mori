@@ -166,6 +166,27 @@ def main() -> None:
         if any(not isinstance(value, str) or not value.strip() for value in dictionaries[language].values()):
             raise RuntimeError(f"{language} contains an empty translation")
 
+    # Preserve the previous generatedAt when nothing substantive changed,
+    # so the refresh workflow does not create a bot commit (and a push race)
+    # on every run. Only entryCount/fingerprint/curated counts/version matter.
+    generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    existing_manifest_path = OUTPUT_DIR / "manifest.json"
+    if existing_manifest_path.exists():
+        try:
+            existing = json.loads(existing_manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            existing = {}
+        if (
+            existing.get("entryCount") == len(sources)
+            and existing.get("sourceFingerprint") == source_fingerprint
+            and existing.get("curatedEntryCount") == len(expected_keys)
+            and existing.get("curatedGenerationVersion") == generation_version
+            and existing.get("curatedFiles") == {language: f"curated.{language}.json" for language in LANGUAGES}
+        ):
+            previous = (existing.get("generation") or {}).get("generatedAt")
+            if isinstance(previous, str) and previous:
+                generated_at = previous
+
     manifest = {
         "schemaVersion": 1,
         "sourceLanguage": "ja",
@@ -178,7 +199,7 @@ def main() -> None:
             "qualityPolicy": "Only reviewed ChatGPT-authored entries are displayed as translations. Missing entries remain in Japanese until ChatGPT-authored translations are added.",
             "traditionalChinese": "Traditional Chinese entries are authored directly by ChatGPT; untranslated entries remain in Japanese.",
             "notice": "The runtime loads only the same-origin ChatGPT-authored curated dictionary. No machine-translation fallback is available and page text is not sent to a translation API.",
-            "generatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+            "generatedAt": generated_at,
         },
         "curatedFiles": {language: f"curated.{language}.json" for language in LANGUAGES},
         "curatedGenerationVersion": generation_version,

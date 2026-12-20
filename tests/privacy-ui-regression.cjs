@@ -134,8 +134,8 @@ assert.equal(
 
 [
   '.privacy-ledger-layout {',
-  '.dark .privacy-ledger-layout {',
-  '@media (prefers-color-scheme: dark) {\n    html:not(.light) .privacy-ledger-layout {',
+  '--privacy-paper:var(--tm-bg);',
+  '--privacy-ink:var(--tm-text);',
   '#view-privacy #privacy-pdf-btn:focus-visible,',
   '#view-privacy.printing .privacy-ledger-hero {',
   '#view-privacy.printing .privacy-ledger-article > div {',

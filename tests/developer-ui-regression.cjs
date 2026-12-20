@@ -114,8 +114,8 @@ requireText(
   '公開リポジトリの可視フォーカス規則がありません。'
 );
 requireText(
-  '.dark .developer-study-hero',
-  '開発者ヒーローのダークテーマ規則がありません。'
+  'border-top:2px solid var(--tm-gold); border-radius:0; background:transparent;',
+  '開発者ヒーローのトークン追随規則（ダーク含む）がありません。'
 );
 requireText(
   '@media (max-width: 760px) {\n    .developer-study-hero,',
