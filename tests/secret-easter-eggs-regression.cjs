@@ -168,4 +168,10 @@ assert(html.includes(':where(button:not(:disabled)):hover')&&html.includes(':act
 
 
 
+assert(html.includes("ichinen:   ['🏮','天命乃杜、一周年の記録'"), '一周年の記録が隠し要素に登録されていません。');
+assert(html.includes("shunen:'ichinen'")&&html.includes("anniversary:'ichinen'")&&html.includes("'一周年':'ichinen'"), '一周年の別名合言葉が登録されていません。');
+assert(html.includes('tenmei-egg-anniversary')&&html.includes('2025.12.10')&&html.includes('2025.12.25')&&html.includes('2026.01.02')&&html.includes('2027.01.02'), '一周年の年表が不足しています。');
+assert(html.includes("'1/2':'天命乃杜は本日、正式公開から一周年を迎えました。"), '1月2日の一周年限定通知がありません。');
+assert.deepEqual(run('ichinen', ['ichinen']), ['ichinen'], '一周年の合言葉が共通マッチャーで発火しません。');
+
 console.log('Secret Easter eggs regression checks passed.');
