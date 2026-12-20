@@ -171,7 +171,10 @@ assert(html.includes(':where(button:not(:disabled)):hover')&&html.includes(':act
 assert(html.includes("ichinen:   ['🏮','天命乃杜、一周年の記録'"), '一周年の記録が隠し要素に登録されていません。');
 assert(html.includes("shunen:'ichinen'")&&html.includes("anniversary:'ichinen'")&&html.includes("'一周年':'ichinen'"), '一周年の別名合言葉が登録されていません。');
 assert(html.includes('tenmei-egg-anniversary')&&html.includes('2025.12.10')&&html.includes('2025.12.25')&&html.includes('2026.01.02')&&html.includes('2027.01.02'), '一周年の年表が不足しています。');
-assert(html.includes("'1/2':'天命乃杜は本日、正式公開から一周年を迎えました。"), '1月2日の一周年限定通知がありません。');
+// 1月2日通知はAsia/Tokyo固定判定＋年数連動（2027年は一周年、2028年以降は◯周年）へ変更済み
+assert(html.includes("timeZone:'Asia/Tokyo'")&&html.includes("md==='1/2'")&&html.includes('正式公開から一周年を迎えました')&&html.includes("+'周年を迎えました"), '1月2日の周年通知（JST固定・年数連動）がありません。');
+assert(html.includes('tenmei-egg-history-link')&&html.includes('openDeveloperHistory'), '合言葉年表から変遷への導線がありません。');
+assert(html.includes('max-height:calc(100dvh - 40px)'), '合言葉カードの高さ上限がありません。');
 assert.deepEqual(run('ichinen', ['ichinen']), ['ichinen'], '一周年の合言葉が共通マッチャーで発火しません。');
 
 console.log('Secret Easter eggs regression checks passed.');
