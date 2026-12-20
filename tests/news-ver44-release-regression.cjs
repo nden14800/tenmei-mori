@@ -27,7 +27,7 @@ const groups = [...faq.matchAll(/class="howto-guide-faq-group"/g)];
 
 assert.equal(questions.length, 15, 'FAQは15項目である必要があります。');
 assert.equal(groups.length, 5, 'FAQは5カテゴリである必要があります。');
-assert.equal(knowledge.entries.length, 22, 'AI案内ナレッジは22項目である必要があります。');
+assert.equal(knowledge.entries.length, 23, 'AI案内ナレッジは23項目である必要があります（2026-12-20にsite_history追加）。');
 assert(worker.includes('const selected = [...matched, ...others].slice(0, 30);'), 'AI案内ナレッジの選択順・上限が想定と異なります。');
 
 assert.equal(manifest.sourceLanguage, 'ja', '翻訳元言語が日本語ではありません。');

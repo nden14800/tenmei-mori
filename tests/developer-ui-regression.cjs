@@ -128,11 +128,11 @@ requireText(
   '開発者画面のモバイル単列レイアウト規則がありません。'
 );
 
-requireText('id="developer-history"', '天命乃杜の変遷の節がありません。');
+requireText('id="view-site-history"', '天命乃杜の変遷ビューがありません。');
 requireText('天命乃杜の変遷 ― UIと機能の歩み', '変遷の見出しがありません。');
-requireText('tm-history-era', '変遷の時代区分がありません。');
-requireText('過去の画面写真は残っていないため、図は当時の記録に基づく縮小模式です。', '模式である旨の明示がありません。');
-requireText('openDeveloperHistory()', '変遷への導線がありません。');
+requireText('data-era-panel', '変遷の時代区分がありません。');
+requireText('当時の実際の画面です。過去のコミットから取り出し、スクリプトと外部通信を止めた状態で表示しています。', '実物である旨の明示がありません。');
+requireText("showView('site-history')", '変遷への導線がありません。');
 
 console.log('開発者について画面の回帰テストに合格しました。');
 console.log(JSON.stringify({

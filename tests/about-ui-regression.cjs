@@ -6,7 +6,7 @@ const path = require('node:path');
 const htmlPath = path.resolve(__dirname, '..', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 const aboutSection = html.match(
-  /<section id="view-about"[\s\S]*?<\/section>\n\s*<!-- ビュー: 開発者について -->/
+  /<section id="view-about"[\s\S]*?<\/section>\n\s*<!-- ビュー: 天命乃杜の変遷 -->/
 )?.[0] || '';
 
 assert(aboutSection, '当サイトについて画面のセクションを抽出できません。');

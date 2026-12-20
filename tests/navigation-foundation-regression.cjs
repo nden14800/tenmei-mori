@@ -83,6 +83,7 @@ const pcDestinations = [
   ['nav-lab', "showView('lab')"],
   ['nav-history', "showView('history')"],
   ['nav-prefecture', "showView('prefecture')"],
+  ['nav-site-history', "showView('site-history')"],
   ['nav-news', "showView('news')"],
   ['nav-column', "showView('column')"],
   ['nav-login-btn', 'handleProfileClick()'],
@@ -108,7 +109,7 @@ for (const [tabId, category] of [['mtab-home', 'home'], ['mtab-fortune', 'fortun
 const mobileSheetDestinations = [
   'mnav-omikuji', 'mnav-zodiac', 'mnav-dream', 'mnav-omamori',
   'mnav-news', 'mnav-column',
-  'mnav-history', 'mnav-stats', 'mnav-prefecture',
+  'mnav-history', 'mnav-stats', 'mnav-prefecture', 'mnav-site-history',
   'mnav-login', 'mnav-settings', 'mnav-language', 'mnav-status',
   'mnav-developer', 'mnav-about', 'mnav-privacy', 'mnav-howto', 'mnav-lab',
 ];
