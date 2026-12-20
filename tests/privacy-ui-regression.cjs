@@ -134,7 +134,8 @@ assert.equal(
 
 [
   '.privacy-ledger-layout {',
-  '--privacy-paper:var(--tm-bg);',
+  // 2026-12-20: 未使用変数--privacy-paperを削除したため、実際に使われる--privacy-redで検査する。
+  '--privacy-red:var(--tm-accent);',
   '--privacy-ink:var(--tm-text);',
   '#view-privacy #privacy-pdf-btn:focus-visible,',
   '#view-privacy.printing .privacy-ledger-hero {',

@@ -60,7 +60,8 @@ function requireHomeText(text, message) {
   '#view-home.view-section {',
   'width: min(100% - 32px, var(--ver4-content-width)) !important;',
   '#view-home .home-v4-hero {',
-  'min-height: var(--ver4-hero-min-height);',
+  // 2026-12-20: 旧#view-status上書き規則の削除で当該宣言が消えたため、紙面化したホームヒーローの実宣言で検査する。
+  'padding:clamp(48px,8vw,80px) 0 40px; overflow:visible; display:grid;',
   '#view-home .home-v4-hero::before { position: absolute; inset: var(--ver4-hero-inner-inset);',
   '#view-home .home-v4-seal[data-ver4-hero-emblem] { display: grid; width: 128px;',
   '#view-home .home-v4-side { display: grid; grid-column: 2;',

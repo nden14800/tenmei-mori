@@ -113,22 +113,21 @@ function requireIn(section, text, message) {
   '.omikuji-countdown-v4-ring {',
   '.result-v4-reading-guide,',
   '.result-v4-actions {',
-  '.profile-v4-context {',
-  '.profile-v4-dashboard-overview,',
   'grid-template-columns: minmax(0, 1fr) 128px;',
   'border-radius: 28px;',
   'inset: 12px;',
   '.omikuji-v4-mark[data-ver4-hero-emblem] {',
   'width: 128px;',
   'height: 128px;',
-  '.omikuji-result-v4-hero,',
-  '.profile-v4-hero {',
+  '.omikuji-result-v4-hero{',
   '.result-v4-consult,',
   '.profile-bento-grid > .stats-card-interactive {',
   'html:not(.dark) .omikuji-mindset-v4-hero,',
-  'html:not(.dark) .omikuji-result-v4-hero,',
+  'html:not(.dark) .omikuji-result-v4-hero{',
   '@media (max-width: 700px) {',
 ].forEach((text) => requireIn(ver4StyleBlock, text, `Ver.4.0共通意匠規則が失われています: ${text}`));
+// 2026-12-20: 未使用のprofile-v4系CSSを削除したため、存在検査を不在検査へ置き換える（検査の弱体化ではない）。
+assert(!html.includes('profile-v4-'), '未使用のprofile-v4系CSS・クラスが残っています。');
 
 const stickAccessibilityRule = ver4StyleBlock.match(/\.omikuji-draw-v4 \.omikuji-stick\s*\{([\s\S]*?)\}/)?.[1] || '';
 assert(stickAccessibilityRule.includes('outline-offset'), 'おみくじ棒はキーボード利用時のフォーカス表示を備える必要があります。');

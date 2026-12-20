@@ -14,52 +14,52 @@ function installStyles(){
  if(document.getElementById('tenmei-mini-games-style'))return;
  const style=document.createElement('style');style.id='tenmei-mini-games-style';
  style.textContent=`
-#tenmei-mini-games{position:fixed;z-index:12000;inset:0;display:grid;place-items:center;padding:clamp(10px,3vw,28px);background:rgba(17,20,17,.72);backdrop-filter:blur(12px);color:var(--text-main,#302923);font-family:'Zen Kaku Gothic New',sans-serif}
+#tenmei-mini-games{position:fixed;z-index:12000;inset:0;display:grid;place-items:center;padding:16px;background:rgba(17,20,17,.72);color:var(--tm-text,#1a1a1a);font-family:var(--tm-font-body,'Zen Kaku Gothic New',sans-serif);font-size:17px;line-height:1.8}
 #tenmei-mini-games[hidden]{display:none}
-#tenmei-mini-games .tmg-shell{position:relative;width:min(100%,920px);max-height:min(92dvh,900px);overflow:auto;border:1px solid color-mix(in srgb,var(--accent-gold,#c4a059) 28%,var(--card-border,#ddd));border-radius:25px;background:var(--card-bg,#fffdf9);box-shadow:0 28px 100px #0005}
-#tenmei-mini-games .tmg-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 22px;border-bottom:1px solid var(--card-border,#e8e0d8);background:color-mix(in srgb,var(--card-bg,#fffdf9) 92%,transparent);backdrop-filter:blur(12px)}
-#tenmei-mini-games .tmg-brand{display:flex;align-items:center;gap:11px;min-width:0}
-#tenmei-mini-games .tmg-brand-mark{display:grid;width:42px;height:42px;flex:none;place-items:center;border:1px solid color-mix(in srgb,var(--accent-gold,#c4a059) 45%,transparent);border-radius:14px;background:color-mix(in srgb,var(--accent-gold,#c4a059) 10%,transparent);color:var(--accent-red,#8f252b);font-size:20px}
-#tenmei-mini-games .tmg-eyebrow{display:block;color:var(--accent-gold,#a77d3c);font-size:9px;font-weight:900;letter-spacing:.18em}
-#tenmei-mini-games .tmg-title{display:block;margin-top:2px;font-family:'Zen Old Mincho','Shippori Mincho',serif;font-size:17px;font-weight:800;letter-spacing:.04em}
-#tenmei-mini-games .tmg-close{display:grid;width:42px;height:42px;flex:none;place-items:center;border:1px solid var(--card-border,#e4ddd5);border-radius:13px;background:var(--input-bg,#f7f3ed);color:var(--text-main);font-size:20px;cursor:pointer}
-#tenmei-mini-games .tmg-close:hover{border-color:var(--accent-gold,#c4a059);background:color-mix(in srgb,var(--accent-gold,#c4a059) 10%,var(--card-bg,#fff));}
-#tenmei-mini-games .tmg-content{padding:clamp(17px,3vw,30px)}
-#tenmei-mini-games .tmg-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}
-#tenmei-mini-games .tmg-hero h2{margin:0;color:var(--text-main);font-family:'Zen Old Mincho','Shippori Mincho',serif;font-size:clamp(24px,4vw,34px);letter-spacing:.04em}
-#tenmei-mini-games .tmg-hero p{max-width:560px;margin:8px 0 0;color:var(--text-sub,#786e67);font-size:13px;line-height:1.8}
-#tenmei-mini-games .tmg-secret-label{padding:7px 10px;border:1px solid color-mix(in srgb,var(--accent-gold,#c4a059) 35%,transparent);border-radius:999px;color:var(--accent-gold,#a77d3c);font-size:10px;font-weight:900;letter-spacing:.08em;white-space:nowrap}
-#tenmei-mini-games .tmg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-#tenmei-mini-games .tmg-game-card{display:flex;min-width:0;min-height:220px;flex-direction:column;padding:18px;border:1px solid var(--card-border,#e7dfd7);border-radius:19px;background:var(--card-bg,#fff);text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
-#tenmei-mini-games .tmg-game-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent-gold,#c4a059) 60%,var(--card-border,#e7dfd7));box-shadow:0 12px 28px #47332312}
-#tenmei-mini-games .tmg-game-icon{display:grid;width:52px;height:52px;place-items:center;border-radius:16px;background:color-mix(in srgb,var(--accent-gold,#c4a059) 12%,transparent);font-size:26px}
-#tenmei-mini-games .tmg-game-card h3{margin:15px 0 6px;font-family:'Zen Old Mincho','Shippori Mincho',serif;font-size:17px}
-#tenmei-mini-games .tmg-game-card p{margin:0;color:var(--text-sub,#786e67);font-size:11px;line-height:1.75}
-#tenmei-mini-games .tmg-game-meta{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:16px;color:var(--accent-red,#8f252b);font-size:10px;font-weight:850}
-#tenmei-mini-games .tmg-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 17px}
-#tenmei-mini-games .tmg-stat{min-width:92px;padding:9px 12px;border:1px solid var(--card-border,#e7dfd7);border-radius:12px;background:var(--input-bg,#f8f5f0)}
-#tenmei-mini-games .tmg-stat small{display:block;color:var(--text-sub,#786e67);font-size:9px;font-weight:800}
-#tenmei-mini-games .tmg-stat strong{display:block;margin-top:2px;font-size:16px;font-variant-numeric:tabular-nums}
+#tenmei-mini-games .tmg-shell{position:relative;width:min(100%,920px);max-height:min(92dvh,900px);overflow:auto;border:1px solid var(--tm-border,#e2e2e2);border-top:2px solid var(--tm-gold,#c5a059);border-radius:16px;background:var(--tm-surface,#fff);box-shadow:none}
+#tenmei-mini-games .tmg-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid var(--tm-border,#e2e2e2);background:var(--tm-surface,#fff)}
+#tenmei-mini-games .tmg-brand{display:flex;align-items:center;gap:16px;min-width:0}
+#tenmei-mini-games .tmg-brand-mark{display:grid;width:48px;height:48px;flex:none;place-items:center;border:1px solid var(--tm-border,#e2e2e2);border-radius:8px;background:transparent;color:var(--tm-accent,#b91c1c);font-size:24px;line-height:1}
+#tenmei-mini-games .tmg-eyebrow{display:none}
+#tenmei-mini-games .tmg-title{display:block;font-family:var(--tm-font-heading,'Shippori Mincho','Zen Old Mincho',serif);font-size:20px;font-weight:700;letter-spacing:.04em;line-height:1.5}
+#tenmei-mini-games .tmg-close{display:grid;width:48px;height:48px;min-width:48px;min-height:48px;flex:none;place-items:center;border:1px solid var(--tm-border,#e2e2e2);border-radius:8px;background:transparent;color:var(--tm-text,#1a1a1a);font-size:20px;line-height:1;cursor:pointer}
+#tenmei-mini-games .tmg-close:hover{border-color:var(--tm-gold,#c5a059);background:color-mix(in srgb,var(--tm-gold,#c5a059) 10%,transparent)}
+#tenmei-mini-games .tmg-content{padding:32px}
+#tenmei-mini-games .tmg-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+#tenmei-mini-games .tmg-hero h2{margin:0;color:var(--tm-text,#1a1a1a);font-family:var(--tm-font-heading,'Shippori Mincho','Zen Old Mincho',serif);font-size:clamp(24px,4vw,32px);font-weight:700;letter-spacing:.04em;line-height:1.4}
+#tenmei-mini-games .tmg-hero p{max-width:560px;margin:8px 0 0;color:var(--tm-text-sub,#555);font-size:17px;line-height:1.8}
+#tenmei-mini-games .tmg-secret-label{display:none}
+#tenmei-mini-games .tmg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+#tenmei-mini-games .tmg-game-card{display:flex;min-width:0;min-height:224px;flex-direction:column;padding:24px 0;border:0;border-top:2px solid var(--tm-gold,#c5a059);border-radius:0;background:transparent;color:var(--tm-text,#1a1a1a);font:inherit;text-align:left;cursor:pointer}
+#tenmei-mini-games .tmg-game-card:hover{background:color-mix(in srgb,var(--tm-gold,#c5a059) 8%,transparent)}
+#tenmei-mini-games .tmg-game-icon{display:grid;width:48px;height:48px;place-items:center;border:1px solid var(--tm-border,#e2e2e2);border-radius:8px;background:transparent;color:var(--tm-gold-text,#8a6a2c);font-size:24px;line-height:1}
+#tenmei-mini-games .tmg-game-card h3{margin:16px 0 8px;font-family:var(--tm-font-heading,'Shippori Mincho','Zen Old Mincho',serif);font-size:20px;font-weight:700;letter-spacing:.04em;line-height:1.5}
+#tenmei-mini-games .tmg-game-card p{margin:0;color:var(--tm-text-sub,#555);font-size:14px;line-height:1.8}
+#tenmei-mini-games .tmg-game-meta{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:16px;color:var(--tm-accent,#b91c1c);font-size:14px;font-weight:700;line-height:1.8}
+#tenmei-mini-games .tmg-stats{display:flex;flex-wrap:wrap;gap:0 32px;margin:0 0 16px}
+#tenmei-mini-games .tmg-stat{min-width:96px;padding:16px 0;border:0;border-top:1px solid var(--tm-border,#e2e2e2);border-radius:0;background:transparent}
+#tenmei-mini-games .tmg-stat small{display:block;color:var(--tm-text-sub,#555);font-size:14px;font-weight:700;line-height:1.8}
+#tenmei-mini-games .tmg-stat strong{display:block;margin-top:8px;font-size:20px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
 #tenmei-mini-games .tmg-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
-#tenmei-mini-games .tmg-btn{display:inline-flex;min-height:42px;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:1px solid var(--card-border,#e7dfd7);border-radius:11px;background:var(--input-bg,#f8f5f0);color:var(--text-main);font:inherit;font-size:12px;font-weight:850;cursor:pointer}
-#tenmei-mini-games .tmg-btn.primary{border-color:var(--accent-red,#8f252b);background:var(--accent-red,#8f252b);color:#fff}
+#tenmei-mini-games .tmg-btn{display:inline-flex;min-height:48px;align-items:center;justify-content:center;gap:8px;padding:8px 16px;border:1px solid var(--tm-border,#e2e2e2);border-radius:8px;background:transparent;color:var(--tm-text,#1a1a1a);font:inherit;font-size:16px;font-weight:700;line-height:1.5;cursor:pointer}
+#tenmei-mini-games .tmg-btn.primary{border-color:var(--tm-accent-solid,#b91c1c);background:var(--tm-accent-solid,#b91c1c);color:#fff}
 #tenmei-mini-games .tmg-btn:disabled{opacity:.45;cursor:not-allowed}
-#tenmei-mini-games .tmg-btn:focus-visible,#tenmei-mini-games button:focus-visible{outline:2px solid var(--accent-gold,#c4a059);outline-offset:3px}
-#tenmei-mini-games .tmg-status{min-height:24px;margin:0 0 12px;color:var(--text-sub,#786e67);font-size:12px;line-height:1.7}
-#tenmei-mini-games .tmg-board-wrap{display:grid;place-items:center;padding:16px;border:1px solid var(--card-border,#e7dfd7);border-radius:19px;background:color-mix(in srgb,var(--input-bg,#f8f5f0) 70%,transparent)}
-#tenmei-mini-games .tmg-memory-board{display:grid;width:min(100%,490px);grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-#tenmei-mini-games .tmg-memory-card{display:grid;min-width:0;aspect-ratio:1;place-items:center;border:1px solid color-mix(in srgb,var(--accent-gold,#c4a059) 38%,var(--card-border,#e7dfd7));border-radius:14px;background:linear-gradient(145deg,var(--card-bg,#fff),var(--input-bg,#f8f5f0));color:var(--accent-red,#8f252b);font-size:clamp(22px,5vw,36px);font-weight:800;cursor:pointer;transition:transform .18s,background .18s}
-#tenmei-mini-games .tmg-memory-card.is-hidden{background:linear-gradient(145deg,color-mix(in srgb,var(--accent-red,#8f252b) 9%,var(--card-bg,#fff)),var(--card-bg,#fff));font-size:clamp(17px,3vw,25px)}
-#tenmei-mini-games .tmg-memory-card.is-matched{border-color:#6d9b78;background:color-mix(in srgb,#6d9b78 13%,var(--card-bg,#fff));cursor:default}
-#tenmei-mini-games .tmg-puzzle-board{display:grid;width:min(100%,430px);grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;touch-action:manipulation}
-#tenmei-mini-games .tmg-puzzle-tile{display:grid;aspect-ratio:1;place-items:center;border:1px solid color-mix(in srgb,var(--accent-gold,#c4a059) 35%,var(--card-border,#e7dfd7));border-radius:12px;background:linear-gradient(145deg,var(--card-bg,#fff),var(--input-bg,#f8f5f0));color:var(--text-main);font-size:clamp(18px,4vw,27px);font-weight:900;cursor:pointer}
-#tenmei-mini-games .tmg-puzzle-tile.empty{border:1px dashed var(--card-border,#ddd);background:transparent;cursor:default}
-#tenmei-mini-games .tmg-puzzle-tile:not(.empty):hover{border-color:var(--accent-red,#8f252b);background:color-mix(in srgb,var(--accent-gold,#c4a059) 13%,var(--card-bg,#fff))}
-#tenmei-mini-games .tmg-reaction-stage{display:grid;min-height:250px;width:100%;place-items:center;border:1px solid var(--card-border,#e7dfd7);border-radius:18px;background:linear-gradient(145deg,var(--card-bg,#fff),var(--input-bg,#f8f5f0));}
-#tenmei-mini-games .tmg-reaction-hit{display:grid;width:min(78%,320px);min-height:150px;place-items:center;border:1px solid var(--card-border,#ddd);border-radius:20px;background:var(--input-bg,#f8f5f0);color:var(--text-main);font:inherit;font-size:19px;font-weight:900;cursor:pointer;touch-action:manipulation}
-#tenmei-mini-games .tmg-reaction-hit.ready{border-color:#438c61;background:#438c61;color:#fff;box-shadow:0 0 0 8px #438c6120}
-#tenmei-mini-games .tmg-footnote{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--card-border,#e7dfd7);color:var(--text-sub,#786e67);font-size:10px;line-height:1.7}
-@media(max-width:700px){#tenmei-mini-games .tmg-grid{grid-template-columns:1fr}#tenmei-mini-games .tmg-game-card{min-height:0;padding:15px}#tenmei-mini-games .tmg-game-card h3{margin-top:9px}#tenmei-mini-games .tmg-game-icon{width:44px;height:44px}#tenmei-mini-games .tmg-hero{align-items:flex-start;flex-direction:column;gap:9px}#tenmei-mini-games .tmg-board-wrap{padding:10px}#tenmei-mini-games .tmg-memory-board{gap:6px}#tenmei-mini-games .tmg-memory-card{border-radius:10px}#tenmei-mini-games .tmg-puzzle-board{gap:5px}#tenmei-mini-games .tmg-puzzle-tile{border-radius:9px}#tenmei-mini-games .tmg-top{padding:13px 15px}#tenmei-mini-games .tmg-content{padding:17px 14px}}
+#tenmei-mini-games .tmg-btn:focus-visible,#tenmei-mini-games button:focus-visible{outline:3px solid color-mix(in srgb,var(--tm-gold,#c5a059) 78%,var(--tm-surface,#fff));outline-offset:2px}
+#tenmei-mini-games .tmg-status{min-height:32px;margin:0 0 16px;color:var(--tm-text-sub,#555);font-size:17px;line-height:1.8}
+#tenmei-mini-games .tmg-board-wrap{display:grid;place-items:center;padding:24px 0;border:0;border-top:1px solid var(--tm-border,#e2e2e2);border-radius:0;background:transparent}
+#tenmei-mini-games .tmg-memory-board{display:grid;width:min(100%,496px);grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#tenmei-mini-games .tmg-memory-card{display:grid;min-width:0;min-height:48px;aspect-ratio:1;place-items:center;border:1px solid var(--tm-border,#e2e2e2);border-radius:8px;background:var(--tm-surface,#fff);color:var(--tm-accent,#b91c1c);font-size:32px;font-weight:700;line-height:1;cursor:pointer}
+#tenmei-mini-games .tmg-memory-card.is-hidden{background:color-mix(in srgb,var(--tm-accent,#b91c1c) 8%,var(--tm-surface,#fff));font-size:20px}
+#tenmei-mini-games .tmg-memory-card.is-matched{border-color:#15803d;background:color-mix(in srgb,#15803d 10%,var(--tm-surface,#fff));cursor:default}
+#tenmei-mini-games .tmg-puzzle-board{display:grid;width:min(100%,432px);grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;touch-action:manipulation}
+#tenmei-mini-games .tmg-puzzle-tile{display:grid;min-height:48px;aspect-ratio:1;place-items:center;border:1px solid var(--tm-border,#e2e2e2);border-radius:8px;background:var(--tm-surface,#fff);color:var(--tm-text,#1a1a1a);font-size:24px;font-weight:700;line-height:1;cursor:pointer}
+#tenmei-mini-games .tmg-puzzle-tile.empty{border:1px dashed var(--tm-border,#e2e2e2);background:transparent;cursor:default}
+#tenmei-mini-games .tmg-puzzle-tile:not(.empty):hover{border-color:var(--tm-accent,#b91c1c);background:color-mix(in srgb,var(--tm-gold,#c5a059) 10%,transparent)}
+#tenmei-mini-games .tmg-reaction-stage{display:grid;min-height:256px;width:100%;place-items:center;border:0;border-top:1px solid var(--tm-border,#e2e2e2);border-radius:0;background:transparent}
+#tenmei-mini-games .tmg-reaction-hit{display:grid;width:min(80%,320px);min-height:152px;place-items:center;border:1px solid var(--tm-border,#e2e2e2);border-radius:16px;background:transparent;color:var(--tm-text,#1a1a1a);font:inherit;font-size:20px;font-weight:700;line-height:1.5;cursor:pointer;touch-action:manipulation}
+#tenmei-mini-games .tmg-reaction-hit.ready{border-color:#15803d;background:#15803d;color:#fff;box-shadow:none}
+#tenmei-mini-games .tmg-footnote{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--tm-border,#e2e2e2);color:var(--tm-text-sub,#555);font-size:14px;line-height:1.8}
+@media(max-width:700px){#tenmei-mini-games{padding:8px}#tenmei-mini-games .tmg-grid{grid-template-columns:1fr}#tenmei-mini-games .tmg-game-card{min-height:0;padding:24px 0}#tenmei-mini-games .tmg-hero{align-items:flex-start;flex-direction:column;gap:8px}#tenmei-mini-games .tmg-board-wrap{padding:16px 0}#tenmei-mini-games .tmg-memory-board{gap:8px}#tenmei-mini-games .tmg-puzzle-board{gap:8px}#tenmei-mini-games .tmg-top{padding:16px}#tenmei-mini-games .tmg-content{padding:24px 16px}}
 @media(prefers-reduced-motion:reduce){#tenmei-mini-games *{transition:none!important;scroll-behavior:auto!important}}
 `;
  document.head.appendChild(style);
@@ -68,24 +68,24 @@ function shell(){
  if(root)return;
  installStyles();
  root=document.createElement('div');root.id='tenmei-mini-games';root.hidden=true;
- root.innerHTML='<div class="tmg-shell" role="dialog" aria-modal="true" aria-labelledby="tmg-title"><header class="tmg-top"><div class="tmg-brand"><span class="tmg-brand-mark" aria-hidden="true">🎮</span><div><span class="tmg-eyebrow">A SECRET CORNER OF TENMEI MORI</span><strong class="tmg-title" id="tmg-title">杜のミニゲーム</strong></div></div><button type="button" class="tmg-close" data-tmg-close aria-label="ミニゲームを閉じる">×</button></header><main class="tmg-content" id="tmg-content"></main></div>';
+ root.innerHTML='<div class="tmg-shell" role="dialog" aria-modal="true" aria-labelledby="tmg-title"><header class="tmg-top"><div class="tmg-brand"><span class="tmg-brand-mark" aria-hidden="true"><i class="bi bi-controller"></i></span><div><span class="tmg-eyebrow">A SECRET CORNER OF TENMEI MORI</span><strong class="tmg-title" id="tmg-title">杜のミニゲーム</strong></div></div><button type="button" class="tmg-close" data-tmg-close aria-label="ミニゲームを閉じる"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header><main class="tmg-content" id="tmg-content"></main></div>';
  document.body.appendChild(root);
  root.addEventListener('click',onClick);
  root.addEventListener('keydown',onBoardKey);
 }
 function open(){shell();previousFocus=document.activeElement;root.hidden=false;document.body.dataset.tmgPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';showHome();$('[data-tmg-close]').focus();}
 function close(){if(!root||root.hidden)return;clearTimers();root.hidden=true;document.body.style.overflow=document.body.dataset.tmgPreviousOverflow||'';delete document.body.dataset.tmgPreviousOverflow;if(previousFocus&&previousFocus.isConnected)previousFocus.focus();game='home';}
-function homeCard(id,icon,title,desc,record){return '<button type="button" class="tmg-game-card" data-tmg-game="'+id+'"><span class="tmg-game-icon" aria-hidden="true">'+icon+'</span><h3>'+title+'</h3><p>'+desc+'</p><span class="tmg-game-meta"><span>プレイする <span aria-hidden="true">→</span></span><span>'+record+'</span></span></button>';}
+function homeCard(id,icon,title,desc,record){return '<button type="button" class="tmg-game-card" data-tmg-game="'+id+'"><span class="tmg-game-icon" aria-hidden="true">'+icon+'</span><h3>'+title+'</h3><p>'+desc+'</p><span class="tmg-game-meta"><span>プレイする <i class="bi bi-arrow-right" aria-hidden="true"></i></span><span>'+record+'</span></span></button>';}
 function showHome(){
  clearTimers();game='home';
  const memoryBest=best('memory'),puzzleBest=best('puzzle'),reactionBest=best('reaction');
  $('#tmg-content').innerHTML='<section class="tmg-hero"><div><h2>ひと休み、遊んでいきませんか。</h2><p>境内の片隅に、こっそり用意された小さな遊び場。記憶・ひらめき・反射神経の3つのゲームを楽しめます。</p></div><span class="tmg-secret-label">HIDDEN FEATURE · 01</span></section><div class="tmg-grid">'+
- homeCard('memory','🃏','記憶の札','札をめくって、同じ絵柄の組み合わせを見つけよう。手数と時間を記録します。',memoryBest==null?'未プレイ':'最少 '+memoryBest+'手')+
- homeCard('puzzle','🏮','灯籠の道','数字の札を順番に並べるスライドパズル。少ない手数で完成を目指そう。',puzzleBest==null?'未プレイ':'最少 '+puzzleBest+'手')+
- homeCard('reaction','🔔','鈴の反射','合図が変わった瞬間にタップ。全5回の平均反応時間に挑戦。',reactionBest==null?'未プレイ':'ベスト '+reactionBest+'ms')+
+ homeCard('memory','<i class="bi bi-suit-spade"></i>','記憶の札','札をめくって、同じ絵柄の組み合わせを見つけよう。手数と時間を記録します。',memoryBest==null?'未プレイ':'最少 '+memoryBest+'手')+
+ homeCard('puzzle','<i class="bi bi-lamp"></i>','灯籠の道','数字の札を順番に並べるスライドパズル。少ない手数で完成を目指そう。',puzzleBest==null?'未プレイ':'最少 '+puzzleBest+'手')+
+ homeCard('reaction','<i class="bi bi-bell"></i>','鈴の反射','合図が変わった瞬間にタップ。全5回の平均反応時間に挑戦。',reactionBest==null?'未プレイ':'ベスト '+reactionBest+'ms')+
  '</div><p class="tmg-footnote">記録はこの端末のブラウザ内に保存されます。アカウント情報やサーバーには送信しません。音を出さなくても遊べます。</p>';
 }
-function gameHeader(title,desc,stats,back=true){return '<section class="tmg-hero"><div><h2>'+title+'</h2><p>'+desc+'</p></div><span class="tmg-secret-label">MINI GAME</span></section><div class="tmg-actions">'+(back?'<button class="tmg-btn" type="button" data-tmg-back>← ゲーム一覧</button>':'')+'<button class="tmg-btn primary" type="button" data-tmg-restart>↻ もう一度</button></div><div class="tmg-stats">'+stats+'</div>';}
+function gameHeader(title,desc,stats,back=true){return '<section class="tmg-hero"><div><h2>'+title+'</h2><p>'+desc+'</p></div><span class="tmg-secret-label">MINI GAME</span></section><div class="tmg-actions">'+(back?'<button class="tmg-btn" type="button" data-tmg-back><i class="bi bi-arrow-left" aria-hidden="true"></i> ゲーム一覧</button>':'')+'<button class="tmg-btn primary" type="button" data-tmg-restart><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> もう一度</button></div><div class="tmg-stats">'+stats+'</div>';}
 function stat(label,value){return '<div class="tmg-stat"><small>'+label+'</small><strong>'+value+'</strong></div>';}
 function memoryStart(){
  clearTimers();game='memory';const icons=['🌸','🦊','⛩️','🍁','🦉','🎐','🌙','🪷'];const deck=icons.concat(icons).map((v,i)=>({id:i,value:v,matched:false,open:false}));for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
@@ -133,7 +133,7 @@ function renderReaction(){
  const avg=r.times.length?Math.round(r.times.reduce((a,b)=>a+b,0)/r.times.length):null;
  const bestVal=best('reaction');
  $('#tmg-content').innerHTML=gameHeader('鈴の反射','「待機中」から画面が緑に変わったら、できるだけ早く押そう。早押しはやり直しです。',stat('ラウンド',r.round+' / 5')+stat('今回の平均',avg==null?'—':avg+' ms')+stat('ベスト平均',bestVal==null?'—':bestVal+' ms'))+
- '<p class="tmg-status" role="status" aria-live="polite">'+esc(r.message)+'</p><div class="tmg-reaction-stage"><button type="button" class="tmg-reaction-hit '+(r.phase==='ready'?'ready':'')+'" data-reaction '+(r.phase==='idle'||r.phase==='result'||r.phase==='finished'?'disabled':'')+'>'+({idle:'開始して挑戦',waiting:'まだです…',ready:'今！',result:r.times[r.times.length-1]+' ms',finished:'挑戦完了'})[r.phase]+'</button></div><div class="tmg-actions" style="margin-top:14px"><button type="button" class="tmg-btn primary" data-reaction-start>'+(r.phase==='idle'?'スタート':r.phase==='finished'?'もう一度挑戦':'次へ')+'</button></div>';
+ '<p class="tmg-status" role="status" aria-live="polite">'+esc(r.message)+'</p><div class="tmg-reaction-stage"><button type="button" class="tmg-reaction-hit '+(r.phase==='ready'?'ready':'')+'" data-reaction '+(r.phase==='idle'||r.phase==='result'||r.phase==='finished'?'disabled':'')+'>'+({idle:'開始して挑戦',waiting:'まだです…',ready:'今！',result:r.times[r.times.length-1]+' ms',finished:'挑戦完了'})[r.phase]+'</button></div><div class="tmg-actions" style="margin-top:16px"><button type="button" class="tmg-btn primary" data-reaction-start>'+(r.phase==='idle'?'スタート':r.phase==='finished'?'もう一度挑戦':'次へ')+'</button></div>';
 }
 function reactionBegin(){
  const r=reaction;if(!r)return;r.phase='waiting';r.message='画面が緑に変わるまで待ってください。';renderReaction();$('[data-reaction]')?.focus();

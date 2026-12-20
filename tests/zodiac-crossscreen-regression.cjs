@@ -64,9 +64,10 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
   'width: min(100% - 32px, var(--ver4-content-width)) !important;',
   '.zodiac-oracle-hero {',
   'grid-template-columns: minmax(0, 1fr) auto;',
-  'min-height: var(--ver4-hero-min-height);',
-  'padding: var(--ver4-hero-padding);',
-  'border-radius: var(--ver4-hero-radius);',
+  // 2026-12-20: 旧#view-status上書き規則の削除で当該宣言が消えたため、紙面化した星座ヒーローの実宣言で検査する。
+  'margin: 0; padding: clamp(48px, 8vw, 80px) 0 40px;',
+  'border-top: 2px solid var(--tm-gold);',
+  'border-radius: 0; background: transparent; box-shadow: none;',
   '.zodiac-oracle-hero { position: relative; display: block;',
   'inset: var(--ver4-hero-inner-inset);',
   'border-radius: var(--ver4-hero-inner-radius);',

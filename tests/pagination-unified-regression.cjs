@@ -4,7 +4,9 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 
 const start = html.indexOf('function createPaginationHTML(');
-const end = html.indexOf('function createSimplePaginationHTML(', start);
+// 2026-12-20: 未使用のcreateSimplePaginationHTMLを削除したため、境界を次の関数へ付け替え、削除自体も検査する。
+const end = html.indexOf('function getArticleReadingMeta(', start);
+assert(!html.includes('function createSimplePaginationHTML('), '未使用の簡易ページネーション関数が残っています。');
 assert(start >= 0 && end > start, '共通ページネーション関数が見つかりません。');
 const pagination = html.slice(start, end);
 assert(pagination.includes('modern-pagination-page'), 'ページ番号ボタンがありません。');

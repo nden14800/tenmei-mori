@@ -107,7 +107,8 @@ requireText(
   'AI夢占いのダークテーマ変数がありません。'
 );
 requireText(
-  'html.dark #view-dream.dream-oracle-layout { --dream-accent: color-mix(in srgb, var(--tm-accent) 45%, #fff);',
+  // 2026-12-20: 未使用変数--dream-accentを削除したため、実際に使われる--dream-goldtのダーク値で検査する。
+  'html.dark #view-dream.dream-oracle-layout { --dream-goldt: #e2bd68;',
   'AI夢占いヒーローのダークテーマがありません。'
 );
 requireText(
