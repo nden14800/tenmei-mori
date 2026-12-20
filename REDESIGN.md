@@ -623,3 +623,11 @@
 - push実績: 全24ファイル一括（約11.8MB）と翻訳のみ（約9.0MB）はMCPのHTTP 413で送れなかったため、本体12ファイル→翻訳6言語→翻訳5言語＋manifest→トリガー削除2件の順で分割した。中間の翻訳6言語時点ではSecurity regression checksがキー集合不一致で1回失敗し、最終状態では成功している。本体push時点ではSecurity・Onboarding・Refresh・Columnとも成功
 - 未確認: 目視（プロフィール保存後の設定復帰、他ユーザープロフィール、view-status強制表示、ミニゲーム3種、Labs合言葉、認証戻るボタン、AI要約フィードバック、使い方/設定/状況の紙面、解説ポップオーバー3件、トーストタイトル。360/390/768/1366px×ライト/ダーク）、関連テスト実行、本番反映、実機safe-area、AI案内長文回答、pagefind検索索引。静的確認（構文チェック、原文インベントリ再抽出と辞書キー一致、CSSセレクタ監査、件数計測）のみ実施し、リポジトリのコード・テスト・生成スクリプトは実行していない
 
+## 「開発者について」公開リポジトリ一覧からomikuji-benchを除去（2026-12-20）
+
+- 棚卸し（公開API＋コネクタ）で、`tenmei-mori/omikuji-bench` は2026-11-12に本体から削除済み・独立リポジトリ化なしでリンク先が404、説明文の「公開アーカイブ」も事実と異なることを確認した。ユーザー承認のうえ、`index.html` の `view-developer`「公開リポジトリ」一覧（4件→3件）から当該 `<li>` 全体（aria-label「OmikujiBenchのGitHubソースを新しいタブで開く」、bi-speedometer2、kind「BENCHMARK SOURCE · ARCHIVED」を含む）を削除した。残る3件（tenmei-mori本体、tenmei-mori-article-analysis-dashboard、tenmei-mori/status）は現存・公開でURL・説明文とも正確なため不変更。天命乃杜関連で未掲載の公開リポジトリはなく追加なし。見出し「公開リポジトリ」の改称は判断保留のため不変更
+- テスト追随: `tests/developer-ui-regression.cjs` のomikuji-bench固定リンク行を削除し、外部リンク件数7→6・aria-label件数8→7へ理由コメント付きで追随させた。検査自体は削除していない
+- 翻訳追随: 削除した説明文「オンラインおみくじ・関連サービスを比較する独立ベンチマーク（2026-10-30 開発中止・公開アーカイブ）のソース」は翻訳辞書の原文キーに残っていたため、11言語すべてから除去した（aria-label・名称・kindは原文抽出対象外で辞書に未収録だった）。原文・辞書とも4,213→4,212件、generationVersion 77→78、manifestのentryCount／curatedEntryCount／curatedGenerationVersion／sourceFingerprintを整合させた。fingerprintは、現行manifest値が辞書キー集合のソート済みSHA-256と一致すること（原文集合＝辞書キー集合）を確認したうえで、削除後キー集合から再計算した
+- 他箇所: AI案内知識・使い方・about・フッターにリポジトリ一覧の重複はないことを棚卸しで確認済みのため不変更。過去記事本文は当時の記録として不変更。機能・ID・関数名・公開文書本文・ワークフローは不変更。表示文言の変更は上記 `<li>` の削除のみ
+- 静的確認のみ（差分確認、JSON妥当性、11言語キー集合一致、件数・fingerprint照合）。リポジトリのコード・テスト・生成スクリプトはローカル実行していない。目視・本番反映・CI結果はpush後に確認する
+
