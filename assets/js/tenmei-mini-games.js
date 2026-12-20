@@ -153,7 +153,7 @@ function onClick(e){
  if(e.target.closest('[data-tmg-restart]')){if(game==='memory')memoryStart();else if(game==='puzzle')puzzleStart();else if(game==='reaction')reactionStart();return;}
  const m=e.target.closest('[data-memory]');if(m){memoryPick(Number(m.dataset.memory));return;}
  const p=e.target.closest('[data-puzzle]');if(p){const i=Number(p.dataset.puzzle),blank=puzzle?.tiles.indexOf(0);puzzleMove(i);$('[data-puzzle="'+blank+'"]')?.focus();return;}
- if(e.target.closest('[data-reaction-start]')){if(reaction.phase==='idle'||reaction.phase==='finished')reactionStart();else if(reaction.phase==='result')reactionBegin();return;}
+ if(e.target.closest('[data-reaction-start]')){if(reaction.phase==='finished')reactionStart();else if(reaction.phase==='idle'||reaction.phase==='result')reactionBegin();return;}
  if(e.target.closest('[data-reaction]')){if(reaction.phase==='waiting'){clearTimers();reaction.phase='idle';reaction.message='早押し！ 合図が出る前に押しました。もう一度スタート。';renderReaction();}else reactionHit();}
 }
 function onBoardKey(e){
