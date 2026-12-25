@@ -63,3 +63,7 @@ websearch が失敗したら、2回で打ち切り、webfetch で次を直接読
 - 画面遷移は View Transitions API。未対応ブラウザーではそのまま切り替える
 - 見せ場は「おみくじを引く演出」1つ。常時ループする背景アニメーションは置かない
 - prefers-reduced-motion と、サイトの「アニメーションを減らす」設定の両方に対応する
+
+## 検索索引（pagefind）
+- サイト内検索の索引は、Cloudflare Pagesのビルドコマンド先頭で `node scripts/build-guide-search-index.cjs` を実行して毎回再生成する（2026-12-25設定）。リポジトリ内の `assets/vendor/pagefind/` は古い生成物のままでよい。本番の索引はビルド生成物が正本で、記事追加時に手動で索引をpushする必要はない
+- Pagesのビルドコマンドを変更する場合は、この索引生成を外さないこと
