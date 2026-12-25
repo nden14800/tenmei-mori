@@ -136,6 +136,9 @@ assert.equal(historyItems, 25, `更新の軌跡の履歴件数が変わってい
   'id="tm-help-contents"',
   'data-tm-help="rank"',
   'data-tm-help="ver-history"',
+  'data-tm-help="zodiac-score"', // 2026-12-25追加: 12星座バー尺度
+  'data-tm-help="stats-insight"', // 2026-12-25追加: インサイト倍率
+  'data-tm-help="home-counters"', // 2026-12-25追加: ホーム2カウンター
 ].forEach((text) => requireText(text, `解説ボタンの契約が失われています: ${text}`));
 assert(!html.includes('class="tm-mobile-header"'), 'モバイル上部バーが復活しています。');
 const aiCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/tenmei-ai-agent.css'), 'utf8');

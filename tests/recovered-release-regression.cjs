@@ -137,9 +137,10 @@ for (const expected of [
   "AppConfig.toggle('bodyFont','serif')",
   "AppConfig.toggle('contentWidth','standard')",
   "AppConfig.toggle('reduceMotion', this.checked)",
-  '14の機能案内と、環境・表示設定をご用意しています。',
+  '15の機能案内と、環境・表示設定をご用意しています。',
   '<span class="howto-guide-entry-number">13</span>',
   '<span class="howto-guide-entry-number">14</span>',
+  '<span class="howto-guide-entry-number">15</span>', // 2026-12-25: 天命乃杜の変遷・更新の軌跡の案内を追加し14→15件へ
   'SERVICE STATUS',
   'タイムゾーンを選ぶ',
   ':is(#view-howto, #view-settings, #cookie-preferences-dialog) .howto-guide-switch {',
