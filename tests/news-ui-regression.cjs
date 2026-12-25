@@ -138,7 +138,7 @@ assert.equal(
   '.news-bulletin-layout,',
   '.news-chronicle-layout {',
   '.news-bulletin-list {',
-  '.news-bulletin-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-items: stretch;',
+  '.news-bulletin-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }', // 2026-12-25: Ver.5.0で1列の紙面リストへ
   '.news-bulletin-card {',
   'display: flex;',
   'flex-direction: column;',

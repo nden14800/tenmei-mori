@@ -23,6 +23,6 @@ assert(renderLogic.includes('categoryInput.value = listState.news.category'), '�
 assert(renderLogic.includes('sortInput.value = listState.news.sort'), '再描画後に表示順を保持しません。');
 assert(renderLogic.includes('getPaginatedData(\'news\', newsData)'), '既存のページネーション処理を利用していません。');
 assert(html.includes('.news-bulletin-filter-row'), '絞り込み欄のスタイルがありません。');
-assert(html.includes('@media (max-width: 560px) { .news-bulletin-filter-row'), 'スマートフォン向けの縦積みレイアウトがありません。');
+assert(html.includes('@media (max-width: 760px) { .news-bulletin-filter-row { grid-template-columns: minmax(0, 1fr); }'), 'スマートフォン向けの縦積みレイアウトがありません。');
 
 console.log('社務所だよりのカテゴリ絞り込み・表示順回帰テストに合格しました。');

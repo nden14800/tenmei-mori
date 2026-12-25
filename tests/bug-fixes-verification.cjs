@@ -78,7 +78,7 @@ const hasManualEntries = [...aboutVersions, ...privacyVersions].some((version) =
 );
 assert.ok(hasManualEntries, '手動管理アーカイブに改定内容を持つエントリがありません');
 console.log(`✓ privacy 最新版: 第${latestPrivacy.edition}版`);
-assert.equal(latestPrivacy.edition, 38, 'privacy 最新版が第38版でない');
+assert.equal(latestPrivacy.edition, 39, 'privacy 最新版が第39版でない');
 const privacyEdition33 = privacyVersions.find(v => v.edition === 33);
 assert.ok(privacyEdition33, 'privacy 第33版が手動アーカイブに存在しない');
 assert.equal(privacyEdition33.availability, 'full', 'privacy 第33版の本文スナップショットが full ではない');

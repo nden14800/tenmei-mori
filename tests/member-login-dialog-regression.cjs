@@ -117,8 +117,12 @@ requireText(
   'Ver.4.0 追加刷新：会員限定・参拝者名案内',
   '会員限定・参拝者名案内の追加刷新意図が失われています。'
 );
-requireText(
-  '会員限定・参拝者名設定の案内面を、共通の「参拝の門」へ追加刷新',
+// 2026-12-25: 記事本文はindex.htmlからassets/data/news-articles.jsonへ分離されたため、
+// 社務所だより本文の記録は分離先JSONを動的に読んで検査する。
+const newsArticles = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'assets/data/news-articles.json'), 'utf8'));
+const newsList = Array.isArray(newsArticles) ? newsArticles : (newsArticles.articles || newsArticles.news || []);
+assert(
+  newsList.some((a) => String(a.content || '').includes('会員限定・参拝者名設定の案内面を、共通の「参拝の門」へ追加刷新')),
   'Ver.4.0社務所だよりに会員・参拝者名案内の追加刷新記録がありません。'
 );
 requireText(

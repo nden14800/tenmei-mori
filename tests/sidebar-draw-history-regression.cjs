@@ -65,10 +65,10 @@ assert(!finalStyle.includes('width: 76px'), 'Ver.4最終上書きに旧76px幅�
   'outline: 3px solid color-mix(in srgb, var(--accent-gold) 84%, #fff);',
   'html.dark #main-content:focus-visible {',
   '#sidebar.sidebar-v4 {',
-  '--sidebar-v4-accent: #a52a32;',
+  '--sidebar-v4-accent: var(--tm-accent);', // 2026-12-25: 固定色から共通トークン参照へ
   '#sidebar.sidebar-v4 .sidebar-v4-scroll-area {',
   '#sidebar.sidebar-v4 .nav-btn:focus-visible {',
-  '#sidebar.sidebar-v4 .nav-btn.active .nav-icon-box::before {',
+  '#sidebar.sidebar-v4 .nav-btn.active::before { left: 3px;', // 2026-12-25: 現在地の印はボタン左端の縦線へ
   '@media (prefers-reduced-motion: reduce) {',
 ].forEach((text) => requireStyle(text, `サイドバーのテーマ・フォーカス規則が不足しています: ${text}`));
 
@@ -81,14 +81,19 @@ assert(!finalStyle.includes('width: 76px'), 'Ver.4最終上書きに旧76px幅�
   '.omikuji-draw-v4 .omikuji-v4-more-btn { width: 100%; }',
 ].forEach((text) => requireStyle(text, `追加札導線の中間幅・モバイル表示規則が不足しています: ${text}`));
 
+// 2026-12-25: ツールチップは最終上書きブロック外へ移り、明暗は--tm-*/--vh-*トークンで切替
 [
-  'html.dark .ver-source-tooltip {',
-  '--vh-paper: #191414;',
-  '--vh-ink: #f5e8df;',
-  'border-color: var(--vh-line) !important;',
-  'html.dark .ver-source-tooltip-title { color: var(--vh-muted) !important;',
-  'html.dark .ver-source-link-title { color: var(--vh-ink) !important;',
-].forEach((text) => requireStyle(text, `更新の軌跡のダークテーマ参照ツールチップ規則が不足しています: ${text}`));
+  '--vh-paper: var(--tm-surface);',
+  '--vh-ink: var(--tm-text);',
+  '--vh-line: var(--tm-border);',
+  '.ver-source-tooltip {',
+  'border: 1px solid var(--tm-border); border-radius: var(--tm-radius-l);',
+  'color: var(--tm-text); background: var(--tm-surface);',
+  '.ver-source-tooltip-title {',
+  'color: var(--tm-text-sub);',
+  '.ver-source-link-title {',
+  'display: block; color: var(--tm-text);',
+].forEach((text) => requireText(text, `更新の軌跡の参照ツールチップ規則が不足しています: ${text}`));
 
 console.log('サイドバー、追加札導線、更新の軌跡参照表示の回帰テストに合格しました。');
 console.log(JSON.stringify({

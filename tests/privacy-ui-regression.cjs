@@ -39,7 +39,7 @@ requireSectionText('id="privacy-toc-list"', 'プライバシーポリシー画�
 const revisionOptionsMatch = privacySection.match(/data-control-id="privacy-revision-select"[^>]*data-options='([^']+)'/);
 assert(revisionOptionsMatch, 'プライバシー第9条の版選択肢が定義されていません。');
 const revisionEditions = JSON.parse(revisionOptionsMatch[1]).map((option) => Number(option.value));
-[37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3].forEach((edition) => assert(revisionEditions.includes(edition), `プライバシー第${edition}版の選択肢がありません。`));
+[39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3].forEach((edition) => assert(revisionEditions.includes(edition), `プライバシー第${edition}版の選択肢がありません。`));
 assert(revisionEditions.includes(15), 'プライバシー第15版の欠番・記録なし表示が選択肢にありません。');
 assert(privacySection.includes('第15版</span>') || privacySection.includes('第15版'), 'プライバシー第15版の明示がHTMLにありません。');
 assert(html.includes('.dark .document-revision-selector{'), 'REVISION HISTORYのダークモードCSSがありません。');
@@ -65,7 +65,7 @@ assert.equal(
 );
 
 [
-  '制定: 2026/01/02 ・ 改定: 2026/12/06 (第38版) ・ 運営: nden148',
+  '制定: 2026/01/02 ・ 改定: 2026/12/25 (第39版) ・ 運営: nden148',
   '第1条（定義）',
   '第2条（収集する個人情報および収集方法）',
   '第3条（個人情報の利用目的）',
@@ -83,8 +83,8 @@ assert.equal(
   'AI夢占いの夢の本文および生成解釈を含む夢の記録（dream_history）',
   'AI要約への評価・コメント記録（summary_feedback）',
   'サービス運営上必要な確認・対応を行うため（個別の問い合わせ対応・返信を保証するものではありません）',
-  '現行版：第38版（最終改定日：2026年12月06日）',
-  '現行版（第38版）の本文です。',
+  '現行版：第39版（最終改定日：2026年12月25日）',
+  '現行版（第39版）の本文です。',
   '4. 下の選択欄から版を選ぶと、その版について確認できた実際の改定内容を表示します。本文スナップショットを確認できない版については、推測で内容を補いません。',
   'アカウント削除後のデータ復旧は一切できません。',
 ].forEach((text) => {
@@ -199,9 +199,9 @@ for (const documentKey of ['about', 'privacy']) {
   assert(currentVersion.availability === 'full', documentKey + 'の現行版がfullとして記録されていません。');
   assert(currentVersion.html && currentVersion.html.trim(), documentKey + 'の現行版本文スナップショットがありません。');
   if (documentKey === 'privacy') {
-    assert.equal(document.current.edition, 38, 'プライバシーポリシーの現行版メタデータが第38版ではありません。');
-    assert.equal(document.current.revisedLabel, '2026/12/06 (第38版)', 'プライバシーポリシーの現行改定日が一致しません。');
-    assert(currentVersion.html.includes('現行版（第38版）の本文です。'), 'プライバシーポリシー第37版の本文ラベルが現行版と一致しません。');
+    assert.equal(document.current.edition, 39, 'プライバシーポリシーの現行版メタデータが第39版ではありません。');
+    assert.equal(document.current.revisedLabel, '2026/12/25 (第39版)', 'プライバシーポリシーの現行改定日が一致しません。');
+    assert(currentVersion.html.includes('現行版（第39版）の本文です。'), 'プライバシーポリシー第37版の本文ラベルが現行版と一致しません。');
     assert(!currentVersion.html.includes('現行版（第32版）の本文です。'), 'プライバシーポリシー第37版のアーカイブに古い第32版ラベルが残っています。');
   }
   assert(currentVersion.changeDescription && currentVersion.changeDescription.trim(), documentKey + 'の現行版改定内容がありません。');
@@ -221,16 +221,18 @@ assert.equal(archive.documents.about.versions[0].edition, 30, '当サイトに�
 assert.ok(archive.documents.about.versions[2].html.includes('会員・ゲストともサーバー保存'), '当サイトについて第28版の公開時点の本文が保持されていません。');
 assert.equal(archive.documents.about.current.edition, 30, '当サイトについての現行版メタデータが第30版ではありません。');
 assert.ok(archive.documents.about.versions[0].html.includes('直近最大10件の会話メッセージ'), '第28版アーカイブにAI案内の画面情報・会話範囲がありません。');
-assert.equal(archive.source.lastReviewedAt, '2026-12-06', '公開文書アーカイブの確認日が更新されていません。');
-assert.equal(archive.documents.privacy.versions[0].edition, 38, 'プライバシーポリシーの現行版がアーカイブ先頭にありません。');
-assert.match(archive.documents.privacy.versions[0].changeDescription, /所在国/);
+assert.equal(archive.source.lastReviewedAt, '2026-12-25', '公開文書アーカイブの確認日が更新されていません。');
+assert.equal(archive.documents.privacy.versions[0].edition, 39, 'プライバシーポリシーの現行版がアーカイブ先頭にありません。');
+assert.match(archive.documents.privacy.versions[0].changeDescription, /マイページ/);
+assert.match(archive.documents.privacy.versions[1].changeDescription, /所在国/);
 assert.ok(archive.documents.privacy.versions[0].html.includes('12. 天命乃杜独自のAI案内'), '第37版アーカイブにAI案内の開示がありません。');
 assert.ok(archive.documents.privacy.versions[0].html.includes('直近最大10件の会話メッセージ'), '第37版アーカイブにAI案内の画面情報・会話範囲がありません。');
-assert.ok(archive.documents.privacy.versions[0].html.includes('補助サブプロセッサーには米国、英国、スイスの事業者も含まれ'), '第38版アーカイブにMaileroo補助サブプロセッサーの記載がありません。');
-assert.ok(archive.documents.privacy.versions[1].html.includes('メール処理に使われるサーバーの所在国は、第5条1項のとおり、ドイツ、オランダ、フランス、フィンランドです。'), '第37版アーカイブが公開時点の本文のまま保持されていません。');
-assert.ok(privacySection.includes('<input type="hidden" id="privacy-revision-select" value="38">'), '改定履歴の初期選択が現行版37になっていません。');
-assert.ok(privacySection.includes('<strong>第38版 ・ 2026/12/06 ・ 現行版</strong>'), '改定履歴の初期説明が現行版37になっていません。');
-assert.ok(privacySection.includes('第38版の本文スナップショットを読み込みます。'), '改定履歴の初期スナップショット表示が現行版37になっていません。');
+assert.ok(archive.documents.privacy.versions[0].html.includes('「AI夢占い」画面の「夢の記録」として閲覧できます'), '第39版アーカイブに夢の記録の閲覧場所の記載がありません。');
+assert.ok(archive.documents.privacy.versions[1].html.includes('補助サブプロセッサーには米国、英国、スイスの事業者も含まれ'), '第38版アーカイブにMaileroo補助サブプロセッサーの記載がありません。');
+assert.ok(archive.documents.privacy.versions[2].html.includes('メール処理に使われるサーバーの所在国は、第5条1項のとおり、ドイツ、オランダ、フランス、フィンランドです。'), '第37版アーカイブが公開時点の本文のまま保持されていません。');
+assert.ok(privacySection.includes('<input type="hidden" id="privacy-revision-select" value="39">'), '改定履歴の初期選択が現行版37になっていません。');
+assert.ok(privacySection.includes('<strong>第39版 ・ 2026/12/25 ・ 現行版</strong>'), '改定履歴の初期説明が現行版37になっていません。');
+assert.ok(privacySection.includes('第39版の本文スナップショットを読み込みます。'), '改定履歴の初期スナップショット表示が現行版37になっていません。');
 assert.ok(privacySection.includes('HttpOnly属性により、JavaScriptからCookie値を読み取ることはできません。'), 'HttpOnlyセッションCookieの説明がありません。');
 assert.ok(privacySection.includes('最大14日') && privacySection.includes('最大30日'), 'Mailerooの公表保持期間が最新情報に更新されていません。');
 assert.ok(privacySection.includes('関連するすべての処理がEU内だけで完結することを意味しません。'), 'Mailerooのサブプロセッサーによる補助処理の範囲が明示されていません。');
@@ -249,11 +251,11 @@ assert(html.includes('bi bi-chevron-down document-revision-snapshot__chevron'), 
 assert(html.includes('.document-revision-snapshot__details[open] .document-revision-snapshot__chevron'), '本文スナップショットの開閉状態とアイコン表示が連動していません。');
 assert(!html.includes('<details class="document-revision-snapshot__details" open>'), '本文スナップショットは初期状態で開いてはいけません。');
 assert(html.includes('第30版の本文スナップショットを読み込みます。'), '当サイトについての初期スナップショット表示が現行第30版と一致しません。');
-assert(html.includes('第38版の本文スナップショットを読み込みます。'), 'プライバシーポリシーの初期スナップショット表示が現行第37版と一致しません。');
+assert(html.includes('第39版の本文スナップショットを読み込みます。'), 'プライバシーポリシーの初期スナップショット表示が現行第37版と一致しません。');
 assert(!html.includes('第24版の本文スナップショットは保存されていません。'), '初期表示に別版のスナップショット状態が残っています。');
 assert(!html.includes('第32版の本文スナップショットを読み込みます。'), '初期表示に旧版のスナップショット読み込み表示が残っています。');
 // 改定履歴スナップショット内の旧カスタム選択欄が本体側コントロールを壊さないことを保証する。
-assert(html.includes("const CURRENT={about:{edition:'30',date:'2026/12/06'},privacy:{edition:'38',date:'2026/12/06'}}"), '公開文書のフォールバック版番号が現行の当サイトについて第28版・プライバシーポリシー第37版と一致しません。');
+assert(html.includes("const CURRENT={about:{edition:'30',date:'2026/12/06'},privacy:{edition:'39',date:'2026/12/25'}}"), '公開文書のフォールバック版番号が現行の当サイトについて第28版・プライバシーポリシー第37版と一致しません。');
 assert(html.includes('snapshot.querySelectorAll') && html.includes('[data-control-id], [data-control-kind="choice"], [data-control-kind="date"], .tenmei-choice'), '過去版スナップショット内の新旧カスタム選択欄を静的表示へ変換していません。');
 assert(html.includes('document-revision-static-control'), '過去版の選択欄を表示専用にするスタイルがありません。');
 assert(html.includes("if(/^on/i.test(attribute.name))element.removeAttribute(attribute.name);"), '過去版スナップショットのインライン操作を無効化していません。');

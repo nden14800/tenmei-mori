@@ -34,10 +34,10 @@ assert(secretScript, '隠しコマンドの制御スクリプトを抽出でき�
 [
   '.maintenance-screen {',
   '.maintenance-panel {',
-  'border-radius: 28px;',
+  'border-top: 2px solid var(--tm-gold); border-radius: 0;', // 2026-12-25: Ver.5.0紙面化で角丸パネルから罫の紙面へ
   '.maintenance-status {',
   '.maintenance-details {',
-  'html.dark .maintenance-screen {',
+  '.maintenance-screen { position:fixed; inset:0;', // 2026-12-25: 明暗は--tm-bg/--tm-textトークンで切替
   '@media (max-width: 560px) { .maintenance-screen {',
   '@media (prefers-reduced-motion: reduce) { .maintenance-reload, .maintenance-community {',
   '.maintenance-reload:focus-visible, .maintenance-community:focus-visible {',
@@ -57,16 +57,17 @@ assert(secretScript, '隠しコマンドの制御スクリプトを抽出でき�
   'const maintenanceTitle = force',
   'serverMaintenance.scheduleLabel',
   "window.requestAnimationFrame(() => document.querySelector('[data-maintenance-primary]')?.focus());",
-  'if(!force) {',
+  'if (!force) {',
   'throw new Error("Maintenance Mode Active");',
 ].forEach((text) => {
   assert(maintenanceScript.includes(text), `Worker連携済みメンテナンス制御またはアクセシビリティ契約が不足しています: ${text}`);
 });
 
 [
-  "font-family: 'Shippori Mincho', 'Zen Old Mincho', serif;",
-  "font-family: 'Zen Old Mincho', 'Shippori Mincho', serif;",
-  "font-family: 'Zen Kaku Gothic New', sans-serif;",
+  "--tm-font-heading: 'Shippori Mincho', serif;", // 2026-12-25: 書体は共通トークン経由（メンテナンス面はvar(--tm-font-*)を使用）
+  "--tm-font-body: 'Zen Kaku Gothic New', sans-serif;",
+  'font-family:var(--tm-font-heading);',
+  'font-family:var(--tm-font-body);',
 ].forEach((text) => {
   assert(html.includes(text), `メンテナンス画面がサイト共通のフォントを使用していません: ${text}`);
 });
@@ -83,13 +84,10 @@ assert(!maintenanceFontRules.includes("'Noto Sans JP'"), 'メンテナンス画�
 
 [
   "onclick=\"if(LabAuth.isVerified()) { checkMaintenance(true); } else { showToast('会員限定機能です', 'warning'); }\"",
-  "var MAINTENANCE_TEST_WORD = 'maintenance';",
-  "// ---------- ③-2 合言葉「maintenance」でメンテナンス画面のテスト表示 ----------",
-  'function handleMaintenanceTestWord(e)',
-  "if (tag === 'INPUT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;",
-  "if (maintenanceBuffer === MAINTENANCE_TEST_WORD) {",
-  "if (typeof checkMaintenance === 'function') checkMaintenance(true);",
-  "} else if (w.toLowerCase() === MAINTENANCE_TEST_WORD) {",
+  // 2026-12-25: 合言葉は統合入力エンジン（triggerSecretWord）へ集約された
+  'function triggerSecretWord(value) {',
+  "if (key==='maintenance') { checkMaintenance(true); return true; }",
+  "window._trySecretWord=function(word){try{return triggerSecretWord(word);}catch(_){return false;}}",
 ].forEach((text) => {
   assert(html.includes(text), `Labsまたは隠しコマンドによるメンテナンス訓練の契約が不足しています: ${text}`);
 });

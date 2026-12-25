@@ -67,38 +67,36 @@ function requireHomeText(text, message) {
   '#view-home .home-v4-side { display: grid; grid-column: 2;',
   '#view-home .home-v4-counter {', // 2026-12-20: 死に宣言削除で複合セレクタ規則が消えたため実効規則で検査
   '#view-home .home-v4-section-card, #view-home .home-v4-anniv {', // 2026-12-20: 同上、紙面化した実効規則で検査
-  'border-radius: var(--ver4-card-radius);',
+  '--ver4-card-radius: var(--tm-radius-l);', // 2026-12-25: Ver.5.0紙面化でカード面の角丸宣言は廃止、半径トークンの実効定義で検査
   'html.dark #view-home.view-section {',
   '@media (max-width: 768px) {',
   '#view-home .home-v4-side { grid-column: 1;',
 ].forEach((text) => requireText(text, `ホームのVer.4.0意匠規則が失われています: ${text}`));
 
 [
-  '.news-bulletin-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-items: stretch;',
-  '.column-library-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-items: stretch;',
-  '.news-bulletin-card {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    min-height: 0;',
-  '.column-library-card {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    min-height: 0;',
+  '.news-bulletin-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }', // 2026-12-25: Ver.5.0で2列カードから1列の紙面リストへ
+  '.column-library-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }',
+  '.news-bulletin-card { position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 40px; min-width: 0; padding: 32px 0; border: 0; border-bottom: 1px solid var(--tm-border);',
+  '.column-library-card { position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 40px; min-width: 0; padding: 32px 0; border: 0; border-bottom: 1px solid var(--tm-border);',
   'margin-top: auto;',
   '#view-article-detail.news-chronicle-layout .news-chronicle-frame,',
   '#view-article-detail.column-reader-layout .column-reader-frame { width: 100%; }',
   '#view-article-detail.news-chronicle-layout .news-chronicle-document,',
-  '#view-article-detail.column-reader-layout .column-reader-document { border: 1px solid var(--news-line, var(--column-line));',
+  '#view-article-detail.column-reader-layout .column-reader-document { border: 0; border-radius: 0; background: transparent; box-shadow: none; }', // 2026-12-25: 枠付き文書面から紙面（枠なし）へ
   '#view-article-detail.news-chronicle-layout .news-chronicle-title,',
-  '#view-article-detail.column-reader-layout .column-reader-title { max-width: 760px; font-size: clamp(1.5rem, 2.5vw, 2.25rem) !important;',
+  '#view-article-detail.column-reader-layout .column-reader-title { max-width: 22em; font-size: var(--tm-heading-main-size) !important;',
   '#view-article-detail.news-chronicle-layout .news-chronicle-body,',
-  '#view-article-detail.column-reader-layout .column-reader-body { padding: clamp(1.35rem, 3.3vw, 2.5rem); }',
+  '#view-article-detail.column-reader-layout .column-reader-body { padding: 40px 0 64px; }',
   '--article-max-width: 820px;',
   '--article-support-max-width: 820px;',
   "const widthMap = { standard: '820px', wide: '100%' };",
   "const supportWidthMap = { standard: '820px', wide: '100%' };",
   "root.style.setProperty('--article-support-max-width', supportWidthMap[settings.contentWidth] || supportWidthMap.standard);",
-  "toc.style.maxWidth = 'var(--article-support-max-width, 820px)';",
+  "container.classList.add('article-toc-unified');", // 2026-12-25: 目次幅はCSSのmax-width: var(--article-support-max-width)で制御（下の2件で検査）
   '.news-chronicle-body .article-content .article-toc-unified { width: 100% !important; max-width: var(--article-support-max-width, 820px) !important;',
   '.column-reader-body .article-content .article-toc-unified { width: 100% !important; max-width: var(--article-support-max-width, 820px) !important;',
-  'html:not(.dark) #view-column .column-library-category {',
-  'background: rgba(255, 255, 255, 0.62);',
-  'html.dark #view-column .column-library-category {',
-  'background: rgba(24, 21, 36, 0.78);',
+  '.column-library-category { display: inline-flex; min-height: 32px;', // 2026-12-25: 明暗はトークンで切替（個別のhtml.dark規則は廃止）
+  'border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s); color: var(--column-indigo); background: var(--tm-surface);',
   '.result-v4-action-group .action-card-btn {',
   'grid-template-rows: 30px auto auto;',
   '.result-v4-action-group .action-card-btn i,',

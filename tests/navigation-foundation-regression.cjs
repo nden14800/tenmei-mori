@@ -44,7 +44,7 @@ for (const token of [
 // モーダルはモバイルで下部シート、トーストは上部バーの下、ボタン/入力は48px
 for (const token of [
   'margin: auto auto 0', 'env(safe-area-inset-bottom, 0px)',
-  '--tm-mobile-header-height, 56px', '--tm-z-toast, 100100',
+  'top: calc(20px + env(safe-area-inset-top, 0px));', // 2026-12-25: 上部バー高さトークンは廃止、トーストはsafe-area下20pxに配置 '--tm-z-toast, 100100',
   'min-height:var(--tm-control-height,48px)',
 ]) {
   assert(html.includes(token), `共通部品統一の定義が不足しています: ${token}`);

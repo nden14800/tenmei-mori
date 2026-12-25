@@ -94,7 +94,7 @@ includes('circle.bindTooltip(`${item.name}　${item.score}`', 'マーカーの�
 includes('/* Ver.4.0: 全国・土地の運気 — 国土見晴台 */', '国土見晴台CSSブロックが存在する');
 includes('.prefecture-observatory-layout {', '新テンプレートのルートCSSが存在する');
 includes('.prefecture-observatory-hero {', '新ヒーローのCSSが存在する');
-includes(".prefecture-observatory-kicker,\n.prefecture-section-kicker,\n.prefecture-map-kicker {\n    display: flex;", '英字ラベルが共通の横並びアイコン構造である');
+includes(".prefecture-observatory-kicker,\n    .prefecture-section-kicker,\n    .prefecture-map-kicker { display: none; }", '英字ラベルは紙面意匠で非表示に統一されている'); // 2026-12-25: 英字キッカーは表示せず見出し主役へ
 includes("font-family: 'Zen Kaku Gothic New', sans-serif;", '英字ラベルが共通のゴシック書体を使用する');
 includes('.prefecture-observatory-kicker,', '英字ラベル左アイコンの色と寸法を定義している');
 includes('.prefecture-observatory-controls {', '新コントロール面のCSSが存在する');

@@ -54,6 +54,20 @@ assert.deepEqual(newest.map(item => item.id), [2, 5, 1, 3, 4, 6], '新しい順�
 assert.deepEqual(oldest.map(item => item.id), [4, 3, 1, 5, 2, 6], '古い順が正しくありません。');
 assert.equal(dateValue({date:'2026/02/30'}), null, '存在しない日付を有効な日付として扱っています。');
 
+// 記事日付の表示ゼロ埋め統一（2026-12-25追加）: 旧データの非ゼロ埋め日付も
+// 一覧・詳細・ホーム・軌跡の出典リンクでゼロ埋め表示になること。
+const formatStart = html.indexOf('function formatArticleDate(value) {');
+const formatEnd = html.indexOf('function articleDateTimeValue(value) {', formatStart);
+assert(formatStart >= 0 && formatEnd > formatStart, '記事日付の表示整形関数を取得できません。');
+const formatArticleDate = vm.runInNewContext('(' + html.slice(formatStart, formatEnd).trim().replace(/^function formatArticleDate/, 'function') + ')');
+assert.equal(formatArticleDate('2026/1/5'), '2026/01/05', '1桁月日の記事日付がゼロ埋め表示になりません。');
+assert.equal(formatArticleDate('2026/2/22'), '2026/02/22', '1桁月の記事日付がゼロ埋め表示になりません。');
+assert.equal(formatArticleDate('2026/12/20'), '2026/12/20', 'ゼロ埋め済みの記事日付が変わっています。');
+assert.equal(formatArticleDate(''), '', '空の日付を勝手に補っています。');
+assert.equal((html.match(/formatArticleDate\(item\.date\)/g) || []).length, 5, 'ホーム・一覧2件・詳細2件の記事日付表示が統一されていません。');
+assert(html.includes('formatArticleDate(a.date)'), '更新の軌跡の出典記事日付がゼロ埋め表示になっていません。');
+assert(!html.includes("item.date.replaceAll('/', '-')"), 'ホームの datetime 属性に非ゼロ埋めの旧処理が残っています。');
+
 const controlStyles = html.slice(html.indexOf('<style id="tenmei-custom-control-unification-fix">'));
 assert(controlStyles.includes('#main-content .tenmei-choice__trigger'), '記事一覧の個別CSSに負けない共通選択欄スタイルがありません。');
 assert(controlStyles.includes('#main-content .tenmei-choice__value'), '選択中の文字スタイルが共通化されていません。');
