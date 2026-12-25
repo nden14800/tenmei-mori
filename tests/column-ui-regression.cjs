@@ -186,7 +186,7 @@ assert.equal(
   'min-height: 0;',
   '.column-library-card-title { display: block; margin: 0; overflow: visible; overflow-wrap: anywhere;',
   'font-size: var(--tm-heading-sub-size);',
-  '.column-library-card-footer { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px;', // 2026-12-25: カード大幅改善（台帳型）で上余白を24pxへ,
+  '.column-library-card-footer { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 0;',
   '.column-library-card-surface:focus-visible {',
   '.column-reader-document {',
   '.column-reader-summary {',
@@ -219,10 +219,7 @@ assert.equal(
   requireText(text, `神籤草子のテーマ・画像・フォーカス・レスポンシブ契約が失われています: ${text}`);
 });
 
-// 2026-12-25 カード大幅改善の契約: 日付レール・分類はアイコン一点色・図解は14px未満なし
-assert(columnRenderer.includes('class="column-library-card-year"') && columnRenderer.includes('class="column-library-card-day"'), '一覧カードの日付レールがありません。');
-assert(columnRenderer.includes('class="column-library-card-arrow"'), '一覧カードの円形矢印がありません。');
-assert(!columnRenderer.includes('background: ${columnTagStyle.background}'), '分類の虹色チップが残っています。');
+// 2026-12-25 図解カード大幅改善の契約: 図解は14px未満なし（一覧カードは改善前の意匠を維持）
 ['.column-visual-storyline', '.column-visual-causal', '.column-visual-decision', '.column-visual-lifecycle'].forEach((text) => requireText(text, `図解カードの契約が失われています: ${text}`));
 assert(!/\.column-visual[^}]*font[^;}]*\b(?:9|10|11|12|13)px/.test(html), '図解カードに14px未満の文字が残っています。');
 console.log('神籤草子一覧・記事詳細の回帰テストに合格しました。');
