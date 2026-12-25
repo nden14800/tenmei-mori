@@ -77,7 +77,7 @@ function requireHomeText(text, message) {
   '.news-bulletin-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }', // 2026-12-25: Ver.5.0で2列カードから1列の紙面リストへ
   '.column-library-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 8px; }',
   '.news-bulletin-card { position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 40px; min-width: 0; padding: 32px 0; border: 0; border-bottom: 1px solid var(--tm-border);',
-  '.column-library-card { position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr); column-gap: 40px; min-width: 0; padding: 32px 0; border: 0; border-bottom: 1px solid var(--tm-border);',
+  '.column-library-card { position: relative; display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 40px; min-width: 0; padding: 40px 16px; border: 0; border-bottom: 1px solid var(--tm-border);', // 2026-12-25: 台帳型カードへ,
   'margin-top: auto;',
   '#view-article-detail.news-chronicle-layout .news-chronicle-frame,',
   '#view-article-detail.column-reader-layout .column-reader-frame { width: 100%; }',
@@ -96,7 +96,7 @@ function requireHomeText(text, message) {
   '.news-chronicle-body .article-content .article-toc-unified { width: 100% !important; max-width: var(--article-support-max-width, 820px) !important;',
   '.column-reader-body .article-content .article-toc-unified { width: 100% !important; max-width: var(--article-support-max-width, 820px) !important;',
   '.column-library-category { display: inline-flex; min-height: 32px;', // 2026-12-25: 明暗はトークンで切替（個別のhtml.dark規則は廃止）
-  'border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s); color: var(--column-indigo); background: var(--tm-surface);',
+  'border: 0; border-radius: 0; color: var(--tm-text-sub); background: transparent;', // 2026-12-25: 分類チップ廃止、アイコン一点色のみ
   '.result-v4-action-group .action-card-btn {',
   'grid-template-rows: 30px auto auto;',
   '.result-v4-action-group .action-card-btn i,',

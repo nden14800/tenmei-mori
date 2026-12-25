@@ -51,15 +51,15 @@ function styles(){
  document.head.appendChild(s);
 }
 const IMAGE_ASSETS={
- onsen:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Urijima-onsen_Hot_spring.jpg/1280px-Urijima-onsen_Hot_spring.jpg',alt:'瓜島温泉の建物と山あいの風景',source:'Urijima-onsen Hot spring.jpg'},
- shrine:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Shrine_with_torii_-_Hokai-ji_-_Kamakura%2C_Kanagawa%2C_Japan_-_DSC08433.JPG/960px-Shrine_with_torii_-_Hokai-ji_-_Kamakura%2C_Kanagawa%2C_Japan_-_DSC08433.JPG',alt:'鎌倉・宝戒寺の鳥居と境内',source:'Shrine with torii - Hokai-ji.jpg'},
- sweets:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Anekaeshi_%28wagashi%29.jpg/1280px-Anekaeshi_%28wagashi%29.jpg',alt:'和菓子「あねかえし」の写真',source:'Anekaeshi (wagashi).jpg'},
- tea:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/A_cup_of_warm_tea.jpg/960px-A_cup_of_warm_tea.jpg',alt:'テーブルに置かれた温かいお茶',source:'A cup of warm tea.jpg'},
- mobile:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Celullar_or_mobile_phone.jpg/960px-Celullar_or_mobile_phone.jpg',alt:'画面を消したスマートフォンの写真',source:'Celullar or mobile phone.jpg'},
- vegetable:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/VEGETABLES.jpg/1280px-VEGETABLES.jpg',alt:'市場に並ぶ新鮮な野菜',source:'VEGETABLES.jpg'},
- garden:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Japanese_Garden_01.jpg/1280px-Japanese_Garden_01.jpg',alt:'木々のある日本庭園',source:'Japanese Garden 01.jpg'},
- taxi:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Taxi.jpeg/960px-Taxi.jpeg',alt:'タクシーが並ぶ車庫の風景',source:'Taxi.jpeg'},
- bottle:{src:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Bottle_image.jpg/960px-Bottle_image.jpg',alt:'シンプルなスプレーボトル',source:'Bottle image.jpg'},
+ onsen:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Urijima-onsen_Hot_spring.jpg/1280px-Urijima-onsen_Hot_spring.jpg',alt:'瓜島温泉の建物と山あいの風景',source:'Urijima-onsen Hot spring.jpg'},
+ shrine:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Shrine_with_torii_-_Hokai-ji_-_Kamakura%2C_Kanagawa%2C_Japan_-_DSC08433.JPG/960px-Shrine_with_torii_-_Hokai-ji_-_Kamakura%2C_Kanagawa%2C_Japan_-_DSC08433.JPG',alt:'鎌倉・宝戒寺の鳥居と境内',source:'Shrine with torii - Hokai-ji.jpg'},
+ sweets:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Anekaeshi_%28wagashi%29.jpg/1280px-Anekaeshi_%28wagashi%29.jpg',alt:'和菓子「あねかえし」の写真',source:'Anekaeshi (wagashi).jpg'},
+ tea:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/A_cup_of_warm_tea.jpg/960px-A_cup_of_warm_tea.jpg',alt:'テーブルに置かれた温かいお茶',source:'A cup of warm tea.jpg'},
+ mobile:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Celullar_or_mobile_phone.jpg/960px-Celullar_or_mobile_phone.jpg',alt:'画面を消したスマートフォンの写真',source:'Celullar or mobile phone.jpg'},
+ vegetable:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/VEGETABLES.jpg/1280px-VEGETABLES.jpg',alt:'市場に並ぶ新鮮な野菜',source:'VEGETABLES.jpg'},
+ garden:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Japanese_Garden_01.jpg/1280px-Japanese_Garden_01.jpg',alt:'木々のある日本庭園',source:'Japanese Garden 01.jpg'},
+ taxi:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Taxi.jpeg/960px-Taxi.jpeg',alt:'タクシーが並ぶ車庫の風景',source:'Taxi.jpeg'},
+ bottle:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Bottle_image.jpg/960px-Bottle_image.jpg',alt:'シンプルなスプレーボトル',source:'Bottle image.jpg'},
 
  food:{src:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Food%2C_Japan_-_DSC07989.jpg/1280px-Food%2C_Japan_-_DSC07989.jpg',alt:'日本の和菓子の写真',source:'Food, Japan - DSC07989.jpg'}
 };

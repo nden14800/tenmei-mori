@@ -28,6 +28,8 @@ for (const prohibited of ["CHATLING_CHATBOT_ID","window.chtlConfig","chatling.ai
 assert.ok(!headers.includes('https://chatling.ai') && !headers.includes('https://embed.chatling.ai'), '旧外部AIのCSP許可が残っています');
 assert.ok(!middleware.includes('https://chatling.ai') && !middleware.includes('https://embed.chatling.ai'), '旧外部AIのCSP許可がミドルウェアに残っています');
 assert.ok(middleware.includes('https://*.cdninstagram.com'), '既存のInstagram画像許可がミドルウェアのCSPから失われています');
+assert.ok(middleware.includes("media-src 'self' data:"), 'data URI音声を許可する最小限のmedia-srcがミドルウェアのCSPにありません');
+assert.ok(!read('assets/js/tenmei-ad-easter-egg.js').includes('thumb.wikimedia.org'), '広告演出の画像がCSP img-src未許可のthumb.wikimedia.orgを参照しています（許可済みupload.wikimedia.orgへ統一）');
 assert.ok(!/Content-Security-Policy/.test(headers), 'CSPは functions/_middleware.js に一本化されています。_headers に置くと両方が適用されます。');
 
 for (const prohibited of [
