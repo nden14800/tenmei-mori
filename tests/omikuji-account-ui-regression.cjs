@@ -107,9 +107,8 @@ function requireIn(section, text, message) {
 [
   '.omikuji-mindset-v4-hero,',
   '.omikuji-draw-v4-hero {',
-  '.omikuji-mindset-v4-progress {',
-  '.omikuji-mindset-v4-ritual,',
-  '.omikuji-draw-v4-guidance-list {',
+  '.omikuji-mindset-v4-progress ol {',
+  '.omikuji-draw-v4-guidance-list li {',
   '.omikuji-countdown-v4-ring {',
   '.result-v4-reading-guide,',
   '.result-v4-actions {',

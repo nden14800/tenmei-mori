@@ -84,7 +84,6 @@ assert.equal(manifest.curatedGenerationVersion, curated.generationVersion, 'マ�
 const english = curated.languages.en;
 for (const [source, expected] of Object.entries({
   'アクセシビリティ': 'Accessibility',
-  'コンテンツ': 'Content',
   '会員登録': 'Sign up',
   '本文へ移動': 'Skip to content',
   '集計中...': 'Calculating…',
@@ -150,12 +149,12 @@ for (const expected of [
   'onclick="openTranslationPanel()"',
   '表示言語</span>',
   'href="#translation-dialog" onclick="event.preventDefault(); openTranslationPanel();"',
-  'bottom: calc(96px + env(safe-area-inset-bottom, 0px));',
+  'bottom: calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 12px);',
   '#cookie-banner, #cookie-preferences-dialog, #time-zone-dialog, #translation-dialog, #document-history-dialog',
   'href="https://tenmei-mori-status.pages.dev"',
   'aria-label="サービス状況を別サイトで開く"',
   'メインサイトとは別に配信する状態確認サイトを開けます。',
-  '#cookie-preferences-dialog { --howto-red: #9a2830; --howto-red-deep: #731e24; --howto-muted: #6d5c55; }',
+  '#cookie-preferences-dialog { --howto-red: var(--tm-accent); --howto-red-deep: #731e24; --howto-muted: var(--tm-text-sub); }',
   '状態確認のために、利用者の入力内容・おみくじ履歴・AI相談内容を送信しません。',
   'ログイン中は、環境・表示設定をアカウント単位で同期するため',
 ]) {

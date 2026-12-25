@@ -70,8 +70,8 @@ requireSectionText(
 
 assert.equal(
   (howtoSection.match(/class="howto-guide-entry-number"/g) || []).length,
-  14,
-  '使い方画面の案内見出しh3が14件ではありません。'
+  15,
+  '使い方画面の案内見出しh3が15件ではありません。'
 );
 
 assert.equal(

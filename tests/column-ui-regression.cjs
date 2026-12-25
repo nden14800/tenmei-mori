@@ -50,8 +50,8 @@ requireColumnSectionText('id="view-column-list" class="column-library-list"', '�
 requireColumnSectionText('id="column-pagination" class="column-library-pagination"', '神籤草子一覧のページングIDが失われています。');
 
 const columnEntries = articlesIndex.columns.map((column) => [null, String(column.id), column.desc]);
-assert.equal(columnEntries.length, 69, '神籤草子の全69記事に一覧専用説明が設定されていません。');
-assert(columnEntries.some(([, id]) => id === '69'), '新規記事ID 69 が神籤草子データにありません。');
+assert.equal(columnEntries.length, 70, '神籤草子の全70記事に一覧専用説明が設定されていません。');
+assert(columnEntries.some(([, id]) => id === '70'), '新規記事ID 70 が神籤草子データにありません。');
 const columnDescriptionLengths = [];
 for (const [, id, description] of columnEntries) {
   columnDescriptionLengths.push(description.length);

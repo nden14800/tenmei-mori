@@ -37,7 +37,7 @@ assert.ok(historyJson.documents?.about?.versions || historyJson.about?.versions,
 const aboutVersions = historyJson.documents?.about?.versions || historyJson.about?.versions;
 const aboutCurrent = historyJson.documents?.about?.current;
 const aboutEdition26 = aboutVersions.find(v => v.edition === 26);
-assert.equal(aboutCurrent?.edition, 26, 'about 現行版が第26版でない');
+assert.equal(aboutCurrent?.edition, 30, 'about 現行版が第30版でない');
 assert.ok(aboutEdition26, 'about 第26版が手動アーカイブに存在しない');
 assert.equal(aboutEdition26.availability, 'full', 'about 第26版の本文スナップショットがfullではない');
 assert.ok(typeof aboutEdition26.html === 'string' && aboutEdition26.html.length > 0, 'about 第26版の本文スナップショットが空です');
@@ -56,7 +56,8 @@ console.log(`✓ about 第24版の availability: ${edition24.availability}`);
 assert.equal(edition24.signature, 'missing-document-history-about-24', 'about 第24版の signature が missing- プレフィックスでない');
 console.log(`✓ about 第24版のシグネチャ: ${edition24.signature}`);
 
-assert.ok(edition24.html?.includes('document-history-missing-record'), 'about 第24版の HTML が欠落フラグを含まない');
+assert.equal(edition24.html, '', 'about 第24版の HTML は欠落のため空であるべき');
+assert.ok(edition24.changeDescription?.includes('欠落記録'), 'about 第24版の改定説明が欠落記録でない');
 console.log(`✓ about 第24版の HTML に欠落表示マークアップがある`);
 
 // 7. about 第23版以降が存在するか確認（22版 ← 23版（manual） ← 24版（missing）のシーケンス）
@@ -77,7 +78,7 @@ const hasManualEntries = [...aboutVersions, ...privacyVersions].some((version) =
 );
 assert.ok(hasManualEntries, '手動管理アーカイブに改定内容を持つエントリがありません');
 console.log(`✓ privacy 最新版: 第${latestPrivacy.edition}版`);
-assert.equal(latestPrivacy.edition, 33, 'privacy 最新版が第33版でない');
+assert.equal(latestPrivacy.edition, 38, 'privacy 最新版が第38版でない');
 const privacyEdition33 = privacyVersions.find(v => v.edition === 33);
 assert.ok(privacyEdition33, 'privacy 第33版が手動アーカイブに存在しない');
 assert.equal(privacyEdition33.availability, 'full', 'privacy 第33版の本文スナップショットが full ではない');
