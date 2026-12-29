@@ -759,13 +759,13 @@
 
 - 作業ブランチ: `feat/icon-system-modernization`。mainへの反映・マージ・Cloudflareデプロイは未実施。
 - modern / Bootstrap維持 / 全画面対象の方針で、Lucide 1.96.0のSVG sprite（168シンボル）とISCライセンスを追加した。新しい外部CDN依存は追加していない。
-- `assets/js/tenmei-icon-system.js` にBootstrap Icons旧クラスからLucideへの互換マップ（208クラス）を追加。index.htmlの静的なbi-*トークン254種類中200種類を対象とし、899回のトークン出現中705回が対応対象（コード上の集計で、実際の表示アイコン数ではない）。
+- `assets/js/tenmei-icon-system.js` にBootstrap Icons旧クラスからLucideへの互換マップ（208クラス）を追加。index.htmlの静的なbi-*トークン253種類・913回を監査し、198種類・716回をLucide変換対象、55種類・197回を明示的フォールバックとして回帰テストで固定（コード上の集計で、実際の表示アイコン数ではない）。
 - `assets/css/tenmei-icon-system.css` と `index.html` の読み込み設定を追加。Bootstrap Iconsは塗りつぶし版・ブランドロゴ・未対応アイコンの互換用に維持する。
 - PCサイドバーとモバイル5タブはactive状態に応じて塗りつぶしグリフへ切替。Lucideのみの項目は線幅を軽く強調。動的DOM追加・クラス変更はMutationObserverとviewchangeで追随する。
 - 御神籤棒の「天」印（`.stick-icon .bi-flower1`）、プロフィールのicon_type/API許可リスト、workers/functionsのAPI、ID・関数名・文言・抽選・認証・保存処理は変更していない。
-- SNSブランド（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE）は現時点で既存グリフを維持。次段階で各社公式配布素材と規定を確認して差し替える。
+- SNSブランド（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE）は一般Lucideへ置換せず既存の専用グリフを維持。各社公式ガイドラインの調査結果と使用上の注意を本書末尾の「ブランドロゴの確認メモ」に記録済み。
 - 回帰テスト `tests/icon-system-regression.cjs` を追加。JavaScript構文・対応マップとSVG symbolの整合・重複IDなし・ナビ要素ID・読み込み設定・reduced-motion・ライセンスを静的に確認した。
-- 未確認: Nodeテスト実行、ブラウザー実表示、PC/スマホ各幅、ライト/ダークのスクリーンショット。表示確認完了まではmainへ反映しない。
+- 確認済み: Node.js 22での構文チェックと `node tests/icon-system-regression.cjs` はGitHub Actionsで成功。未確認: 実ブラウザー表示、PC/スマホ各幅、ライト/ダークのスクリーンショット、動的テンプレートの実動作。表示確認完了まではmainへ反映しない。
 
 - 第2段階: プロフィール編集の15アイコン選択肢をアクセシブルなbuttonへ変更。aria-label / title / aria-pressed、キーボードフォーカス、hover / selectedの表示を追加。保存する旧 `bi-*` 値は変更せず、Worker許可リストにも変更なし。
 - ブランドマークは一般Lucideアイコンへ置き換えず、Bootstrap Iconsの専用ブランドグリフ（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）を維持。公式配布素材への変更は各社ガイドラインの個別確認後に判断する。
