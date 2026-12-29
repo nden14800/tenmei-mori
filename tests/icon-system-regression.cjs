@@ -12,6 +12,7 @@ const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
 const backend = read('workers/tenmei-mori-backend.js');
+const iconDocs = read('docs/icon-system-modernization.md');
 
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mapBlock, 'ICON_MAP must exist');
@@ -21,13 +22,7 @@ assert.ok(mappings.length >= 250, 'expected near-complete Bootstrap compatibilit
 const intentionalFallbackIcons = new Set([
   'bi-discord',
   'bi-twitter-x',
-  'bi-line',
-  'bi-threads',
-  'bi-instagram',
-  'bi-tiktok',
-  'bi-bluesky',
-  'bi-github',
-  'bi-youtube'
+  'bi-github'
 ]);
 const referencedIconClasses = new Set([...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]).filter((name) => name !== 'bi-xxx'));
 for (const legacyClass of referencedIconClasses) {
@@ -158,4 +153,20 @@ for (const brand of ['bi-youtube', 'bi-instagram', 'bi-discord', 'bi-bluesky', '
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
+const shareSectionStart = index.indexOf('result-v4-action-group--share');
+assert.ok(shareSectionStart >= 0, 'share action section must exist');
+const shareSectionEnd = index.indexOf('</section>', shareSectionStart);
+assert.ok(shareSectionEnd > shareSectionStart, 'share action section must close');
+const shareSection = index.slice(shareSectionStart, shareSectionEnd);
+for (const restrictedBrand of ['bi-line', 'bi-threads', 'bi-instagram', 'bi-tiktok', 'bi-bluesky']) {
+  assert.ok(!shareSection.includes(restrictedBrand), `share actions must not display unverified or use-restricted brand marks: ${restrictedBrand}`);
+}
+assert.ok((shareSection.match(/bi-share/g) || []).length >= 6, 'restricted or unverified share destinations must use the generic share glyph');
+assert.doesNotMatch(index, /bi-youtube/, 'small YouTube links must not use a sub-minimum brand icon');
+assert.ok((index.match(/bi-play-circle/g) || []).length >= 2, 'small YouTube links must use a generic video glyph');
+assert.match(iconDocs, /245種類・913回/, 'brand audit documentation must reflect the current icon inventory');
+assert.match(iconDocs, /残る3種類/, 'brand audit documentation must list the remaining brand glyph count');
+assert.doesNotMatch(iconDocs, /253種類・913回|243\/253種類|残る9種類|残る4種類|- - (Facebook|Bluesky|LINE|TikTok)/, 'brand audit documentation must not retain stale inventory or malformed list items');
+assert.match(index, /footer-v5-social-video/, 'YouTube footer link must use a neutral generic icon treatment');
+
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
