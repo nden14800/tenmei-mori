@@ -71,6 +71,11 @@ for (const type of expectedOmikujiTypes) {
   const rows = omikujiRows.filter((row) => row[1] === type);
   assert.equal(rows.length, 4, `${type} は4件必要です。`);
 }
+const expectedRanks = { '大吉': 5, '中吉': 4, '小吉': 3, '吉': 4, '半吉': 3, '末吉': 3, '末小吉': 2, '凶': 1, '小凶': 2, '半凶': 2, '末凶': 1, '大凶': 0 };
+for (const [type, rank] of Object.entries(expectedRanks)) {
+  assert(omikujiRows.filter((row) => row[1] === type).every((row) => Number(row[2]) === rank),
+    `${type} の既存rankを変更しないでください。`);
+}
 const poems = omikujiRows.map((row) => row[3]);
 const descriptions = omikujiRows.map((row) => row[4]);
 assert.equal(new Set(poems).size, 48, 'おみくじの短詩に重複があります。');
