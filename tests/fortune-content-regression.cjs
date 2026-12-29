@@ -207,8 +207,13 @@ console.log(JSON.stringify({
 }, null, 2));
 
 
-// Result-slip contrast regression.
+// Result-slip contrast and counter card-height regressions.
 const iconSystemCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
 assert(iconSystemCss.includes('html body #view-result .result-card-outer .omikuji-lucky-heading') &&
   iconSystemCss.includes('color: #7a2a17;') && iconSystemCss.includes('opacity: 1;'),
   'ダークモードでもおみくじ札の「今日を楽しむためのヒント」を読みやすい濃色で表示してください。');
+assert(iconSystemCss.includes('html body #view-home .home-v4-counter-grid') &&
+  iconSystemCss.includes('html body #view-home .home-v4-counter {') &&
+  iconSystemCss.includes('margin-top: auto;') &&
+  !iconSystemCss.includes('.home-v4-counter-copy > .tm-help-heading-row'),
+  'カウンターの高さは揃えつつ、見出し文字の元の位置を変更しないでください。');
