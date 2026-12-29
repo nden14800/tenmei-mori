@@ -62,6 +62,10 @@ for (const [id, iconClass] of Object.entries(mobileCategoryIcons)) {
 assert.match(css, /#sidebar\.sidebar-v4 #sidebar-navigation-list > \.nav-group:first-child > \.nav-group-title\s*\{[^}]*margin-top:\s*18px/s,
   'the first desktop sidebar heading must have balanced top spacing');
 
+assert.match(index, /#view-home \.home-v4-hero\s*\{[^}]*padding:clamp\(32px,5vw,56px\) 0 40px/s,
+  'desktop home hero must avoid excessive empty space above the greeting');
+assert.match(index, /#view-home \.s3r-fz\s*\{[^}]*zoom:1\.85/s,
+  'desktop fortune illustration must stay proportionate to the hero copy');
 assert.match(script, /syncNavigationGroupTitles\(document\)/, 'desktop sidebar category icons must be initialized');
 assert.match(script, /syncNavigationGroupTitles\(node\)/, 'dynamically inserted desktop sidebar groups must receive category icons');
 assert.match(script, /characterData:\s*true/, 'sidebar category label updates must be observed');
