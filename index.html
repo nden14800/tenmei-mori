@@ -201,11 +201,13 @@
                     aiGuideState.loaded = true;
                     const existingLauncher = document.getElementById('tenmei-ai-consent-launcher');
                     if (existingLauncher) existingLauncher.remove();
+                    syncBackToTopLauncherOffset();
                 }
                 return;
             }
             const consentLauncher = document.getElementById('tenmei-ai-consent-launcher');
             if (consentLauncher) consentLauncher.remove();
+            syncBackToTopLauncherOffset();
             aiGuideState.scriptRequested = true;
             const generation = ++aiGuideState.generation;
             const mount = function () {
@@ -256,10 +258,17 @@
         }
 
         // Keep the guide entry point visible without loading AI code before explicit consent.
+        function syncBackToTopLauncherOffset() {
+            const backToTop = document.getElementById('back-to-top-btn');
+            if (!backToTop) return;
+            const hasLauncher = !!document.querySelector('.tenmei-ai-launcher');
+            backToTop.classList.toggle('tenmei-ai-has-launcher', hasLauncher);
+        }
+
         function ensureConsentLauncher(retryWhenAllowed) {
             const preferences = readPreferences();
-            if (preferences && preferences.supportChat === true && !retryWhenAllowed) return;
-            if (document.getElementById('tenmei-ai-consent-launcher') || document.querySelector('.tenmei-ai-agent .tenmei-ai-launcher')) return;
+            if (preferences && preferences.supportChat === true && !retryWhenAllowed) { syncBackToTopLauncherOffset(); return; }
+            if (document.getElementById('tenmei-ai-consent-launcher') || document.querySelector('.tenmei-ai-agent .tenmei-ai-launcher')) { syncBackToTopLauncherOffset(); return; }
             const button = document.createElement('button');
             button.id = 'tenmei-ai-consent-launcher';
             button.type = 'button';
@@ -284,6 +293,7 @@
                 if (typeof window.showToast === 'function') window.showToast('AI案内を利用するには、Cookie設定で「サポートチャット」を許可してください。', 'info');
             });
             document.body.appendChild(button);
+            syncBackToTopLauncherOffset();
         }
 
         function savePreferences(nextPreferences) {
