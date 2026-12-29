@@ -82,9 +82,7 @@
     'bi-car-front-fill': 'car-front',
     'bi-bandaid-fill': 'bandage',
     'bi-layers-fill': 'layers',
-    'bi-info-circle-fill': 'info',
-    'bi-question-circle-fill': 'circle-question-mark',
-    'bi-megaphone-fill': 'megaphone',
+undefined    'bi-megaphone-fill': 'megaphone',
     'bi-person-check-fill': 'user-check',
     'bi-shield-shaded': 'shield',
     'bi-code-square': 'code',
@@ -219,6 +217,33 @@
     'bi-x-circle-fill': 'circle-x'
   });
 
+  var NAV_ICON_STATES = Object.freeze({
+    'nav-home': { inactive: 'bi-house-door', active: 'bi-house-door-fill' },
+    'nav-omikuji': { inactive: 'bi-box-seam', active: 'bi-box-seam-fill' },
+    'nav-zodiac': { inactive: 'bi-stars', active: 'bi-stars' },
+    'nav-dream': { inactive: 'bi-moon-stars', active: 'bi-moon-stars-fill' },
+    'nav-omamori': { inactive: 'bi-shield-check', active: 'bi-shield-fill-check' },
+    'nav-news': { inactive: 'bi-bell', active: 'bi-bell-fill' },
+    'nav-column': { inactive: 'bi-journal-text', active: 'bi-journal-bookmark-fill' },
+    'nav-history': { inactive: 'bi-clock-history', active: 'bi-clock-fill' },
+    'nav-stats': { inactive: 'bi-bar-chart-line', active: 'bi-bar-chart-line-fill' },
+    'nav-prefecture': { inactive: 'bi-map', active: 'bi-map-fill' },
+    'nav-site-history': { inactive: 'bi-hourglass-split', active: 'bi-hourglass-split' },
+    'nav-login-btn': { inactive: 'bi-person', active: 'bi-person-fill' },
+    'nav-settings': { inactive: 'bi-sliders2', active: 'bi-sliders2' },
+    'nav-language': { inactive: 'bi-translate', active: 'bi-translate' },
+    'nav-status': { inactive: 'bi-activity', active: 'bi-activity' },
+    'nav-developer': { inactive: 'bi-code-slash', active: 'bi-code-slash' },
+    'nav-about': { inactive: 'bi-info-circle', active: 'bi-info-circle-fill' },
+    'nav-privacy': { inactive: 'bi-shield-lock', active: 'bi-shield-lock-fill' },
+    'nav-howto': { inactive: 'bi-question-circle', active: 'bi-question-circle-fill' },
+    'mtab-home': { inactive: 'bi-house-door', active: 'bi-house-door-fill' },
+    'mtab-fortune': { inactive: 'bi-box-seam', active: 'bi-box-seam-fill' },
+    'mtab-read': { inactive: 'bi-journal-text', active: 'bi-book-fill' },
+    'mtab-record': { inactive: 'bi-clock-history', active: 'bi-clock-fill' },
+    'mtab-other': { inactive: 'bi-list', active: 'bi-grid-fill' }
+  });
+
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var XLINK_NS = 'http://www.w3.org/1999/xlink';
   var SVG_ONLY_ATTRS = new Set([
@@ -300,7 +325,7 @@
       if (name) createSvg(element, name);
       return;
     }
-    if (element.tagName.toLowerCase() === 'svg' && element.classList.contains('tm-icon-svg')) {
+    if (element.tagName.toLowerCase() === 'svg' && element.getAttribute('data-tm-icon') === 'lucide') {
       var updatedName = iconName(element);
       if (updatedName) updateSvg(element, updatedName);
       else restoreLegacy(element);
@@ -311,22 +336,47 @@
     if (!root) return;
     if (root.nodeType === 1) renderOne(root);
     if (typeof root.querySelectorAll !== 'function') return;
-    root.querySelectorAll('i.bi, svg.tm-icon-svg').forEach(renderOne);
+    root.querySelectorAll('i.bi, svg[data-tm-icon="lucide"]').forEach(renderOne);
+  }
+
+  function syncNavigationButton(button) {
+    var state = NAV_ICON_STATES[button.id];
+    if (!state) return;
+    var icon = button.querySelector('.nav-icon-box > i.bi, .nav-icon-box > svg[data-tm-icon="lucide"], i.bi, svg[data-tm-icon="lucide"]');
+    if (!icon) return;
+    var desired = button.classList.contains('active') ? state.active : state.inactive;
+    if (iconClass(icon) === desired) return;
+    if (icon.tagName.toLowerCase() === 'svg') icon.setAttribute('class', 'bi ' + desired + ' tm-icon-svg');
+    else icon.className = 'bi ' + desired;
+    renderOne(icon);
+  }
+
+  function syncNavigationState(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    root.querySelectorAll('.nav-btn[id], .mobile-tab-btn[id]').forEach(syncNavigationButton);
   }
 
   function onMutations(records) {
     records.forEach(function (record) {
       if (record.type === 'attributes') {
-        renderOne(record.target);
+        if (record.target.matches && record.target.matches('.nav-btn[id], .mobile-tab-btn[id]')) {
+          syncNavigationButton(record.target);
+        } else {
+          renderOne(record.target);
+        }
         return;
       }
       record.addedNodes.forEach(function (node) {
-        if (node.nodeType === 1) refresh(node);
+        if (node.nodeType === 1) {
+          syncNavigationState(node);
+          refresh(node);
+        }
       });
     });
   }
 
   function start() {
+    syncNavigationState(document);
     refresh(document);
     if (window.MutationObserver) {
       var observer = new MutationObserver(onMutations);
