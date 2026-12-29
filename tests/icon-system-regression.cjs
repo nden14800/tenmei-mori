@@ -16,23 +16,19 @@ const backend = read('workers/tenmei-mori-backend.js');
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mapBlock, 'ICON_MAP must exist');
 const mappings = [...mapBlock[1].matchAll(/'(bi-[^']+)'\s*:\s*'([^']+)'/g)];
-assert.ok(mappings.length >= 200, 'expected broad Bootstrap compatibility coverage');
+assert.ok(mappings.length >= 250, 'expected near-complete Bootstrap compatibility coverage');
 
 const intentionalFallbackIcons = new Set([
-  'bi-circle-fill', 'bi-house-door-fill', 'bi-box-seam-fill', 'bi-moon-stars-fill',
-  'bi-shield-fill-check', 'bi-bell-fill', 'bi-bar-chart-line-fill', 'bi-map-fill',
-  'bi-discord', 'bi-patch-check-fill', 'bi-send-fill', 'bi-twitter-x', 'bi-facebook',
-  'bi-line', 'bi-threads', 'bi-instagram', 'bi-tiktok', 'bi-bluesky', 'bi-flask-fill',
-  'bi-exclamation-triangle', 'bi-lock-fill', 'bi-person-vcard-fill', 'bi-signpost-split-fill',
-  'bi-trophy-fill', 'bi-heart-fill', 'bi-shield-lock-fill', 'bi-journal-bookmark-fill',
-  'bi-person-plus-fill', 'bi-check-circle-fill', 'bi-person-fill', 'bi-pencil-fill',
-  'bi-sun-fill', 'bi-universal-access', 'bi-caret-right-fill', 'bi-exclamation-triangle-fill',
-  'bi-journal-code', 'bi-github', 'bi-youtube', 'bi-exclamation-circle-fill',
-  'bi-cloud-check-fill', 'bi-eye-fill', 'bi-star-fill', 'bi-question-circle-fill',
-  'bi-book-fill', 'bi-calendar-heart-fill', 'bi-award-fill', 'bi-clipboard-check-fill',
-  'bi-caret-up-fill', 'bi-caret-down-fill', 'bi-house-fill', 'bi-palette-fill',
-  'bi-file-earmark-text-fill', 'bi-info-circle-fill', 'bi-person-badge-fill',
-  'bi-wrench-adjustable-circle-fill'
+  'bi-discord',
+  'bi-twitter-x',
+  'bi-facebook',
+  'bi-line',
+  'bi-threads',
+  'bi-instagram',
+  'bi-tiktok',
+  'bi-bluesky',
+  'bi-github',
+  'bi-youtube'
 ]);
 const referencedIconClasses = new Set([...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]).filter((name) => name !== 'bi-xxx'));
 for (const legacyClass of referencedIconClasses) {
