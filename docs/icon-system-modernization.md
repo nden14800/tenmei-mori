@@ -105,6 +105,29 @@
 - [ ] 360 / 390 / 768 / 1366px、ライト / ダークで表示確認
 - [ ] 関連するテストを実行し、スクリーンショット・ブラウザー動作を確認する
 
+## ブランドロゴの確認メモ（2026-12-29）
+
+ブランドロゴは一般アイコンと同じアニメーション・色変更の対象にしない。現行のBootstrap Iconsブランドグリフは専用表示として残し、正式配布素材への移行は次の条件を満たす場合に限る。
+
+- YouTube: Google for DevelopersのYouTube Branding Guidelinesに掲載された用途・リンク条件と、小サイズ用アイコンの適用範囲を確認する。
+- Facebook / Instagram / Threads: Meta Brand Resource Centerの最新ロゴパックのみを使用する。現在のFacebookロゴは青い円内の白い「f」。Threadsは専用アイコンとクリアスペースを維持する。
+- X: X公式Brand Toolkitの現行ロゴを使用し、旧Twitter鳥ロゴへ戻さない。
+- Bluesky: プロフィールへのリンク用途なら公式蝶アイコンの単色版を使用可能。再着色・変形・影・アニメーションは禁止。
+- Discord: 公式Brand Kitのロゴまたはシンボルを使い、変形・再着色しない。シンボル単体はブランドが明確な文脈に限る。
+- LINE: 公式Brand Iconをそのまま使う。変形・色変更・装飾・アニメーションは禁止。PC最小高さ20px、モバイル40px。
+- TikTok: 2026-12-16更新の公式Developer Guidelinesでは、ロゴ・アイコン・シンボルの使用に事前の書面許可が必要と明記。許可が確認できるまでは現行グリフを含め追加素材へ差し替えない。
+
+参照:
+- YouTube: https://developers.google.com/youtube/terms/branding-guidelines
+- Facebook: https://www.meta.com/ja-jp/brand/resources/facebook/logo/
+- Instagram: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/
+- Threads: https://www.meta.com/ja-jp/brand/resources/instagram/threads/
+- X: https://about.x.com/ja/who-we-are/brand-toolkit
+- Bluesky: https://bsky.social/about/support/branding
+- Discord: https://discord.com/branding
+- LINE: https://www.line.me/ja/logo
+- TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+
 ## 今回の確認制約
 
 この段階ではブラウザーでの表示確認・スクリーンショット確認は未実施。SVG spriteと互換レイヤーを追加した初期段階であり、全254種の移行完了を意味しない。
