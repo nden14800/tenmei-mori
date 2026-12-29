@@ -11,6 +11,17 @@ const script = read('assets/js/tenmei-icon-system.js');
 const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
+
+const helpTriggers = [...index.matchAll(/<button class="tm-help-trigger"[\s\S]*?<\/button>/g)]
+  .map(([markup]) => markup);
+assert.equal(helpTriggers.length, 15, 'all 15 contextual help buttons must remain present');
+assert.ok(helpTriggers.every((markup) =>
+  markup.includes('<i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i>')
+), 'every contextual help button must use the mapped Lucide question icon');
+assert.doesNotMatch(index, /<span class="tm-help-trigger__mark"[^>]*>\s*\?\s*<\/span>/,
+  'contextual help buttons must not use a plain question-mark character as an icon');
+assert.match(index, /\.tm-help-trigger__mark\s*\{[^}]*width:\s*24px; height:\s*24px;/s,
+  'Lucide question icons must retain the 24px help-button mark size');
 const backend = read('workers/tenmei-mori-backend.js');
 
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
@@ -158,4 +169,11 @@ for (const brand of ['bi-youtube', 'bi-instagram', 'bi-discord', 'bi-bluesky', '
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
+assert.ok(index.includes('<i class="bi bi-link-45deg" aria-hidden="true"></i>'),
+  'version-history reference links must use the mapped Lucide link icon');
+assert.ok(index.split('<i class="bi bi-chevron-down" aria-hidden="true"></i>').length - 1 >= 2,
+  'both generated article table-of-contents chevrons must use the mapped Lucide icon');
+assert.ok(!index.includes('<svg xmlns="http://www.w3.org/2000/svg" width="13"') &&
+  !index.includes('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">'),
+  'legacy Bootstrap-style inline SVG glyphs must not bypass the Lucide icon system');
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
