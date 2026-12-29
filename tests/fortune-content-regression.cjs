@@ -168,7 +168,7 @@ assert(prefectureView.includes('実際の気象・地理・人口・経済・交
 assert(prefectureView.includes('スコアや順位に科学的・統計的な意味はありません。'), 'スコアの意味を誤認させない説明を追加してください。');
 assert(prefectureView.includes('今日の上位3地域'), '上位表示の見出しを内容に合わせてください。');
 const prefectureTextStart = html.indexOf('function generatePrefectureText(prefName, score, rng, index)');
-const prefectureTextEnd = html.indexOf('// ==========================================\\n    //  御守授与所システム', prefectureTextStart);
+const prefectureTextEnd = html.indexOf('// ==========================================\n    //  御守授与所システム', prefectureTextStart);
 assert(prefectureTextStart >= 0 && prefectureTextEnd > prefectureTextStart, '地域メッセージ生成関数を特定できません。');
 const prefectureText = html.slice(prefectureTextStart, prefectureTextEnd);
 for (const oldCopy of ['天からの祝福','土地自体が発光','強烈かつ清らかなエネルギー','神様は、清潔な場所を好みます','宝くじ売り場']) {
@@ -187,5 +187,7 @@ console.log(JSON.stringify({
   digitalOmamoriDisclosure: true,
   omamoriCopyQuality: true,
   dreamFortuneSpecificityAndSafety: true,
-  zodiacScoreDistributionPreserved: true
+  zodiacScoreDistributionPreserved: true,
+  prefectureFortuneDisclosure: true,
+  prefectureCopyQuality: true
 }, null, 2));
