@@ -1,0 +1,84 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const index = read('index.html');
+const script = read('assets/js/tenmei-icon-system.js');
+const css = read('assets/css/tenmei-icon-system.css');
+const sprite = read('assets/icons/lucide-sprite.svg');
+const license = read('assets/icons/LUCIDE-LICENSE.txt');
+const backend = read('workers/tenmei-mori-backend.js');
+
+const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
+assert.ok(mapBlock, 'ICON_MAP must exist');
+const mappings = [...mapBlock[1].matchAll(/'(bi-[^']+)'\s*:\s*'([^']+)'/g)];
+assert.ok(mappings.length >= 200, 'expected broad Bootstrap compatibility coverage');
+
+const intentionalFallbackIcons = new Set([
+  'bi-circle-fill', 'bi-house-door-fill', 'bi-box-seam-fill', 'bi-moon-stars-fill',
+  'bi-shield-fill-check', 'bi-bell-fill', 'bi-bar-chart-line-fill', 'bi-map-fill',
+  'bi-discord', 'bi-patch-check-fill', 'bi-send-fill', 'bi-twitter-x', 'bi-facebook',
+  'bi-line', 'bi-threads', 'bi-instagram', 'bi-tiktok', 'bi-bluesky', 'bi-flask-fill',
+  'bi-exclamation-triangle', 'bi-lock-fill', 'bi-person-vcard-fill', 'bi-signpost-split-fill',
+  'bi-trophy-fill', 'bi-heart-fill', 'bi-shield-lock-fill', 'bi-journal-bookmark-fill',
+  'bi-person-plus-fill', 'bi-check-circle-fill', 'bi-person-fill', 'bi-pencil-fill',
+  'bi-sun-fill', 'bi-universal-access', 'bi-caret-right-fill', 'bi-exclamation-triangle-fill',
+  'bi-journal-code', 'bi-github', 'bi-youtube', 'bi-exclamation-circle-fill',
+  'bi-cloud-check-fill', 'bi-eye-fill', 'bi-star-fill', 'bi-question-circle-fill',
+  'bi-book-fill', 'bi-calendar-heart-fill', 'bi-award-fill', 'bi-clipboard-check-fill',
+  'bi-caret-up-fill', 'bi-caret-down-fill', 'bi-house-fill', 'bi-palette-fill',
+  'bi-file-earmark-text-fill', 'bi-info-circle-fill', 'bi-person-badge-fill',
+  'bi-wrench-adjustable-circle-fill'
+]);
+const referencedIconClasses = new Set([...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]).filter((name) => name !== 'bi-xxx'));
+for (const legacyClass of referencedIconClasses) {
+  assert.ok(mapBlock[1].includes(`'${legacyClass}'`) || intentionalFallbackIcons.has(legacyClass),
+    `new Bootstrap icon class needs an explicit Lucide mapping or fallback decision: ${legacyClass}`);
+}
+for (const legacyClass of intentionalFallbackIcons) {
+  assert.ok(referencedIconClasses.has(legacyClass), `stale fallback inventory entry: ${legacyClass}`);
+}
+assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
+assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
+assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
+
+const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
+assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
+assert.equal(new Set(symbolIds).size, symbolIds.length, 'sprite symbol IDs must be unique');
+for (const [, , target] of mappings) {
+  assert.ok(symbolIds.includes(target), `missing Lucide symbol: ${target}`);
+}
+
+const navBlock = script.match(/var NAV_ICON_STATES = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
+assert.ok(navBlock, 'navigation active-state map must exist');
+for (const [, id] of navBlock[1].matchAll(/'([^']+)':\s*\{\s*inactive:/g)) {
+  assert.ok(index.includes(`id="${id}"`), `navigation state references missing element: ${id}`);
+}
+
+assert.equal((index.match(/assets\/css\/tenmei-icon-system\.css/g) || []).length, 1);
+assert.equal((index.match(/assets\/js\/tenmei-icon-system\.js/g) || []).length, 1);
+assert.match(index, /bootstrap-icons@1\.13\.1/, 'Bootstrap fallback must remain during migration');
+assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
+assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
+assert.match(css, /prefers-reduced-motion/);
+assert.match(license, /ISC License/);
+
+const profileIconValues = [
+  'bi-person', 'bi-flower1', 'bi-star', 'bi-heart', 'bi-moon-stars',
+  'bi-sun', 'bi-sun-fill', 'bi-tree', 'bi-cloud', 'bi-droplet',
+  'bi-lightning', 'bi-clipboard-check-fill', 'bi-gem', 'bi-fire', 'bi-snow'
+];
+assert.match(index, /aria-pressed="\$\{isSelected \? 'true' : 'false'\}"/, 'profile icon options must expose pressed state');
+assert.match(index, /const profileIconLabels = \{/, 'profile icon options must have accessible labels');
+for (const legacyValue of profileIconValues) {
+  assert.ok(backend.includes(`'${legacyValue}'`), `backend must continue accepting legacy profile value: ${legacyValue}`);
+}
+for (const brand of ['bi-youtube', 'bi-instagram', 'bi-facebook', 'bi-discord', 'bi-bluesky', 'bi-threads', 'bi-tiktok', 'bi-twitter-x', 'bi-github', 'bi-line']) {
+  assert.ok(!mapBlock[1].includes(`'${brand}'`), `brand glyph must stay on its dedicated Bootstrap brand mark: ${brand}`);
+}
+
+console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);

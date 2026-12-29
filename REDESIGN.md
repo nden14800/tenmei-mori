@@ -753,3 +753,23 @@
 - Microsoft Clarity は同意時のみ読み込む意図した計測のため、`functions/_middleware.js` の CSP img-src に `https://c.clarity.ms` を追加した。
 - AI案内の長文回答が文の途中で終わる問題は、生成上限1,200トークンが原因のため、AI案内のみ2,400トークンへ引き上げ、指示文に「原則1,800字以内で完結させる」を追加した（backend Workerはpush後に既存バインディング保持でデプロイ）。
 - CI外テスト11件の旧意匠契約を現行実態へ追随（検査削除なし、実装変更なし）。
+
+
+## アイコンシステム刷新（2026-12-29開始）
+
+- 作業ブランチ: `feat/icon-system-modernization`。mainへの反映・マージ・Cloudflareデプロイは未実施。
+- modern / Bootstrap維持 / 全画面対象の方針で、Lucide 1.96.0のSVG sprite（168シンボル）とISCライセンスを追加した。新しい外部CDN依存は追加していない。
+- `assets/js/tenmei-icon-system.js` にBootstrap Icons旧クラスからLucideへの互換マップ（208クラス）を追加。index.htmlの静的なbi-*トークン253種類・913回を監査し、198種類・716回をLucide変換対象、55種類・197回を明示的フォールバックとして回帰テストで固定（コード上の集計で、実際の表示アイコン数ではない）。
+- `assets/css/tenmei-icon-system.css` と `index.html` の読み込み設定を追加。Bootstrap Iconsは塗りつぶし版・ブランドロゴ・未対応アイコンの互換用に維持する。
+- PCサイドバーとモバイル5タブはactive状態に応じて塗りつぶしグリフへ切替。Lucideのみの項目は線幅を軽く強調。動的DOM追加・クラス変更はMutationObserverとviewchangeで追随する。
+- 御神籤棒の「天」印（`.stick-icon .bi-flower1`）、プロフィールのicon_type/API許可リスト、workers/functionsのAPI、ID・関数名・文言・抽選・認証・保存処理は変更していない。
+- SNSブランド（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE）は一般Lucideへ置換せず既存の専用グリフを維持。各社公式ガイドラインの調査結果と使用上の注意を本書末尾の「ブランドロゴの確認メモ」に記録済み。
+- 回帰テスト `tests/icon-system-regression.cjs` を追加。JavaScript構文・対応マップとSVG symbolの整合・重複IDなし・ナビ要素ID・読み込み設定・reduced-motion・ライセンスを静的に確認した。
+- 確認済み: Node.js 22での構文チェックと `node tests/icon-system-regression.cjs` はGitHub Actionsで成功。未確認: 実ブラウザー表示、PC/スマホ各幅、ライト/ダークのスクリーンショット、動的テンプレートの実動作。表示確認完了まではmainへ反映しない。
+
+- 第2段階: プロフィール編集の15アイコン選択肢をアクセシブルなbuttonへ変更。aria-label / title / aria-pressed、キーボードフォーカス、hover / selectedの表示を追加。保存する旧 `bi-*` 値は変更せず、Worker許可リストにも変更なし。
+- ブランドマークは一般Lucideアイコンへ置き換えず、Bootstrap Iconsの専用ブランドグリフ（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）を維持。公式配布素材への変更は各社ガイドラインの個別確認後に判断する。
+- 回帰テストにプロフィールのアクセシブルな選択状態、Workerの旧アイコン値互換、ブランドグリフのマッピング除外を追加。
+
+- 第3段階: index.htmlのアイコン参照253種類・913回を監査。198種類・716回をLucide変換対象、55種類・197回をブランド・塗りつぶし・専用意匠の明示的Bootstrapフォールバックとしてテストで固定。今後未知のクラスが追加されると回帰テストが失敗するようにした。
+- 動的テンプレートはMutationObserver（追加ノード・class変更）と `viewchange` 更新の対象。非対応クラスへの変更時はBootstrap Icons表示へ復帰することを静的コード上で確認。実ブラウザーでの動作確認は未実施。
