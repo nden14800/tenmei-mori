@@ -422,7 +422,11 @@
       icon.setAttribute('aria-hidden', 'true');
       title.insertBefore(icon, title.firstChild);
     }
-    icon.className = 'bi ' + legacyClass + ' tm-nav-group-icon';
+    if (icon.tagName.toLowerCase() === 'svg') {
+      icon.setAttribute('class', 'bi ' + legacyClass + ' tm-nav-group-icon');
+    } else {
+      icon.className = 'bi ' + legacyClass + ' tm-nav-group-icon';
+    }
     renderOne(icon);
   }
 
