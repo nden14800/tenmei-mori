@@ -122,7 +122,7 @@ const luckyColorListMatch = html.match(/const luckyColorsList = \[([\s\S]*?)\n  
 const colorMapMatch = html.match(/const _colorMap = \{([\s\S]*?)\n            \};/);
 assert(luckyColorListMatch && colorMapMatch, 'ラッキーカラーまたは色見本の対応表が見つかりません。');
 const luckyColorNames = [...luckyColorListMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-const mappedColorNames = new Set([...colorMapMatch[1].matchAll(/"([^"]+)"\\s*:/g)].map((match) => match[1]));
+const mappedColorNames = new Set([...colorMapMatch[1].matchAll(/"([^"]+)"\s*:/g)].map((match) => match[1]));
 const unmappedLuckyColors = luckyColorNames.filter((name) => !mappedColorNames.has(name));
 assert.deepEqual(unmappedLuckyColors, [], `色見本が未定義のラッキーカラーがあります: ${unmappedLuckyColors.join('、')}`);
 
