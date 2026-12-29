@@ -16,7 +16,7 @@ const modes = ['timeline', 'process', 'comparison', 'beforeAfter', 'hierarchy', 
 for (const mode of modes) {
   assert(visualScript.includes("column-native-visual--" + mode) || visualScript.includes("'" + mode + "'"), 'ビジュアル種別がありません: ' + mode);
   if (['decision', 'causal', 'lifecycle'].includes(mode)) {
-    assert(enhancedCss.includes('.column-visual-' + mode), '専用レイアウトCSSがありません: ' + mode);
+    assert(html.includes('.column-visual-' + mode), '専用レイアウトCSSがありません: ' + mode);
   } else {
     assert(html.includes('.column-native-visual--' + mode), '専用レイアウトCSSがありません: ' + mode);
   }
