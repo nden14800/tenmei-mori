@@ -288,10 +288,10 @@
     'nav-privacy': { inactive: 'bi-shield-lock', active: 'bi-shield-lock-fill' },
     'nav-howto': { inactive: 'bi-question-circle', active: 'bi-question-circle-fill' },
     'mtab-home': { inactive: 'bi-house-door', active: 'bi-house-door-fill' },
-    'mtab-fortune': { inactive: 'bi-box-seam', active: 'bi-box-seam-fill' },
-    'mtab-read': { inactive: 'bi-journal-text', active: 'bi-book-fill' },
-    'mtab-record': { inactive: 'bi-clock-history', active: 'bi-clock-fill' },
-    'mtab-other': { inactive: 'bi-list', active: 'bi-grid-fill' }
+    'mtab-fortune': { inactive: 'bi-stars', active: 'bi-stars' },
+    'mtab-read': { inactive: 'bi-journal-text', active: 'bi-journal-text' },
+    'mtab-record': { inactive: 'bi-clock-history', active: 'bi-clock-history' },
+    'mtab-other': { inactive: 'bi-grid-3x3-gap', active: 'bi-grid-3x3-gap' }
   });
 
   var NAV_GROUP_ICONS = Object.freeze({
