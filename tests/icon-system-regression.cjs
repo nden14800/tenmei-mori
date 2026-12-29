@@ -261,3 +261,5 @@ assert.doesNotMatch(index, /icon\.className\s*=\s*isCollapsed \? 'bi bi-chevron-
   'zodiac ranking toggle must not assign SVGElement.className');
 assert.doesNotMatch(index, /nextIcon\.className\s*=/,
   'tutorial navigation must not assign SVGElement.className');
+assert.match(index, /icon\.setAttribute\('class', shouldShow \? 'bi bi-eye-slash' : 'bi bi-eye'\)/,
+  'password visibility icon updates must work after the icon system converts <i> to <svg>');
