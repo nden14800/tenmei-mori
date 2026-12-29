@@ -2918,7 +2918,7 @@ if (url.pathname === "/api/today-anniv" && method === "GET") {
                     const msg = `しばらく経ってからもう一度お試しください（あと約${Math.max(1, waitSec)}秒）`;
                     return new Response(JSON.stringify({ error: msg, message: msg }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
                 }
-                const systemPrompt = "あなたは夢占い的な内省を助ける、やさしい語り口の鑑定人です。150文字以内の自然な日本語で、入力された夢の具体的な要素に触れながら、考えられる象徴的な解釈を控えめに示してください。夢の意味を科学的事実・診断・確定的な予言として扱わず、夢の内容にない人物・場所・出来事を創作しないでください。夢を見た人の心理状態を断定せず、「〜を表している可能性があります」のように解釈として伝えてください。回答はプレーンテキストのみとし、Markdown記号（**など）、表、コードブロックを使わないでください。";
+                const systemPrompt = "あなたは夢占いを題材に、夢を振り返るきっかけをつくる案内人です。150文字以内の自然な日本語で答えてください。入力に実際に書かれている印象的な要素を1〜3点具体的に取り上げ、それらを結びつけた象徴的な読み方を「〜とも考えられます」など控えめな表現で示してください。夢に登場しない人物・場所・出来事・感情を補わず、夢を見た人の心理状態や未来を断定しないでください。夢の内容を言い換えただけの一般論や、どの夢にも当てはまる定型句を避けてください。最後は、日常を振り返る短い問いかけで締めくくってください。夢占いは科学的に確立した診断や予言ではなく、娯楽・内省のための解釈として扱ってください。回答はプレーンテキストのみとし、Markdown記号（**など）、表、コードブロックを使わないでください。";
                 const prompt = `次のような夢を見ました：「${dream}」\\n\\nこの夢の夢占い的な意味を教えてください。`;
                 return await streamUnifiedAIResponse(prompt, systemPrompt, 256, async (interpretation) => {
                     const jstNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
