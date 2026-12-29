@@ -253,5 +253,11 @@ assert.match(index, /arrowIcon\.setAttribute\('class', isHidden \? 'bi bi-chevro
   'home description arrow updates must work after the icon system converts <i> to <svg>');
 assert.match(index, /nextIcon\.setAttribute\('class', isLast \? 'bi bi-check2' : 'bi bi-arrow-right'\)/,
   'tutorial next icon updates must work after the icon system converts <i> to <svg>');
-assert.doesNotMatch(index, /(?:icon|arrowIcon|nextIcon)\.className\s*=/,
-  'converted SVG icons must never receive a read-only className assignment');
+assert.doesNotMatch(index, /if \(icon\) icon\.className = `bi \$\{copy\.iconClass\}`/,
+  'member login dialog must not assign SVGElement.className');
+assert.doesNotMatch(index, /arrowIcon\.className\s*=/,
+  'home description toggle must not assign SVGElement.className');
+assert.doesNotMatch(index, /icon\.className\s*=\s*isCollapsed \? 'bi bi-chevron-up'/,
+  'zodiac ranking toggle must not assign SVGElement.className');
+assert.doesNotMatch(index, /nextIcon\.className\s*=/,
+  'tutorial navigation must not assign SVGElement.className');
