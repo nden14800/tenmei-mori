@@ -59,6 +59,45 @@ for (const [key, label] of [['oshi', '推し活成就'], ['ticket', '当選祈�
   assert(omamoriSystem.includes(`label: "${label}"`), `新しい願意の定義がありません: ${label}`);
 }
 
+
+const omikujiStart = html.indexOf('const omikujiResults = [');
+const omikujiEnd = html.indexOf('// 運勢ランク別詳細テキストデータ', omikujiStart);
+assert(omikujiStart >= 0 && omikujiEnd > omikujiStart, 'おみくじ48件の範囲を特定できません。');
+const omikujiBlock = html.slice(omikujiStart, omikujiEnd);
+const omikujiRows = [...omikujiBlock.matchAll(/\{ type: "([^"]+)", rank: (\d+), poem: "([^"]+)", desc: "([^"]+)" \}/g)];
+assert.equal(omikujiRows.length, 48, 'おみくじは12種類×4件の48件を維持してください。');
+const expectedOmikujiTypes = ['大吉', '中吉', '小吉', '吉', '半吉', '末吉', '末小吉', '凶', '小凶', '半凶', '末凶', '大凶'];
+for (const type of expectedOmikujiTypes) {
+  const rows = omikujiRows.filter((row) => row[1] === type);
+  assert.equal(rows.length, 4, `${type} は4件必要です。`);
+}
+const poems = omikujiRows.map((row) => row[3]);
+const descriptions = omikujiRows.map((row) => row[4]);
+assert.equal(new Set(poems).size, 48, 'おみくじの短詩に重複があります。');
+assert.equal(new Set(descriptions).size, 48, 'おみくじの解説に重複があります。');
+assert(!omikujiBlock.includes('感謝を忘れずに'), '旧来の定型句が残っています。');
+assert(!omikujiBlock.includes('焦らず'), 'おみくじ解説の定型表現を見直してください。');
+
+const detailsStart = html.indexOf('const detailTexts = {', omikujiEnd);
+const detailsEnd = html.indexOf('// ラッキー項目は', detailsStart);
+assert(detailsStart >= 0 && detailsEnd > detailsStart, '七項目の詳細運勢を特定できません。');
+const detailsBlock = html.slice(detailsStart, detailsEnd);
+for (const category of ['願事', '恋愛', '待人', '商売', '旅立', '学問', '病気']) {
+  const categoryStart = detailsBlock.indexOf(`'${category}': [`);
+  assert(categoryStart >= 0, `詳細運勢の項目がありません: ${category}`);
+  const nextCategory = detailsBlock.indexOf("            '", categoryStart + 1);
+  const section = detailsBlock.slice(categoryStart, nextCategory < 0 ? detailsBlock.length : nextCategory);
+  const tiers = [...section.matchAll(/\[([^\[\]]+)\]/g)];
+  assert.equal(tiers.length, 6, `${category} は6段階必要です。`);
+  for (const tier of tiers) {
+    assert.equal([...tier[1].matchAll(/"[^"]+"/g)].length, 3, `${category} の各段階は3候補必要です。`);
+  }
+}
+for (const unsafe of ['全快す', '治る 信じよ', '長引くが治る', '重し 医者を選べ', '危うし 祈れ', '縁なし', '叶わず', '絶望的']) {
+  assert(!detailsBlock.includes(unsafe), `断定的・不安をあおる旧表現が残っています: ${unsafe}`);
+}
+assert(detailsBlock.includes('占いで健康状態は判断できません'), '健康項目に医療判断ではない旨を明記してください。');
+
 const dreamStart = backend.indexOf('if (url.pathname === "/api/dream-fortune"');
 const dreamEnd = backend.indexOf('// ② 過去の夢の履歴取得', dreamStart);
 assert(dreamStart >= 0 && dreamEnd > dreamStart, '夢占いAPIの範囲を特定できません。');
