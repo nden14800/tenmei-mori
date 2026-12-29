@@ -126,7 +126,7 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
   'function showFullRanking()',
   "fullList.classList.toggle('hidden', !isCollapsed);",
   "button.setAttribute('aria-expanded', String(isCollapsed));",
-  "icon.className = isCollapsed ? 'bi bi-chevron-up' : 'bi bi-chevron-down';",
+  "icon.setAttribute('class', isCollapsed ? 'bi bi-chevron-up' : 'bi bi-chevron-down');",
   'function renderRanking()',
   'function createCardHTML(data)',
 ].forEach((text) => requireText(text, `最強運勢ランキングの既存操作ロジックが失われています: ${text}`));

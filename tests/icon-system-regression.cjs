@@ -244,3 +244,22 @@ assert.equal((index.match(/<!-- Favicon: declare before blocking inline scripts/
   'the document must have exactly one early favicon declaration block');
 
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and official brand asset compliance.`);
+
+// Icon migration replaces legacy <i> elements with SVGElement instances.
+// SVGElement.className is an SVGAnimatedString (read-only), so update the class attribute.
+assert.match(index, /icon\.setAttribute\('class', `bi \$\{copy\.iconClass\}`\)/,
+  'member login dialog icon updates must work after the icon system converts <i> to <svg>');
+assert.match(index, /arrowIcon\.setAttribute\('class', isHidden \? 'bi bi-chevron-up' : 'bi bi-chevron-down'\)/,
+  'home description arrow updates must work after the icon system converts <i> to <svg>');
+assert.match(index, /nextIcon\.setAttribute\('class', isLast \? 'bi bi-check2' : 'bi bi-arrow-right'\)/,
+  'tutorial next icon updates must work after the icon system converts <i> to <svg>');
+assert.doesNotMatch(index, /if \(icon\) icon\.className = `bi \$\{copy\.iconClass\}`/,
+  'member login dialog must not assign SVGElement.className');
+assert.doesNotMatch(index, /arrowIcon\.className\s*=/,
+  'home description toggle must not assign SVGElement.className');
+assert.doesNotMatch(index, /icon\.className\s*=\s*isCollapsed \? 'bi bi-chevron-up'/,
+  'zodiac ranking toggle must not assign SVGElement.className');
+assert.doesNotMatch(index, /nextIcon\.className\s*=/,
+  'tutorial navigation must not assign SVGElement.className');
+assert.match(index, /icon\.setAttribute\('class', shouldShow \? 'bi bi-eye-slash' : 'bi bi-eye'\)/,
+  'password visibility icon updates must work after the icon system converts <i> to <svg>');
