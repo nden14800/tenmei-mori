@@ -46,7 +46,7 @@ const dynamicIconFiles = [
 ];
 const auditedIconSources = [index, ...dynamicIconFiles.map(read)];
 const allReferencedIconClasses = new Set(auditedIconSources.flatMap((source) =>
-  [...source.matchAll(/\\bbi-[a-z0-9-]+/g)].map((match) => match[0])
+  [...source.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0])
 ).filter((name) => name !== 'bi-xxx'));
 for (const legacyClass of allReferencedIconClasses) {
   assert.ok(mapBlock[1].includes(`'${legacyClass}'`) || intentionalFallbackIcons.has(legacyClass),
