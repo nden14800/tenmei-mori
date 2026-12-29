@@ -23,13 +23,13 @@
 - `assets/js/tenmei-icon-system.js` がBootstrap Iconsの旧クラスからLucideへの対応を行う
 - `assets/css/tenmei-icon-system.css` が線幅・サイズ継承・控えめな操作反応を定義
 - Bootstrap Icons CSSは削除しない。既存ブランドマークと、選択状態でfilled表示を維持するアイコンに限定して利用する
-- 互換マップは261クラス、SVG spriteは174シンボル。index.htmlの静的なbi-*トークン253種類・913回を再集計し、243種類をLucideへ変換、残る10種類はSNS等のブランドグリフとして維持。261マッピングの参照先シンボル欠落は0件。
+- 互換マップは261クラス、SVG spriteは174シンボル。index.htmlの静的なbi-*トークン253種類・913回を再集計し、243種類をLucideへ変換、残る9種類はSNS等のブランドグリフとして維持し、Facebook共有ボタンは単体fロゴを避けるため汎用共有アイコンに変更。261マッピングの参照先シンボル欠落は0件。
 - PCナビ・モバイル5タブはactive状態に応じて既存の塗りつぶしアイコンへ切替。Lucideのみの状態は線幅を少し強める
 - 新しい外部CDN依存は追加せず、SVG spriteを同一オリジンから配信
 - 動的に挿入されたアイコンもMutationObserverと `viewchange` で更新
 - プロフィール編集の15種類のアイコン選択肢を、キーボード操作可能なbuttonへ変更。aria-label / title / aria-pressedを追加し、Lucideのアイコン表示・hover・focus-visible・選択状態を統一
 - プロフィール保存値は従来の `bi-*` IDを維持。塗りつぶし版の `bi-sun-fill` / `bi-clipboard-check-fill` は識別性を保つため既存グリフを維持
-- SNS / サービスのブランドマーク（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）は一般Lucideアイコンへ置換せず、専用ブランドグリフとして維持
+- SNS / サービスのブランドグリフ（YouTube / Instagram / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）は一般Lucideアイコンへ置換せず、専用グリフとして維持。Facebook共有ボタンはMetaが禁止する単体fロゴを使わず、汎用共有アイコンを使用
 - 御神籤棒の「天」印（`.stick-icon .bi-flower1`）は変換対象外
 
 ## 代表的な対応表（全261クラスの対応はJSマップを正本とする）
@@ -118,15 +118,15 @@
 
 ## ブランドロゴの確認メモ（2026-12-29）
 
-ブランドロゴは一般アイコンと同じアニメーション・色変更の対象にしない。現行のBootstrap Iconsブランドグリフは専用表示として残し、正式配布素材への移行は次の条件を満たす場合に限る。
+ブランドロゴは一般アイコンと同じアニメーション・色変更の対象にしない。Bootstrap Iconsのブランドグリフは識別用の代替グリフであり、各社の公式配布素材そのものではない。公式ガイドラインに適合する正式素材へ置き換える場合は、各社の公式配布ページから取得し、用途・許諾・余白・色・最小サイズを個別に確認する。今回、明確な不適合が確認できたFacebookの単体fロゴを共有ボタンから除去し、フッターのDiscord / GitHub / YouTubeアイコンはホバー時にも白色を維持する。
 
 - YouTube: Google for DevelopersのYouTube Branding Guidelinesに掲載された用途・リンク条件と、小サイズ用アイコンの適用範囲を確認する。
-- Facebook / Instagram / Threads: Meta Brand Resource Centerの最新ロゴパックのみを使用する。現在のFacebookロゴは青い円内の白い「f」。Threadsは専用アイコンとクリアスペースを維持する。
+- Facebook: 現行ロゴは青い円内の白い「f」。単体fのみの使用は禁止。共有ボタンは汎用共有アイコンに変更済み。Instagram / Threads: Meta公式配布ロゴのみを使用し、Threadsはアイコン幅の1/4のクリアスペースを確保する。
 - X: X公式Brand Toolkitの現行ロゴを使用し、旧Twitter鳥ロゴへ戻さない。
 - Bluesky: プロフィールへのリンク用途なら公式蝶アイコンの単色版を使用可能。再着色・変形・影・アニメーションは禁止。
 - Discord: 公式Brand Kitのロゴまたはシンボルを使い、変形・再着色しない。シンボル単体はブランドが明確な文脈に限る。
 - LINE: 公式Brand Iconをそのまま使う。変形・色変更・装飾・アニメーションは禁止。PC最小高さ20px、モバイル40px。
-- TikTok: 2026-12-16更新の公式Developer Guidelinesでは、ロゴ・アイコン・シンボルの使用に事前の書面許可が必要と明記。許可が確認できるまでは現行グリフを含め追加素材へ差し替えない。
+- TikTok: 2026-12-16更新の公式Developer Guidelinesは、TikTok for Developersと連携するアプリに対し事前の書面許可と公式素材の使用を要求。通常の外部共有リンクにどこまで適用されるかは当該ページだけでは断定せず、TikTok API連携を追加する場合は必ず許可を取得する。
 
 参照:
 - YouTube: https://developers.google.com/youtube/terms/branding-guidelines
@@ -150,3 +150,12 @@
 - Node.js 22で `node --check`（アイコンJS・回帰テスト）と `node tests/icon-system-regression.cjs` を実行。
 - 2026-12-29の実行で全ステップ成功。最初の実行ではテスト側のマッピング抽出・アクセシブルラベル判定の誤りを検出し、修正後の再実行で成功した。
 - CI成功は静的回帰テストの結果であり、実ブラウザーの表示確認を代替しない。
+
+
+## ブランドアイコン監査の追記（2026-12-29）
+
+- Facebookの現行Metaガイドラインは単体の「f」ロゴ使用を禁止。共有ボタンの `bi-facebook` を汎用 `bi-share` に変更し、Facebookの文字ラベルは維持。
+- フッターのDiscord / GitHub / YouTubeブランドグリフは、共通ホバー色で白からサイトアクセント色へ変わっていたため、ホバー中も白色を維持するよう修正。
+- Bootstrap Iconsのブランドグリフは各社の公式配布ファイルそのものではない。形状の識別性と公式資産の同一性・使用許諾は別問題として扱い、公式素材への置換は各社の配布条件・用途・権利条件を確認して行う。
+- TikTok Developer Guidelinesの書面許可要件はTikTok for Developers連携アプリに関するページ上の規定。一般的な外部共有リンクへの適用範囲は当該資料のみから断定しない。
+- 実ブラウザーでの表示確認は未実施。静的回帰テストでFacebook単体fの不使用とフッターのホバー色維持を検証する。
