@@ -47,6 +47,7 @@ assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar ca
 assert.match(script, /syncNavigationGroupTitles\(document\)/, 'desktop sidebar category icons must be initialized');
 assert.match(script, /syncNavigationGroupTitles\(node\)/, 'dynamically inserted desktop sidebar groups must receive category icons');
 assert.match(script, /characterData:\s*true/, 'sidebar category label updates must be observed');
+assert.match(script, /record\.type === 'childList'/, 'sidebar title text replacement must resynchronize the category icon');
 assert.match(script, /function syncNavigationGroupTitle\(title\)/, 'sidebar category icon synchronization must be idempotent for individual headings');
 assert.ok(mapBlock[1].includes("'bi-clock-fill': 'clock'"), 'desktop active history icon must resolve to Lucide');
 assert.ok(mapBlock[1].includes("'bi-grid-fill': 'grid-3x3'"), 'mobile active other icon must resolve to Lucide');
