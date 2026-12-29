@@ -183,4 +183,23 @@ assert.match(index, /\.howto-guide-faq-chevron\s*\{[^}]*width:\s*20px; height:\s
   'FAQ chevrons must use the unboxed 20px Lucide icon treatment');
 assert.match(index, /\.howto-guide-faq-item\[open\] \.howto-guide-faq-chevron\s*\{[^}]*transform:\s*rotate\(180deg\)/s,
   'FAQ chevron must continue to rotate when the disclosure opens');
+
+const faviconBlockStart = index.indexOf('<!-- Favicon: declare before blocking inline scripts');
+const firstInlineScript = index.indexOf('<script>');
+assert.ok(faviconBlockStart > 0 && faviconBlockStart < firstInlineScript,
+  'favicon links must be declared before any blocking inline script to prevent an initial fallback icon flash');
+const faviconBlock = index.slice(faviconBlockStart, index.indexOf('</head>', faviconBlockStart));
+for (const iconPath of [
+  'favicon/favicon.svg',
+  'favicon/favicon-96x96.png',
+  'favicon/favicon.ico',
+  'favicon/apple-touch-icon.png',
+  'favicon/site.webmanifest'
+]) {
+  assert.ok(faviconBlock.includes(iconPath + '?v=20261229'),
+    `favicon URL must be versioned to bypass stale browser favicon cache: ${iconPath}`);
+}
+assert.equal((index.match(/<!-- Favicon: declare before blocking inline scripts/g) || []).length, 1,
+  'the document must have exactly one early favicon declaration block');
+
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
