@@ -157,7 +157,7 @@ assert(dreamUiStart >= 0 && dreamUiEnd > dreamUiStart, '夢占いの入力UIを�
 const dreamUi = html.slice(dreamUiStart, dreamUiEnd);
 assert(dreamUi.includes('id="dream-character-count"'), '夢占いに入力文字数カウンターを表示してください。');
 assert(dreamUi.includes('入力した夢の本文とAIの解釈は、会員向けの「夢の記録」に保存されます。'), '夢の本文が保存されることを入力前に明示してください。');
-assert(dreamUi.includes('個人情報は入力しないでください。'), '夢占いの入力欄に個人情報を入力しないよう案内してください。');
+assert(dreamUi.includes('氏名・住所・連絡先などの個人情報は入力しないでください。'), '夢占いの入力欄に個人情報を入力しないよう案内してください。');
 
 console.log('占いコンテンツ回帰テストに合格しました。');
 console.log(JSON.stringify({
