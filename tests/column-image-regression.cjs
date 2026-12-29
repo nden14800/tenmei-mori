@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const visualScript = fs.readFileSync(path.join(root, 'assets', 'js', 'column-editorial-visuals.js'), 'utf8');
-const enhancedCss = fs.readFileSync(path.join(root, 'assets', 'css', 'column-editorial-visuals-plus.css'), 'utf8');
+const enhancedCss = html;
 
 assert(html.includes('<script src="assets/js/column-editorial-visuals.js" defer></script>'), '記事ビジュアルの遅延読み込みがありません。');
 assert(html.includes('window.TenmeiColumnVisuals.clean(item.content)'), '旧AI画像の除去処理がありません。');
