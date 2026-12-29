@@ -43,6 +43,10 @@ assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not 
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
 assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
+assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar category icons must be managed by the Lucide system');
+assert.match(script, /syncNavigationGroupTitles\(document\)/, 'desktop sidebar category icons must be initialized');
+assert.ok(mapBlock[1].includes("'bi-clock-fill': 'clock'"), 'desktop active history icon must resolve to Lucide');
+assert.ok(mapBlock[1].includes("'bi-grid-fill': 'grid-3x3'"), 'mobile active other icon must resolve to Lucide');
 
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
 assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
@@ -60,6 +64,8 @@ for (const [, id] of navBlock[1].matchAll(/'([^']+)':\s*\{\s*inactive:/g)) {
 assert.equal((index.match(/assets\/css\/tenmei-icon-system\.css/g) || []).length, 1);
 assert.equal((index.match(/assets\/js\/tenmei-icon-system\.js/g) || []).length, 1);
 assert.match(index, /bootstrap-icons@1\.13\.1/, 'Bootstrap fallback must remain during migration');
+assert.doesNotMatch(index, /font-family:\s*['"]bootstrap-icons['"]/, 'desktop category labels must not use Bootstrap icon-font pseudo-elements');
+assert.match(css, /nav-group-title \.tm-nav-group-icon/, 'desktop sidebar Lucide icons must have dedicated sizing');
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
 assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
 assert.match(css, /prefers-reduced-motion/);

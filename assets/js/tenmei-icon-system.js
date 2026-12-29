@@ -263,6 +263,8 @@
     'bi-info-circle-fill': 'info',
     'bi-person-badge-fill': 'contact',
     'bi-wrench-adjustable-circle-fill': 'wrench',
+    'bi-clock-fill': 'clock',
+    'bi-grid-fill': 'grid-3x3',
   });
 
   var NAV_ICON_STATES = Object.freeze({
@@ -290,6 +292,13 @@
     'mtab-read': { inactive: 'bi-journal-text', active: 'bi-book-fill' },
     'mtab-record': { inactive: 'bi-clock-history', active: 'bi-clock-fill' },
     'mtab-other': { inactive: 'bi-list', active: 'bi-grid-fill' }
+  });
+
+  var NAV_GROUP_ICONS = Object.freeze({
+    '占う': 'bi-stars',
+    '読む': 'bi-journal-text',
+    '記録': 'bi-clock-history',
+    'その他': 'bi-grid-3x3-gap'
   });
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
@@ -387,6 +396,19 @@
     root.querySelectorAll('i.bi, svg[data-tm-icon="lucide"]').forEach(renderOne);
   }
 
+  function syncNavigationGroupTitles(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    root.querySelectorAll('#sidebar-navigation-list .nav-group-title').forEach(function (title) {
+      var legacyClass = NAV_GROUP_ICONS[title.textContent.trim()];
+      if (!legacyClass || title.querySelector('.tm-nav-group-icon')) return;
+      var icon = document.createElement('i');
+      icon.className = 'bi ' + legacyClass + ' tm-nav-group-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      title.insertBefore(icon, title.firstChild);
+      renderOne(icon);
+    });
+  }
+
   function syncNavigationButton(button) {
     var state = NAV_ICON_STATES[button.id];
     if (!state) return;
@@ -424,6 +446,7 @@
   }
 
   function start() {
+    syncNavigationGroupTitles(document);
     syncNavigationState(document);
     refresh(document);
     if (window.MutationObserver) {
@@ -438,6 +461,7 @@
     window.addEventListener('viewchange', function () { refresh(document); });
     window.TenmeiIconSystem = Object.freeze({
       refresh: refresh,
+      syncNavigationGroupTitles: syncNavigationGroupTitles,
       version: 'lucide-1.96.0',
       mappedIcons: Object.keys(ICON_MAP).length
     });
