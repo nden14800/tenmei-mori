@@ -258,6 +258,10 @@
         // Keep the guide entry point visible without loading AI code before explicit consent.
         function ensureConsentLauncher(retryWhenAllowed) {
             const preferences = readPreferences();
+            // 同意前の案内入口も、読み込み後のAIランチャーと同じ固定位置を使うため、
+            // 上へ戻るボタンを常にその上へ退避させる。
+            const backToTopButton = document.getElementById('back-to-top-btn');
+            if (backToTopButton) backToTopButton.classList.add('tenmei-ai-has-launcher');
             if (preferences && preferences.supportChat === true && !retryWhenAllowed) return;
             if (document.getElementById('tenmei-ai-consent-launcher') || document.querySelector('.tenmei-ai-agent .tenmei-ai-launcher')) return;
             const button = document.createElement('button');
