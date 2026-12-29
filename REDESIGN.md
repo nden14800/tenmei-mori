@@ -766,3 +766,7 @@
 - SNSブランド（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE）は現時点で既存グリフを維持。次段階で各社公式配布素材と規定を確認して差し替える。
 - 回帰テスト `tests/icon-system-regression.cjs` を追加。JavaScript構文・対応マップとSVG symbolの整合・重複IDなし・ナビ要素ID・読み込み設定・reduced-motion・ライセンスを静的に確認した。
 - 未確認: Nodeテスト実行、ブラウザー実表示、PC/スマホ各幅、ライト/ダークのスクリーンショット。表示確認完了まではmainへ反映しない。
+
+- 第2段階: プロフィール編集の15アイコン選択肢をアクセシブルなbuttonへ変更。aria-label / title / aria-pressed、キーボードフォーカス、hover / selectedの表示を追加。保存する旧 `bi-*` 値は変更せず、Worker許可リストにも変更なし。
+- ブランドマークは一般Lucideアイコンへ置き換えず、Bootstrap Iconsの専用ブランドグリフ（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）を維持。公式配布素材への変更は各社ガイドラインの個別確認後に判断する。
+- 回帰テストにプロフィールのアクセシブルな選択状態、Workerの旧アイコン値互換、ブランドグリフのマッピング除外を追加。
