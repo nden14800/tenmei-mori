@@ -82,7 +82,7 @@
     'bi-car-front-fill': 'car-front',
     'bi-bandaid-fill': 'bandage',
     'bi-layers-fill': 'layers',
-undefined    'bi-megaphone-fill': 'megaphone',
+    'bi-megaphone-fill': 'megaphone',
     'bi-person-check-fill': 'user-check',
     'bi-shield-shaded': 'shield',
     'bi-code-square': 'code',
