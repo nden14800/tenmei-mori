@@ -134,6 +134,25 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
 
 // 星座×血液型の読み解き文は、順位別に自然で実用的な表現を用意する。
 const commentDb = html.match(/const luckComments = \{([\s\S]*?)\n    \};\s*\n\s*function calculateScoresForDate/)?.[1] || '';
+
+const zodiacItems = html.match(/const zodiacItemsList = \[([\s\S]*?)\n    \];/)?.[1] || '';
+const zodiacColors = html.match(/const zodiacColorsList = \[([\s\S]*?)\n    \];/)?.[1] || '';
+const extractQuoted = (source) => [...source.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+const itemEntries = extractQuoted(zodiacItems);
+const colorEntries = extractQuoted(zodiacColors);
+assert.equal(itemEntries.length, 72, '星座ランキングのラッキーアイテムは72候補に整理してください。');
+assert.equal(new Set(itemEntries).size, itemEntries.length, '星座ランキングのラッキーアイテムに重複があります。');
+assert.equal(colorEntries.length, 48, '星座ランキングのラッキーカラーは48候補に整理してください。');
+assert.equal(new Set(colorEntries).size, colorEntries.length, '星座ランキングのラッキーカラーに重複があります。');
+for (const item of ['目印チャーム', 'スマホグリップ', 'トレカケース', '有線イヤホン', 'スクイーズ']) {
+  assert(itemEntries.includes(item), `現在の生活に合うラッキーアイテムが不足しています: ${item}`);
+}
+for (const color of ['ミントグリーン', 'バターイエロー', 'グレージュ', 'スモーキーブルー']) {
+  assert(colorEntries.includes(color), `色の候補に現代的な色名が不足しています: ${color}`);
+}
+for (const outdated of ['切手', '泥パック洗顔', 'マッサージガン']) {
+  assert(!itemEntries.includes(outdated), `今回の候補整理で除外した項目が残っています: ${outdated}`);
+}
 assert(commentDb, '星座ランキングの読み解きコメントデータを抽出できません。');
 
 const shortCommentKeys = ['loveShorts', 'moneyShorts', 'workShorts'];
