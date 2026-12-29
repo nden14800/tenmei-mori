@@ -8,6 +8,11 @@ assert.ok(html.includes('if (aiGuideState.scriptRequested) {') && html.includes(
 for (const text of ['function syncBackToTopLauncherOffset()', "backToTop.classList.toggle('tenmei-ai-has-launcher', hasLauncher)", 'syncBackToTopLauncherOffset();', 'function ensureConsentLauncher(retryWhenAllowed)', "tenmei-ai-consent-launcher", 'Cookie設定で「サポートチャット」を許可してください', "document.addEventListener('DOMContentLoaded', ensureConsentLauncher"]) assert.ok(html.includes(text), '同意前もAI案内の入口を表示する実装が不足しています: ' + text);
 
 const css = fs.readFileSync(path.join(root, 'assets', 'css', 'tenmei-ai-agent.css'), 'utf8');
+// Floating launchers share the AI guide's exact horizontal inset on desktop and mobile.
+assert.ok(html.includes('right: max(24px, env(safe-area-inset-right, 0px));'), 'デスクトップの上へ戻るボタンがAI案内と同じ右端位置ではありません');
+assert.ok(html.includes('#back-to-top-btn { right:max(16px,env(safe-area-inset-right))!important;'), 'モバイルの上へ戻るボタンがAI案内と同じ右端位置ではありません');
+assert.ok(css.includes('.tenmei-ai-launcher{position:fixed;right:max(24px,env(safe-area-inset-right,0px))'), 'AI案内のデスクトップ位置が想定と異なります');
+assert.ok(css.includes('@media(max-width:768px){.tenmei-ai-launcher{right:max(16px,env(safe-area-inset-right,0px))'), 'AI案内のモバイル位置が想定と異なります');
 const js = fs.readFileSync(path.join(root, 'assets', 'js', 'tenmei-ai-agent.js'), 'utf8');
 const headers = fs.readFileSync(path.join(root, '_headers'), 'utf8');
 assert.ok(js.includes('回答への評価機能はありません。'), 'AI案内下部の説明が情報パネルと一致していません');
