@@ -268,5 +268,5 @@ assert.match(index, /button\.querySelector\('i\.bi, svg\[data-tm-icon="lucide"\]
 
 assert.match(script, /if \(icon\.tagName\.toLowerCase\(\) === 'svg'\) \{\s*icon\.setAttribute\('class', 'bi ' \+ legacyClass \+ ' tm-nav-group-icon'\);\s*\} else \{\s*icon\.className = 'bi ' \+ legacyClass \+ ' tm-nav-group-icon';\s*\}/,
   'desktop sidebar heading icon updates must use setAttribute for converted SVG elements');
-assert.doesNotMatch(script, /icon\.className = 'bi ' \+ legacyClass \+ ' tm-nav-group-icon'/,
-  'desktop sidebar heading synchronization must never assign SVGElement.className');
+assert.match(script, /else \{\s*icon\.className = 'bi ' \+ legacyClass \+ ' tm-nav-group-icon';\s*\}/,
+  'legacy HTML icon elements may use className only in the non-SVG branch');
