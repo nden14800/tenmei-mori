@@ -38,6 +38,21 @@ for (const legacyClass of referencedIconClasses) {
 for (const legacyClass of intentionalFallbackIcons) {
   assert.ok(referencedIconClasses.has(legacyClass), `stale fallback inventory entry: ${legacyClass}`);
 }
+
+const dynamicIconFiles = [
+  'assets/js/tenmei-ad-easter-egg.js',
+  'assets/js/tenmei-ai-agent.js',
+  'assets/js/tenmei-mini-games.js'
+];
+const auditedIconSources = [index, ...dynamicIconFiles.map(read)];
+const allReferencedIconClasses = new Set(auditedIconSources.flatMap((source) =>
+  [...source.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0])
+).filter((name) => name !== 'bi-xxx'));
+for (const legacyClass of allReferencedIconClasses) {
+  assert.ok(mapBlock[1].includes(`'${legacyClass}'`) || intentionalFallbackIcons.has(legacyClass),
+    `site icon source contains an unclassified Bootstrap icon: ${legacyClass}`);
+}
+
 assert.match(script, /new URL\('\.\.\/icons\/lucide-sprite\.svg', iconScriptUrl\)/, 'SVG sprite URL must resolve relative to the script so nested raw.githack paths work');
 assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not assume the domain root');
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
