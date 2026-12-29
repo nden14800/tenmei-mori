@@ -135,7 +135,7 @@ const dreamEnd = backend.indexOf('// ② 過去の夢の履歴取得', dreamStar
 assert(dreamStart >= 0 && dreamEnd > dreamStart, '夢占いAPIの範囲を特定できません。');
 const dreamApi = backend.slice(dreamStart, dreamEnd);
 [
-  '入力に実際に書かれている印象的な要素を1〜3点具体的に取り上げ',
+  '夢の本文に実際に書かれた具体的な要素を1〜3点取り上げ',
   '夢の内容を言い換えただけの一般論や、どの夢にも当てはまる定型句を避けてください。',
   '最後は、日常を振り返る短い問いかけで締めくくってください。',
   '夢占いは科学的に確立した診断や予言ではなく',
