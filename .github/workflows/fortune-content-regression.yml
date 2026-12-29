@@ -1,0 +1,43 @@
+name: Fortune content regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "workers/tenmei-mori-backend.js"
+      - "tests/fortune-content-regression.cjs"
+      - "tests/dream-ui-regression.cjs"
+      - "tests/omamori-ui-regression.cjs"
+      - "tests/zodiac-crossscreen-regression.cjs"
+      - ".github/workflows/fortune-content-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fortune-content-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fortune-regression:
+    name: Fortune content and UI regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check workers/tenmei-mori-backend.js
+          node --check tests/fortune-content-regression.cjs
+      - name: Run fortune regression tests
+        run: |
+          node tests/fortune-content-regression.cjs
+          node tests/omamori-ui-regression.cjs
+          node tests/dream-ui-regression.cjs
+          node tests/zodiac-crossscreen-regression.cjs

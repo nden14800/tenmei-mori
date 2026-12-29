@@ -54,7 +54,7 @@ for (const text of [
   'すでに試した手順を無意味に繰り返さない',
   '回答はプレーンテキストのみとし、Markdown記号（**など）、表、コードブロックを使わないでください。',
   '入力にない事実・相手の気持ち・未来の出来事を作らず',
-  '夢の内容にない人物・場所・出来事を創作しないでください。',
+  '夢にない人物・場所・出来事・感情を補わず',
   '提供された記事本文だけを根拠に'
 ]) assert.ok(worker.includes(text),'独自AI案内の知識・回答方針が不足しています: '+text);
 for (const text of ['if (url.pathname === "/api/ai-guide" && method === "POST")','const systemPrompt = [','@cf/zai-org/glm-4.7-flash','Math.min(2400, Math.floor(Number(maxCompletionTokens) || 512))','streamUnifiedAIResponse(question, finalSystemPrompt, 2400, async () => ({}), history)','const rawQuestion = typeof body?.question === "string" ? body.question : "";','checkRateLimit(ip, "ai_guide", 15, 3600, true)','sensitivePattern','Cache-Control']) assert.ok(worker.includes(text),'バックエンドの安全策または指示文が不足しています: '+text);

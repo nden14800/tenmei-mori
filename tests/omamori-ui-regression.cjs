@@ -41,13 +41,16 @@ const omamoriView = source.slice(start, end);
   ['victory', '必勝祈願'],
   ['protect', '厄除け'],
   ['success', '大願成就'],
+  ['oshi', '推し活成就'],
+  ['ticket', '当選祈願'],
+  ['seat', '良席祈願'],
 ].forEach(([type, label]) => {
   assert(omamoriView.includes(`OmamoriSystem.startPrayer('${type}')`), `願意 ${label} の祈祷導線が維持されていません。`);
   assert(omamoriView.includes(`>${label}</span>`), `願意 ${label} の表示が維持されていません。`);
 });
 
-assert.strictEqual((omamoriView.match(/class="wish-card /g) || []).length, 8, '御守の願意カードは8枚である必要があります。');
-assert.strictEqual((omamoriView.match(/type="button" class="wish-card /g) || []).length, 8, '願意カードはすべてキーボード操作可能なbutton要素である必要があります。');
+assert.strictEqual((omamoriView.match(/class="wish-card /g) || []).length, 11, '御守の願意カードは11枚である必要があります。');
+assert.strictEqual((omamoriView.match(/type="button" class="wish-card /g) || []).length, 11, '願意カードはすべてキーボード操作可能なbutton要素である必要があります。');
 assert(omamoriView.includes('role="list" aria-label="御守の願い事を選ぶ"'), '願意一覧のアクセシブルなリスト定義が不足しています。');
 assert(omamoriView.includes('aria-live="polite"'), '祈祷・授与状態の通知にaria-liveが必要です。');
 
@@ -87,11 +90,15 @@ assert(omamoriView.includes('aria-live="polite"'), '祈祷・授与状態の通�
   assert(source.includes(needle), `御守生成・保存の既存契約が不足しています: ${needle}`);
 });
 
+assert(omamoriView.includes('11の願いから今の想いに近いものを選び'), '御守の願意数と説明を一致させてください。');
+assert(omamoriView.includes('デジタル演出を経て御守画像を作成します。'), '実際の祈祷と誤解されない作成手順を案内してください。');
+assert(omamoriView.includes('AMULET CREATION') && omamoriView.includes('御守を作成中'), '作成中の表示をデジタル制作の表現に統一してください。');
+assert(omamoriView.includes('YOUR DIGITAL AMULET') && omamoriView.includes('デジタル御守ができました'), '完成画面をデジタル御守の表現に統一してください。');
 console.log('デジタル御守授与所Ver.4.0回帰テストに合格しました。');
 console.log(JSON.stringify({
   sanctuaryTemplate: true,
   sharedHeroEmblem: true,
-  eightWishButtons: true,
+  elevenWishButtons: true,
   normalCardHierarchy: true,
   prayerBestowalSaveContractsPreserved: true,
   darkThemeRulesPresent: true,

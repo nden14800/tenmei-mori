@@ -17,10 +17,11 @@ assert(zodiacSection, '最強運勢ランキング画面のセクションを抽
 [
   '<section id="view-zodiac" class="view-section zodiac-oracle-layout" aria-labelledby="zodiac-page-title">',
   '<header class="zodiac-oracle-hero">',
-  '<h1 id="zodiac-page-title" class="zodiac-oracle-title">最強運勢ランキング</h1>',
+  '<h1 id="zodiac-page-title" class="zodiac-oracle-title">今日の運勢ランキング</h1>',
   'class="zodiac-oracle-mark" data-ver4-hero-emblem',
   '<span>FORTUNE</span>',
   'id="current-date-display"',
+  '※日付をもとに結果を決める、天命乃杜オリジナルの娯楽コンテンツです。実際の星の配置を計算する占星術や、血液型による性格・相性の診断ではありません。',
   'class="zodiac-ranking-panel" aria-labelledby="zodiac-check-title"',
   '<h2 id="zodiac-check-title">あなたの順位をチェック</h2>',
   '<div class="tenmei-choice" data-control-kind="choice" data-control-id="user-sign"',
@@ -129,6 +130,64 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
   'function renderRanking()',
   'function createCardHTML(data)',
 ].forEach((text) => requireText(text, `最強運勢ランキングの既存操作ロジックが失われています: ${text}`));
+
+
+// 星座×血液型の読み解き文は、順位別に自然で実用的な表現を用意する。
+const commentDb = html.match(/const luckComments = \{([\s\S]*?)\n    \};\s*\n\s*function calculateScoresForDate/)?.[1] || '';
+
+const zodiacItems = html.match(/const zodiacItemsList = \[([\s\S]*?)\n    \];/)?.[1] || '';
+const zodiacColors = html.match(/const zodiacColorsList = \[([\s\S]*?)\n    \];/)?.[1] || '';
+const extractQuoted = (source) => [...source.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+const itemEntries = extractQuoted(zodiacItems);
+const colorEntries = extractQuoted(zodiacColors);
+assert.equal(itemEntries.length, 72, '星座ランキングのラッキーアイテムは72候補に整理してください。');
+assert.equal(new Set(itemEntries).size, itemEntries.length, '星座ランキングのラッキーアイテムに重複があります。');
+assert.equal(colorEntries.length, 48, '星座ランキングのラッキーカラーは48候補に整理してください。');
+assert.equal(new Set(colorEntries).size, colorEntries.length, '星座ランキングのラッキーカラーに重複があります。');
+for (const item of ['目印チャーム', 'スマホグリップ', 'トレカケース', '有線イヤホン', 'スクイーズ']) {
+  assert(itemEntries.includes(item), `現在の生活に合うラッキーアイテムが不足しています: ${item}`);
+}
+for (const color of ['ミントグリーン', 'バターイエロー', 'グレージュ', 'スモーキーブルー']) {
+  assert(colorEntries.includes(color), `色の候補に現代的な色名が不足しています: ${color}`);
+}
+for (const outdated of ['切手', '泥パック洗顔', 'マッサージガン']) {
+  assert(!itemEntries.includes(outdated), `今回の候補整理で除外した項目が残っています: ${outdated}`);
+}
+assert(commentDb, '星座ランキングの読み解きコメントデータを抽出できません。');
+
+const shortCommentKeys = ['loveShorts', 'moneyShorts', 'workShorts'];
+for (const key of shortCommentKeys) {
+  const section = commentDb.match(new RegExp(key + ': \\{([\\s\\S]*?)\\n        \\}'))?.[1] || '';
+  assert(section, `星座ランキングの短文データがありません: ${key}`);
+  for (const rank of ['S', 'A', 'B', 'C']) {
+    const rankMatch = section.match(new RegExp(rank + ': \\[([\\s\\S]*?)\\]'));
+    assert(rankMatch, `${key} に ${rank} ランクの短文がありません。`);
+    const entries = [...rankMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(entries.length, 5, `${key} の ${rank} ランクは5種類必要です。`);
+    assert.equal(new Set(entries).size, 5, `${key} の ${rank} ランクに重複があります。`);
+  }
+}
+for (const reference of ['luckComments.loveShorts[lR]', 'luckComments.moneyShorts[mR]', 'luckComments.workShorts[wR]']) {
+  assert(html.includes(reference), `星座ランキングの短文参照がありません: ${reference}`);
+}
+[
+  'mainIntro:', 'mainConclusion:', 'loveDetail:', 'moneyDetail:', 'workDetail:',
+  'high:', 'mid:', 'low:',
+  '買い物や支払いを見直すと', '提出前や送信前にチェックリスト',
+  '相手の都合にも目を向けて', '分からない箇所は早めに質問'
+].forEach((text) => assert(commentDb.includes(text), `星座ランキングの読み解き文に必要な内容がありません: ${text}`));
+[
+  '宇宙のすべての理', '星々の配置は完璧', '運命の女神', '確変',
+  '魂の共鳴', 'あなたの望みは天に届きやすく', '何をやっても上手くいく',
+  '将来的に大きな実を結ぶことが約束'
+].forEach((phrase) => assert(!commentDb.includes(phrase), `古い誇張表現が残っています: ${phrase}`));
+for (const category of ['loveDetail', 'moneyDetail', 'workDetail']) {
+  const categoryBlock = commentDb.match(new RegExp(category + ': \\{([\\s\\S]*?)\\n        \\}'))?.[1] || '';
+  assert(categoryBlock, `${category} のコメントを抽出できません。`);
+  for (const rank of ['high', 'mid', 'low']) {
+    assert(categoryBlock.includes(rank + ':'), `${category} に ${rank} のコメントがありません。`);
+  }
+}
 
 console.log('最強運勢ランキングとVer.4.0横断統一の回帰テストに合格しました。');
 console.log(JSON.stringify({
