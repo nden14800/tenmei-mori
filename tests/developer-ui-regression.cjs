@@ -50,6 +50,11 @@ requireText(
   '公式リンクの独立した導線構造がありません。'
 );
 requireText(
+  'class="developer-study-process" aria-label="開発の進め方"',
+  '開発の進め方を示す3段階の視覚的な説明がありません。'
+);
+
+requireText(
   'class="developer-study-repository-list"',
   '公開リポジトリと関連ソースの独立した一覧構造がありません。'
 );
@@ -66,14 +71,15 @@ assert.equal(
 );
 
 [
-  'こんにちは、nden148です。性別は男です。この名前は特に深い意味はなく、ぱっと思いついたものです。個人で活動しており、時々ウェブサイトを作っています。',
-  '英語（読み書き・まだ修行中）',
-  'Minecraftコマンド（統合版のみ）',
-  'AIにコードを生成させること',
-  'ゲーム',
-  'YouTube鑑賞',
-  '以前はFirebase Studioを愛用していましたが、ワークスペースの制限や読み込みの遅さを感じるようになりました。より柔軟な開発環境を求め、現在はGitHubをメインのプラットフォームとして活動しています。',
-  '私自身はプログラミングの知識が全く無いため、開発は基本的にAIに全て任せています。',
+  'こんにちは、nden148です。個人でWebサイトの企画・開発・運営をしています。思いついたアイデアを実際に使える形にしていくことや、公開したものを少しずつ改善していくことが好きです。',
+  'Webサイトの企画・構成・UI改善',
+  'AIを活用したコード作成と開発',
+  'GitHubでのソース管理・テスト・改善',
+  'ゲーム・Minecraft',
+  'YouTube・Instagram・Facebook',
+  'AI・新しい技術・海外の情報',
+  '現在はOpenCodeなどのツールも使い、コードの作成や修正をAIと一緒に進めています。',
+  'AIにすべてを任せきりにするのではなく、何を作るか、どこを改善するか、何を優先するかを決めるのは自分です。',
   '天命乃杜 本体（index.html・認証／AI案内バックエンド）',
   '社務所だより・神籤草子の記事を分析・可視化する外部ダッシュボード',
 ].forEach((text) => {
@@ -99,11 +105,11 @@ assert.equal(
 );
 assert.equal(
   (developerSection.match(/aria-label="/g) || []).length,
-  7,
-  '開発者について画面の活動要点と外部リンク6件にアクセシブルな名称が揃っていません。'
+  8,
+  '開発者について画面の活動要点・開発プロセス・外部リンク6件にアクセシブルな名称が揃っていません。'
 );
 requireText(
-  'class="bi bi-person-fill" aria-hidden="true"',
+  'class="bi bi-person-workspace" aria-hidden="true"',
   'プロフィール概要が既存のBootstrap Iconsを使用していません。'
 );
 assert.equal(
