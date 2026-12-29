@@ -753,3 +753,16 @@
 - Microsoft Clarity は同意時のみ読み込む意図した計測のため、`functions/_middleware.js` の CSP img-src に `https://c.clarity.ms` を追加した。
 - AI案内の長文回答が文の途中で終わる問題は、生成上限1,200トークンが原因のため、AI案内のみ2,400トークンへ引き上げ、指示文に「原則1,800字以内で完結させる」を追加した（backend Workerはpush後に既存バインディング保持でデプロイ）。
 - CI外テスト11件の旧意匠契約を現行実態へ追随（検査削除なし、実装変更なし）。
+
+
+## アイコンシステム刷新（2026-12-29開始）
+
+- 作業ブランチ: `feat/icon-system-modernization`。mainへの反映・マージ・Cloudflareデプロイは未実施。
+- modern / Bootstrap維持 / 全画面対象の方針で、Lucide 1.96.0のSVG sprite（168シンボル）とISCライセンスを追加した。新しい外部CDN依存は追加していない。
+- `assets/js/tenmei-icon-system.js` にBootstrap Icons旧クラスからLucideへの互換マップ（208クラス）を追加。index.htmlの静的なbi-*トークン254種類中200種類を対象とし、899回のトークン出現中705回が対応対象（コード上の集計で、実際の表示アイコン数ではない）。
+- `assets/css/tenmei-icon-system.css` と `index.html` の読み込み設定を追加。Bootstrap Iconsは塗りつぶし版・ブランドロゴ・未対応アイコンの互換用に維持する。
+- PCサイドバーとモバイル5タブはactive状態に応じて塗りつぶしグリフへ切替。Lucideのみの項目は線幅を軽く強調。動的DOM追加・クラス変更はMutationObserverとviewchangeで追随する。
+- 御神籤棒の「天」印（`.stick-icon .bi-flower1`）、プロフィールのicon_type/API許可リスト、workers/functionsのAPI、ID・関数名・文言・抽選・認証・保存処理は変更していない。
+- SNSブランド（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE）は現時点で既存グリフを維持。次段階で各社公式配布素材と規定を確認して差し替える。
+- 回帰テスト `tests/icon-system-regression.cjs` を追加。JavaScript構文・対応マップとSVG symbolの整合・重複IDなし・ナビ要素ID・読み込み設定・reduced-motion・ライセンスを静的に確認した。
+- 未確認: Nodeテスト実行、ブラウザー実表示、PC/スマホ各幅、ライト/ダークのスクリーンショット。表示確認完了まではmainへ反映しない。
