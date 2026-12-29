@@ -141,3 +141,11 @@
 ## 今回の確認制約
 
 この段階ではブラウザーでの表示確認・スクリーンショット確認は未実施。SVG spriteと互換レイヤーを追加した初期段階であり、全254種の移行完了を意味しない。
+
+
+## 自動テスト実行
+
+- GitHub Actions workflow: `.github/workflows/icon-system-regression.yml`
+- Node.js 22で `node --check`（アイコンJS・回帰テスト）と `node tests/icon-system-regression.cjs` を実行。
+- 2026-12-29の実行で全ステップ成功。最初の実行ではテスト側のマッピング抽出・アクセシブルラベル判定の誤りを検出し、修正後の再実行で成功した。
+- CI成功は静的回帰テストの結果であり、実ブラウザーの表示確認を代替しない。
