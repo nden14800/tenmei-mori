@@ -327,6 +327,9 @@
   function iconName(element) {
     var legacyName = iconClass(element);
     if (!legacyName) return '';
+    // Keep the desktop sidebar Home glyph exactly as authored in Bootstrap Icons.
+    // This is an intentional visual exception; all other navigation icons use Lucide.
+    if (element.closest('#nav-home')) return '';
     if (legacyName === 'bi-flower1' && element.closest('.stick-icon')) return '';
     var isActiveNavigation = element.closest('.nav-btn.active, .mobile-tab-btn.active');
     var isSelectedProfileOption = element.closest('#icon-selector .icon-option.selected');
