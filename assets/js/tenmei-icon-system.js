@@ -398,13 +398,29 @@
 
   function syncNavigationGroupTitles(root) {
     if (!root || typeof root.querySelectorAll !== 'function') return;
+    var titles = [];
+    if (root.matches && root.matches('#sidebar-navigation-list .nav-group-title')) titles.push(root);
     root.querySelectorAll('#sidebar-navigation-list .nav-group-title').forEach(function (title) {
-      var legacyClass = NAV_GROUP_ICONS[title.textContent.trim()];
+      titles.push(title);
+    });
+    titles.forEach(function (title) {
+      var label = title.querySelector('.tm-nav-group-label');
+      var text = label ? label.textContent.trim() : title.textContent.trim();
+      var legacyClass = NAV_GROUP_ICONS[text];
       if (!legacyClass || title.querySelector('.tm-nav-group-icon')) return;
+
+      if (!label) {
+        label = document.createElement('span');
+        label.className = 'tm-nav-group-label';
+        label.textContent = text;
+        title.textContent = '';
+        title.appendChild(label);
+      }
+
       var icon = document.createElement('i');
       icon.className = 'bi ' + legacyClass + ' tm-nav-group-icon';
       icon.setAttribute('aria-hidden', 'true');
-      title.insertBefore(icon, title.firstChild);
+      title.insertBefore(icon, label);
       renderOne(icon);
     });
   }
@@ -438,6 +454,7 @@
       }
       record.addedNodes.forEach(function (node) {
         if (node.nodeType === 1) {
+          syncNavigationGroupTitles(node);
           syncNavigationState(node);
           refresh(node);
         }
