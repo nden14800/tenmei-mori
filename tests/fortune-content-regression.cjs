@@ -117,6 +117,14 @@ assert(resultRenderer.includes('今日を楽しむための遊びのヒントで
   'ラッキー項目は娯楽のヒントであることを明記してください。');
 assert(resultRenderer.includes('aria-hidden="true"'), '色見本の装飾要素は支援技術から隠してください。');
 
+const luckyColorListMatch = html.match(/const luckyColorsList = \\[([\\s\\S]*?)\\n        \\];/);
+const colorMapMatch = html.match(/const _colorMap = \\{([\\s\\S]*?)\\n            \\};/);
+assert(luckyColorListMatch && colorMapMatch, 'ラッキーカラーまたは色見本の対応表が見つかりません。');
+const luckyColorNames = [...luckyColorListMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+const mappedColorNames = new Set([...colorMapMatch[1].matchAll(/"([^"]+)"\\s*:/g)].map((match) => match[1]));
+const unmappedLuckyColors = luckyColorNames.filter((name) => !mappedColorNames.has(name));
+assert.deepEqual(unmappedLuckyColors, [], `色見本が未定義のラッキーカラーがあります: ${unmappedLuckyColors.join('、')}`);
+
 const dreamStart = backend.indexOf('if (url.pathname === "/api/dream-fortune"');
 const dreamEnd = backend.indexOf('// ② 過去の夢の履歴取得', dreamStart);
 assert(dreamStart >= 0 && dreamEnd > dreamStart, '夢占いAPIの範囲を特定できません。');
