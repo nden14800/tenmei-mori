@@ -68,11 +68,16 @@ assert.equal(
   'https://tenmei-mori.pages.dev/assets/icons/lucide-sprite.svg',
   'Cloudflare Pages must resolve the sprite on the site origin'
 );
+const pagesDocumentUrl = 'https://tenmei-mori.pages.dev/';
+const separatelyHostedScriptUrl = 'https://raw.githack.com/nden14800/tenmei-mori/main/assets/js/tenmei-icon-system.js';
+assert.notEqual(
+  new URL(pagesDocumentUrl).origin,
+  new URL(separatelyHostedScriptUrl).origin,
+  'the regression fixture must represent a cross-origin script'
+);
 assert.equal(
-  new URL(resolveSpriteUrl('https://tenmei-mori.pages.dev/')).origin,
-  new URL('https://raw.githack.com/nden14800/tenmei-mori/main/assets/js/tenmei-icon-system.js').origin === 'https://tenmei-mori.pages.dev'
-    ? 'https://raw.githack.com'
-    : 'https://tenmei-mori.pages.dev',
+  new URL(resolveSpriteUrl(pagesDocumentUrl)).origin,
+  new URL(pagesDocumentUrl).origin,
   'sprite origin must follow the document, not a separately hosted script'
 );
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
