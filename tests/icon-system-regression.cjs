@@ -152,7 +152,7 @@ for (const brand of ['bi-youtube', 'bi-instagram', 'bi-discord', 'bi-bluesky', '
 
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
-assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
+assert.match(index, /footer-v5-social-link\.footer-v5-social-discord:hover,.footer-v5-social-link\.footer-v5-social-github:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
 const shareSectionStart = index.indexOf('result-v4-action-group--share');
 assert.ok(shareSectionStart >= 0, 'share action section must exist');
 const shareSectionEnd = index.indexOf('</section>', shareSectionStart);
@@ -164,9 +164,14 @@ for (const restrictedBrand of ['bi-line', 'bi-threads', 'bi-instagram', 'bi-tikt
 assert.ok((shareSection.match(/bi-share/g) || []).length >= 6, 'restricted or unverified share destinations must use the generic share glyph');
 assert.doesNotMatch(index, /bi-youtube/, 'small YouTube links must not use a sub-minimum brand icon');
 assert.ok((index.match(/bi-play-circle/g) || []).length >= 2, 'small YouTube links must use a generic video glyph');
-assert.match(iconDocs, /245種類・913回/, 'brand audit documentation must reflect the current icon inventory');
+assert.match(iconDocs, /245種類・914回/, 'brand audit documentation must reflect the current icon inventory');
 assert.match(iconDocs, /残る3種類/, 'brand audit documentation must list the remaining brand glyph count');
 assert.doesNotMatch(iconDocs, /253種類・913回|243\/253種類|残る9種類|残る4種類|- - (Facebook|Bluesky|LINE|TikTok)/, 'brand audit documentation must not retain stale inventory or malformed list items');
 assert.match(index, /footer-v5-social-video/, 'YouTube footer link must use a neutral generic icon treatment');
+const iconTokens = [...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]).filter((name) => name !== 'bi-xxx');
+assert.equal(iconTokens.length, 914, 'documented static icon token occurrence count must stay accurate');
+assert.equal(new Set(iconTokens).size, 245, 'documented static icon token type count must stay accurate');
+assert.match(iconDocs, /242種類をLucide互換マップで変換し、3種類/, 'brand audit documentation must list the current Lucide and brand glyph counts');
+
 
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
