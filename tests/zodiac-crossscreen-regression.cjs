@@ -135,6 +135,22 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
 // 星座×血液型の読み解き文は、順位別に自然で実用的な表現を用意する。
 const commentDb = html.match(/const luckComments = \{([\s\S]*?)\n    \};\s*\n\s*function calculateScoresForDate/)?.[1] || '';
 assert(commentDb, '星座ランキングの読み解きコメントデータを抽出できません。');
+
+const shortCommentKeys = ['loveShorts', 'moneyShorts', 'workShorts'];
+for (const key of shortCommentKeys) {
+  const section = commentDb.match(new RegExp(key + ': \\{([\\s\\S]*?)\\n        \\}'))?.[1] || '';
+  assert(section, `星座ランキングの短文データがありません: ${key}`);
+  for (const rank of ['S', 'A', 'B', 'C']) {
+    const rankMatch = section.match(new RegExp(rank + ': \\[([\\s\\S]*?)\\]'));
+    assert(rankMatch, `${key} に ${rank} ランクの短文がありません。`);
+    const entries = [...rankMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(entries.length, 5, `${key} の ${rank} ランクは5種類必要です。`);
+    assert.equal(new Set(entries).size, 5, `${key} の ${rank} ランクに重複があります。`);
+  }
+}
+for (const reference of ['luckComments.loveShorts[lR]', 'luckComments.moneyShorts[mR]', 'luckComments.workShorts[wR]']) {
+  assert(html.includes(reference), `星座ランキングの短文参照がありません: ${reference}`);
+}
 [
   'mainIntro:', 'mainConclusion:', 'loveDetail:', 'moneyDetail:', 'workDetail:',
   'high:', 'mid:', 'low:',
