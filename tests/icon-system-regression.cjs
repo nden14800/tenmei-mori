@@ -263,3 +263,5 @@ assert.doesNotMatch(index, /nextIcon\.className\s*=/,
   'tutorial navigation must not assign SVGElement.className');
 assert.match(index, /icon\.setAttribute\('class', shouldShow \? 'bi bi-eye-slash' : 'bi bi-eye'\)/,
   'password visibility icon updates must work after the icon system converts <i> to <svg>');
+assert.match(index, /button\.querySelector\('i\.bi, svg\[data-tm-icon="lucide"\]'\)/,
+  'password visibility toggle must find both legacy and converted SVG icons');
