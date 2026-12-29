@@ -521,8 +521,12 @@
     }
     loadSprite().then(function () {
       refresh(document);
+      // Reveal icons only after every initial legacy glyph has been converted.
+      document.documentElement.classList.remove('tm-icons-pending');
     }).catch(function (error) {
       console.error('[TenmeiIconSystem] Unable to load the same-origin Lucide sprite.', error);
+      // Keep Bootstrap as a visible fallback if the local sprite cannot be loaded.
+      document.documentElement.classList.remove('tm-icons-pending');
     });
     window.addEventListener('viewchange', function () { refresh(document); });
     window.TenmeiIconSystem = Object.freeze({
