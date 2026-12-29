@@ -17,10 +17,11 @@ assert(zodiacSection, '最強運勢ランキング画面のセクションを抽
 [
   '<section id="view-zodiac" class="view-section zodiac-oracle-layout" aria-labelledby="zodiac-page-title">',
   '<header class="zodiac-oracle-hero">',
-  '<h1 id="zodiac-page-title" class="zodiac-oracle-title">最強運勢ランキング</h1>',
+  '<h1 id="zodiac-page-title" class="zodiac-oracle-title">今日の運勢ランキング</h1>',
   'class="zodiac-oracle-mark" data-ver4-hero-emblem',
   '<span>FORTUNE</span>',
   'id="current-date-display"',
+  '※日付をもとに結果を決める、天命乃杜オリジナルの娯楽コンテンツです。実際の星の配置を計算する占星術や、血液型による性格・相性の診断ではありません。',
   'class="zodiac-ranking-panel" aria-labelledby="zodiac-check-title"',
   '<h2 id="zodiac-check-title">あなたの順位をチェック</h2>',
   '<div class="tenmei-choice" data-control-kind="choice" data-control-id="user-sign"',
