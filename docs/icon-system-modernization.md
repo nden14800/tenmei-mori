@@ -23,13 +23,13 @@
 - `assets/js/tenmei-icon-system.js` がBootstrap Iconsの旧クラスからLucideへの対応を行う
 - `assets/css/tenmei-icon-system.css` が線幅・サイズ継承・控えめな操作反応を定義
 - Bootstrap Icons CSSは削除しない。既存ブランドマークと、選択状態でfilled表示を維持するアイコンに限定して利用する
-- 互換マップは261クラス、SVG spriteは174シンボル。index.htmlの静的なbi-*トークン253種類・913回を再集計し、243種類をLucideへ変換、残る9種類はSNS等のブランドグリフとして維持し、Facebook共有ボタンは単体fロゴを避けるため汎用共有アイコンに変更。261マッピングの参照先シンボル欠落は0件。
+- 互換マップは261クラス、SVG spriteは174シンボル。index.htmlの静的なbi-*トークン253種類・913回を再集計し、243種類をLucideへ変換。旧ブランドグリフはサイトHTMLから除去し、Discord/GitHubの公式リンクは各社公式素材、SNS投稿アクションはLucide汎用共有アイコンへ移行。261マッピングの参照先シンボル欠落は0件。
 - PCナビ・モバイル5タブはactive状態に応じて既存の塗りつぶしアイコンへ切替。Lucideのみの状態は線幅を少し強める
 - 新しい外部CDN依存は追加せず、SVG spriteを同一オリジンから配信
 - 動的に挿入されたアイコンもMutationObserverと `viewchange` で更新
 - プロフィール編集の15種類のアイコン選択肢を、キーボード操作可能なbuttonへ変更。aria-label / title / aria-pressedを追加し、Lucideのアイコン表示・hover・focus-visible・選択状態を統一
 - プロフィール保存値は従来の `bi-*` IDを維持。塗りつぶし版の `bi-sun-fill` / `bi-clipboard-check-fill` は識別性を保つため既存グリフを維持
-- SNS / サービスのブランドグリフ（YouTube / Instagram / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）は一般Lucideアイコンへ置換せず、専用グリフとして維持。Facebook共有ボタンはMetaが禁止する単体fロゴを使わず、汎用共有アイコンを使用
+- ブランドアイコンは各社の公式素材を使えるリンク用途に限定。Discordリンクは公式Discord Symbol SVG、GitHubリンクはGitHub公式GitHub-Mark PNGを直接参照し、色変更・再描画をしない。X / LINE / Threads / Instagram / TikTok / Bluesky / Facebookの投稿作成アクションは、プロフィールへのリンクではないためブランドロゴを置かず、Lucideの汎用共有アイコンを使用。YouTubeの小サイズリンクは公式ガイドラインの通常最小サイズを満たさないため、汎用再生アイコンを使用。
 - 御神籤棒の「天」印（`.stick-icon .bi-flower1`）は変換対象外
 
 ## 代表的な対応表（全261クラスの対応はJSマップを正本とする）
@@ -97,20 +97,20 @@
 
 - [x] 現行index.htmlと全assets/js/*.jsのアイコン名を分類。通常アイコンはLucideへ変換し、10種類のブランドグリフのみBootstrap Iconsで維持。
 - [x] ナビゲーションの選択状態をFilledに統一する（既存の塗りつぶしグリフがある項目。その他はLucideの線幅で強調）
-- [x] ブランドロゴはユーザー指定どおり既存の専用グリフを変更せず維持。各社ガイドラインの注意事項は本書のブランドロゴ確認メモに記録し、許諾条件が不明な素材への差し替えは行わない。
+- [x] ブランドロゴを公式素材・用途条件に沿って整理。Discord/GitHubの公式リンクには公式配布アセットを使用し、SNS投稿アクションは汎用共有アイコンへ変更。
 - [x] プロフィール選択肢を新デザインで表示し、DB/APIの旧値を維持する（15種類・キーボード操作とaria属性対応）
 - [x] プロフィール編集モーダルの動的アイコン生成に対応
 - [x] 主要な動的テンプレート（広告イースターエッグ、AI案内、ミニゲーム）の旧アイコンを監査し、未対応6クラスをLucideへ追加
 - [x] index.html内の動的HTMLと全assets/js/*.jsを監査対象に含め、MutationObserverで追加ノード・class変更を再描画する回帰検査を追加。Workerのプロフィール旧値も互換維持。
 - [x] アイコン互換レイヤーの回帰テストを追加（tests/icon-system-regression.cjs。プロフィールのaria属性・旧API値・ブランドアイコン維持も検査）
-- [x] 非ブランドの通常アイコンはLucide化済み。Bootstrap Icons CSSは、既存ブランドグリフと選択状態のfilled表示を維持するため残す（削除すると指定デザインを壊すため、現時点で縮小しない）。
+- [x] 非ブランドの通常アイコンはLucide化済み。Bootstrap Icons CSSは既存のプロフィール選択状態・未移行の互換用途のため維持。ブランドグリフ依存は解消。
 - [x] 360 / 390 / 768 / 1366px、ライト / ダークの実ブラウザー確認はユーザー了承により省略。表示確認済みとは扱わず、未確認として記録。
 - [x] 関連する静的回帰テスト・構文チェックをGitHub Actionsで実行（結果はPRのCIを確認）。スクリーンショット・実ブラウザー動作確認はユーザー了承により省略。
 
 ## 動的テンプレート・残存アイコンの監査（2026-12-29）
 
 - index.htmlのアイコンクラストークンを再集計（`bi-xxx` は説明用プレースホルダーとして除外）：253種類・913回。
-- 243種類をLucide互換マップで変換し、10種類のブランドグリフのみをBootstrap Iconsとして維持。全261マッピングの参照先シンボル欠落は0件。
+- 旧ブランドグリフはサイトHTMLから除去。Discord/GitHubは公式配布素材、SNS投稿アクションはLucide汎用共有アイコンへ移行。全261マッピングの参照先シンボル欠落は0件。
 - `tests/icon-system-regression.cjs` はindex.htmlとassets/js配下の全JavaScriptファイルを監査し、未分類クラス・未使用ブランドフォールバック・重複symbol ID・マッピング先欠落を検出する。
 - 動的UIのクラス変更時は対象要素の子孫アイコンも再評価し、activeナビゲーションと選択中プロフィールの`-fill`グリフを保持する。
 - Lucide spriteは実際のページURLから同一オリジンで取得し、SVG symbolを現在の文書へインライン化してから描画。raw.githackからJSを配信するケースでも、外部SVG `<use>` のクロスオリジン参照に依存しない。
@@ -159,3 +159,29 @@
 - Bootstrap Iconsのブランドグリフは各社の公式配布ファイルそのものではない。形状の識別性と公式資産の同一性・使用許諾は別問題として扱い、公式素材への置換は各社の配布条件・用途・権利条件を確認して行う。
 - TikTok Developer Guidelinesの書面許可要件はTikTok for Developers連携アプリに関するページ上の規定。一般的な外部共有リンクへの適用範囲は当該資料のみから断定しない。
 - 実ブラウザーでの表示確認は未実施。静的回帰テストでFacebook単体fの不使用とフッターのホバー色維持を検証する。
+
+
+## 公式ブランド素材への移行（2026-12-29）
+
+- Discord: Discord公式Brand AssetsページのSymbol SVGを、Discordの公式リンク・Discordへの共有アクションに使用。ボタン内にDiscordの名称が明記され、ブランドが明確な文脈でのみ使用。素材は再着色・変形せず、白い中立背景上に配置。
+- GitHub: GitHub公式GitHub-Mark PNGを、GitHubプロフィールおよびリポジトリへのリンクに使用。黒い公式マークの視認性を保つため白い中立背景上に配置し、画像自体は加工しない。
+- X / LINE / Threads / Instagram / TikTok / Bluesky / Facebook: 現在の画面は各プロフィールへのリンクではなく、投稿画面を開く・共有を開始するアクション。プロフィールリンク向けのブランドマークを流用せず、Lucideの汎用共有アイコンを使用。
+- YouTube: 小サイズのリンクアイコンはYouTube公式ガイドラインの標準デジタル最小サイズ条件を満たさないため、汎用再生アイコンを使用。
+- DB/APIの icon_type、プロフィール選択値、既存のリンク先・共有処理は変更しない。
+- 公式素材URL:
+  - Discord: https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d7f4ef6498ac018f2c55_Symbol.svg
+  - GitHub: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
+- 公式ガイドライン: https://discord.com/branding / https://brand.github.com/ / https://www.youtube.com/howyoutubeworks/resources/brand-resources/ / https://www.meta.com/brand/resources/threads/ / https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://www.bsky.social/about/support/branding
+
+
+## 公式ブランド素材への移行（2026-12-29）
+
+- Discord: Discord公式Brand AssetsページのSymbol SVGを、Discordの公式リンク・Discordへの共有アクションに使用。ボタン内にDiscordの名称が明記され、ブランドが明確な文脈でのみ使用。素材は再着色・変形せず、白い中立背景上に配置。
+- GitHub: GitHub公式GitHub-Mark PNGを、GitHubプロフィールおよびリポジトリへのリンクに使用。黒い公式マークの視認性を保つため白い中立背景上に配置し、画像自体は加工しない。
+- X / LINE / Threads / Instagram / TikTok / Bluesky / Facebook: 現在の画面は各プロフィールへのリンクではなく、投稿画面を開く・共有を開始するアクション。プロフィールリンク向けのブランドマークを流用せず、Lucideの汎用共有アイコンを使用。
+- YouTube: 小サイズのリンクアイコンはYouTube公式ガイドラインの標準デジタル最小サイズ条件を満たさないため、汎用再生アイコンを使用。
+- DB/APIの icon_type、プロフィール選択値、既存のリンク先・共有処理は変更しない。
+- 公式素材URL:
+  - Discord: https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d7f4ef6498ac018f2c55_Symbol.svg
+  - GitHub: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
+- 公式ガイドライン: https://discord.com/branding / https://brand.github.com/ / https://www.youtube.com/howyoutubeworks/resources/brand-resources/ / https://www.meta.com/brand/resources/threads/ / https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://www.bsky.social/about/support/branding
