@@ -49,7 +49,7 @@ assert.match(script, /addEventListener\('viewchange'/, 'view changes must refres
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
 assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
 assert.equal(new Set(symbolIds).size, symbolIds.length, 'sprite symbol IDs must be unique');
-for (const [, target] of mappings) {
+for (const [, , target] of mappings) {
   assert.ok(symbolIds.includes(target), `missing Lucide symbol: ${target}`);
 }
 
@@ -72,7 +72,7 @@ const profileIconValues = [
   'bi-sun', 'bi-sun-fill', 'bi-tree', 'bi-cloud', 'bi-droplet',
   'bi-lightning', 'bi-clipboard-check-fill', 'bi-gem', 'bi-fire', 'bi-snow'
 ];
-assert.match(index, /aria-pressed="\\$\\{isSelected \\? 'true' : 'false'\\}"/, 'profile icon options must expose pressed state');
+assert.match(index, /aria-pressed="\$\{isSelected \? 'true' : 'false'\}"/, 'profile icon options must expose pressed state');
 assert.match(index, /const profileIconLabels = \\{/, 'profile icon options must have accessible labels');
 for (const legacyValue of profileIconValues) {
   assert.ok(backend.includes(`'${legacyValue}'`), `backend must continue accepting legacy profile value: ${legacyValue}`);
