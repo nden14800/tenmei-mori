@@ -192,6 +192,7 @@ for (const prefecture of ['北海道', '東京都', '京都府', '大阪府', '�
   assert(prefectureTopicEntries.some(([, name]) => name === prefecture), `地域トピックがありません: ${prefecture}`);
 }
 assert(html.includes('const localTopic = prefectureTopics[prefName];'), 'ランキング文章に都道府県別トピックを反映してください。');
+assert(html.includes('const topicLines = ['), '地域トピックの紹介文に複数の言い回しを用意してください。');
 
 console.log('占いコンテンツ回帰テストに合格しました。');
 console.log(JSON.stringify({
