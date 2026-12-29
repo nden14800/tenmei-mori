@@ -44,6 +44,24 @@ assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refre
 assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
 assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar category icons must be managed by the Lucide system');
+
+const mobileNavBlock = script.match(/var NAV_ICON_STATES = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
+assert.ok(mobileNavBlock, 'mobile navigation active-state map must exist');
+const mobileCategoryIcons = {
+  'mtab-fortune': 'bi-stars',
+  'mtab-read': 'bi-journal-text',
+  'mtab-record': 'bi-clock-history',
+  'mtab-other': 'bi-grid-3x3-gap'
+};
+for (const [id, iconClass] of Object.entries(mobileCategoryIcons)) {
+  const state = mobileNavBlock[1].match(new RegExp("'" + id + "':\\s*\\{\\s*inactive:\\s*'([^']+)'"));
+  assert.ok(state, `mobile category tab must have an explicit icon state: ${id}`);
+  assert.equal(state[1], iconClass, `mobile category icon must match its desktop group heading: ${id}`);
+  assert.ok(script.includes("'" + iconClass + "'"), `mobile category icon must have a Lucide mapping: ${iconClass}`);
+}
+assert.match(css, /#sidebar\.sidebar-v4 #sidebar-navigation-list > \.nav-group:first-child > \.nav-group-title\s*\{[^}]*margin-top:\s*18px/s,
+  'the first desktop sidebar heading must have balanced top spacing');
+
 assert.match(script, /syncNavigationGroupTitles\(document\)/, 'desktop sidebar category icons must be initialized');
 assert.match(script, /syncNavigationGroupTitles\(node\)/, 'dynamically inserted desktop sidebar groups must receive category icons');
 assert.match(script, /characterData:\s*true/, 'sidebar category label updates must be observed');
