@@ -50,6 +50,11 @@ requireText(
   '公式リンクの独立した導線構造がありません。'
 );
 requireText(
+  'class="developer-study-process" aria-label="開発の進め方"',
+  '開発の進め方を示す3段階の視覚的な説明がありません。'
+);
+
+requireText(
   'class="developer-study-repository-list"',
   '公開リポジトリと関連ソースの独立した一覧構造がありません。'
 );
