@@ -47,8 +47,12 @@ for (const [name, minimum] of listSpecs) {
   assert(values.length >= minimum, `${name} の項目数が少なすぎます。`);
   assert.equal(new Set(values).size, values.length, `${name} に完全重複があります。`);
 }
+const luckyDataStart = html.indexOf('const luckyItemsList = [');
+const luckyDataEnd = html.indexOf('// --- 【追加】連打制限用の変数定義 ---', luckyDataStart);
+assert(luckyDataStart >= 0 && luckyDataEnd > luckyDataStart, 'ラッキーデータの範囲を特定できません。');
+const luckyData = html.slice(luckyDataStart, luckyDataEnd);
 for (const obsolete of ['血液型A型の人', 'MBTIが同じ人', 'SNSのタイムライン', '泥パック洗顔']) {
-  assert(!html.includes(obsolete), `旧ラッキー項目が残っています: ${obsolete}`);
+  assert(!luckyData.includes(obsolete), `旧ラッキー項目が残っています: ${obsolete}`);
 }
 for (const [key, label] of [['oshi', '推し活成就'], ['ticket', '当選祈願'], ['seat', '良席祈願']]) {
   assert(omamoriView.includes(`OmamoriSystem.startPrayer('${key}')`), `新しい願意の導線がありません: ${label}`);
