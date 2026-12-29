@@ -132,7 +132,10 @@ assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
 assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
 assert.match(script, /element\.closest\('\.nav-btn\.active, \.mobile-tab-btn\.active'\)/, 'active navigation must preserve filled Bootstrap glyphs');
-assert.match(script, /element\.closest\('#nav-home, #mtab-home'\)/, 'Home icon must retain its original Bootstrap glyph on desktop and mobile');
+assert.match(script, /var isHomeNavigation = element\\.closest\\('#nav-home, #mtab-home'\\)/, 'Home navigation must be identified for Lucide rendering in both layouts');
+assert.match(script, /isActiveNavigation && !isHomeNavigation/, 'active Home icons must use the Lucide mapping rather than the legacy filled Bootstrap glyph');
+assert.ok(mapBlock[1].includes("'bi-house-door': 'house'"), 'inactive Home icon must map to Lucide house');
+assert.ok(mapBlock[1].includes("'bi-house-door-fill': 'house'"), 'active Home icon must map to Lucide house');
 assert.match(script, /element\.closest\('#icon-selector \.icon-option\.selected'\)/, 'selected profile icon options must preserve available filled glyphs');
 assert.match(script, /legacyName\.endsWith\('-fill'\)/, 'filled selected-state icons must not be flattened into outline Lucide symbols');
 assert.match(script, /refresh\(record\.target\)/, 'class changes on a control must refresh its descendant icon state');
