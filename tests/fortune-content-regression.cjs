@@ -116,9 +116,10 @@ for (const stigmatizing of ['不運人物', '不運場所', '不運物']) {
 assert(resultRenderer.includes('今日を楽しむための遊びのヒントです。無理に合わせる必要はありません。'),
   'ラッキー項目は娯楽のヒントであることを明記してください。');
 assert(resultRenderer.includes('aria-hidden="true"'), '色見本の装飾要素は支援技術から隠してください。');
+assert(resultRenderer.includes("d.title === '病気' ? '体調・養生' : d.title"), '健康項目は「体調・養生」と表示し、保存データの互換性を保ってください。');
 
-const luckyColorListMatch = html.match(/const luckyColorsList = \\[([\\s\\S]*?)\\n        \\];/);
-const colorMapMatch = html.match(/const _colorMap = \\{([\\s\\S]*?)\\n            \\};/);
+const luckyColorListMatch = html.match(/const luckyColorsList = \[([\s\S]*?)\n        \];/);
+const colorMapMatch = html.match(/const _colorMap = \{([\s\S]*?)\n            \};/);
 assert(luckyColorListMatch && colorMapMatch, 'ラッキーカラーまたは色見本の対応表が見つかりません。');
 const luckyColorNames = [...luckyColorListMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 const mappedColorNames = new Set([...colorMapMatch[1].matchAll(/"([^"]+)"\\s*:/g)].map((match) => match[1]));
