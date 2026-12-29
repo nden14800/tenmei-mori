@@ -8,7 +8,10 @@
   var iconScriptUrl = document.currentScript && document.currentScript.src
     ? document.currentScript.src
     : document.baseURI;
-  var SPRITE = new URL('../icons/lucide-sprite.svg', iconScriptUrl).href + '#tm-icon-';
+  // Keep external SVG <use> references same-origin with the page. The script may be
+  // served from raw.githack while the document is hosted on another origin.
+  var spritePath = new URL('../icons/lucide-sprite.svg', iconScriptUrl).pathname;
+  var SPRITE = new URL(spritePath, document.baseURI).href + '#tm-icon-';
   var ICON_MAP = Object.freeze({
     'bi-house-door': 'house',
     'bi-box-seam': 'package',
