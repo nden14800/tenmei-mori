@@ -215,5 +215,6 @@ assert(iconSystemCss.includes('html body #view-result .result-card-outer .omikuj
 assert(iconSystemCss.includes('html body #view-home .home-v4-counter-grid') &&
   iconSystemCss.includes('html body #view-home .home-v4-counter {') &&
   iconSystemCss.includes('margin-top: auto;') &&
-  !iconSystemCss.includes('.home-v4-counter-copy > .tm-help-heading-row'),
-  'カウンターの高さは揃えつつ、見出し文字の元の位置を変更しないでください。');
+  iconSystemCss.includes('align-items: baseline;') &&
+  iconSystemCss.includes('min-height: 1.6em;'),
+  'カウンターの高さを揃え、見出し文字とアイコンはベースラインで整列してください。');
