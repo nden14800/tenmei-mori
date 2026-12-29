@@ -1,6 +1,6 @@
 /* Tenmei Mori icon compatibility layer.
  * Lucide 1.96.0 SVG symbols are self-hosted in assets/icons/lucide-sprite.svg.
- * Bootstrap Icons remain available for brand marks, filled variants and unmapped legacy icons.
+ * Bootstrap Icons remain only for official third-party brand marks.
  */
 (function () {
   'use strict';
@@ -217,7 +217,52 @@
     'bi-tools': 'wrench',
     'bi-wind': 'wind',
     'bi-window-stack': 'panels-top-left',
-    'bi-x-circle-fill': 'circle-x'
+    'bi-x-circle-fill': 'circle-x',
+    'bi-circle-fill': 'circle',
+    'bi-house-door-fill': 'house',
+    'bi-box-seam-fill': 'package',
+    'bi-moon-stars-fill': 'moon-star',
+    'bi-shield-fill-check': 'shield-check',
+    'bi-bell-fill': 'bell',
+    'bi-bar-chart-line-fill': 'chart-no-axes-column',
+    'bi-map-fill': 'map',
+    'bi-patch-check-fill': 'shield-check',
+    'bi-send-fill': 'send',
+    'bi-flask-fill': 'flask-conical',
+    'bi-exclamation-triangle': 'triangle-alert',
+    'bi-lock-fill': 'lock',
+    'bi-person-vcard-fill': 'contact',
+    'bi-signpost-split-fill': 'signpost',
+    'bi-trophy-fill': 'trophy',
+    'bi-heart-fill': 'heart',
+    'bi-shield-lock-fill': 'shield',
+    'bi-journal-bookmark-fill': 'bookmark',
+    'bi-person-plus-fill': 'users',
+    'bi-check-circle-fill': 'circle-check',
+    'bi-person-fill': 'user-round',
+    'bi-pencil-fill': 'pencil',
+    'bi-sun-fill': 'sun',
+    'bi-universal-access': 'accessibility',
+    'bi-caret-right-fill': 'chevron-right',
+    'bi-exclamation-triangle-fill': 'triangle-alert',
+    'bi-journal-code': 'code',
+    'bi-exclamation-circle-fill': 'info',
+    'bi-cloud-check-fill': 'cloud-check',
+    'bi-eye-fill': 'eye',
+    'bi-star-fill': 'star',
+    'bi-question-circle-fill': 'circle-question-mark',
+    'bi-book-fill': 'book-open',
+    'bi-calendar-heart-fill': 'calendar-heart',
+    'bi-award-fill': 'award',
+    'bi-clipboard-check-fill': 'clipboard-check',
+    'bi-caret-up-fill': 'chevron-up',
+    'bi-caret-down-fill': 'chevron-down',
+    'bi-house-fill': 'house',
+    'bi-palette-fill': 'palette',
+    'bi-file-earmark-text-fill': 'file-text',
+    'bi-info-circle-fill': 'info',
+    'bi-person-badge-fill': 'contact',
+    'bi-wrench-adjustable-circle-fill': 'wrench',
   });
 
   var NAV_ICON_STATES = Object.freeze({

@@ -69,7 +69,7 @@ assert(html.includes("v44: {") && html.includes("記事体験とFAQを改善") &
 assert(articlesIndex.news.some((item) => item.id === 91), '前号ID91が保持されていません。');
 assert.strictEqual(articlesIndex.news[0].id, 93, '最新記事ID93が先頭にありません。');
 assert(articlesIndex.news[0].title.includes('Ver.5.0'), 'ID93がVer.5.0の記事ではありません。');
-assert.equal(archive.documents.privacy.current.edition, 38, 'プライバシーポリシーの現行版が第38版ではありません。');
+assert.equal(archive.documents.privacy.current.edition, 39, 'プライバシーポリシーの現行版が第39版ではありません。');
 assert(archive.documents.privacy.versions.some((v) => v.edition === 37), '第37版の公開文書アーカイブがありません。');
 
 assert(html.includes('function shareToInstagram()') && html.includes('function shareToTikTok()'), 'Instagram・TikTok共有がありません。');
