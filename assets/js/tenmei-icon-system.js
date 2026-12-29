@@ -327,13 +327,11 @@
   function iconName(element) {
     var legacyName = iconClass(element);
     if (!legacyName) return '';
-    // Preserve the original Home glyph in both desktop navigation and mobile tabs.
-    // This is an intentional visual exception; all other navigation icons use Lucide.
-    if (element.closest('#nav-home, #mtab-home')) return '';
     if (legacyName === 'bi-flower1' && element.closest('.stick-icon')) return '';
     var isActiveNavigation = element.closest('.nav-btn.active, .mobile-tab-btn.active');
     var isSelectedProfileOption = element.closest('#icon-selector .icon-option.selected');
-    if ((isActiveNavigation || isSelectedProfileOption) && legacyName.endsWith('-fill')) return '';
+    var isHomeNavigation = element.closest('#nav-home, #mtab-home');
+    if (((isActiveNavigation && !isHomeNavigation) || isSelectedProfileOption) && legacyName.endsWith('-fill')) return '';
     return ICON_MAP[legacyName] || '';
   }
 
