@@ -184,6 +184,25 @@ assert.match(index, /\.howto-guide-faq-chevron\s*\{[^}]*width:\s*20px; height:\s
 assert.match(index, /\.howto-guide-faq-item\[open\] \.howto-guide-faq-chevron\s*\{[^}]*transform:\s*rotate\(180deg\)/s,
   'FAQ chevron must continue to rotate when the disclosure opens');
 
+const iconPreload = index.indexOf('rel="preload" href="assets/icons/lucide-sprite.svg" as="fetch" crossorigin');
+const iconCssLink = index.indexOf('assets/css/tenmei-icon-system.css');
+const iconPendingBootstrap = index.indexOf("document.documentElement.classList.add('tm-icons-pending')");
+const bodyStart = index.indexOf('<body');
+assert.ok(iconPreload > 0 && iconPreload < bodyStart,
+  'Lucide sprite must begin loading in the document head before first paint');
+assert.ok(iconCssLink > 0 && iconPendingBootstrap > iconCssLink && iconPendingBootstrap < bodyStart,
+  'legacy icon placeholders must be hidden synchronously before body markup can paint');
+assert.ok(css.includes("html.tm-icons-pending i.bi {\n  visibility: hidden !important;"),
+  'legacy Bootstrap glyphs must stay hidden while the Lucide sprite is loading');
+const initialRefresh = script.indexOf("refresh(document);\n      // Reveal icons only after every initial legacy glyph has been converted.");
+const initialReveal = script.indexOf("document.documentElement.classList.remove('tm-icons-pending');", initialRefresh);
+assert.ok(initialRefresh >= 0 && initialReveal > initialRefresh,
+  'legacy icon placeholders must only be revealed after initial Lucide conversion');
+const spriteFailure = script.indexOf("}).catch(function (error) {", initialReveal);
+const fallbackReveal = script.indexOf("document.documentElement.classList.remove('tm-icons-pending');", spriteFailure);
+assert.ok(spriteFailure > initialReveal && fallbackReveal > spriteFailure,
+  'Bootstrap fallback icons must become visible if the Lucide sprite fails');
+
 const faviconBlockStart = index.indexOf('<!-- Favicon: declare before blocking inline scripts');
 const firstInlineScript = index.indexOf('<script>');
 assert.ok(faviconBlockStart > 0 && faviconBlockStart < firstInlineScript,
