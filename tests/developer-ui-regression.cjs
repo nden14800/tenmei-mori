@@ -105,8 +105,8 @@ assert.equal(
 );
 assert.equal(
   (developerSection.match(/aria-label="/g) || []).length,
-  7,
-  '開発者について画面の活動要点と外部リンク6件にアクセシブルな名称が揃っていません。'
+  8,
+  '開発者について画面の活動要点・開発プロセス・外部リンク6件にアクセシブルな名称が揃っていません。'
 );
 requireText(
   'class="bi bi-person-workspace" aria-hidden="true"',
