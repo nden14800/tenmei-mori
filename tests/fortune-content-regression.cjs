@@ -205,3 +205,17 @@ console.log(JSON.stringify({
   prefectureFortuneDisclosure: true,
   prefectureCopyQuality: true
 }, null, 2));
+
+
+// UI polish regressions: result-slip contrast, counter rhythm, and inline icon alignment.
+const iconSystemCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
+assert(iconSystemCss.includes('i.bi {\n  line-height: 1;\n  vertical-align: -0.125em;'),
+  'Bootstrapアイコンを本文文字のベースラインにそろえてください。');
+assert(iconSystemCss.includes('html body #view-result .result-card-outer .omikuji-lucky-heading') &&
+  iconSystemCss.includes('color: #7a2a17;') && iconSystemCss.includes('opacity: 1;'),
+  'ダークモードでもおみくじ札の「今日を楽しむためのヒント」を読みやすい濃色で表示してください。');
+assert(iconSystemCss.includes('html body #view-home .home-v4-counter-grid') &&
+  iconSystemCss.includes('html body #view-home .home-v4-counter-copy > .tm-help-heading-row,') &&
+  iconSystemCss.includes('html body #view-home .home-v4-counter-copy > p') &&
+  iconSystemCss.includes('margin-top: auto;'),
+  'ホームの2つのカウンターで見出し行と下端の高さを統一してください。');
