@@ -1,6 +1,6 @@
 /* Tenmei Mori icon compatibility layer.
  * Lucide 1.96.0 SVG symbols are self-hosted in assets/icons/lucide-sprite.svg.
- * Bootstrap Icons remain only for official third-party brand marks.
+ * Bootstrap Icons retain legacy third-party brand glyphs; these are not substitutes for official brand asset packs.
  */
 (function () {
   'use strict';
