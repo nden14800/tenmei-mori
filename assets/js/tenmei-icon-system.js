@@ -449,6 +449,14 @@
         if (title) syncNavigationGroupTitle(title);
         return;
       }
+      if (record.type === 'childList') {
+        var changedTitle = record.target.nodeType === 1
+          ? (record.target.matches && record.target.matches('#sidebar-navigation-list .nav-group-title')
+            ? record.target
+            : record.target.closest('#sidebar-navigation-list .nav-group-title'))
+          : (record.target.parentElement && record.target.parentElement.closest('#sidebar-navigation-list .nav-group-title'));
+        if (changedTitle) syncNavigationGroupTitle(changedTitle);
+      }
       record.addedNodes.forEach(function (node) {
         if (node.nodeType === 1) {
           syncNavigationGroupTitles(node);
