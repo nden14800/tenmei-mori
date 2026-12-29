@@ -215,8 +215,8 @@ assert(iconSystemCss.includes('html body #view-result .result-card-outer .omikuj
   iconSystemCss.includes('color: #7a2a17;') && iconSystemCss.includes('opacity: 1;'),
   'ダークモードでもおみくじ札の「今日を楽しむためのヒント」を読みやすい濃色で表示してください。');
 assert(iconSystemCss.includes('html body #view-home .home-v4-counter-grid') &&
-  iconSystemCss.includes('html body #view-home .home-v4-counter-copy > .tm-help-heading-row,') &&
+  iconSystemCss.includes('grid-template-rows: minmax(46px, 1fr) auto;') &&
   iconSystemCss.includes('html body #view-home .home-v4-counter-copy > p') &&
-  !iconSystemCss.includes('align-items: center;\n  min-height: 1.6em;') &&
-  iconSystemCss.includes('margin-top: auto;'),
-  'ホームの2つのカウンターで見出し行と下端の高さを統一してください。');
+  iconSystemCss.includes('html body #view-home .home-v4-counter-meta') &&
+  iconSystemCss.includes('grid-column: 1 / -1;'),
+  'ホームの2つのカウンターで見出し・数値の領域と更新情報の行を統一してください。');
