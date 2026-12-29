@@ -51,6 +51,10 @@ const luckyDataStart = html.indexOf('const luckyItemsList = [');
 const luckyDataEnd = html.indexOf('// --- 【追加】連打制限用の変数定義 ---', luckyDataStart);
 assert(luckyDataStart >= 0 && luckyDataEnd > luckyDataStart, 'ラッキーデータの範囲を特定できません。');
 const luckyData = html.slice(luckyDataStart, luckyDataEnd);
+assert(luckyData.includes('"お気に入りの飲み物"'), '飲み物のラッキー項目は自然な一般表現にしてください。');
+assert(!luckyData.includes('コーヒー以外の好きな飲み物'), '特定の嗜好を前提にした不自然な項目を残さないでください。');
+assert(luckyData.includes('"プラネタリウム"'), '場所の候補に多様な体験型スポットを含めてください。');
+assert(!luckyData.includes('"映画館のロビー"'), '映画館と映画館ロビーの近似候補を重複させないでください。');
 for (const obsolete of ['血液型A型の人', 'MBTIが同じ人', 'SNSのタイムライン', '泥パック洗顔']) {
   assert(!luckyData.includes(obsolete), `旧ラッキー項目が残っています: ${obsolete}`);
 }
@@ -107,14 +111,14 @@ const resultRendererStart = html.indexOf('function renderResultToCard(');
 const resultRendererEnd = html.indexOf('function generateResultImage()', resultRendererStart);
 assert(resultRendererStart >= 0 && resultRendererEnd > resultRendererStart, 'おみくじ結果カードの描画処理を特定できません。');
 const resultRenderer = html.slice(resultRendererStart, resultRendererEnd);
-for (const label of ['今日を楽しむためのヒント', '人とのご縁', '場所のヒント', '持ち物のヒント', '出会いのヒント', 'おすすめの場所', '開運アイテム']) {
+for (const label of ['今日を楽しむためのヒント', 'もうひとつのご縁', 'もうひとつの場所', 'もうひとつの持ち物', '出会いのヒント', 'おすすめの場所', '開運アイテム']) {
   assert(resultRenderer.includes(label), `おみくじ結果カードに新しい案内がありません: ${label}`);
 }
 for (const stigmatizing of ['不運人物', '不運場所', '不運物']) {
   assert(!resultRenderer.includes(stigmatizing), `人や場所を不運と決めつける表示が残っています: ${stigmatizing}`);
 }
-assert(resultRenderer.includes('今日を楽しむための遊びのヒントです。無理に合わせる必要はありません。'),
-  'ラッキー項目は娯楽のヒントであることを明記してください。');
+assert(resultRenderer.includes('組み合わせを楽しむためのランダムなヒントです。良し悪しや実際の運勢を示すものではなく、取り入れなくても大丈夫です。'),
+  'ラッキー項目が吉凶や実際の運勢ではなく、任意のランダムな遊びのヒントであることを明記してください。');
 assert(resultRenderer.includes('aria-hidden="true"'), '色見本の装飾要素は支援技術から隠してください。');
 assert(resultRenderer.includes("d.title === '病気' ? '体調・養生' : d.title"), '健康項目は「体調・養生」と表示し、保存データの互換性を保ってください。');
 
