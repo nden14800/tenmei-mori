@@ -34,7 +34,7 @@ const intentionalFallbackIcons = new Set([
   'bi-file-earmark-text-fill', 'bi-info-circle-fill', 'bi-person-badge-fill',
   'bi-wrench-adjustable-circle-fill'
 ]);
-const referencedIconClasses = new Set([...index.matchAll(/\\bbi-[a-z0-9-]+/g)].map((match) => match[0]));
+const referencedIconClasses = new Set([...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]));
 for (const legacyClass of referencedIconClasses) {
   assert.ok(mapBlock[1].includes(`'${legacyClass}'`) || intentionalFallbackIcons.has(legacyClass),
     `new Bootstrap icon class needs an explicit Lucide mapping or fallback decision: ${legacyClass}`);
@@ -42,9 +42,9 @@ for (const legacyClass of referencedIconClasses) {
 for (const legacyClass of intentionalFallbackIcons) {
   assert.ok(referencedIconClasses.has(legacyClass), `stale fallback inventory entry: ${legacyClass}`);
 }
-assert.match(script, /attributeFilter:\\s*\\['class'\\]/, 'class changes must refresh converted SVG icons');
-assert.match(script, /childList:\\s*true/, 'dynamically inserted template icons must be converted');
-assert.match(script, /addEventListener\\('viewchange'/, 'view changes must refresh icon content');
+assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
+assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
+assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
 
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
 assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
