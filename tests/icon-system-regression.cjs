@@ -132,6 +132,7 @@ assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
 assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
 assert.match(script, /element\.closest\('\.nav-btn\.active, \.mobile-tab-btn\.active'\)/, 'active navigation must preserve filled Bootstrap glyphs');
+assert.match(script, /element\.closest\('#nav-home'\)/, 'desktop sidebar Home icon must retain its original Bootstrap glyph');
 assert.match(script, /element\.closest\('#icon-selector \.icon-option\.selected'\)/, 'selected profile icon options must preserve available filled glyphs');
 assert.match(script, /legacyName\.endsWith\('-fill'\)/, 'filled selected-state icons must not be flattened into outline Lucide symbols');
 assert.match(script, /refresh\(record\.target\)/, 'class changes on a control must refresh its descendant icon state');
