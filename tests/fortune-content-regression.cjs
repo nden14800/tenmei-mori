@@ -104,7 +104,7 @@ for (const unsafe of ['全快す', '治る 信じよ', '長引くが治る', '�
 assert(detailsBlock.includes('占いで健康状態は判断できません'), '健康項目に医療判断ではない旨を明記してください。');
 
 const resultRendererStart = html.indexOf('function renderResultToCard(');
-const resultRendererEnd = html.indexOf('// updateURL は廃止', resultRendererStart);
+const resultRendererEnd = html.indexOf('function generateResultImage()', resultRendererStart);
 assert(resultRendererStart >= 0 && resultRendererEnd > resultRendererStart, 'おみくじ結果カードの描画処理を特定できません。');
 const resultRenderer = html.slice(resultRendererStart, resultRendererEnd);
 for (const label of ['今日を楽しむためのヒント', '人とのご縁', '場所のヒント', '持ち物のヒント', '出会いのヒント', 'おすすめの場所', '開運アイテム']) {
