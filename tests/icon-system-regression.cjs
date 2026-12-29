@@ -133,6 +133,18 @@ assert.match(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#5865f2;/s
 assert.doesNotMatch(css, /\.tm-brand-mark\s*\{[^}]*width:\s*1\.25em/s,
   'brand mark dimensions must not scale with oversized parent font-size');
 assert.match(css, /nav-group-title \.tm-nav-group-icon/, 'desktop sidebar Lucide icons must have dedicated sizing');
+const resultShareCss = index.slice(index.indexOf('#view-result:not(.printing) .action-card-btn i'), index.indexOf('#view-result:not(.printing) .result-actions-container'));
+assert.match(resultShareCss, /\.action-card-btn svg\s*\{[^}]*width:\s*24px !important;[^}]*height:\s*24px !important;[^}]*margin:\s*0 !important/s,
+  'converted Lucide share icons must be constrained to a consistent 24px box with no inherited oversized spacing');
+assert.match(resultShareCss, /\.action-card-btn i\s*\{[^}]*color:inherit !important/s,
+  'remaining brand-font share glyphs must inherit the themed button foreground');
+assert.match(resultShareCss, /\.action-card-btn\.btn-x\s*\{[^}]*color:var\(--tm-text\) !important/s,
+  'X share glyph must use readable theme text color rather than fixed light text in light mode');
+const shareSectionStart = index.indexOf('result-v4-action-group--share');
+const shareSectionEnd = index.indexOf('</section>', shareSectionStart);
+const shareSection = index.slice(shareSectionStart, shareSectionEnd);
+assert.doesNotMatch(shareSection, /style=["'][^"']*font-size:\s*(?:2[89]|[3-9]\d)px/i,
+  'share buttons must not retain inline oversized icon font sizes');
 assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*box-sizing:\s*border-box/s, 'desktop category headings must use predictable box sizing');
 assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*justify-content:\s*center/s, 'desktop category icon and label must be centered');
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn\s*\{[^}]*justify-content:\s*center !important;[^}]*align-items:\s*center !important;/s, 'desktop home icon and label group must be centered');
