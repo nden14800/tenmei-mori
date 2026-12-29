@@ -29,17 +29,7 @@ assert.ok(mapBlock, 'ICON_MAP must exist');
 const mappings = [...mapBlock[1].matchAll(/'(bi-[^']+)'\s*:\s*'([^']+)'/g)];
 assert.ok(mappings.length >= 250, 'expected near-complete Bootstrap compatibility coverage');
 
-const intentionalFallbackIcons = new Set([
-  'bi-discord',
-  'bi-twitter-x',
-  'bi-line',
-  'bi-threads',
-  'bi-instagram',
-  'bi-tiktok',
-  'bi-bluesky',
-  'bi-github',
-  'bi-youtube'
-]);
+const intentionalFallbackIcons = new Set();
 const referencedIconClasses = new Set([...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]).filter((name) => name !== 'bi-xxx'));
 for (const legacyClass of referencedIconClasses) {
   assert.ok(mapBlock[1].includes(`'${legacyClass}'`) || intentionalFallbackIcons.has(legacyClass),
@@ -163,8 +153,17 @@ for (const legacyValue of profileIconValues) {
   assert.ok(backend.includes(`'${legacyValue}'`), `backend must continue accepting legacy profile value: ${legacyValue}`);
 }
 for (const brand of ['bi-youtube', 'bi-instagram', 'bi-discord', 'bi-bluesky', 'bi-threads', 'bi-tiktok', 'bi-twitter-x', 'bi-github', 'bi-line']) {
-  assert.ok(!mapBlock[1].includes(`'${brand}'`), `brand glyph must stay on its dedicated Bootstrap brand mark: ${brand}`);
+  assert.doesNotMatch(index, new RegExp('\\b' + brand + '\\b'), 'obsolete Bootstrap brand glyph must be removed from index.html: ' + brand);
+  assert.ok(!mapBlock[1].includes("'" + brand + "'"), 'brand marks must not be mapped to generic Lucide approximations: ' + brand);
 }
+assert.match(index, /tm-brand-mark--discord[^>]*src="https:\/\/cdn\.prod\.website-files\.com\//,
+  'Discord links/actions must use the official Discord-hosted symbol asset');
+assert.match(index, /tm-brand-mark--github[^>]*src="https:\/\/github\.githubassets\.com\//,
+  'GitHub links must use the official GitHub-hosted Invertocat asset');
+assert.match(css, /\.tm-brand-mark--discord[\s\S]*?background:\s*#fff;/,
+  'official Discord symbol must remain unmodified on a neutral background');
+assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
+  'official GitHub mark must remain unmodified on a neutral background');
 
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
@@ -221,4 +220,4 @@ for (const iconPath of [
 assert.equal((index.match(/<!-- Favicon: declare before blocking inline scripts/g) || []).length, 1,
   'the document must have exactly one early favicon declaration block');
 
-console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
+console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and official brand asset compliance.`);
