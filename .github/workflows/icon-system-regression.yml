@@ -1,0 +1,52 @@
+name: Icon system regression
+
+on:
+  push:
+    branches:
+      - "feat/icon-system-modernization"
+    paths:
+      - "index.html"
+      - "assets/js/tenmei-icon-system.js"
+      - "assets/css/tenmei-icon-system.css"
+      - "assets/icons/lucide-sprite.svg"
+      - "assets/icons/LUCIDE-LICENSE.txt"
+      - "workers/tenmei-mori-backend.js"
+      - "tests/icon-system-regression.cjs"
+      - ".github/workflows/icon-system-regression.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "assets/js/tenmei-icon-system.js"
+      - "assets/css/tenmei-icon-system.css"
+      - "assets/icons/lucide-sprite.svg"
+      - "assets/icons/LUCIDE-LICENSE.txt"
+      - "workers/tenmei-mori-backend.js"
+      - "tests/icon-system-regression.cjs"
+      - ".github/workflows/icon-system-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: icon-system-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  icon-regression:
+    name: Icon compatibility and accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Check icon system JavaScript syntax
+        run: node --check assets/js/tenmei-icon-system.js
+      - name: Check regression test syntax
+        run: node --check tests/icon-system-regression.cjs
+      - name: Run icon system regression
+        run: node tests/icon-system-regression.cjs
