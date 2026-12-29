@@ -2,7 +2,7 @@
 
 更新日: 2026-12-29  
 作業ブランチ: `feat/icon-system-modernization`  
-状態: 基盤導入・段階移行中（main未反映）
+状態: Phase 1基盤導入・ナビ選択状態対応済み（main未反映）
 
 ## 決定事項
 
@@ -22,10 +22,13 @@
 - `assets/js/tenmei-icon-system.js` がBootstrap Iconsの旧クラスからLucideへの対応を行う
 - `assets/css/tenmei-icon-system.css` が線幅・サイズ継承・控えめな操作反応を定義
 - Bootstrap Icons CSSは削除しない。未対応アイコン、塗りつぶしアイコン、ブランドマーク、独自意匠のフォールバックとして維持
+- 互換マップは208クラス、SVG spriteは168シンボル。index.htmlの静的なbi-*トークン254種類中200種類に対応し、899回のトークン出現のうち705回が対応対象（静的コード上の集計で、表示アイコン数ではない）
+- PCナビ・モバイル5タブはactive状態に応じて既存の塗りつぶしアイコンへ切替。Lucideのみの状態は線幅を少し強める
+- 新しい外部CDN依存は追加せず、SVG spriteを同一オリジンから配信
 - 動的に挿入されたアイコンもMutationObserverと `viewchange` で更新
 - 御神籤棒の「天」印（`.stick-icon .bi-flower1`）は変換対象外
 
-## 初期対応表
+## 代表的な対応表（全208クラスの対応はJSマップを正本とする）
 
 | Bootstrap Icons class | Lucide symbol |
 |---|---|
@@ -71,6 +74,13 @@
 | bi-send / bi-check / bi-plus-lg / bi-dash-lg | send / check / plus / minus |
 | bi-arrow-clockwise / bi-gear | refresh-cw / settings |
 
+## 選択状態
+
+- 通常状態はLucideのアウトラインSVGを使用
+- 選択中は既存のBootstrap Icons塗りつぶしグリフがある項目を優先して使用
+- 塗りつぶし版がない項目はLucideのまま線幅を2.35pxへ調整
+- PCサイドバーとモバイル5タブの両方に適用し、既存のactiveクラス・aria-currentの制御を監視
+
 ## 互換性ルール
 
 1. workers / functions のAPI仕様、DBの `icon_type`、プロフィール許可リストは変更しない。
@@ -82,10 +92,11 @@
 ## 残作業
 
 - [ ] 初期対応以外の全アイコン名を分類し、代替・ブランド・独自意匠・維持に分ける
-- [ ] ナビゲーションの選択状態をFilledに統一する
+- [x] ナビゲーションの選択状態をFilledに統一する（既存の塗りつぶしグリフがある項目。その他はLucideの線幅で強調）
 - [ ] SNS各社の公式ブランド素材と使用規定を確認して差し替える
 - [ ] プロフィール選択肢を新デザインで表示し、DB/APIの旧値を維持する
 - [ ] すべての動的テンプレート、モーダル、トースト、ゲーム内アイコンを確認する
+- [x] アイコン互換レイヤーの回帰テストを追加（tests/icon-system-regression.cjs）
 - [ ] Bootstrap Icons依存を安全に縮小できるか確認する
 - [ ] 360 / 390 / 768 / 1366px、ライト / ダークで表示確認
 - [ ] 関連するテストを実行し、スクリーンショット・ブラウザー動作を確認する
