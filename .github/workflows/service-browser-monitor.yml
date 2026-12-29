@@ -7,6 +7,8 @@ on:
       - '.github/workflows/service-browser-monitor.yml'
       - 'tests/status-browser-monitor.cjs'
       - 'tests/publish-health-history.cjs'
+      - 'assets/js/tenmei-icon-system.js'
+      - 'tests/icon-system-regression.cjs'
       - 'status/src/pages/StatusPage.tsx'
       - 'status/src/components/BrowserHealthNotice.tsx'
       - 'status/src/components/MonitorCard.tsx'
@@ -50,6 +52,9 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         timeout-minutes: 6
         run: npx playwright install --with-deps chromium
+      - name: Wait for the production Pages deployment after a main push
+        if: github.event_name == 'push'
+        run: sleep 75
       - name: Run browser and API checks
         if: always()
         run: node tests/status-browser-monitor.cjs
