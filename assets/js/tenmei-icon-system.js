@@ -5,7 +5,10 @@
 (function () {
   'use strict';
 
-  var SPRITE = '/assets/icons/lucide-sprite.svg#tm-icon-';
+  var iconScriptUrl = document.currentScript && document.currentScript.src
+    ? document.currentScript.src
+    : document.baseURI;
+  var SPRITE = new URL('../icons/lucide-sprite.svg', iconScriptUrl).href + '#tm-icon-';
   var ICON_MAP = Object.freeze({
     'bi-house-door': 'house',
     'bi-box-seam': 'package',
