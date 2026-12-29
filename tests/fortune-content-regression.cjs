@@ -180,6 +180,18 @@ for (const [name, minimum] of [['textsS', 10], ['textsA', 10], ['textsB', 10]]) 
   assert((match[1].match(/`/g) || []).length / 2 >= minimum, `${name} の候補数が不足しています。`);
 }
 assert(html.includes('if (item.score >= 70) barClass = "bar-A";'), 'ランキング凡例とスコアバーのAランク境界を一致させてください。');
+const prefectureTopicsStart = html.indexOf('const prefectureTopics = {');
+const prefectureTopicsEnd = html.indexOf('};', prefectureTopicsStart);
+assert(prefectureTopicsStart >= 0 && prefectureTopicsEnd > prefectureTopicsStart, '都道府県別トピック辞書が見つかりません。');
+const prefectureTopicsSource = html.slice(prefectureTopicsStart, prefectureTopicsEnd);
+const prefectureTopicEntries = [...prefectureTopicsSource.matchAll(/^\s*"([^"]+)":\s*"([^"]+)",?$/gm)];
+assert.strictEqual(prefectureTopicEntries.length, 47, '都道府県別トピックは47件必要です。');
+assert.strictEqual(new Set(prefectureTopicEntries.map(([, name]) => name)).size, 47, '都道府県名が重複しています。');
+assert.strictEqual(new Set(prefectureTopicEntries.map(([, , topic]) => topic)).size, 47, '地域トピックが重複しています。');
+for (const prefecture of ['北海道', '東京都', '京都府', '大阪府', '沖縄県']) {
+  assert(prefectureTopicEntries.some(([, name]) => name === prefecture), `地域トピックがありません: ${prefecture}`);
+}
+assert(html.includes('const localTopic = prefectureTopics[prefName];'), 'ランキング文章に都道府県別トピックを反映してください。');
 
 console.log('占いコンテンツ回帰テストに合格しました。');
 console.log(JSON.stringify({
