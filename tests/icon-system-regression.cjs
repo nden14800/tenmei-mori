@@ -53,8 +53,11 @@ for (const legacyClass of allReferencedIconClasses) {
     `site icon source contains an unclassified Bootstrap icon: ${legacyClass}`);
 }
 
-assert.match(script, /new URL\('\.\.\/icons\/lucide-sprite\.svg', iconScriptUrl\)/, 'SVG sprite URL must resolve relative to the script so nested raw.githack paths work');
-assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not assume the domain root');
+assert.match(script, /new URL\('assets\/icons\/lucide-sprite\.svg', document\.baseURI\)/, 'SVG sprite URL must resolve from the HTML document origin');
+assert.match(script, /fetch\(SPRITE_URL, \{ credentials: 'same-origin' \}\)/, 'sprite must be fetched from the page origin before icon rendering');
+assert.match(script, /document\.importNode\(symbol, true\)/, 'SVG symbols must be inlined into the current document');
+assert.match(script, /var SPRITE = '#tm-icon-'/, 'rendered icons must use same-document SVG fragment references');
+assert.match(script, /if \(!spriteReady\) return;/, 'icons must wait until the inline sprite is ready');
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
 assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
