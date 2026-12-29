@@ -1157,7 +1157,9 @@
             gap: 20px;
             margin-bottom: 10px;
             text-align: left;
-        }/* 縦書き列レイアウト（おみくじ堂スタイル：枠なしのプレーン表示） */
+        }
+        .omikuji-lucky-heading { margin: 0; text-align: center; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.12em; }
+        .omikuji-lucky-note { margin: -12px 0 0; text-align: center; font-size: 0.68rem; line-height: 1.7; opacity: 0.68; }/* 縦書き列レイアウト（おみくじ堂スタイル：枠なしのプレーン表示） */
         .omikuji-lucky-columns {
             width: 100%;
             margin-bottom: 0;
@@ -17493,21 +17495,25 @@ async function showResultDetail(isNewDraw, dataOverride = null) {
             };
             const luckyArea = document.createElement('div');
             luckyArea.className = 'lucky-area';
+            const luckyHeading = document.createElement('h3');
+            luckyHeading.className = 'omikuji-lucky-heading accent-text';
+            luckyHeading.textContent = '今日を楽しむためのヒント';
+            luckyArea.appendChild(luckyHeading);
             const luckyColumns = document.createElement('div');
             luckyColumns.className = 'omikuji-lucky-columns accent-border';
             const innerRow = document.createElement('div');
             innerRow.className = 'omikuji-lucky-inner';
-            // 不運列（右→左なので先に追加）
+            // もうひとつのヒント（右→左なので先に追加）
             if (data.unlucky) {
                 const upCol = document.createElement('div');
                 upCol.className = 'omikuji-lucky-col';
-                upCol.innerHTML = `<div class="omikuji-lucky-label accent-text" style="color:var(--accent-muted,inherit);opacity:0.6;">不運人物</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.unlucky.person)}</div>`;
+                upCol.innerHTML = `<div class="omikuji-lucky-label accent-text" style="color:var(--accent-muted,inherit);opacity:0.6;">人とのご縁</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.unlucky.person)}</div>`;
                 const usCol = document.createElement('div');
                 usCol.className = 'omikuji-lucky-col';
-                usCol.innerHTML = `<div class="omikuji-lucky-label accent-text" style="color:var(--accent-muted,inherit);opacity:0.6;">不運場所</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.unlucky.spot)}</div>`;
+                usCol.innerHTML = `<div class="omikuji-lucky-label accent-text" style="color:var(--accent-muted,inherit);opacity:0.6;">場所のヒント</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.unlucky.spot)}</div>`;
                 const uiCol = document.createElement('div');
                 uiCol.className = 'omikuji-lucky-col';
-                uiCol.innerHTML = `<div class="omikuji-lucky-label accent-text" style="color:var(--accent-muted,inherit);opacity:0.6;">不運物</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.unlucky.item)}</div>`;
+                uiCol.innerHTML = `<div class="omikuji-lucky-label accent-text" style="color:var(--accent-muted,inherit);opacity:0.6;">持ち物のヒント</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.unlucky.item)}</div>`;
                 innerRow.appendChild(upCol);
                 innerRow.appendChild(usCol);
                 innerRow.appendChild(uiCol);
@@ -17520,16 +17526,16 @@ async function showResultDetail(isNewDraw, dataOverride = null) {
             if (data.lucky) {
                 const lcCol = document.createElement('div');
                 lcCol.className = 'omikuji-lucky-col';
-                lcCol.innerHTML = `<div class="omikuji-lucky-label accent-text">開運色</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.color)}</div><div class="omikuji-color-swatch" style="${_swatchStyle(data.lucky.color)}"></div>`;
+                lcCol.innerHTML = `<div class="omikuji-lucky-label accent-text">開運色</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.color)}</div><div class="omikuji-color-swatch" aria-hidden="true" style="${_swatchStyle(data.lucky.color)}"></div>`;
                 const lpCol = document.createElement('div');
                 lpCol.className = 'omikuji-lucky-col';
-                lpCol.innerHTML = `<div class="omikuji-lucky-label accent-text">開運人物</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.person)}</div>`;
+                lpCol.innerHTML = `<div class="omikuji-lucky-label accent-text">出会いのヒント</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.person)}</div>`;
                 const lsCol = document.createElement('div');
                 lsCol.className = 'omikuji-lucky-col';
-                lsCol.innerHTML = `<div class="omikuji-lucky-label accent-text">開運場所</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.spot)}</div>`;
+                lsCol.innerHTML = `<div class="omikuji-lucky-label accent-text">おすすめの場所</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.spot)}</div>`;
                 const liCol = document.createElement('div');
                 liCol.className = 'omikuji-lucky-col';
-                liCol.innerHTML = `<div class="omikuji-lucky-label accent-text">開運物</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.item)}</div>`;
+                liCol.innerHTML = `<div class="omikuji-lucky-label accent-text">開運アイテム</div><div class="omikuji-lucky-val accent-text">${escapeHtml(data.lucky.item)}</div>`;
                 innerRow.appendChild(lcCol);
                 innerRow.appendChild(lpCol);
                 innerRow.appendChild(lsCol);
@@ -17537,6 +17543,10 @@ async function showResultDetail(isNewDraw, dataOverride = null) {
             }
             luckyColumns.appendChild(innerRow);
             luckyArea.appendChild(luckyColumns);
+            const luckyNote = document.createElement('p');
+            luckyNote.className = 'omikuji-lucky-note accent-text';
+            luckyNote.textContent = '色・人・場所・アイテムは、今日を楽しむための遊びのヒントです。無理に合わせる必要はありません。';
+            luckyArea.appendChild(luckyNote);
             outer.appendChild(luckyArea);
 
 
