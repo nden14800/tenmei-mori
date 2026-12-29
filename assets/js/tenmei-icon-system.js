@@ -5,10 +5,11 @@
 (function () {
   'use strict';
 
-  var iconScriptUrl = document.currentScript && document.currentScript.src
-    ? document.currentScript.src
-    : document.baseURI;
-  var SPRITE = new URL('../icons/lucide-sprite.svg', iconScriptUrl).href + '#tm-icon-';
+  // Resolve the sprite from the HTML document's origin, not the script's origin.
+  // This keeps previews and deployments on the same origin as the page using SVG <use>.
+  var SPRITE_URL = new URL('assets/icons/lucide-sprite.svg', document.baseURI).href;
+  var SPRITE = '#tm-icon-';
+  var spriteReady = false;
   var ICON_MAP = Object.freeze({
     'bi-house-door': 'house',
     'bi-box-seam': 'package',
@@ -337,6 +338,7 @@
   }
 
   function createSvg(element, name) {
+    if (!spriteReady) return;
     var svg = document.createElementNS(SVG_NS, 'svg');
     copyAttributes(element, svg, new Set(['class']));
     svg.setAttribute('class', element.className + ' tm-icon-svg');
@@ -359,6 +361,7 @@
   }
 
   function updateSvg(svg, name) {
+    if (!spriteReady) return;
     if (svg.getAttribute('data-tm-icon-name') === name) return;
     var use = svg.querySelector('use');
     if (!use) {
@@ -473,10 +476,33 @@
     });
   }
 
+  function loadSprite() {
+    return fetch(SPRITE_URL, { credentials: 'same-origin' }).then(function (response) {
+      if (!response.ok) throw new Error('Lucide sprite request failed: ' + response.status);
+      return response.text();
+    }).then(function (markup) {
+      var parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+      if (parsed.querySelector('parsererror')) throw new Error('Lucide sprite is not valid SVG');
+      var sourceSymbols = parsed.querySelectorAll('symbol[id^="tm-icon-"]');
+      if (!sourceSymbols.length) throw new Error('Lucide sprite contains no icon symbols');
+
+      var inlineSprite = document.createElementNS(SVG_NS, 'svg');
+      inlineSprite.setAttribute('aria-hidden', 'true');
+      inlineSprite.setAttribute('focusable', 'false');
+      inlineSprite.setAttribute('width', '0');
+      inlineSprite.setAttribute('height', '0');
+      inlineSprite.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
+      Array.prototype.forEach.call(sourceSymbols, function (symbol) {
+        inlineSprite.appendChild(document.importNode(symbol, true));
+      });
+      document.body.insertBefore(inlineSprite, document.body.firstChild);
+      spriteReady = true;
+    });
+  }
+
   function start() {
     syncNavigationGroupTitles(document);
     syncNavigationState(document);
-    refresh(document);
     if (window.MutationObserver) {
       var observer = new MutationObserver(onMutations);
       observer.observe(document.documentElement, {
@@ -487,6 +513,11 @@
         attributeFilter: ['class']
       });
     }
+    loadSprite().then(function () {
+      refresh(document);
+    }).catch(function (error) {
+      console.error('[TenmeiIconSystem] Unable to load the same-origin Lucide sprite.', error);
+    });
     window.addEventListener('viewchange', function () { refresh(document); });
     window.TenmeiIconSystem = Object.freeze({
       refresh: refresh,
