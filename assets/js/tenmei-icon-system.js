@@ -328,6 +328,9 @@
     var legacyName = iconClass(element);
     if (!legacyName) return '';
     if (legacyName === 'bi-flower1' && element.closest('.stick-icon')) return '';
+    var isActiveNavigation = element.closest('.nav-btn.active, .mobile-tab-btn.active');
+    var isSelectedProfileOption = element.closest('#icon-selector .icon-option.selected');
+    if ((isActiveNavigation || isSelectedProfileOption) && legacyName.endsWith('-fill')) return '';
     return ICON_MAP[legacyName] || '';
   }
 
@@ -449,7 +452,7 @@
         if (record.target.matches && record.target.matches('.nav-btn[id], .mobile-tab-btn[id]')) {
           syncNavigationButton(record.target);
         } else {
-          renderOne(record.target);
+          refresh(record.target);
         }
         return;
       }
