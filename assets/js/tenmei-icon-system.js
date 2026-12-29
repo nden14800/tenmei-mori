@@ -328,11 +328,13 @@
     var legacyName = iconClass(element);
     if (!legacyName) return '';
     if (legacyName === 'bi-flower1' && element.closest('.stick-icon')) return '';
-    var isActiveNavigation = element.closest('.nav-btn.active, .mobile-tab-btn.active');
-    var isSelectedProfileOption = element.closest('#icon-selector .icon-option.selected');
-    var isHomeNavigation = element.closest('#nav-home, #mtab-home');
-    if (((isActiveNavigation && !isHomeNavigation) || isSelectedProfileOption) && legacyName.endsWith('-fill')) return '';
-    return ICON_MAP[legacyName] || '';
+    // Filled Bootstrap state classes must resolve to the same outline Lucide icon
+    // as their regular counterpart, regardless of navigation or picker selection.
+    var mappedName = ICON_MAP[legacyName];
+    if (!mappedName && legacyName.endsWith('-fill')) {
+      mappedName = ICON_MAP[legacyName.slice(0, -5)];
+    }
+    return mappedName || '';
   }
 
   function copyAttributes(source, target, skip) {

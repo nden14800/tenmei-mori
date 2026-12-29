@@ -131,13 +131,13 @@ assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn\s*\{[^}]*justify
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s*\{[^}]*width:\s*auto !important;[^}]*height:\s*auto !important;/s, 'desktop home icon box must not retain the oversized legacy height');
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
 assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
-assert.match(script, /element\.closest\('\.nav-btn\.active, \.mobile-tab-btn\.active'\)/, 'active navigation must preserve filled Bootstrap glyphs');
-assert.match(script, /var isHomeNavigation = element\.closest\('#nav-home, #mtab-home'\)/, 'Home navigation must be identified for Lucide rendering in both layouts');
-assert.match(script, /isActiveNavigation && !isHomeNavigation/, 'active Home icons must use the Lucide mapping rather than the legacy filled Bootstrap glyph');
+assert.match(script, /var mappedName = ICON_MAP\[legacyName\]/, 'all icon states must resolve through the Lucide mapping');
+assert.match(script, /legacyName\.slice\(0, -5\)/, 'filled Bootstrap classes must fall back to their outline counterpart');
+assert.doesNotMatch(script, /isActiveNavigation|isSelectedProfileOption|isHomeNavigation/, 'selection state must not bypass Lucide rendering');
 assert.ok(mapBlock[1].includes("'bi-house-door': 'house'"), 'inactive Home icon must map to Lucide house');
 assert.ok(mapBlock[1].includes("'bi-house-door-fill': 'house'"), 'active Home icon must map to Lucide house');
-assert.match(script, /element\.closest\('#icon-selector \.icon-option\.selected'\)/, 'selected profile icon options must preserve available filled glyphs');
-assert.match(script, /legacyName\.endsWith\('-fill'\)/, 'filled selected-state icons must not be flattened into outline Lucide symbols');
+assert.doesNotMatch(css, /\.nav-btn\.active \.tm-icon-svg[\s\S]*?stroke-width:\s*2\.35/, 'active navigation must not become heavier or filled');
+assert.doesNotMatch(css, /\.icon-option\.selected \.tm-icon-svg[\s\S]*?stroke-width:\s*2\.4/, 'selected profile icons must keep the same outline weight');
 assert.match(script, /refresh\(record\.target\)/, 'class changes on a control must refresh its descendant icon state');
 assert.match(css, /prefers-reduced-motion/);
 assert.match(license, /ISC License/);
