@@ -109,7 +109,7 @@ assert.equal(
   '開発者について画面の活動要点と外部リンク6件にアクセシブルな名称が揃っていません。'
 );
 requireText(
-  'class="bi bi-person-fill" aria-hidden="true"',
+  'class="bi bi-person-workspace" aria-hidden="true"',
   'プロフィール概要が既存のBootstrap Iconsを使用していません。'
 );
 assert.equal(
