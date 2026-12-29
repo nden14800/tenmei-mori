@@ -87,13 +87,13 @@ assert.equal(
   '.footer-v5-social-link',
   '.footer-v5-social-discord',
   '.footer-v5-social-github',
-  '.footer-v5-social-youtube',
+  '.footer-v5-social-video',
 ].forEach((text) => requireText(text, `フッターのVer.4.0構造またはテーマ規則が不足しています: ${text}`));
 
 const footerSection = html.match(/<footer id="site-footer"[\s\S]*?<\/footer>/)?.[0] || '';
 assert(footerSection, 'サイトフッターを抽出できません。');
 assert.equal(footerSection.includes('class="footer-v4-group"'), false, 'フッターのリンク群が個別カードとして再導入されています。');
-requireCount(/class="footer-v5-social-link footer-v5-social-(discord|github|youtube)"/g, 3, 'フッターのSNS導線が3件保持されていません。');
+requireCount(/class="footer-v5-social-link footer-v5-social-(discord|github|video)"/g, 3, 'フッターのSNS導線が3件保持されていません。');
 requireCount(/class="footer-v5-column"/g, 4, 'フッターの4つのナビゲーション列が保持されていません。');
 requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足しています。');
 
