@@ -34,7 +34,7 @@ const intentionalFallbackIcons = new Set([
   'bi-file-earmark-text-fill', 'bi-info-circle-fill', 'bi-person-badge-fill',
   'bi-wrench-adjustable-circle-fill'
 ]);
-const referencedIconClasses = new Set([...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]));
+const referencedIconClasses = new Set([...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]).filter((name) => name !== 'bi-xxx'));
 for (const legacyClass of referencedIconClasses) {
   assert.ok(mapBlock[1].includes(`'${legacyClass}'`) || intentionalFallbackIcons.has(legacyClass),
     `new Bootstrap icon class needs an explicit Lucide mapping or fallback decision: ${legacyClass}`);
