@@ -23,7 +23,7 @@
 - `assets/js/tenmei-icon-system.js` がBootstrap Iconsの旧クラスからLucideへの対応を行う
 - `assets/css/tenmei-icon-system.css` が線幅・サイズ継承・控えめな操作反応を定義
 - Bootstrap Icons CSSは削除しない。既存ブランドマークと、選択状態でfilled表示を維持するアイコンに限定して利用する
-- 互換マップは261クラス、SVG spriteは174シンボル。index.htmlの静的なbi-*トークン253種類・913回を再集計し、243種類をLucideへ変換、残る9種類はSNS等のブランドグリフとして維持し、Facebook共有ボタンは単体fロゴを避けるため汎用共有アイコンに変更。261マッピングの参照先シンボル欠落は0件。
+- 互換マップは261クラス、SVG spriteは174シンボル。index.htmlの静的なbi-*トークン253種類・913回を再集計し、243種類をLucideへ変換。旧ブランドグリフはサイトHTMLから除去し、Discord/GitHubの公式リンクは各社公式素材、SNS投稿アクションはLucide汎用共有アイコンへ移行。261マッピングの参照先シンボル欠落は0件。
 - PCナビ・モバイル5タブはactive状態に応じて既存の塗りつぶしアイコンへ切替。Lucideのみの状態は線幅を少し強める
 - 新しい外部CDN依存は追加せず、SVG spriteを同一オリジンから配信
 - 動的に挿入されたアイコンもMutationObserverと `viewchange` で更新
@@ -159,6 +159,19 @@
 - Bootstrap Iconsのブランドグリフは各社の公式配布ファイルそのものではない。形状の識別性と公式資産の同一性・使用許諾は別問題として扱い、公式素材への置換は各社の配布条件・用途・権利条件を確認して行う。
 - TikTok Developer Guidelinesの書面許可要件はTikTok for Developers連携アプリに関するページ上の規定。一般的な外部共有リンクへの適用範囲は当該資料のみから断定しない。
 - 実ブラウザーでの表示確認は未実施。静的回帰テストでFacebook単体fの不使用とフッターのホバー色維持を検証する。
+
+
+## 公式ブランド素材への移行（2026-12-29）
+
+- Discord: Discord公式Brand AssetsページのSymbol SVGを、Discordの公式リンク・Discordへの共有アクションに使用。ボタン内にDiscordの名称が明記され、ブランドが明確な文脈でのみ使用。素材は再着色・変形せず、白い中立背景上に配置。
+- GitHub: GitHub公式GitHub-Mark PNGを、GitHubプロフィールおよびリポジトリへのリンクに使用。黒い公式マークの視認性を保つため白い中立背景上に配置し、画像自体は加工しない。
+- X / LINE / Threads / Instagram / TikTok / Bluesky / Facebook: 現在の画面は各プロフィールへのリンクではなく、投稿画面を開く・共有を開始するアクション。プロフィールリンク向けのブランドマークを流用せず、Lucideの汎用共有アイコンを使用。
+- YouTube: 小サイズのリンクアイコンはYouTube公式ガイドラインの標準デジタル最小サイズ条件を満たさないため、汎用再生アイコンを使用。
+- DB/APIの icon_type、プロフィール選択値、既存のリンク先・共有処理は変更しない。
+- 公式素材URL:
+  - Discord: https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d7f4ef6498ac018f2c55_Symbol.svg
+  - GitHub: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
+- 公式ガイドライン: https://discord.com/branding / https://brand.github.com/ / https://www.youtube.com/howyoutubeworks/resources/brand-resources/ / https://www.meta.com/brand/resources/threads/ / https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://www.bsky.social/about/support/branding
 
 
 ## 公式ブランド素材への移行（2026-12-29）
