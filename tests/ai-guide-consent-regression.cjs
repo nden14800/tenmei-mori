@@ -34,3 +34,19 @@ console.log(JSON.stringify({
   failedLoadOffersRetry: true,
   consentRevocationRemovesPendingScript: true,
 }, null, 2));
+
+const aiCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/tenmei-ai-agent.css'), 'utf8');
+assert(
+  consentCode.includes("const backToTopButton = document.getElementById('back-to-top-btn');") &&
+  consentCode.includes("backToTopButton.classList.add('tenmei-ai-has-launcher');"),
+  'Cookie同意前のAI案内ランチャー表示時に、上へ戻るボタンの退避クラスが付与されません。'
+);
+assert(
+  aiCss.includes('#back-to-top-btn.tenmei-ai-has-launcher') &&
+  aiCss.includes('bottom: calc(24px + 56px + 20px + env(safe-area-inset-bottom, 0px));'),
+  'デスクトップで上へ戻るボタンをAIランチャーより上に配置していません。'
+);
+assert(
+  aiCss.includes('bottom: calc(var(--tm-mobile-tab-height, 64px) + 16px + 56px + 20px + env(safe-area-inset-bottom, 0px));'),
+  'モバイルで下部タブ・セーフエリアを考慮したAIランチャーとの間隔がありません。'
+);
