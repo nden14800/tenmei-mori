@@ -11,6 +11,17 @@ const script = read('assets/js/tenmei-icon-system.js');
 const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
+
+const helpTriggers = [...index.matchAll(/<button class="tm-help-trigger"[\\s\\S]*?<\\/button>/g)]
+  .map(([markup]) => markup);
+assert.equal(helpTriggers.length, 15, 'all 15 contextual help buttons must remain present');
+assert.ok(helpTriggers.every((markup) =>
+  markup.includes('<i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i>')
+), 'every contextual help button must use the mapped Lucide question icon');
+assert.doesNotMatch(index, /<span class="tm-help-trigger__mark"[^>]*>\\s*\\?\\s*<\\/span>/,
+  'contextual help buttons must not use a plain question-mark character as an icon');
+assert.match(index, /\\.tm-help-trigger__mark\\s*\\{[^}]*width:\\s*24px; height:\\s*24px;/s,
+  'Lucide question icons must retain the 24px help-button mark size');
 const backend = read('workers/tenmei-mori-backend.js');
 
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
