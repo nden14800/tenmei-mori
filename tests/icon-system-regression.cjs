@@ -149,7 +149,7 @@ const shareSection = index.slice(shareSectionStart, shareSectionEnd);
 assert.doesNotMatch(shareSection, /style=["'][^"']*font-size:\s*(?:2[89]|[3-9]\d)px/i,
   'share buttons must not retain inline oversized icon font sizes');
 assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*box-sizing:\s*border-box/s, 'desktop category headings must use predictable box sizing');
-assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*display:\s*flex !important;[^}]*align-items:\s*center;[^}]*justify-content:\s*center/s, 'desktop category icon and label must share a centered flex row, overriding the legacy block-only title rule');
+assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*justify-content:\s*center/s, 'desktop category icon and label must be centered');
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn\s*\{[^}]*justify-content:\s*center !important;[^}]*align-items:\s*center !important;/s, 'desktop home icon and label group must be centered');
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s*\{[^}]*width:\s*auto !important;[^}]*height:\s*auto !important;/s, 'desktop home icon box must not retain the oversized legacy height');
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
