@@ -11,6 +11,7 @@ const script = read('assets/js/tenmei-icon-system.js');
 const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
+const backend = read('workers/tenmei-mori-backend.js');
 
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mapBlock, 'ICON_MAP must exist');
@@ -38,4 +39,18 @@ assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-s
 assert.match(css, /prefers-reduced-motion/);
 assert.match(license, /ISC License/);
 
-console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols.`);
+const profileIconValues = [
+  'bi-person', 'bi-flower1', 'bi-star', 'bi-heart', 'bi-moon-stars',
+  'bi-sun', 'bi-sun-fill', 'bi-tree', 'bi-cloud', 'bi-droplet',
+  'bi-lightning', 'bi-clipboard-check-fill', 'bi-gem', 'bi-fire', 'bi-snow'
+];
+assert.match(index, /aria-pressed="\\$\\{isSelected \\? 'true' : 'false'\\}"/, 'profile icon options must expose pressed state');
+assert.match(index, /const profileIconLabels = \\{/, 'profile icon options must have accessible labels');
+for (const legacyValue of profileIconValues) {
+  assert.ok(backend.includes(`'${legacyValue}'`), `backend must continue accepting legacy profile value: ${legacyValue}`);
+}
+for (const brand of ['bi-youtube', 'bi-instagram', 'bi-facebook', 'bi-discord', 'bi-bluesky', 'bi-threads', 'bi-tiktok', 'bi-twitter-x', 'bi-github', 'bi-line']) {
+  assert.ok(!mapBlock[1].includes(`'${brand}'`), `brand glyph must stay on its dedicated Bootstrap brand mark: ${brand}`);
+}
+
+console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
