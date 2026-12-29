@@ -1,0 +1,62 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const backend = fs.readFileSync(path.join(root, 'workers/tenmei-mori-backend.js'), 'utf8');
+
+const omamoriStart = html.indexOf('<section id="view-omamori"');
+const omamoriEnd = html.indexOf('<!-- ビュー: 参拝の記録', omamoriStart);
+assert(omamoriStart >= 0 && omamoriEnd > omamoriStart, 'デジタル御守の画面範囲を特定できません。');
+const omamoriView = html.slice(omamoriStart, omamoriEnd);
+assert.equal((omamoriView.match(/class="wish-card /g) || []).length, 8, '既存の8種類の願意を維持してください。');
+assert(omamoriView.includes('天命乃杜オリジナルのデジタル御守です。'), 'デジタル御守の独自制作であることを明記してください。');
+assert(omamoriView.includes('実際の神社で授与・祈祷された御守ではなく'), '実際の神社で授与・祈祷された御守との誤認を防いでください。');
+assert(omamoriView.includes('願いを思い出すための画像としてお楽しみください。'), 'デジタル御守の用途を正確に説明してください。');
+assert(!omamoriView.includes('日々の守り神としてお持ち歩きください'), '実際の御守と誤認させる表現を残さないでください。');
+
+const systemStart = html.indexOf('const OmamoriSystem = {');
+const systemEnd = html.indexOf('// --- 認証付きFetchラッパー', systemStart);
+assert(systemStart >= 0 && systemEnd > systemStart, '御守データ定義を特定できません。');
+const omamoriSystem = html.slice(systemStart, systemEnd);
+[
+  '出発前に、交通手段・時刻・持ち物をひとつずつ確認しましょう。',
+  '今日はいつもより少し早く休む、または気分転換の時間をつくりましょう。',
+  '気になる人にも身近な人にも、感謝や挨拶をひとこと伝えましょう。',
+  '今週の支出をひとつ振り返り、納得できる使い方を選びましょう。',
+  '今日の学びを一つ選び、何も見ずに自分の言葉で説明してみましょう。',
+  '本番を想定して、確認したいことを一つだけ最終チェックしましょう。',
+  '予定や持ち物、連絡先など、安心につながる備えを一つ確認しましょう。',
+  '願いを具体的な一文にし、今週できる行動を一つ決めましょう。',
+].forEach((copy) => assert(omamoriSystem.includes(copy), `御守の助言が不足しています: ${copy}`));
+
+const dreamStart = backend.indexOf('if (url.pathname === "/api/dream-fortune"');
+const dreamEnd = backend.indexOf('// ② 過去の夢の履歴取得', dreamStart);
+assert(dreamStart >= 0 && dreamEnd > dreamStart, '夢占いAPIの範囲を特定できません。');
+const dreamApi = backend.slice(dreamStart, dreamEnd);
+[
+  '入力に実際に書かれている印象的な要素を1〜3点具体的に取り上げ',
+  '夢の内容を言い換えただけの一般論や、どの夢にも当てはまる定型句を避けてください。',
+  '最後は、日常を振り返る短い問いかけで締めくくってください。',
+  '夢占いは科学的に確立した診断や予言ではなく',
+  '[], 150',
+].forEach((copy) => assert(dreamApi.includes(copy), `夢占いの品質・安全ルールが不足しています: ${copy}`));
+
+const scoreStart = html.indexOf('calculateScoresForDate(dateStr)');
+const scoreEnd = html.indexOf('function generateDailyRanking(dateStr)', scoreStart);
+assert(scoreStart >= 0 && scoreEnd > scoreStart, '星座×血液型のスコア計算を特定できません。');
+const scoreLogic = html.slice(scoreStart, scoreEnd);
+assert.equal((scoreLogic.match(/Math\.floor\(rng\.next\(\) \* 52\) \+ 49/g) || []).length, 3,
+  '今回の改修で星座×血液型の既存スコア計算を変更しないでください。');
+
+console.log('占いコンテンツ回帰テストに合格しました。');
+console.log(JSON.stringify({
+  existingOmamoriTypesPreserved: 8,
+  digitalOmamoriDisclosure: true,
+  omamoriCopyQuality: true,
+  dreamFortuneSpecificityAndSafety: true,
+  zodiacScoreDistributionPreserved: true
+}, null, 2));
