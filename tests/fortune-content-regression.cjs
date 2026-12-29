@@ -159,6 +159,28 @@ assert(dreamUi.includes('id="dream-character-count"'), '夢占いに入力文字
 assert(dreamUi.includes('入力した夢の本文とAIの解釈は、会員向けの「夢の記録」に保存されます。'), '夢の本文が保存されることを入力前に明示してください。');
 assert(dreamUi.includes('氏名・住所・連絡先などの個人情報は入力しないでください。'), '夢占いの入力欄に個人情報を入力しないよう案内してください。');
 
+const prefectureStart = html.indexOf('<section id="view-prefecture"');
+const prefectureEnd = html.indexOf('<!-- ビュー: 御守授与所 -->', prefectureStart);
+assert(prefectureStart >= 0 && prefectureEnd > prefectureStart, '全国の運気画面を特定できません。');
+const prefectureView = html.slice(prefectureStart, prefectureEnd);
+assert(prefectureView.includes('日付と都道府県名から生成する'), '全国ランキングの生成方式を説明してください。');
+assert(prefectureView.includes('実際の気象・地理・人口・経済・交通・観光データ'), '実データに基づく順位ではないことを明記してください。');
+assert(prefectureView.includes('スコアや順位に科学的・統計的な意味はありません。'), 'スコアの意味を誤認させない説明を追加してください。');
+assert(prefectureView.includes('今日の上位3地域'), '上位表示の見出しを内容に合わせてください。');
+const prefectureTextStart = html.indexOf('function generatePrefectureText(prefName, score, rng, index)');
+const prefectureTextEnd = html.indexOf('// ==========================================\\n    //  御守授与所システム', prefectureTextStart);
+assert(prefectureTextStart >= 0 && prefectureTextEnd > prefectureTextStart, '地域メッセージ生成関数を特定できません。');
+const prefectureText = html.slice(prefectureTextStart, prefectureTextEnd);
+for (const oldCopy of ['天からの祝福','土地自体が発光','強烈かつ清らかなエネルギー','神様は、清潔な場所を好みます','宝くじ売り場']) {
+  assert(!prefectureText.includes(oldCopy), `地域メッセージに古い誇張・不適切な助言が残っています: ${oldCopy}`);
+}
+for (const [name, minimum] of [['textsS', 10], ['textsA', 10], ['textsB', 10]]) {
+  const match = prefectureText.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\n        \\];`));
+  assert(match, `地域メッセージ配列が見つかりません: ${name}`);
+  assert((match[1].match(/`/g) || []).length / 2 >= minimum, `${name} の候補数が不足しています。`);
+}
+assert(html.includes('if (item.score >= 70) barClass = "bar-A";'), 'ランキング凡例とスコアバーのAランク境界を一致させてください。');
+
 console.log('占いコンテンツ回帰テストに合格しました。');
 console.log(JSON.stringify({
   omamoriTypes: 11,
