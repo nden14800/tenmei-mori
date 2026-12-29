@@ -124,6 +124,14 @@ assert.equal((index.match(/assets\/css\/tenmei-icon-system\.css/g) || []).length
 assert.equal((index.match(/assets\/js\/tenmei-icon-system\.js/g) || []).length, 1);
 assert.match(index, /bootstrap-icons@1\.13\.1/, 'Bootstrap fallback must remain during migration');
 assert.doesNotMatch(index, /font-family:\s*['"]bootstrap-icons['"]/, 'desktop category labels must not use Bootstrap icon-font pseudo-elements');
+assert.match(css, /img\.tm-brand-mark\s*\{[^}]*width:\s*20px;[^}]*height:\s*20px;[^}]*flex:\s*0 0 20px/s,
+  'official brand marks must use fixed 20px dimensions independent of inherited font size');
+assert.match(css, /img\.tm-brand-mark--large\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*flex-basis:\s*32px/s,
+  'large Discord brand marks must remain fixed at 32px');
+assert.match(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#5865f2;/s,
+  'white Discord symbol must sit on the official Discord blurple backing, not a white tile');
+assert.doesNotMatch(css, /\.tm-brand-mark\s*\{[^}]*width:\s*1\.25em/s,
+  'brand mark dimensions must not scale with oversized parent font-size');
 assert.match(css, /nav-group-title \.tm-nav-group-icon/, 'desktop sidebar Lucide icons must have dedicated sizing');
 assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*box-sizing:\s*border-box/s, 'desktop category headings must use predictable box sizing');
 assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*justify-content:\s*center/s, 'desktop category icon and label must be centered');
