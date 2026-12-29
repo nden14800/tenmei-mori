@@ -21186,13 +21186,41 @@ async function renderSettingsDashboard() {
          let selectedIcon = 'bi-person';
         let selectedColor = 'gray';
 
+        const profileIconLabels = {
+            'bi-person': '人物',
+            'bi-flower1': '花',
+            'bi-star': '星',
+            'bi-heart': 'ハート',
+            'bi-moon-stars': '月と星',
+            'bi-sun': '太陽',
+            'bi-sun-fill': '太陽（塗りつぶし）',
+            'bi-tree': '木',
+            'bi-cloud': '雲',
+            'bi-droplet': 'しずく',
+            'bi-lightning': '稲妻',
+            'bi-clipboard-check-fill': 'チェックリスト',
+            'bi-gem': '宝石',
+            'bi-fire': '炎',
+            'bi-snow': '雪'
+        };
+
         function renderIconSelector() {
             const container = document.getElementById('icon-selector');
-            container.innerHTML = profileIcons.map(ic => `
-                <div class="icon-option ${ic === selectedIcon ? 'selected' : ''}" onclick="selectedIcon='${ic}'; renderIconSelector()">
-                    <i class="bi ${ic}" aria-hidden="true"></i>
-                </div>
-            `).join('');
+            if (!container) return;
+            container.innerHTML = profileIcons.map(ic => {
+                const label = profileIconLabels[ic] || 'プロフィールアイコン';
+                const isSelected = ic === selectedIcon;
+                return `
+                    <button type="button"
+                        class="icon-option ${isSelected ? 'selected' : ''}"
+                        aria-label="${label}"
+                        aria-pressed="${isSelected ? 'true' : 'false'}"
+                        title="${label}"
+                        onclick="selectedIcon='${ic}'; renderIconSelector()">
+                        <i class="bi ${ic}" aria-hidden="true"></i>
+                    </button>
+                `;
+            }).join('');
         }
 
         function renderColorSelector() {
