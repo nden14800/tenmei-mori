@@ -7,10 +7,9 @@ const workflow = fs.readFileSync(
   'utf8',
 );
 
-// Cloudflare Pages Git integration deploys main automatically. This separate
-// workflow is intentionally manual to avoid a second concurrent production deploy.
+// Production deploys are triggered by pushes to main; manual dispatch remains available.
+assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+- main/);
 assert.match(workflow, /workflow_dispatch:/);
-assert.doesNotMatch(workflow, /push:\s*\n\s+branches:/);
 // Actions are pinned to a full commit SHA (supply-chain hardening); the
 // trailing comment records the corresponding release tag.
 assert.match(workflow, /uses: cloudflare\/wrangler-action@[0-9a-f]{40} # v3/);
