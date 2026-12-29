@@ -45,6 +45,9 @@ assert.match(script, /childList:\s*true/, 'dynamically inserted template icons m
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
 assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar category icons must be managed by the Lucide system');
 assert.match(script, /syncNavigationGroupTitles\(document\)/, 'desktop sidebar category icons must be initialized');
+assert.match(script, /syncNavigationGroupTitles\(node\)/, 'dynamically inserted desktop sidebar groups must receive category icons');
+assert.match(script, /characterData:\s*true/, 'sidebar category label updates must be observed');
+assert.match(script, /function syncNavigationGroupTitle\(title\)/, 'sidebar category icon synchronization must be idempotent for individual headings');
 assert.ok(mapBlock[1].includes("'bi-clock-fill': 'clock'"), 'desktop active history icon must resolve to Lucide');
 assert.ok(mapBlock[1].includes("'bi-grid-fill': 'grid-3x3'"), 'mobile active other icon must resolve to Lucide');
 
@@ -66,6 +69,8 @@ assert.equal((index.match(/assets\/js\/tenmei-icon-system\.js/g) || []).length, 
 assert.match(index, /bootstrap-icons@1\.13\.1/, 'Bootstrap fallback must remain during migration');
 assert.doesNotMatch(index, /font-family:\s*['"]bootstrap-icons['"]/, 'desktop category labels must not use Bootstrap icon-font pseudo-elements');
 assert.match(css, /nav-group-title \.tm-nav-group-icon/, 'desktop sidebar Lucide icons must have dedicated sizing');
+assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*box-sizing:\s*border-box/s, 'desktop category headings must use predictable box sizing');
+assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*justify-content:\s*center/s, 'desktop category icon and label must be centered');
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
 assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
 assert.match(css, /prefers-reduced-motion/);

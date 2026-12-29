@@ -396,17 +396,25 @@
     root.querySelectorAll('i.bi, svg[data-tm-icon="lucide"]').forEach(renderOne);
   }
 
-  function syncNavigationGroupTitles(root) {
-    if (!root || typeof root.querySelectorAll !== 'function') return;
-    root.querySelectorAll('#sidebar-navigation-list .nav-group-title').forEach(function (title) {
-      var legacyClass = NAV_GROUP_ICONS[title.textContent.trim()];
-      if (!legacyClass || title.querySelector('.tm-nav-group-icon')) return;
-      var icon = document.createElement('i');
-      icon.className = 'bi ' + legacyClass + ' tm-nav-group-icon';
+  function syncNavigationGroupTitle(title) {
+    if (!title || !title.matches || !title.matches('#sidebar-navigation-list .nav-group-title')) return;
+    var legacyClass = NAV_GROUP_ICONS[title.textContent.trim()];
+    if (!legacyClass) return;
+    var icon = title.querySelector('.tm-nav-group-icon');
+    if (!icon) {
+      icon = document.createElement('i');
+      icon.className = 'bi tm-nav-group-icon';
       icon.setAttribute('aria-hidden', 'true');
       title.insertBefore(icon, title.firstChild);
-      renderOne(icon);
-    });
+    }
+    icon.className = 'bi ' + legacyClass + ' tm-nav-group-icon';
+    renderOne(icon);
+  }
+
+  function syncNavigationGroupTitles(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    if (root.nodeType === 1) syncNavigationGroupTitle(root);
+    root.querySelectorAll('#sidebar-navigation-list .nav-group-title').forEach(syncNavigationGroupTitle);
   }
 
   function syncNavigationButton(button) {
@@ -436,8 +444,14 @@
         }
         return;
       }
+      if (record.type === 'characterData') {
+        var title = record.target.parentElement && record.target.parentElement.closest('#sidebar-navigation-list .nav-group-title');
+        if (title) syncNavigationGroupTitle(title);
+        return;
+      }
       record.addedNodes.forEach(function (node) {
         if (node.nodeType === 1) {
+          syncNavigationGroupTitles(node);
           syncNavigationState(node);
           refresh(node);
         }
@@ -454,6 +468,7 @@
       observer.observe(document.documentElement, {
         subtree: true,
         childList: true,
+        characterData: true,
         attributes: true,
         attributeFilter: ['class']
       });
