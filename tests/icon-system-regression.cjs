@@ -176,4 +176,11 @@ assert.ok(index.split('<i class="bi bi-chevron-down" aria-hidden="true"></i>').l
 assert.ok(!index.includes('<svg xmlns="http://www.w3.org/2000/svg" width="13"') &&
   !index.includes('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">'),
   'legacy Bootstrap-style inline SVG glyphs must not bypass the Lucide icon system');
+
+assert.equal((index.match(/class="bi bi-chevron-down howto-guide-faq-chevron"/g) || []).length, 15,
+  'all FAQ questions must retain the shared Lucide chevron-down icon');
+assert.match(index, /\.howto-guide-faq-chevron\s*\{[^}]*width:\s*20px; height:\s*20px;[^}]*background:\s*transparent;[^}]*font-size:\s*20px/s,
+  'FAQ chevrons must use the unboxed 20px Lucide icon treatment');
+assert.match(index, /\.howto-guide-faq-item\[open\] \.howto-guide-faq-chevron\s*\{[^}]*transform:\s*rotate\(180deg\)/s,
+  'FAQ chevron must continue to rotate when the disclosure opens');
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
