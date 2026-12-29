@@ -10,8 +10,11 @@ const index = read('index.html');
 const script = read('assets/js/tenmei-icon-system.js');
 const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
+const middleware = read('functions/_middleware.js');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
 
+assert.match(middleware, /img-src[^;]*https:\/\/cdn\.prod\.website-files\.com/, 'Discord official brand SVG host must be allowed by the document image CSP');
+assert.match(index, /cdn\.prod\.website-files\.com\/6257adef93867e50d84d30e2\/66e3d7f4ef6498ac018f2c55_Symbol\.svg/, 'Discord brand marks must reference the official Discord-hosted SVG asset');
 const helpTriggers = [...index.matchAll(/<button class="tm-help-trigger"[\s\S]*?<\/button>/g)]
   .map(([markup]) => markup);
 assert.equal(helpTriggers.length, 15, 'all 15 contextual help buttons must remain present');
