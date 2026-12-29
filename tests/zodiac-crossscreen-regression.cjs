@@ -189,6 +189,12 @@ for (const category of ['loveDetail', 'moneyDetail', 'workDetail']) {
   }
 }
 
+
+// The ranking generator calls getRank for category and total scores; keep its
+// original score bands present so a missing helper cannot break page startup.
+assert.match(html, /function getRank\\(score\\) \\{\\s*if \\(score >= 90\\) return 'S';\\s*if \\(score >= 75\\) return 'A';\\s*if \\(score >= 50\\) return 'B';\\s*return 'C';\\s*\\}/,
+  '星座ランキングのスコアランク判定関数 getRank と閾値が必要です。');
+
 console.log('最強運勢ランキングとVer.4.0横断統一の回帰テストに合格しました。');
 console.log(JSON.stringify({
   zodiacVer4Hero: true,
