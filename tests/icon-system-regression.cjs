@@ -73,7 +73,7 @@ const profileIconValues = [
   'bi-lightning', 'bi-clipboard-check-fill', 'bi-gem', 'bi-fire', 'bi-snow'
 ];
 assert.match(index, /aria-pressed="\$\{isSelected \? 'true' : 'false'\}"/, 'profile icon options must expose pressed state');
-assert.match(index, /const profileIconLabels = \\{/, 'profile icon options must have accessible labels');
+assert.match(index, /const profileIconLabels = \{/, 'profile icon options must have accessible labels');
 for (const legacyValue of profileIconValues) {
   assert.ok(backend.includes(`'${legacyValue}'`), `backend must continue accepting legacy profile value: ${legacyValue}`);
 }
