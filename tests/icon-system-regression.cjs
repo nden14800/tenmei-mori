@@ -45,6 +45,8 @@ assert.match(script, /childList:\s*true/, 'dynamically inserted template icons m
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
 assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar category icons must be managed by the Lucide system');
 assert.match(script, /syncNavigationGroupTitles\(document\)/, 'desktop sidebar category icons must be initialized');
+assert.match(script, /syncNavigationGroupTitles\(node\)/, 'dynamically rebuilt sidebar categories must receive icons');
+assert.match(script, /tm-nav-group-label/, 'desktop category labels must be explicit flex items');
 assert.ok(mapBlock[1].includes("'bi-clock-fill': 'clock'"), 'desktop active history icon must resolve to Lucide');
 assert.ok(mapBlock[1].includes("'bi-grid-fill': 'grid-3x3'"), 'mobile active other icon must resolve to Lucide');
 
