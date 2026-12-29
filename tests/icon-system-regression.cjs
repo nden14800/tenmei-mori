@@ -169,4 +169,9 @@ for (const brand of ['bi-youtube', 'bi-instagram', 'bi-discord', 'bi-bluesky', '
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
+assert.match(index, /<i class="bi bi-link-45deg" aria-hidden="true"><\\/i>/, 'version-history reference links must use the mapped Lucide link icon');
+assert.equal((index.match(/<i class="bi bi-chevron-down" aria-hidden="true"><\\/i>/g) || []).length, 2,
+  'both generated article table-of-contents chevrons must use the mapped Lucide icon');
+assert.doesNotMatch(index, /<svg xmlns="http:\\/\\/www\\.w3\\.org\\/2000\\/svg" width="(?:13|16)" height="(?:13|16)" fill="currentColor" viewBox="0 0 16 16">/,
+  'legacy Bootstrap-style inline SVG glyphs must not bypass the Lucide icon system');
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
