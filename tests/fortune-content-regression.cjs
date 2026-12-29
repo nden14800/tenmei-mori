@@ -12,7 +12,7 @@ const omamoriStart = html.indexOf('<section id="view-omamori"');
 const omamoriEnd = html.indexOf('<!-- ビュー: 参拝の記録', omamoriStart);
 assert(omamoriStart >= 0 && omamoriEnd > omamoriStart, 'デジタル御守の画面範囲を特定できません。');
 const omamoriView = html.slice(omamoriStart, omamoriEnd);
-assert.equal((omamoriView.match(/class="wish-card /g) || []).length, 8, '既存の8種類の願意を維持してください。');
+assert.equal((omamoriView.match(/class="wish-card /g) || []).length, 11, '御守の願意カードは11種類である必要があります。');
 assert(omamoriView.includes('天命乃杜オリジナルのデジタル御守です。'), 'デジタル御守の独自制作であることを明記してください。');
 assert(omamoriView.includes('実際の神社で授与・祈祷された御守ではなく'), '実際の神社で授与・祈祷された御守との誤認を防いでください。');
 assert(omamoriView.includes('願いを思い出すための画像としてお楽しみください。'), 'デジタル御守の用途を正確に説明してください。');
@@ -32,6 +32,28 @@ const omamoriSystem = html.slice(systemStart, systemEnd);
   '予定や持ち物、連絡先など、安心につながる備えを一つ確認しましょう。',
   '願いを具体的な一文にし、今週できる行動を一つ決めましょう。',
 ].forEach((copy) => assert(omamoriSystem.includes(copy), `御守の助言が不足しています: ${copy}`));
+
+
+const listSpecs = [
+  ['luckyItemsList', 50],
+  ['luckySpotsList', 40],
+  ['luckyColorsList', 25],
+  ['luckyPersonsList', 25],
+];
+for (const [name, minimum] of listSpecs) {
+  const match = html.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\n        \\];`));
+  assert(match, `ラッキー項目リストが見つかりません: ${name}`);
+  const values = [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+  assert(values.length >= minimum, `${name} の項目数が少なすぎます。`);
+  assert.equal(new Set(values).size, values.length, `${name} に完全重複があります。`);
+}
+for (const obsolete of ['血液型A型の人', 'MBTIが同じ人', 'SNSのタイムライン', '泥パック洗顔']) {
+  assert(!html.includes(obsolete), `旧ラッキー項目が残っています: ${obsolete}`);
+}
+for (const [key, label] of [['oshi', '推し活成就'], ['ticket', '当選祈願'], ['seat', '良席祈願']]) {
+  assert(omamoriView.includes(`OmamoriSystem.startPrayer('${key}')`), `新しい願意の導線がありません: ${label}`);
+  assert(omamoriSystem.includes(`label: "${label}"`), `新しい願意の定義がありません: ${label}`);
+}
 
 const dreamStart = backend.indexOf('if (url.pathname === "/api/dream-fortune"');
 const dreamEnd = backend.indexOf('// ② 過去の夢の履歴取得', dreamStart);
@@ -54,7 +76,7 @@ assert.equal((scoreLogic.match(/Math\.floor\(rng\.next\(\) \* 52\) \+ 49/g) || [
 
 console.log('占いコンテンツ回帰テストに合格しました。');
 console.log(JSON.stringify({
-  existingOmamoriTypesPreserved: 8,
+  omamoriTypes: 11,
   digitalOmamoriDisclosure: true,
   omamoriCopyQuality: true,
   dreamFortuneSpecificityAndSafety: true,
