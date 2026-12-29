@@ -21,7 +21,6 @@ assert.ok(mappings.length >= 250, 'expected near-complete Bootstrap compatibilit
 const intentionalFallbackIcons = new Set([
   'bi-discord',
   'bi-twitter-x',
-  'bi-facebook',
   'bi-line',
   'bi-threads',
   'bi-instagram',
@@ -152,8 +151,11 @@ assert.match(index, /const profileIconLabels = \{/, 'profile icon options must h
 for (const legacyValue of profileIconValues) {
   assert.ok(backend.includes(`'${legacyValue}'`), `backend must continue accepting legacy profile value: ${legacyValue}`);
 }
-for (const brand of ['bi-youtube', 'bi-instagram', 'bi-facebook', 'bi-discord', 'bi-bluesky', 'bi-threads', 'bi-tiktok', 'bi-twitter-x', 'bi-github', 'bi-line']) {
+for (const brand of ['bi-youtube', 'bi-instagram', 'bi-discord', 'bi-bluesky', 'bi-threads', 'bi-tiktok', 'bi-twitter-x', 'bi-github', 'bi-line']) {
   assert.ok(!mapBlock[1].includes(`'${brand}'`), `brand glyph must stay on its dedicated Bootstrap brand mark: ${brand}`);
 }
 
+assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
+assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
+assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and brand glyph preservation.`);
