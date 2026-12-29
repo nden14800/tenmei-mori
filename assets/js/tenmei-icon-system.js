@@ -5,10 +5,9 @@
 (function () {
   'use strict';
 
-  var iconScriptUrl = document.currentScript && document.currentScript.src
-    ? document.currentScript.src
-    : document.baseURI;
-  var SPRITE = new URL('../icons/lucide-sprite.svg', iconScriptUrl).href + '#tm-icon-';
+  // Resolve the sprite from the document URL, not the script URL. This keeps
+  // external SVG <use> references same-origin even when JS is served by raw.githack.
+  var SPRITE = new URL('assets/icons/lucide-sprite.svg', new URL('.', document.baseURI)).href + '#tm-icon-';
   var ICON_MAP = Object.freeze({
     'bi-house-door': 'house',
     'bi-box-seam': 'package',

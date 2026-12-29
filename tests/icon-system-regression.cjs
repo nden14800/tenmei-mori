@@ -53,8 +53,33 @@ for (const legacyClass of allReferencedIconClasses) {
     `site icon source contains an unclassified Bootstrap icon: ${legacyClass}`);
 }
 
-assert.match(script, /new URL\('\.\.\/icons\/lucide-sprite\.svg', iconScriptUrl\)/, 'SVG sprite URL must resolve relative to the script so nested raw.githack paths work');
-assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not assume the domain root');
+assert.match(script, /new URL\('assets\/icons\/lucide-sprite\.svg', new URL\('\.', document\.baseURI\)\)/, 'SVG sprite URL must resolve from the document origin and directory to avoid cross-origin SVG use restrictions');
+assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not hardcode an absolute asset path');
+
+const resolveSpriteUrl = (documentUrl) =>
+  new URL('assets/icons/lucide-sprite.svg', new URL('.', documentUrl)).href;
+assert.equal(
+  resolveSpriteUrl('https://raw.githack.com/nden14800/tenmei-mori/main/index.html'),
+  'https://raw.githack.com/nden14800/tenmei-mori/main/assets/icons/lucide-sprite.svg',
+  'raw.githack preview must resolve the sprite inside the same repository revision'
+);
+assert.equal(
+  resolveSpriteUrl('https://tenmei-mori.pages.dev/'),
+  'https://tenmei-mori.pages.dev/assets/icons/lucide-sprite.svg',
+  'Cloudflare Pages must resolve the sprite on the site origin'
+);
+const pagesDocumentUrl = 'https://tenmei-mori.pages.dev/';
+const separatelyHostedScriptUrl = 'https://raw.githack.com/nden14800/tenmei-mori/main/assets/js/tenmei-icon-system.js';
+assert.notEqual(
+  new URL(pagesDocumentUrl).origin,
+  new URL(separatelyHostedScriptUrl).origin,
+  'the regression fixture must represent a cross-origin script'
+);
+assert.equal(
+  new URL(resolveSpriteUrl(pagesDocumentUrl)).origin,
+  new URL(pagesDocumentUrl).origin,
+  'sprite origin must follow the document, not a separately hosted script'
+);
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
 assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
