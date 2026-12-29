@@ -265,3 +265,8 @@ assert.match(index, /icon\.setAttribute\('class', shouldShow \? 'bi bi-eye-slash
   'password visibility icon updates must work after the icon system converts <i> to <svg>');
 assert.match(index, /button\.querySelector\('i\.bi, svg\[data-tm-icon="lucide"\]'\)/,
   'password visibility toggle must find both legacy and converted SVG icons');
+
+assert.match(script, /if \(icon\.tagName\.toLowerCase\(\) === 'svg'\) \{\s*icon\.setAttribute\('class', 'bi ' \+ legacyClass \+ ' tm-nav-group-icon'\);\s*\} else \{\s*icon\.className = 'bi ' \+ legacyClass \+ ' tm-nav-group-icon';\s*\}/,
+  'desktop sidebar heading icon updates must use setAttribute for converted SVG elements');
+assert.doesNotMatch(script, /icon\.className = 'bi ' \+ legacyClass \+ ' tm-nav-group-icon'/,
+  'desktop sidebar heading synchronization must never assign SVGElement.className');
