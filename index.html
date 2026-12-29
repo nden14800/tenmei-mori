@@ -11456,9 +11456,9 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                         <p class="dream-panel-copy">場面、色、登場人物、目覚めたときの気持ちなど、覚えていることを自由に記してください。</p>
                     </div>
                 </div>
-                <textarea id="dream-input" maxlength="400" rows="5" placeholder="例：知らない誰かに追いかけられて、必死に走っていた…" class="themed-input dream-oracle-input" aria-label="夢の内容"></textarea>
+                <textarea id="dream-input" maxlength="400" rows="5" placeholder="例：知らない街を歩いていたら、青い鳥が窓辺にとまった…" class="themed-input dream-oracle-input" aria-label="夢の内容" oninput="updateDreamCharacterCount(this)"></textarea>
                 <div class="dream-form-actions">
-                    <p class="dream-character-note">400文字まで</p>
+                    <p class="dream-character-note"><span id="dream-character-count" aria-live="polite">0</span> / 400文字</p>
                     <button id="dream-submit-btn" type="button" onclick="submitDreamFortune()" class="btn-primary dream-submit-action">
                         <i class="bi bi-stars" aria-hidden="true"></i> 夢を占う
                     </button>
@@ -11467,7 +11467,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                     <p class="dream-response-label"><i class="bi bi-magic" aria-hidden="true"></i> DREAM INTERPRETATION</p>
                     <p id="dream-response-text" data-ai-response-text></p>
                 </div>
-                <p class="dream-ai-disclaimer">※AIによる夢占い的な解釈であり、心理学的・医学的な診断ではありません。内容の正確性を保証するものではないため、あくまで娯楽としてお楽しみください。</p>
+                <p class="dream-ai-disclaimer">入力した夢の本文とAIの解釈は、会員向けの「夢の記録」に保存されます。氏名・住所・連絡先などの個人情報は入力しないでください。夢占いは科学的に確立した診断や予言ではなく、内容を振り返るための娯楽・内省向けの解釈です。</p>
             </section>
 
             <section class="dream-oracle-panel dream-history-panel" aria-labelledby="dream-history-title">
@@ -18522,10 +18522,15 @@ ${getShareUrl()}`;
             finally{btn.disabled=false;btn.innerHTML='<i class="bi bi-send-fill" aria-hidden="true"></i> 相談する';}
         }
 
-        // --- AI夢占い（緊急追加!21②） ---
+        // --- AI夢占い ---
+        function updateDreamCharacterCount(input){
+            const counter=document.getElementById('dream-character-count');
+            if(counter)counter.textContent=String((input?.value||'').length);
+        }
         async function submitDreamFortune(){
             const input=document.getElementById('dream-input'),btn=document.getElementById('dream-submit-btn'),area=document.getElementById('dream-response-area'),dream=(input?.value||'').trim();
             if(!dream){if(window.showToast)window.showToast('見た夢の内容を入力してください。','warning');return;}
+            if(dream.length>400){if(window.showToast)window.showToast('夢の内容は400文字以内で入力してください。','warning');return;}
             if(!currentState.user){openMemberLoginDialog('dream',btn||document.activeElement);return;}
             btn.disabled=true;btn.innerHTML='<i class="bi bi-hourglass-split" aria-hidden="true"></i> 読み解き中...';showUnifiedAiLoading(area,'DREAM INTERPRETATION');
             const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),45000);
