@@ -42,6 +42,8 @@ for (const legacyClass of referencedIconClasses) {
 for (const legacyClass of intentionalFallbackIcons) {
   assert.ok(referencedIconClasses.has(legacyClass), `stale fallback inventory entry: ${legacyClass}`);
 }
+assert.match(script, /new URL\('\.\.\/icons\/lucide-sprite\.svg', iconScriptUrl\)/, 'SVG sprite URL must resolve relative to the script so nested raw.githack paths work');
+assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not assume the domain root');
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
 assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
