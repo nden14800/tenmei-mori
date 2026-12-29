@@ -18,6 +18,34 @@ assert.ok(mapBlock, 'ICON_MAP must exist');
 const mappings = [...mapBlock[1].matchAll(/'(bi-[^']+)'\s*:\s*'([^']+)'/g)];
 assert.ok(mappings.length >= 200, 'expected broad Bootstrap compatibility coverage');
 
+const intentionalFallbackIcons = new Set([
+  'bi-circle-fill', 'bi-house-door-fill', 'bi-box-seam-fill', 'bi-moon-stars-fill',
+  'bi-shield-fill-check', 'bi-bell-fill', 'bi-bar-chart-line-fill', 'bi-map-fill',
+  'bi-discord', 'bi-patch-check-fill', 'bi-send-fill', 'bi-twitter-x', 'bi-facebook',
+  'bi-line', 'bi-threads', 'bi-instagram', 'bi-tiktok', 'bi-bluesky', 'bi-flask-fill',
+  'bi-exclamation-triangle', 'bi-lock-fill', 'bi-person-vcard-fill', 'bi-signpost-split-fill',
+  'bi-trophy-fill', 'bi-heart-fill', 'bi-shield-lock-fill', 'bi-journal-bookmark-fill',
+  'bi-person-plus-fill', 'bi-check-circle-fill', 'bi-person-fill', 'bi-pencil-fill',
+  'bi-sun-fill', 'bi-universal-access', 'bi-caret-right-fill', 'bi-exclamation-triangle-fill',
+  'bi-journal-code', 'bi-github', 'bi-youtube', 'bi-exclamation-circle-fill',
+  'bi-cloud-check-fill', 'bi-eye-fill', 'bi-star-fill', 'bi-question-circle-fill',
+  'bi-book-fill', 'bi-calendar-heart-fill', 'bi-award-fill', 'bi-clipboard-check-fill',
+  'bi-caret-up-fill', 'bi-caret-down-fill', 'bi-house-fill', 'bi-palette-fill',
+  'bi-file-earmark-text-fill', 'bi-info-circle-fill', 'bi-person-badge-fill',
+  'bi-wrench-adjustable-circle-fill'
+]);
+const referencedIconClasses = new Set([...index.matchAll(/\\bbi-[a-z0-9-]+/g)].map((match) => match[0]));
+for (const legacyClass of referencedIconClasses) {
+  assert.ok(mapBlock[1].includes(`'${legacyClass}'`) || intentionalFallbackIcons.has(legacyClass),
+    `new Bootstrap icon class needs an explicit Lucide mapping or fallback decision: ${legacyClass}`);
+}
+for (const legacyClass of intentionalFallbackIcons) {
+  assert.ok(referencedIconClasses.has(legacyClass), `stale fallback inventory entry: ${legacyClass}`);
+}
+assert.match(script, /attributeFilter:\\s*\\['class'\\]/, 'class changes must refresh converted SVG icons');
+assert.match(script, /childList:\\s*true/, 'dynamically inserted template icons must be converted');
+assert.match(script, /addEventListener\\('viewchange'/, 'view changes must refresh icon content');
+
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
 assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
 assert.equal(new Set(symbolIds).size, symbolIds.length, 'sprite symbol IDs must be unique');
