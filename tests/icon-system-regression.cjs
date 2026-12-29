@@ -168,6 +168,15 @@ assert.match(iconDocs, /245種類・914回/, 'brand audit documentation must ref
 assert.match(iconDocs, /残る3種類/, 'brand audit documentation must list the remaining brand glyph count');
 assert.doesNotMatch(iconDocs, /253種類・913回|243\/253種類|残る9種類|残る4種類|- - (Facebook|Bluesky|LINE|TikTok)/, 'brand audit documentation must not retain stale inventory or malformed list items');
 assert.match(index, /footer-v5-social-video/, 'YouTube footer link must use a neutral generic icon treatment');
+const resultShareCss = index.slice(index.indexOf('#view-result:not(.printing) .action-card-btn i'), index.indexOf('#view-result:not(.printing) .result-actions-container'));
+assert.match(resultShareCss, /\.action-card-btn svg\s*\{[^}]*width:\s*24px !important;[^}]*height:\s*24px !important;[^}]*margin:\s*0 !important/s,
+  'converted Lucide share icons must be constrained to a consistent 24px box with no inherited oversized spacing');
+assert.match(resultShareCss, /\.action-card-btn i\s*\{[^}]*color:inherit !important/s,
+  'remaining brand-font share glyphs must inherit the themed button foreground');
+assert.match(resultShareCss, /\.action-card-btn\.btn-x\s*\{[^}]*color:var\(--tm-text\) !important/s,
+  'X share glyph must use readable theme text color rather than fixed light text in light mode');
+assert.doesNotMatch(shareSection, /style=["'][^"']*font-size:\s*(?:2[89]|[3-9]\d)px/i,
+  'share buttons must not retain inline oversized icon font sizes');
 const iconTokens = [...index.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0]).filter((name) => name !== 'bi-xxx');
 assert.equal(iconTokens.length, 914, 'documented static icon token occurrence count must stay accurate');
 assert.equal(new Set(iconTokens).size, 245, 'documented static icon token type count must stay accurate');
