@@ -103,6 +103,20 @@ for (const unsafe of ['全快す', '治る 信じよ', '長引くが治る', '�
 }
 assert(detailsBlock.includes('占いで健康状態は判断できません'), '健康項目に医療判断ではない旨を明記してください。');
 
+const resultRendererStart = html.indexOf('function renderResultToCard(');
+const resultRendererEnd = html.indexOf('// updateURL は廃止', resultRendererStart);
+assert(resultRendererStart >= 0 && resultRendererEnd > resultRendererStart, 'おみくじ結果カードの描画処理を特定できません。');
+const resultRenderer = html.slice(resultRendererStart, resultRendererEnd);
+for (const label of ['今日を楽しむためのヒント', '人とのご縁', '場所のヒント', '持ち物のヒント', '出会いのヒント', 'おすすめの場所', '開運アイテム']) {
+  assert(resultRenderer.includes(label), `おみくじ結果カードに新しい案内がありません: ${label}`);
+}
+for (const stigmatizing of ['不運人物', '不運場所', '不運物']) {
+  assert(!resultRenderer.includes(stigmatizing), `人や場所を不運と決めつける表示が残っています: ${stigmatizing}`);
+}
+assert(resultRenderer.includes('今日を楽しむための遊びのヒントです。無理に合わせる必要はありません。'),
+  'ラッキー項目は娯楽のヒントであることを明記してください。');
+assert(resultRenderer.includes('aria-hidden="true"'), '色見本の装飾要素は支援技術から隠してください。');
+
 const dreamStart = backend.indexOf('if (url.pathname === "/api/dream-fortune"');
 const dreamEnd = backend.indexOf('// ② 過去の夢の履歴取得', dreamStart);
 assert(dreamStart >= 0 && dreamEnd > dreamStart, '夢占いAPIの範囲を特定できません。');
