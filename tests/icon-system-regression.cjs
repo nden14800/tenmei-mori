@@ -53,8 +53,7 @@ for (const legacyClass of allReferencedIconClasses) {
     `site icon source contains an unclassified Bootstrap icon: ${legacyClass}`);
 }
 
-assert.match(script, /var spritePath = new URL\('\.\.\/icons\/lucide-sprite\.svg', iconScriptUrl\)\.pathname/, 'sprite path must preserve the script directory structure');
-assert.match(script, /new URL\(spritePath, document\.baseURI\)/, 'SVG sprite URL must resolve on the document origin to avoid cross-origin SVG use restrictions');
+assert.match(script, /new URL\('assets\/icons\/lucide-sprite\.svg', new URL\('\.', document\.baseURI\)\)/, 'SVG sprite URL must resolve from the document origin and directory to avoid cross-origin SVG use restrictions');
 assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not hardcode an absolute asset path');
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
 assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
