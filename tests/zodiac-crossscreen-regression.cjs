@@ -131,6 +131,29 @@ assert.equal(zodiacSection.includes('id="zodiac-check-title"><i'), false, '最�
   'function createCardHTML(data)',
 ].forEach((text) => requireText(text, `最強運勢ランキングの既存操作ロジックが失われています: ${text}`));
 
+
+// 星座×血液型の読み解き文は、順位別に自然で実用的な表現を用意する。
+const commentDb = html.match(/const luckComments = \{([\s\S]*?)\n    \};\s*\n\s*function calculateScoresForDate/)?.[1] || '';
+assert(commentDb, '星座ランキングの読み解きコメントデータを抽出できません。');
+[
+  'mainIntro:', 'mainConclusion:', 'loveDetail:', 'moneyDetail:', 'workDetail:',
+  'high:', 'mid:', 'low:',
+  '買い物や支払いを見直すと', '提出前や送信前にチェックリスト',
+  '相手の都合にも目を向けて', '分からない箇所は早めに質問'
+].forEach((text) => assert(commentDb.includes(text), `星座ランキングの読み解き文に必要な内容がありません: ${text}`));
+[
+  '宇宙のすべての理', '星々の配置は完璧', '運命の女神', '確変',
+  '魂の共鳴', 'あなたの望みは天に届きやすく', '何をやっても上手くいく',
+  '将来的に大きな実を結ぶことが約束'
+].forEach((phrase) => assert(!commentDb.includes(phrase), `古い誇張表現が残っています: ${phrase}`));
+for (const category of ['loveDetail', 'moneyDetail', 'workDetail']) {
+  const categoryBlock = commentDb.match(new RegExp(category + ': \\{([\\s\\S]*?)\\n        \\}'))?.[1] || '';
+  assert(categoryBlock, `${category} のコメントを抽出できません。`);
+  for (const rank of ['high', 'mid', 'low']) {
+    assert(categoryBlock.includes(rank + ':'), `${category} に ${rank} のコメントがありません。`);
+  }
+}
+
 console.log('最強運勢ランキングとVer.4.0横断統一の回帰テストに合格しました。');
 console.log(JSON.stringify({
   zodiacVer4Hero: true,
