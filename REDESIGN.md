@@ -770,3 +770,6 @@
 - 第2段階: プロフィール編集の15アイコン選択肢をアクセシブルなbuttonへ変更。aria-label / title / aria-pressed、キーボードフォーカス、hover / selectedの表示を追加。保存する旧 `bi-*` 値は変更せず、Worker許可リストにも変更なし。
 - ブランドマークは一般Lucideアイコンへ置き換えず、Bootstrap Iconsの専用ブランドグリフ（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）を維持。公式配布素材への変更は各社ガイドラインの個別確認後に判断する。
 - 回帰テストにプロフィールのアクセシブルな選択状態、Workerの旧アイコン値互換、ブランドグリフのマッピング除外を追加。
+
+- 第3段階: index.htmlのアイコン参照253種類・913回を監査。198種類・716回をLucide変換対象、55種類・197回をブランド・塗りつぶし・専用意匠の明示的Bootstrapフォールバックとしてテストで固定。今後未知のクラスが追加されると回帰テストが失敗するようにした。
+- 動的テンプレートはMutationObserver（追加ノード・class変更）と `viewchange` 更新の対象。非対応クラスへの変更時はBootstrap Icons表示へ復帰することを静的コード上で確認。実ブラウザーでの動作確認は未実施。
