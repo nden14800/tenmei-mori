@@ -61,7 +61,7 @@ for (const [key, label] of [['oshi', '推し活成就'], ['ticket', '当選祈�
 
 
 const omikujiStart = html.indexOf('const omikujiResults = [');
-const omikujiEnd = html.indexOf('// 運勢ランク別詳細テキストデータ', omikujiStart);
+const omikujiEnd = html.indexOf('// 運勢ランク別詳細テキスト', omikujiStart);
 assert(omikujiStart >= 0 && omikujiEnd > omikujiStart, 'おみくじ48件の範囲を特定できません。');
 const omikujiBlock = html.slice(omikujiStart, omikujiEnd);
 const omikujiRows = [...omikujiBlock.matchAll(/\{ type: "([^"]+)", rank: (\d+), poem: "([^"]+)", desc: "([^"]+)" \}/g)];
