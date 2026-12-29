@@ -39,11 +39,9 @@ for (const legacyClass of intentionalFallbackIcons) {
   assert.ok(referencedIconClasses.has(legacyClass), `stale fallback inventory entry: ${legacyClass}`);
 }
 
-const dynamicIconFiles = [
-  'assets/js/tenmei-ad-easter-egg.js',
-  'assets/js/tenmei-ai-agent.js',
-  'assets/js/tenmei-mini-games.js'
-];
+const dynamicIconFiles = fs.readdirSync(path.join(root, 'assets/js'))
+  .filter((file) => file.endsWith('.js'))
+  .map((file) => path.join('assets/js', file));
 const auditedIconSources = [index, ...dynamicIconFiles.map(read)];
 const allReferencedIconClasses = new Set(auditedIconSources.flatMap((source) =>
   [...source.matchAll(/\bbi-[a-z0-9-]+/g)].map((match) => match[0])
@@ -53,8 +51,13 @@ for (const legacyClass of allReferencedIconClasses) {
     `site icon source contains an unclassified Bootstrap icon: ${legacyClass}`);
 }
 
-assert.match(script, /new URL\('assets\/icons\/lucide-sprite\.svg', new URL\('\.', document\.baseURI\)\)/, 'SVG sprite URL must resolve from the document origin and directory to avoid cross-origin SVG use restrictions');
-assert.doesNotMatch(script, /var SPRITE = ['"]\/assets\//, 'sprite URL must not hardcode an absolute asset path');
+assert.match(script, /new URL\('assets\/icons\/lucide-sprite\.svg', new URL\('\.', document\.URL\)\)/, 'SVG sprite URL must resolve from the actual page URL, not the script URL or <base> element');
+assert.match(script, /fetch\(SPRITE_URL, \{ credentials: 'same-origin' \}\)/, 'sprite must be fetched with same-origin credentials before rendering');
+assert.match(script, /document\.importNode\(symbol, true\)/, 'SVG symbols must be inlined into the current document');
+assert.match(script, /var SPRITE = '#tm-icon-'/, 'rendered icons must use same-document SVG fragment references');
+assert.match(script, /if \(!spriteReady\) return;/, 'icons must wait until the inline sprite is ready');
+assert.match(script, /querySelectorAll\('symbol\[id\^="tm-icon-"\]'\)/, 'sprite loader must validate and import icon symbols');
+assert.doesNotMatch(script, /document\.currentScript/, 'sprite resolution must not depend on a separately hosted script URL');
 
 const resolveSpriteUrl = (documentUrl) =>
   new URL('assets/icons/lucide-sprite.svg', new URL('.', documentUrl)).href;
@@ -70,16 +73,10 @@ assert.equal(
 );
 const pagesDocumentUrl = 'https://tenmei-mori.pages.dev/';
 const separatelyHostedScriptUrl = 'https://raw.githack.com/nden14800/tenmei-mori/main/assets/js/tenmei-icon-system.js';
-assert.notEqual(
-  new URL(pagesDocumentUrl).origin,
-  new URL(separatelyHostedScriptUrl).origin,
-  'the regression fixture must represent a cross-origin script'
-);
-assert.equal(
-  new URL(resolveSpriteUrl(pagesDocumentUrl)).origin,
-  new URL(pagesDocumentUrl).origin,
-  'sprite origin must follow the document, not a separately hosted script'
-);
+assert.notEqual(new URL(pagesDocumentUrl).origin, new URL(separatelyHostedScriptUrl).origin,
+  'the regression fixture must represent a cross-origin script');
+assert.equal(new URL(resolveSpriteUrl(pagesDocumentUrl)).origin, new URL(pagesDocumentUrl).origin,
+  'sprite origin must follow the document, not a separately hosted script');
 assert.match(script, /attributeFilter:\s*\['class'\]/, 'class changes must refresh converted SVG icons');
 assert.match(script, /childList:\s*true/, 'dynamically inserted template icons must be converted');
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
@@ -134,6 +131,10 @@ assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn\s*\{[^}]*justify
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s*\{[^}]*width:\s*auto !important;[^}]*height:\s*auto !important;/s, 'desktop home icon box must not retain the oversized legacy height');
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
 assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
+assert.match(script, /element\.closest\('\.nav-btn\.active, \.mobile-tab-btn\.active'\)/, 'active navigation must preserve filled Bootstrap glyphs');
+assert.match(script, /element\.closest\('#icon-selector \.icon-option\.selected'\)/, 'selected profile icon options must preserve available filled glyphs');
+assert.match(script, /legacyName\.endsWith\('-fill'\)/, 'filled selected-state icons must not be flattened into outline Lucide symbols');
+assert.match(script, /refresh\(record\.target\)/, 'class changes on a control must refresh its descendant icon state');
 assert.match(css, /prefers-reduced-motion/);
 assert.match(license, /ISC License/);
 
