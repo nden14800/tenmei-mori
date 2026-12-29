@@ -71,3 +71,11 @@ const knowledge = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'data', '
 assert.ok(Array.isArray(knowledge.entries) && knowledge.entries.length >= 8, '管理された公式FAQが不足しています');
 for (const source of knowledge.sources) assert.ok(['https://tenmei-mori.pages.dev/','https://tenmei-mori-status.pages.dev/'].includes(source.url), '未確認の深いURLがナレッジに含まれています');
 for (const entry of knowledge.entries) assert.ok(knowledge.sources.some(source => source.url === entry.source), 'FAQの根拠URLが登録済みソースにありません: ' + entry.id);
+
+// Floating controls: the AI launcher and back-to-top button must have independent vertical lanes.
+const floatingStyleBlock = html.match(/<style id="site-localization-and-document-history-styles">([\\s\\S]*?)<\\/style>/);
+assert.ok(floatingStyleBlock, '固定ボタンの共通配置スタイルがありません');
+assert.ok(floatingStyleBlock[1].includes('bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important'), 'デスクトップで上へ戻るボタンとAI案内の間隔が不足しています');
+assert.ok(floatingStyleBlock[1].includes('var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 104px) !important'), 'モバイルで上へ戻るボタンとAI案内の間隔が不足しています');
+assert.ok(css.includes('#back-to-top-btn{bottom:calc(104px + env(safe-area-inset-bottom,0px))}'), 'AI CSSのデスクトップ配置に古いクラス依存が残っています');
+assert.ok(css.includes('#back-to-top-btn{bottom:calc(var(--tm-mobile-tab-height,64px) + env(safe-area-inset-bottom,0px) + 104px)}'), 'AI CSSのモバイル配置に古いクラス依存が残っています');
