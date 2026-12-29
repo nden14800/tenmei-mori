@@ -45,6 +45,8 @@ assert.match(script, /childList:\s*true/, 'dynamically inserted template icons m
 assert.match(script, /addEventListener\('viewchange'/, 'view changes must refresh icon content');
 assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar category icons must be managed by the Lucide system');
 
+const mobileNavBlock = script.match(/var NAV_ICON_STATES = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
+assert.ok(mobileNavBlock, 'mobile navigation active-state map must exist');
 const mobileCategoryIcons = {
   'mtab-fortune': 'bi-stars',
   'mtab-read': 'bi-journal-text',
@@ -52,7 +54,7 @@ const mobileCategoryIcons = {
   'mtab-other': 'bi-grid-3x3-gap'
 };
 for (const [id, iconClass] of Object.entries(mobileCategoryIcons)) {
-  const state = navBlock[1].match(new RegExp("'" + id + "':\\s*\\{\\s*inactive:\\s*'([^']+)'"));
+  const state = mobileNavBlock[1].match(new RegExp("'" + id + "':\\s*\\{\\s*inactive:\\s*'([^']+)'"));
   assert.ok(state, `mobile category tab must have an explicit icon state: ${id}`);
   assert.equal(state[1], iconClass, `mobile category icon must match its desktop group heading: ${id}`);
   assert.ok(script.includes("'" + iconClass + "'"), `mobile category icon must have a Lucide mapping: ${iconClass}`);
