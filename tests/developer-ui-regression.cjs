@@ -133,6 +133,12 @@ requireText('天命乃杜の変遷 ― UIと機能の歩み', '変遷の見出�
 requireText('data-era-panel', '変遷の時代区分がありません。');
 requireText('画面画像は過去のコミットを2026年12月20日に展開して再現撮影したものです。', '再現撮影である旨の明示がありません。');
 requireText('data-compare', '変遷の時代比較がありません。');
+requireText('site-history-first-year-title', '一周年の記録と二年目への方針がありません。');
+requireText('2027年1月2日に正式公開から一年を迎えます', '正式公開一周年の日付が正しく記載されていません。');
+requireText('日々訪れてくださる方、読み物を読んでくださる方', '一年間を見守った訪問者への感謝がありません。');
+requireText('二年目に向けて', '二年目に向けた方針がありません。');
+requireText('日々の使いやすさを少しずつ整え', '二年目の方針が具体的でありません。');
+
 requireText('tmh-lightbox', '変遷の画像拡大がありません。');
 requireText('遷移期', '変遷の遷移期がありません。');
 requireText("showView('site-history')", '変遷への導線がありません。');
