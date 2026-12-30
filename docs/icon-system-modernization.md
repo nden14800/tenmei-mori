@@ -345,3 +345,16 @@
 - 共有ボタン内のLINE SVGを外部画像参照・相対パス読み込みからインラインSVGへ変更。raw.githackのプレビュー階層やCloudflare Pagesの配信ルートに依存せず、HTML内で確実に描画できる構造にする。
 - LINE Social Pluginsのカスタムボタン方式、推奨ラベル「LINEで送る」、LINE Green（#06C755）、モバイル40px以上のサイズは維持。
 - 回帰テストはボタン内のSVGパス・色・ラベルを照合し、別ファイルのURL解決に依存しないことを確認する。
+
+
+## Meta公式ブランド素材の実装（2026-12-30）
+
+- ユーザー提供の公式配布ZIPを確認し、Facebook Primary Logo、Threads Black Logo + Wordmark、Instagram Black Glyphを採用。
+- 配布元の図版をリポジトリ内の `assets/brand/` にSVGとして格納。FacebookのIllustrator/PDF原稿はベクター形状を保持してSVGへ変換し、埋め込みICCプロファイルのみ除去。Threads/Instagramは公式SVGをそのまま使用。
+- Facebookは公式ガイドラインの「ロゴの隣にFacebookという語を置かない」に合わせ、可視テキストを付けず、ボタンのアクセシブルネームで操作内容を伝える。デジタル最小幅16px、余白はロゴ幅の1/4を確保。
+- Threadsは公式のアイコン＋Threadsロックアップを一体の素材として使用し、形状・比率を変更しない。
+- Instagramは「他のソーシャルネットワークと同じスポットで言及しない」というガイドラインを尊重し、共有ボタン群から分離した独立セクションに配置。公式Glyphを単独で表示する。
+- 共有関数 `shareToFB()`, `shareToThreads()`, `shareToInstagram()`、既存のボタン動作・URL生成は変更しない。
+- 参照: https://www.meta.com/brand/resources/facebook/logo/ 、https://www.meta.com/brand/resources/threads/ 、https://www.meta.com/brand/resources/instagram/instagram-brand/
+
+- ダークテーマでは色反転フィルターを使わず、Threads公式ホワイトロックアップとInstagram公式ホワイトGlyphを切り替えて使用。ブランド図版自体の色は変更しない。

@@ -204,20 +204,47 @@ assert.doesNotMatch(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#ff
 assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
   'official GitHub mark must remain unmodified on a neutral background');
 
-assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
+assert.ok(index.includes('<button type="button" onclick="shareToFB()" class="action-card-btn btn-fb" aria-label="Facebookで共有" title="Facebookで共有"><img class="tm-brand-mark tm-brand-mark--facebook" src="assets/brand/facebook-logo-primary.svg"'),
+  'Facebook share control must use the supplied official Primary Logo without adjacent visible brand text');
+const fbShareButton = index.match(/<button[^>]*onclick="shareToFB\(\)"[^>]*>([\s\S]*?)<\/button>/);
+assert.ok(fbShareButton, 'Facebook share action must remain present');
+assert.doesNotMatch(fbShareButton[1], /<span>/,
+  'Facebook logo must not be joined to a visible Facebook wordmark');
+assert.ok(index.includes('<button type="button" onclick="shareToThreads()" class="action-card-btn btn-threads" aria-label="Threadsで共有" title="Threadsで共有"><img class="tm-brand-mark tm-brand-mark--threads" src="assets/brand/threads-logo-wordmark-black.svg"'),
+  'Threads share control must use the official supplied icon+wordmark lockup');
+const generalShareMarkup = index.slice(index.indexOf('result-v4-action-group--share'), index.indexOf('result-v4-action-group--instagram'));
+assert.doesNotMatch(generalShareMarkup, /shareToInstagram|tm-brand-mark--instagram/,
+  'Instagram must be kept out of the multi-network share group');
+assert.ok(index.includes('<section class="result-v4-action-group result-v4-action-group--instagram"'),
+  'Instagram must have its own separate share section');
+assert.ok(index.includes('<img class="tm-brand-mark tm-brand-mark--instagram" src="assets/brand/instagram-glyph-black.svg"'),
+  'Instagram light theme must use the official black glyph');
+assert.ok(index.includes('<img class="tm-brand-mark tm-brand-mark--instagram-dark" src="assets/brand/instagram-glyph-white.svg"'),
+  'Instagram dark theme must use the official white glyph');
+assert.ok(index.includes('<img class="tm-brand-mark tm-brand-mark--threads-dark" src="assets/brand/threads-logo-wordmark-white.svg"'),
+  'Threads dark theme must use the official white lockup');
 assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
 for (const [platform, handler] of [
-  ['Facebook', 'shareToFB'], ['Threads', 'shareToThreads'],
-  ['Instagram', 'shareToInstagram'], ['TikTok', 'shareToTikTok'],
-  ['Bluesky', 'shareToBluesky']
+  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky']
 ]) {
   const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>'));
   assert.ok(button, platform + ' share action must remain present');
   assert.ok(button[1].includes('<i class="bi bi-share" aria-hidden="true"></i>'),
-    platform + ' share action must use a neutral generic share icon until its official asset use is verified');
+    platform + ' share action must retain the neutral generic share icon while its official sharing use remains unverified');
   assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
     platform + ' share action must not use an unverified third-party brand mark');
 }
+for (const asset of [
+  'assets/brand/facebook-logo-primary.svg',
+  'assets/brand/threads-logo-wordmark-black.svg',
+  'assets/brand/threads-logo-wordmark-white.svg',
+  'assets/brand/instagram-glyph-black.svg',
+  'assets/brand/instagram-glyph-white.svg'
+]) {
+  assert.ok(fs.existsSync(path.join(root, asset)), 'official Meta brand asset must be committed: ' + asset);
+}
+assert.doesNotMatch(index, /filter:\s*brightness\(0\) invert\(1\)/,
+  'official Meta marks must not be recolored with CSS filters');
 const xShareButton = index.match(/<button onclick="shareToX\(\)"[\s\S]*?<\/button>/);
 assert.ok(xShareButton, 'X share action must remain present');
 assert.match(xShareButton[0], /<svg class="tm-brand-mark tm-brand-mark--x" viewBox="0 0 24 24"/,
