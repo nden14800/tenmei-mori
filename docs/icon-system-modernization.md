@@ -372,3 +372,54 @@
 - YouTubeのブランドアイコンはYouTubeコンテンツ／YouTube機能へのリンクが必要。現在の共有ComposerにはYouTube投稿機能がないため追加しない。YouTubeプロフィールや公式チャンネルへの導線を設ける場合は別用途として再監査。 https://developers.google.com/youtube/terms/branding-guidelines?hl=ja
 - Discordは公式ブランドが明確な共有先チャンネルのアクションであるため、公式Symbolを無改変で使用する。 https://discord.com/branding
 - LINEはSocial Pluginsのカスタムボタン方式を継続。公式アイコン自体を再着色・変形せず、最小サイズと独立領域を維持。 https://www.line.me/ja/logo
+
+
+## 2026-12-30 — SNSブランド監査の追加調査と現行実装の照合
+
+この節を現行状態の整理として追加する。過去の監査表には調査途中の判断が残っているため、実装の正本は `main/index.html` と `tests/icon-system-regression.cjs` とし、古い判断を現行状態として読み替えない。
+
+### 現行コードで確認した共有ボタン
+
+- Facebook: Meta公式配布ZIP由来のPrimary Logoを単独表示。可視の「Facebook」文字は隣接させない。
+- Threads: Meta公式配布ZIP由来の単体シンボル（黒／白）を使用。UIラベルは別要素。
+- Instagram: Meta公式配布ZIP由来のGlyph（黒／白）を独立セクションに配置。
+- LINE: ユーザー本人がSocial Pluginsガイドラインへの同意を確認済み。公式カスタムボタン方式で「LINEで送る」を表示し、URLと本文を渡す。アイコンはHTML内のSVGとして表示。
+- X: 現行HTMLにはXマークのインラインSVGがある。X公式ヘルプは独自ボタンの使用を認め、商標ポリシー・ブランドガイドラインへの準拠を求めている。ただし、現行SVGパスが公式Brand Toolkitから取得した素材と同一であることは、リポジトリ上の出典記録だけでは未検証。公式配布ファイルとの照合を残作業とする。
+- Discord: 共有先チャンネル名と「Discordで分かち合う」を明記したアクションで公式Symbolを使用。ボタンの成功・失敗後の再描画も同じ素材。
+- TikTok / Bluesky: 公式ロゴの共有Composer用途が明確に確認できていないため汎用共有アイコン。
+- YouTube: チャンネルリンクのフッターアイコンは現在汎用再生アイコン。ユーザーからブランド利用申請を送信したとの報告があり、返答待ち。承認前に公式アイコンへ置換しない。
+
+### 追加で調査したサービス
+
+- Mastodon: 2026-03-02公開の公式Share Toolがあり、Webサイトに「Share on Mastodon」ボタンを設置するための公式手順・オープンソース実装を案内している。ブランドガイドはマーク単体を「Mastodonブランドがデザイン内で確立済み」の場合に限定し、ロゴの周囲に少なくとも36pxの余白を求める。共有アクションの実装候補として有力。採用する場合は第三者の単純なサーバー固定Intentではなく、公式Share Toolの手順を使う。
+- Misskey: Misskey Hubの公式アセット集はロゴ・アイコンをCC BY-SAライセンスで提供すると明記。利用時は表示・改変の有無に応じたライセンス条件と継承条件を守り、公式サービスとの提携を誤認させない。今回の調査では、一般的な外部Webサイトの共有ComposerボタンにMisskeyロゴを使うための専用ガイドや公式共有ボタンは確認できていないため、アイコン採用は保留。
+- LinkedIn: [in]ロゴはLinkedInメンバーがプロフィールへのリンクやSNSアイコン一覧で使える条件を明記。一方、Shareボタン用途はLinkedIn APIのclient IDを持つ第三者開発者向けの条件。単なる外部Composerリンクへ転用しない。ロゴは青・黒・白の承認済みバリエーションを使用し、他の文字・図形と結合しない。
+- Telegram: 公式Sharing ButtonはカスタムUIを認め、Telegram公式ロゴをボタン内に使用可能と明記。現行UIにTelegramの共有先がないため、追加する場合の有力候補として記録する。ユーザーが求めていないSNSを既存ボタン群へ自動追加しない。
+- Reddit / WhatsApp / Pinterest: これまでの調査どおり、一般的な共有Composerボタンへの公式ロゴ転用の根拠が不十分、または別用途向けの規定であるため保留。
+
+### 現行フッターの公式リンク
+
+- Discord: 公式Symbol SVG。フッターではアイコン単独だが、サイト内のホーム導線と共有アクションに「公式Discord参拝所」「Discord」の可視テキストがあり、ブランド文脈を補っている。
+- GitHub: GitHub公式GitHub-Mark PNG。GitHubのブランドガイドはInvertocatをGitHubプロフィール／プロジェクトへリンクするソーシャルボタン用途として明示的に認めている。
+- YouTube: 現状は汎用再生アイコン。申請返答待ちのため保留。
+
+### 公式一次資料
+
+- Mastodon Share Tool: https://share.joinmastodon.org/
+- Mastodon公式Share Tool発表: https://blog.joinmastodon.org/2026/03/a-new-share-button/
+- Mastodon Brand Toolkit: https://joinmastodon.org/branding
+- Misskey Hub公式アセット集: https://misskey-hub.net/en/appendix/assets
+- LinkedIn [in] Logoの利用条件: https://brand.linkedin.com/in-logo
+- LinkedIn Logoの利用条件: https://brand.linkedin.com/linkedin-logo
+- Telegram Sharing Button: https://core.telegram.org/widgets/share
+- Xの独自ボタンに関する公式ヘルプ: https://help.x.com/ja/using-x/x-buttons
+- Xのポストボタン公式ヘルプ: https://help.x.com/ja/using-x/add-x-share-button
+- X Brand Toolkit: https://about.x.com/ja/who-we-are/brand-toolkit
+- GitHub Logo Guidelines: https://brand.github.com/foundations/logo
+
+### 次の作業
+
+1. XのインラインSVGを公式Brand Toolkitの配布素材と照合し、出典・形状・余白を記録する。
+2. Mastodon公式Share Toolを、現行の共有カード配置に追加する価値と実装要件（外部ホスト依存、プライバシー、キーボード操作、モバイル動作）を確認する。
+3. YouTube申請の返答を待ち、承認範囲と指定素材・サイズが確認できた場合のみフッターを更新する。
+4. 実ブラウザーQAは未実施のまま。CI・静的検査だけを画面表示確認の代わりとして扱わない。
