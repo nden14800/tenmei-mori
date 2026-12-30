@@ -1,0 +1,25 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'assets/js/notification-center.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'assets/css/notification-center.css'), 'utf8');
+const expect = (condition, message) => { if (!condition) throw new Error(message); };
+
+expect(html.includes('assets/js/notification-center.js'), '通知履歴スクリプトが読み込まれていません。');
+expect(js.includes("var STORAGE_KEY = 'tenmei_notification_history_v1'"), '通知履歴専用のlocalStorageキーがありません。');
+expect(js.includes('var HISTORY_LIMIT = 100'), '通知履歴の上限が100件に設定されていません。');
+expect(js.includes("type !== 'warning' && type !== 'error'"), '警告・エラー以外を無条件で保存しないでください。');
+expect(js.includes('options.history === true'), '必要な成功・情報通知を明示保存するオプションがありません。');
+expect(js.includes('options.history === false'), '通知履歴への保存を明示的に除外できません。');
+expect(js.includes('window.localStorage.setItem(STORAGE_KEY'), '通知履歴が専用キーへ保存されていません。');
+expect(js.includes('window.localStorage.getItem(STORAGE_KEY'), '通知履歴を再読み込みできません。');
+expect(js.includes('window.addEventListener(\'storage\''), '別タブとの通知履歴同期がありません。');
+expect(js.includes('function markAllRead()') && js.includes('function clearAll()'), '一括既読・全削除の操作がありません。');
+expect(js.includes('readButton.addEventListener') && js.includes('deleteButton.addEventListener'), '個別既読・削除操作がありません。');
+expect(!/innerHTML\s*=/.test(js), '通知内容をinnerHTMLへ挿入してはいけません。');
+expect(css.includes('.tm-notification-dialog::backdrop'), '通知履歴ダイアログの背景処理がありません。');
+expect(css.includes('html.dark .tm-notification-dialog'), 'ダークモード対応がありません。');
+expect(css.includes('@media (max-width: 600px)'), 'モバイル表示の調整がありません。');
+console.log('通知履歴の静的回帰テストに合格しました。');
