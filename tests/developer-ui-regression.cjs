@@ -135,6 +135,10 @@ requireText(
 );
 
 requireText('id="view-site-history"', '天命乃杜の変遷ビューがありません。');
+requireText('function updateSiteHistoryTimeline()', '時代の長さ・帯幅の自動計算がありません。');
+requireText("timeZone: 'Asia/Tokyo'", '年表の日付が日本時間基準になっていません。');
+requireText('function loadShotSources(era)', '画像出典メタデータの自動読み込みがありません。');
+requireText('data-shot-source="shimen:main"', '紙面の杜の主画像に出典メタデータの紐付けがありません。');
 requireText('天命乃杜の変遷 ― UIと機能の歩み', '変遷の見出しがありません。');
 requireText('data-era-panel', '変遷の時代区分がありません。');
 requireText('画面画像は過去のコミットを2026年12月20日に展開して再現撮影したものです。', '再現撮影である旨の明示がありません。');
