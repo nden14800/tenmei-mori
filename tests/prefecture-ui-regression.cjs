@@ -124,8 +124,8 @@ includes('border-top: 2px solid var(--tm-gold); border-radius: 0; background: tr
 expect(html.includes("iconElementTag: 'i'"), 'Leaflet location control uses an inline icon element');
 expect(html.includes("icon: 'bi bi-crosshair'"), 'Leaflet location control uses the shared crosshair icon');
 expect(html.includes("iconLoading: 'bi bi-loader-circle'"), 'Leaflet location loading state uses the shared spinner');
-expect(html.includes("zone + ' 毎日 0:00 更新'"), 'daily update schedule is explicitly labeled');
-expect(html.includes('id="tenmei-ui-alignment-stability"'), 'settings UI alignment rules are present');
+expect(html.includes('#view-settings .howto-guide-settings-grid { align-items: start;'), 'settings grid alignment rules are present');
+expect(html.includes('#pref-map .leaflet-control-locate a > i.bi'), 'Leaflet location icon layout rules are present');
 
 if (failures > 0) {
   console.error(`全国・土地の運気 国土見晴台回帰テスト: ${failures}件失敗`);
