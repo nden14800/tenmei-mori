@@ -793,3 +793,16 @@
 - 現在の index.html の共有ボタンはLucide汎用アイコンのまま。公式ロゴ素材の取得・同梱とUI反映は未完了。署名付き・期限付きCDN画像URLや第三者による再描画を公式素材として採用しない。
 - 作業ブランチ chore/social-brand-guidelines-review で方針文書を更新。次工程で公式配布ファイルの入手条件を確認し、使用条件を満たす素材からリポジトリ内へ同梱する。共有処理、ラベル、DB/APIは変更しない。
 - 参照: LINE https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / Threads https://www.meta.com/ja-jp/brand/resources/instagram/threads/ / Instagram https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / Facebook https://www.meta.com/ja-jp/brand/resources/facebook/logo/ / X https://about.x.com/ja/who-we-are/brand-toolkit / Bluesky https://bsky.social/about/support/branding / TikTok https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+
+
+## 2026-12-30 — 公式ブランド利用条件の追加確認
+
+- Facebook公式ガイドラインは、現行ロゴの最小幅16px・幅の1/4のクリアスペースに加え、「ロゴの横にFacebookと書く」ことも禁止例として明記。現行のアイコン＋Facebook文字ラベルのボタンを公式ロゴへ単純置換しない。
+- Bluesky公式ブランドガイドラインでは、単独の蝶アイコンはプロフィールリンク等に限り許可不要。投稿Composerを開く共有ボタンには使わない。
+- YouTube Iconはソーシャルメディアアイコンパネルで使用できるが、リンク先はYouTubeチャンネルに限る。YouTube投稿Composerの共有ボタンには流用しない。
+- LINEは公式の共有ボタン・カスタムアイコン・サンプル画像を提供する一方、Social Plugins利用ガイドラインへの同意が必要。ユーザーに代わって同意せず、同意状態を確認するまで現在の共有ボタンを維持する。
+- X公式外部パートナー向けガイドは白黒ロゴとロゴ幅相当の余白を指定し、ガイドに明記されない用途はブランド担当者への確認を促す。共有Composerでの使用許諾が明示されないため汎用アイコンを維持。
+- Instagram / Threadsは公式ロゴパックを提供するが、素材配布ページへの同意や各ブランド条件を確認する必要があり、共有Composerボタンへの適用を公式に明示した資料は未確認。単純な置換は行わない。
+- TikTok Developer Guidelinesの事前書面許可はTikTok for Developers連携アプリ向けの規定。一般的な外部共有リンクへの適用範囲は断定しない。許可が確認できるまで汎用アイコンを維持。
+- 結論: 現時点で公式資料により共有アクション用途が明示されるのはLINE Social Plugins。ただし規約同意が前提のため、ユーザー確認なしで新しい公式素材を導入しない。index.html・共有関数・本番UIは未変更。
+- 参照: LINE https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / Facebook https://www.meta.com/ja-jp/brand/resources/facebook/logo/ / Bluesky https://bsky.social/about/support/branding / X https://about.x.com/ja/who-we-are/brand-toolkit / YouTube https://developers.google.com/youtube/terms/branding-guidelines / TikTok https://developers.tiktok.com/docs/en/getting-started-design-guidelines
