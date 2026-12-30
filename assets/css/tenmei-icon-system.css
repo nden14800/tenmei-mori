@@ -189,14 +189,87 @@ html body #view-home .home-v4-counter-meta {
 /* The speed setting alone nests its heading inside a toggle row. Align that
    heading to the same top edge and icon offset as its sibling setting cards. */
 html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-head {
-  align-self: flex-start;
-  align-items: flex-start;
+  align-self: flex-start !important;
+  align-items: flex-start !important;
 }
 html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon {
-  align-self: auto;
-  margin-top: 4px;
+  align-self: flex-start !important;
+  margin-top: 4px !important;
 }
 
+
+/* Toasts: stop horizontal overflow/scrolling inside the notification while retaining
+   vertical reading scroll and pinch zoom. Horizontal drag remains handled by Pointer Events. */
+html body .toast-notification {
+  touch-action: pan-y pinch-zoom;
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none;
+  max-width: 100%;
+}
+
+/* Mobile omikuji: constrain every flex/grid ancestor, not only the paper itself.
+   The legacy stylesheet has !important width rules, so these overrides are explicit. */
+@media (max-width: 760px) {
+  html body #view-result #result-display-area > .s3r-cardwrap {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  html body #view-result #result-display-area > .s3r-cardwrap > #result-capture-container {
+    flex: 0 1 600px;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: auto;
+    padding: 0 !important;
+    box-sizing: border-box;
+  }
+  html body #view-result #result-display-area #result-card-outer.result-card-outer {
+    flex: 0 1 auto;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: clamp(22px, 5.5vw, 34px) clamp(14px, 4vw, 24px) !important;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  html body #view-result #result-display-area #result-card-outer :is(
+    .result-stamp-header,
+    .result-rank-row,
+    .result-main-message-area,
+    .result-details-grid,
+    .lucky-area,
+    .result-footer-info
+  ) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  html body #view-result #result-display-area #result-card-outer .result-main-message-area,
+  html body #view-result #result-display-area #result-card-outer .result-details-grid {
+    min-width: 0;
+    gap: clamp(5px, 1.8vw, 10px);
+    padding-inline: 0;
+  }
+  html body #view-result #result-display-area #result-card-outer :is(
+    .result-message-flow-block,
+    .detail-column,
+    .result-rank-label,
+    .result-kanji-main
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+  }
+}
 
 /* Mobile counter: let the label and its help control wrap before the value row. */
 @media (max-width: 760px) {

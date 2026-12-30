@@ -209,6 +209,20 @@ console.log(JSON.stringify({
 
 // UI polish regressions: result-slip contrast, counter rhythm, and inline icon alignment.
 const iconSystemCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
+assert(iconSystemCss.includes('align-self: flex-start !important;') &&
+  iconSystemCss.includes('margin-top: 4px !important;'),
+  '神速の祈りのアイコンと見出しを、同じ設定項目の上端・4px位置に固定してください。');
+assert(iconSystemCss.includes('html body .toast-notification') &&
+  iconSystemCss.includes('touch-action: pan-y pinch-zoom;') &&
+  iconSystemCss.includes('overflow-x: hidden !important;') &&
+  iconSystemCss.includes('overscroll-behavior-x: none;'),
+  '通知は横スクロールを禁止し、縦スクロールとピンチズームを維持してください。');
+assert(iconSystemCss.includes('#view-result #result-display-area > .s3r-cardwrap') &&
+  iconSystemCss.includes('width: 100% !important;') &&
+  iconSystemCss.includes('max-width: 100% !important;') &&
+  iconSystemCss.includes('#result-card-outer.result-card-outer'),
+  'モバイルのおみくじ札は親ラッパーからカード本体まで画面幅に収めてください。');
+
 assert(iconSystemCss.includes('vertical-align: middle;') && iconSystemCss.includes('align-self: center;'),
   'Lucide SVGアイコンを本文文字・flex行の中央にそろえてください。');
 assert(iconSystemCss.includes('html body #view-result .result-card-outer .omikuji-lucky-heading') &&
@@ -226,10 +240,10 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
   iconSystemCss.includes('align-self: start;'),
   '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
 assert(iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-head') &&
-  iconSystemCss.includes('align-self: flex-start;') &&
-  iconSystemCss.includes('align-items: flex-start;') &&
+  iconSystemCss.includes('align-self: flex-start !important;') &&
+  iconSystemCss.includes('align-items: flex-start !important;') &&
   iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon') &&
-  iconSystemCss.includes('margin-top: 4px;') &&
+  iconSystemCss.includes('margin-top: 4px !important;') &&
   !iconSystemCss.includes('html body #view-settings .howto-guide-setting-row {'),
   '神速の祈りだけを他の設定項目と同じ上端位置・4pxのアイコン余白に合わせてください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
