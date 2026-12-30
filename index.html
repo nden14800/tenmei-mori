@@ -822,28 +822,15 @@
             border-color: transparent;
             cursor: not-allowed;
             transform: none;
-        }/* --- 新ローディングスピナー --- */
-        #loading-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100dvh;
-            background: var(--tm-backdrop, rgba(26, 26, 26, .52));
-            z-index: var(--tm-z-loading, 9999);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.3s ease; /* 滑らかなフェード */
-        }#loading-overlay.visible {
-            opacity: 1;
-        }.loader-svg {
-            width: 80px;
-            height: 80px;
-            animation: rotate 1s linear infinite;
-            transform-origin: center center;
-        }.summary-vote-detail-toggle { display: inline-grid; width: 48px; min-width: 48px; height: 48px; place-items: center; border: 0; border-radius: var(--tm-radius-s); background: transparent; font-size: var(--tm-icon-size); cursor: pointer; }
-        .tm-loader-svg { width: 32px; height: 32px; vertical-align: middle; animation: rotate 1s linear infinite; transform-origin: center center; }
-        .tm-loader-path { stroke: var(--tm-accent); stroke-linecap: round; stroke-dasharray: 89 150; stroke-dashoffset: 0; }
-        @media (prefers-reduced-motion: reduce) { .tm-loader-svg { animation: none; } }
+        }/* Lucide loader-circle is the single loading indicator used across the site. */
+        #loading-overlay { position: fixed; inset: 0; width: 100%; height: 100dvh; background: var(--tm-backdrop, rgba(26,26,26,.52)); z-index: var(--tm-z-loading,9999); display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity .3s ease; }
+        #loading-overlay.visible { opacity: 1; }
+        .loader-svg { display: block; width: 80px; height: 80px; font-size: 80px; line-height: 1; animation: tm-icon-spin 1s linear infinite; transform-origin: center; }
+        .tm-loader-svg { display: inline-block; width: 32px; height: 32px; font-size: 32px; line-height: 1; vertical-align: middle; animation: tm-icon-spin 1s linear infinite; transform-origin: center; }
+        .pref-map-loading i { color: var(--pref-goldt); animation: tm-icon-spin 1s linear infinite; }
+        @keyframes tm-icon-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .loader-svg, .tm-loader-svg, .pref-map-loading i { animation: none; } }
+        .summary-vote-detail-toggle { display: inline-grid; width: 48px; min-width: 48px; height: 48px; place-items: center; border: 0; border-radius: var(--tm-radius-s); background: transparent; font-size: var(--tm-icon-size); cursor: pointer; }
         .loader-path {
             stroke: #ffffff; /* 白色の線 */
             stroke-linecap: round;
@@ -2985,12 +2972,6 @@
 
 .pref-map-loading { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: 17px; line-height: 1.8; background: var(--tm-bg); }
 
-.pref-map-loading i { color: var(--pref-goldt); font-size: 2rem; animation: tenmei-spin 1s linear infinite; }
-
-@keyframes tenmei-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
 
 .pref-map-attribution { margin: 16px 0 0; color: var(--tm-text-sub); font-family: var(--tm-font-body); font-size: 14px; line-height: 1.8; text-align: left; overflow-wrap: anywhere; }
 
@@ -7757,12 +7738,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     color: var(--tm-text-sub); font-size: var(--tm-text-body-size); line-height: var(--tm-line-height-body);
 }
 .tm-loading { display: inline-flex; align-items: center; gap: var(--tm-space-2); color: var(--tm-text-sub); font-size: var(--tm-text-sub-size); }
-.tm-loading::after {
-    content: ""; width: 18px; height: 18px; flex: 0 0 18px;
-    border-radius: 50%; border: 2px solid var(--tm-border); border-top-color: var(--tm-accent);
-    animation: tm-spin 800ms linear infinite;
-}
-@keyframes tm-spin { to { transform: rotate(360deg); } }
 .tm-tab {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--tm-space-1);
     min-height: 56px; padding: 0 var(--tm-space-2);
@@ -8474,9 +8449,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
 
     <!-- ローディングスピナー (SVG版) -->
     <div id="loading-overlay">
-        <svg class="loader-svg" viewBox="0 0 50 50">
-            <circle class="loader-path" cx="25" cy="25" r="20" fill="none" stroke-width="1.5"></circle>
-        </svg>
+        <i class="bi bi-loader-circle loader-svg" role="status" aria-label="読み込み中"></i>
     </div>
 
     <nav id="sidebar" class="sidebar-v4" aria-label="天命乃杜の主要メニュー">
@@ -15398,7 +15371,7 @@ window.switchPrefTab = function(tab) {
 
     const mapEl = document.getElementById('pref-map');
     if (mapEl && typeof L === 'undefined') {
-        mapEl.innerHTML = '<div class="pref-map-loading"><i class="bi bi-arrow-repeat" aria-hidden="true" style="font-size:1.5rem;"></i><p>地図を読み込んでいます...</p></div>';
+        mapEl.innerHTML = '<div class="pref-map-loading"><i class="bi bi-loader-circle" aria-hidden="true" style="font-size:1.5rem;"></i><p>地図を読み込んでいます...</p></div>';
     }
 
     ensureLeafletLoaded().then(function() {
@@ -17780,7 +17753,7 @@ async function loadHistory(page = 1) {
     if(container) container.classList.remove('history-blurred');
     if(overlay) overlay.classList.add('hidden');
     if(viewMode) viewMode.textContent = "全参拝者の記録 (全期間)";
-    if(list) list.innerHTML = '<div class="text-center py-8"><span role="status"><svg class="tm-loader-svg" viewBox="0 0 50 50" aria-hidden="true" focusable="false"><circle class="tm-loader-path" cx="25" cy="25" r="20" fill="none" stroke-width="3"></circle></svg></span> 読み込み中...</div>';
+    if(list) list.innerHTML = '<div class="text-center py-8"><span role="status"><i class="bi bi-loader-circle tm-loader-svg" aria-hidden="true"></i></span> 読み込み中...</div>';
     
     // 既存のライブカウントがあれば先に表示しておく
     if (globalCountEl && currentState.liveCount > 0) {
@@ -18988,7 +18961,7 @@ ${getShareUrl()}`;
             if (overlay) overlay.classList.add('hidden');
             if (!list) return;
 
-            list.innerHTML = '<div class="text-center py-6"><span role="status"><svg class="tm-loader-svg" viewBox="0 0 50 50" aria-hidden="true" focusable="false"><circle class="tm-loader-path" cx="25" cy="25" r="20" fill="none" stroke-width="3"></circle></svg></span></div>';
+            list.innerHTML = '<div class="text-center py-6"><span role="status"><i class="bi bi-loader-circle tm-loader-svg" aria-hidden="true"></i></span></div>';
             if (pagination) pagination.innerHTML = '';
 
             try {
@@ -20961,7 +20934,7 @@ document.querySelectorAll('[data-google-brand-mark]').forEach((node) => {
 async function renderSettingsDashboard() {
     const container = document.getElementById('profile-dashboard-content');
     if (!container || !currentState.user) return;
-    container.innerHTML = '<div class="account-settings-v2-loading" role="status"><svg class="tm-loader-svg" viewBox="0 0 50 50" aria-hidden="true" focusable="false"><circle class="tm-loader-path" cx="25" cy="25" r="20" fill="none" stroke-width="3"></circle></svg><p>アカウント情報を読み込んでいます...</p></div>';
+    container.innerHTML = '<div class="account-settings-v2-loading" role="status"><i class="bi bi-loader-circle tm-loader-svg" aria-hidden="true"></i><p>アカウント情報を読み込んでいます...</p></div>';
 
     const user = currentState.user;
     const safeEmail = escapeHtml(user.email || '');

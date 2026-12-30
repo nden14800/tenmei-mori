@@ -119,6 +119,11 @@ assert.ok(mapBlock[1].includes("'bi-person-plus-fill': 'user-round'"), 'new acco
 
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
 assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
+assert.ok(symbolIds.includes('loader-circle'), 'the official Lucide loader-circle symbol must be available for loading states');
+assert.ok(mapBlock[1].includes("'bi-loader-circle': 'loader-circle'"), 'loading indicator must resolve to the shared Lucide loader-circle icon');
+assert.match(index, /<i class="bi bi-loader-circle loader-svg" role="status" aria-label="読み込み中"><\/i>/, 'global loading overlay must use the shared Lucide spinner');
+assert.match(index, /<i class="bi bi-loader-circle tm-loader-svg" aria-hidden="true"><\/i>/, 'inline loading state must use the shared Lucide spinner');
+assert.doesNotMatch(index, /class="loader-path"|class="tm-loader-path"|@keyframes tenmei-spin|@keyframes tm-spin/, 'legacy custom spinner artwork and animations must be removed');
 assert.equal(new Set(symbolIds).size, symbolIds.length, 'sprite symbol IDs must be unique');
 for (const [, , target] of mappings) {
   assert.ok(symbolIds.includes(target), `missing Lucide symbol: ${target}`);

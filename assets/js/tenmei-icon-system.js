@@ -22,6 +22,7 @@
     'bi-bar-chart-line': 'chart-no-axes-column',
     'bi-map': 'map',
     'bi-hourglass-split': 'hourglass',
+    'bi-loader-circle': 'loader-circle',
     'bi-person': 'user-round',
     'bi-person-circle': 'user-round',
     'bi-sliders': 'sliders-horizontal',
