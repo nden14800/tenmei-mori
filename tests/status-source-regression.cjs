@@ -40,9 +40,9 @@ assert.ok(fs.existsSync(path.join(root, 'status/public/logo-512.png')), 'The sta
 assert.ok(fs.existsSync(path.join(root, 'status/public/manifest.json')), 'The status app must publish its manifest from Vite public assets.');
 
 const statusManifest = JSON.parse(read('status/public/manifest.json'));
-assert.match(statusIndexHtml, /<link rel="icon" type="image\\/svg\\+xml" href="%BASE_URL%favicon\\.svg" \\/>/,
+assert.ok(statusIndexHtml.includes('<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />'),
   'The standalone status page must use the same canonical SVG favicon as the main site.');
-assert.match(statusIndexHtml, /<link rel="icon" type="image\\/png" sizes="192x192" href="%BASE_URL%logo-192\\.png" \\/>/,
+assert.ok(statusIndexHtml.includes('<link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%logo-192.png" />'),
   'The status page must retain a PNG favicon fallback using the correctly branded image.');
 assert.deepEqual(
   fs.readFileSync(path.join(root, 'status/public/favicon.svg')),
