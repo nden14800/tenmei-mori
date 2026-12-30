@@ -225,9 +225,11 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
   iconSystemCss.includes('height: 30px;') &&
   iconSystemCss.includes('align-self: start;'),
   '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
-assert(iconSystemCss.includes('html body #view-settings .howto-guide-setting-head') &&
-  iconSystemCss.includes('html body #view-settings .howto-guide-setting-icon') &&
-  iconSystemCss.includes('html body #view-settings .howto-guide-setting-row') &&
-  iconSystemCss.includes('min-height: 64px;') &&
-  iconSystemCss.includes('margin-top: 0;'),
-  '設定項目すべてのアイコン位置と行の高さを統一してください。');
+assert(!iconSystemCss.includes('html body #view-settings .howto-guide-setting-head') &&
+  !iconSystemCss.includes('html body #view-settings .howto-guide-setting-icon') &&
+  !iconSystemCss.includes('html body #view-settings .howto-guide-setting-row'),
+  '設定項目の既存レイアウトを上書きせず、神速の祈りも他項目と同じ共通スタイルを使ってください。');
+assert(html.includes('aria-labelledby="settings-speed-heading"') &&
+  html.includes('class="howto-guide-setting-row"') &&
+  html.includes('class="howto-guide-setting-head"><span class="howto-guide-setting-icon">'),
+  '神速の祈りは他の設定項目と同じ見出し・アイコン構造を維持してください。');
