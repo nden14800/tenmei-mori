@@ -173,13 +173,13 @@ assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*just
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn\s*\{[^}]*justify-content:\s*center !important;[^}]*align-items:\s*center !important;/s, 'desktop home icon and label group must be centered');
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s*\{[^}]*width:\s*auto !important;[^}]*height:\s*auto !important;/s, 'desktop home icon box must not retain the oversized legacy height');
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
-assert.match(index, /<div class="stick-icon"><img src="favicon\\/favicon\\.svg" alt="" aria-hidden="true" width="20" height="20"><\\/div>/,
-  'the homepage fortune-stick mark must use the canonical favicon artwork');
-assert.match(index, /stick\\.innerHTML = `[\\s\\S]*?<div class="stick-icon"><img src="favicon\\/favicon\\.svg"/,
+assert.ok(index.includes('<div class="stick-icon"><img src="favicon/favicon.svg" alt="" aria-hidden="true" width="20" height="20"></div>'),
+  'homepage and draw-pool fortune-stick marks must use the canonical favicon artwork');
+assert.ok(index.includes("stick.innerHTML = `\\n                    <div class=\"stick-icon\"><img src=\"favicon/favicon.svg\""),
   'the selectable draw-pool fortune sticks must use the same canonical favicon artwork');
-assert.doesNotMatch(index, /<div class="stick-icon">天<\\/div>/,
+assert.doesNotMatch(index, /<div class="stick-icon">天<\/div>/,
   'fortune sticks must not retain the separately drawn kanji mark');
-assert.doesNotMatch(index, /\\.stick-icon \\.bi\\.bi-flower1::before/,
+assert.doesNotMatch(index, /\.stick-icon \.bi\.bi-flower1::before/,
   'fortune-stick branding must not be recreated through a Bootstrap icon pseudo-element');
 assert.match(script, /var mappedName = ICON_MAP\[legacyName\]/, 'all icon states must resolve through the Lucide mapping');
 assert.match(script, /legacyName\.slice\(0, -5\)/, 'filled Bootstrap classes must fall back to their outline counterpart');
