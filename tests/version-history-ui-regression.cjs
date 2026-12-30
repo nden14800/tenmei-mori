@@ -140,6 +140,10 @@ assert.equal(historyItems, 25, `更新の軌跡の履歴件数が変わってい
   'data-tm-help="stats-insight"', // 2026-12-25追加: インサイト倍率
   'data-tm-help="home-counters"', // 2026-12-25追加: ホーム2カウンター
 ].forEach((text) => requireText(text, `解説ボタンの契約が失われています: ${text}`));
+assert(html.includes('aria-label="「今日の運勢ランキングの点数とバー」の解説"'), '今日の運勢ランキングの解説ボタンのアクセシブル名が現行画面名と一致していません。');
+assert(html.includes('<span class="sr-only" aria-hidden="true">「今日の運勢ランキングの点数とバー」の解説</span>'), '今日の運勢ランキングの解説ボタンの読み上げ名が現行画面名と一致していません。');
+assert(html.includes('<h3>今日の運勢ランキングの点数とバー</h3>'), '今日の運勢ランキングの解説パネル見出しが現行画面名と一致していません。');
+assert(!html.includes('最強運勢ランキングの点数とバー'), '今日の運勢ランキングの解説に旧名称が残っています。');
 assert(!html.includes('class="tm-mobile-header"'), 'モバイル上部バーが復活しています。');
 const aiCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/tenmei-ai-agent.css'), 'utf8');
 assert(aiCss.includes('@media(max-width:768px){.tenmei-ai-launcher'), 'AIランチャーのタブ回避が768px帯を覆っていません。');
