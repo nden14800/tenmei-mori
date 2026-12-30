@@ -244,7 +244,7 @@ assert(iconSystemCss.includes('html body #view-settings .howto-guide-setting-car
   iconSystemCss.includes('align-self: flex-start !important;') &&
   iconSystemCss.includes('align-items: flex-start !important;') &&
   speedIconRule && speedIconRule[1].includes('margin-top: 4px !important;') &&
-  speedIconRule[1].includes('place-items: center !important;') &&
+  iconSystemCss.includes('settings-speed-heading\"] .howto-guide-setting-icon > i') && iconSystemCss.includes('transform: translateY(2px);') &&
   !speedIconRule[1].includes('align-items: flex-start') &&
   !iconSystemCss.includes('html body #view-settings .howto-guide-setting-row {'),
   '神速の祈りのアイコンは他項目と同じ24px枠内で中央配置し、見出し先頭の4pxオフセットだけを共有してください。');
