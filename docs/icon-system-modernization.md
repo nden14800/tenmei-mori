@@ -221,3 +221,20 @@
 - Pinterest公式資料はPinterestバッジとCTAのロックアップ、プロフィール誘導用途を規定。Pinterest Developersは別途Save Buttonウィジェットを提供するが、ブランドガイドライン上のバッジ利用条件とSave Button実装は別物として扱う。現行UIにPinterestボタンがなく、投稿Composer向けの汎用ロゴ使用許諾も確認できないため追加しない。
 - Reddit公式ブランドページはロゴ構成・色・ブランド資産を説明するが、一般Webサイトの共有Composerボタンへの使用許可を明示していない。ロゴ利用は保留。
 - 参照: Telegram Press Info https://telegram.org/press / Telegram Sharing Button https://core.telegram.org/widgets/share / Discord https://discord.com/branding / WhatsApp https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/ / Pinterest https://business.pinterest.com/ja/brand-guidelines/ / Pinterest Save Button https://developers.pinterest.com/docs/web-features/buttons/ / Reddit https://redditinc.com/brand
+
+
+## 2026-12-30 — 公式素材の取得元を確認（短縮調査）
+
+- Telegram: 公式Press Infoの「Telegram logos」リンクはTelegram公式ドメイン上のZIP配布先へ直接つながる。公式ページは「forward to Telegram」ボタンでの利用を明示し、Telegramを公式に代表していると誤認させないよう求める。実装時はZIPを取得後、収録ファイル形式・解像度・内容を確認してからリポジトリへ同梱する。第三者ロゴ集は使用しない。
+- X: 公式Brand Toolkitにロゴのダウンロード項目がある一方、利用時にはTrademark Guidelines、Brand Guidelines、Terms of Service等への準拠が必要。ダウンロード可能という事実だけで、現在の共有Composerボタンへの使用許可が明確になったとは扱わない。
+- Instagram / Threads: Meta公式Brand Resource Centerが唯一の利用素材元。Threadsのロゴパックはガイドライン等への同意チェック後にダウンロードする形式。利用条件の同意はユーザー自身が行う必要があるため、未同意の状態で取得・採用しない。
+- Discord: 公式BrandページからBrand Kitへ進める。シンボル単体の使用条件は「Discordブランドが明確に見える、または別の場所で確立済み」であり、共有ボタンのラベルと一体で表示する場合もロゴ自体は改変しない。
+- 取得元を確認できたことと、素材の利用許諾・規約同意が完了したことは別。素材を同梱する前に、配布元、ファイル形式、利用条件、採用箇所を記録する。
+
+参照:
+- Telegram公式ロゴ配布: https://telegram.org/press （Telegram logos）
+- Telegram共有ウィジェット: https://core.telegram.org/widgets/share
+- X公式Brand Toolkit: https://about.x.com/ja/who-we-are/brand-toolkit
+- Instagram公式Brand Resource Center: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/
+- Threads公式Brand Resource Center: https://www.meta.com/ja-jp/brand/resources/instagram/threads/
+- Discord公式Brand Guidelines: https://discord.com/branding
