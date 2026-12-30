@@ -207,7 +207,7 @@ for (const [platform, handler] of [
 ]) {
   const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>'));
   assert.ok(button, platform + ' share action must remain present');
-  assert.match(button[1], /<i class="bi bi-share" aria-hidden="true"><\\/i>/,
+  assert.ok(button[1].includes('<i class="bi bi-share" aria-hidden="true"></i>'),
     platform + ' share action must use a neutral generic share icon until its official asset use is verified');
   assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
     platform + ' share action must not use an unverified third-party brand mark');
