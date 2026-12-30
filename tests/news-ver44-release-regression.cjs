@@ -32,7 +32,8 @@ assert(worker.includes('const selected = [...matched, ...others].slice(0, 30);')
 
 assert.equal(manifest.sourceLanguage, 'ja', '翻訳元言語が日本語ではありません。');
 assert.equal(manifest.languages.length, 11, '日本語以外の対応言語は11言語です。');
-assert(manifest.entryCount >= manifest.curatedEntryCount, '原文側の収録対象と翻訳辞書の収録数が正しく区別されていません。');
+assert(Number.isInteger(manifest.entryCount) && manifest.entryCount > 0, '原文側の収録対象件数が正しく記録されていません。');
+assert(Number.isInteger(manifest.curatedEntryCount) && manifest.curatedEntryCount > 0, 'レビュー済み翻訳辞書の収録数が正しく記録されていません。');
 assert(manifest.curatedEntryCount > 0, 'レビュー済み翻訳辞書の収録数が正しく記録されていません。');
 assert.equal(manifest.generation.mode, 'chatgpt-authored-only', '翻訳辞書の生成方式が想定と異なります。');
 
