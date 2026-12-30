@@ -139,6 +139,10 @@ requireText('function updateSiteHistoryTimeline()', '時代の長さ・帯幅の
 requireText("timeZone: 'Asia/Tokyo'", '年表の日付が日本時間基準になっていません。');
 requireText('function loadShotSources(era)', '画像出典メタデータの自動読み込みがありません。');
 requireText('data-shot-source="shimen:main"', '紙面の杜の主画像に出典メタデータの紐付けがありません。');
+const shotSourceMetadata = fs.readFileSync(path.resolve(__dirname, '..', 'assets/history/shot-sources-shimen.js'), 'utf8');
+const shotSourceRecorder = fs.readFileSync(path.resolve(__dirname, '..', 'scripts/history/update-shot-source.cjs'), 'utf8');
+assert.match(shotSourceMetadata, /sha: "7680460cbfafa5c9dc968c6a90fe0be06afb3667"/, '紙面の杜の主画像の撮影元コミットが記録されていません。');
+assert.match(shotSourceRecorder, /git', \['rev-parse', 'HEAD'\]/, '撮影元コミットをHEADから記録する処理がありません。');
 requireText('天命乃杜の変遷 ― UIと機能の歩み', '変遷の見出しがありません。');
 requireText('data-era-panel', '変遷の時代区分がありません。');
 requireText('画面画像は過去のコミットを2026年12月20日に展開して再現撮影したものです。', '再現撮影である旨の明示がありません。');
