@@ -174,6 +174,10 @@ assert(!accountSource.includes('.account-settings-v2 .profile-v4-mark[data-ver4-
 assert(accountSource.includes('class="account-settings-hero"'), '最上部は他画面と同じ共通の見出し帯を使用してください。');
 assert(!accountSource.includes('profile-v4-hero'), '最上部に旧来の巨大なヒーロー型を復活させてはいけません。');
 
+assert(html.includes('class="omikuji-draw-v4-show-guide" onclick="resetMindsetSkipPreference()"'), '授与所から心構えの案内を再表示する操作がありません。');
+assert(html.includes("localStorage.removeItem('tenmei_mindset_skip')"), '案内の省略設定をサイト内から解除できません。');
+assert(html.includes('#view-draw .omikuji-draw-v4-show-guide:focus-visible'), '案内再表示ボタンにキーボードフォーカス表示がありません。');
+
 console.log('おみくじ導線・アカウント設定のVer.4.0回帰テストに合格しました。');
 console.log(JSON.stringify({
   mindsetHeroAndSkipPreserved: true,
