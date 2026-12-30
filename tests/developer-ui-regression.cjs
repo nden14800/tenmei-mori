@@ -145,6 +145,10 @@ requireText('日々訪れてくださる方、読み物を読んでくださる�
 requireText('二年目に向けて', '二年目に向けた方針がありません。');
 requireText('日々の使いやすさを少しずつ整え', '二年目の方針が具体的でありません。');
 
+requireText('data-preparation-start="2025-12-10" data-public-start="2026-01-02"', '周年・経過日数の基準日が明示されていません。');
+requireText('updateHistoryDates();', '年表の日数・帯の長さを自動更新する処理がありません。');
+requireText("timeZone: 'Asia/Tokyo'", '年表の日付計算が日本時間を基準にしていません。');
+requireText('renderShotSource(era)', 'スクリーンショットの出典表示が画像メタデータから自動生成されていません。');
 requireText('tmh-lightbox', '変遷の画像拡大がありません。');
 requireText('遷移期', '変遷の遷移期がありません。');
 requireText("showView('site-history')", '変遷への導線がありません。');
