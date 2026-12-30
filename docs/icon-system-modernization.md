@@ -210,3 +210,14 @@
 - 公式素材の色・比率・形状を改変しない。余白と最小サイズを守る。
 - 公式配布ページがチェックボックスによる規約同意を要求する場合、ユーザーに代わって同意・ダウンロードしない。
 - 共有処理、リンク先、ラベル、DB/API、プロフィール設定値は変更しない。
+
+
+## 2026-12-30 — 共有ボタン用途が明示された追加サービスの調査
+
+- Telegram公式Press Infoは、Telegramロゴを「forward to Telegram」ボタン等に使えると明記し、Telegram WidgetsのSharing Buttonへ案内している。公式Sharing Button仕様は、カスタムUIを自由に作成でき、クリック先を `https://t.me/share/url?url={url}&text={text}` とする方法を明示。さらにカスタムボタン内でTelegram公式ロゴを使用してよいと明記している。したがってTelegramは、共有アクション用途の公式許可が一次資料で明確に確認できた候補。ただし現行UIにTelegramボタンは存在しないため、今回の既存ボタン刷新へ新規追加はせず、追加機能として別途扱う。
+- Telegramロゴ使用時は、Telegram公式ではないことをユーザーに誤認させない。公式ロゴはPress Infoページから取得し、第三者の再描画素材を使わない。
+- Discord公式Brand Guidelinesはロゴをカラー・黒・白で使用可能とする一方、シンボル単体はDiscordブランドが明確に見える、または別の場所で確立している場合に限る。ロゴの変更・変形・再着色は禁止。現在のDiscord共有アクションはDiscord名をテキストで明示しているため、公式Symbolを使う場合もブランド名が十分に読み取れる構成を維持し、マーク自体は加工しない。
+- WhatsApp公式ブランド素材は公式リソースセンターからのみ取得し、利用条件の確認・同意後にダウンロードする形式。ロゴの改変や他の語句・画像との組み合わせは禁止される。公式の「Chat on WhatsApp」ボタンは顧客とのチャット開始用であり、一般的な投稿共有ボタンとは用途が異なる。現行共有Composerへの単純転用は行わない。
+- Pinterest公式資料はPinterestバッジとCTAのロックアップ、プロフィール誘導用途を規定。Pinterest Developersは別途Save Buttonウィジェットを提供するが、ブランドガイドライン上のバッジ利用条件とSave Button実装は別物として扱う。現行UIにPinterestボタンがなく、投稿Composer向けの汎用ロゴ使用許諾も確認できないため追加しない。
+- Reddit公式ブランドページはロゴ構成・色・ブランド資産を説明するが、一般Webサイトの共有Composerボタンへの使用許可を明示していない。ロゴ利用は保留。
+- 参照: Telegram Press Info https://telegram.org/press / Telegram Sharing Button https://core.telegram.org/widgets/share / Discord https://discord.com/branding / WhatsApp https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/ / Pinterest https://business.pinterest.com/ja/brand-guidelines/ / Pinterest Save Button https://developers.pinterest.com/docs/web-features/buttons/ / Reddit https://redditinc.com/brand
