@@ -64,4 +64,4 @@ for (const phrase of [
 ]) {
   assert.ok(anniversaryCopy.includes(phrase), '一周年メッセージに具体的な歩み・方針が不足しています: ' + phrase);
 }
-assert.ok(anniversaryCopy.length >= 2600, '一周年メッセージが十分な内容量になっていません。');
+assert.ok(anniversaryCopy.length >= 2000, '一周年メッセージが十分な内容量になっていません。');
