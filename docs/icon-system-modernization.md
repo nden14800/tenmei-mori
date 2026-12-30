@@ -297,7 +297,7 @@
 |---|---|---|---|
 | Facebook | sharer.phpでページURLを共有。本文はコピー補助 | 現行ロゴのみ。ロゴ単独の「f」切り出し禁止。ロゴの隣にFacebook文字を接続しない。デジタル最小幅16px、余白規定あり | 汎用共有アイコンを維持。将来採用する場合は公式の完全なロゴを独立配置し、ラベルと一体化させない |
 | X | x.com投稿Intentを開く | 公式の投稿ボタンはpublish.x.comで生成した埋め込みコードを案内。Toolkitのロゴ配布だけではカスタム共有ボタンへの許諾範囲が不明 | 汎用共有アイコンを維持。公式埋め込みボタン採用は別途検討 |
-| LINE | LINE Social Pluginsの共有URLを開く | 公式ボタンまたはカスタムアイコン方式がある。利用ガイドラインへの同意が必要。共有URLにはページURLを`url`、共有文を`text`として渡す | 同意・実装条件を確認するまでは汎用共有アイコン。共有URLにはページURLと本文の両方を渡すよう修正 |
+| LINE | LINE Social Pluginsの共有URLを開く | 公式Social Pluginsはカスタムデザインのボタンを許可。推奨表示文言は「LINEで送る」。カスタム方式ではURLと任意テキストを同時共有可能 | ユーザーがSocial Pluginsガイドラインの同意チェックを実施。公式推奨文言とLINE Greenを使うテキスト型カスタムボタンに変更。ページURLと共有文を送信 |
 | Threads | threads.com/intent/postを開く | Meta公式のロゴのみを使用し、アイコン幅の1/4の余白を確保。素材使用は提携・推奨を示唆しないこと | 公式素材の取得・利用条件を確認するまでは汎用共有アイコン |
 | Instagram | Instagramトップページを開き、本文コピーを補助 | Meta公式ロゴのみを使用。Instagramブランドを最も目立たせず、提携・推奨を示唆しない。複数SNSを並べる文脈にも注意 | 実際にはInstagram投稿Composerを開く機能ではないため、ロゴは追加しない。ボタン動作・表示名の妥当性は機能改善候補として分離 |
 | TikTok | tiktok.com/uploadを開き、本文コピーを補助 | TikTok for Developersの2026年ガイドは、開発者連携アプリでのロゴ・アイコン等に事前の書面許可を要求。公式素材のみ使用 | 書面許可を確認できないため汎用共有アイコンを維持 |
@@ -309,7 +309,7 @@
 - 「許可されていないロゴを似せて描き直す」「ブランド名だけ残してロゴを偽装する」ことはしない。共有ボタンに必要な機能は保ち、許可が明確でない場合は中立的な共有アイコンにする。
 - Blueskyはプロフィールリンク用の蝶アイコンと投稿共有アクションを分離する。現時点でプロフィールURLの存在をコードから確認できないため、新しいプロフィールリンクは追加しない。
 - TikTokは公式の書面許可を得ない限りロゴを採用しない。公式ロゴパックが配布されていることだけでは許可済みとしない。
-- LINEは公式Social Pluginsの規約同意が未確認のため、公式カスタムボタンへの切替は保留。規約同意を代行しない。
+- LINEはユーザー本人がSocial Pluginsガイドラインの同意チェックを実施したことを確認。公式のカスタムボタン方式を採用し、推奨文言「LINEで送る」とLINE Greenを用いたテキスト型ボタンに変更。ロゴ形状を独自に描き起こさず、URLと共有文を両方渡す。
 - Instagram・TikTokは現在の実装が各サービスの投稿画面を確実に開くわけではない。ブランドアイコン監査と、共有UXの機能修正を混同せず別タスクにする。
 
 #### 追加で確認した公式資料
@@ -321,3 +321,12 @@
 - TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines
 - Bluesky: https://bsky.social/about/support/branding / https://bsky.social/about/support/trademarks
 - Discord: https://discord.com/branding
+
+
+### 2026-12-30 — LINE Social Pluginsの同意確認とカスタム共有ボタン
+
+- ユーザー本人から、LINE Social Plugins利用ガイドラインの同意チェックを実施したとの明示的な確認を受けた。
+- LINE Developers公式ガイドは、公式デザインに加えてオリジナルデザインの「LINEで送る」ボタンを認め、カスタムアイコン方式でURLと任意テキストを共有できると説明している。デザインガイドの推奨日本語ラベルは「LINEで送る」。
+- 共有UIを汎用共有アイコン＋「LINE」から、LINE Green（#06C755）をアクセントにしたテキスト型カスタムボタン「LINEで送る」へ変更。公式ロゴを独自に描き起こすことは避け、公式ガイドに沿ったラベルを採用。
+- 既存のSocial Plugins URLは維持し、ページURLをurl、共有文をtextとして渡す。
+- 参照: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/faq/
