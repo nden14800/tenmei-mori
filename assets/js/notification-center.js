@@ -211,7 +211,7 @@
     button.setAttribute('aria-expanded', 'false');
     var icon = createElement('i', iconClass);
     icon.setAttribute('aria-hidden', 'true');
-    var text = createElement('span', 'tm-notification-trigger-label', label);
+    var text = createElement('span', className.indexOf('nav-btn') !== -1 ? 'nav-text' : 'tm-notification-trigger-label', label);
     button.append(icon, text);
     button.addEventListener('click', function () {
       if (state.trigger) state.trigger.setAttribute('aria-expanded', 'true');
