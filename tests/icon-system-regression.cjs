@@ -146,15 +146,16 @@ assert.match(resultShareCss, /\.action-card-btn\.btn-x\s*\{[^}]*color:var\(--tm-
 const shareSectionStart = index.indexOf('result-v4-action-group--share');
 const shareSectionEnd = index.indexOf('</section>', shareSectionStart);
 const shareSection = index.slice(shareSectionStart, shareSectionEnd);
-assert.doesNotMatch(shareSection, /tm-brand-mark--discord/, 'Discord share composer action must use a generic share icon rather than a brand mark');
-assert.match(shareSection, /<i class="bi bi-share" aria-hidden="true"><\/i><span>参拝記録チャンネルへ<\/span>/, 'Discord share composer action must retain its destination label with the generic share icon');
+assert.match(shareSection, /<img class="tm-brand-mark tm-brand-mark--discord" src="https:\/\/cdn\.prod\.website-files\.com\//, 'Discord share composer action must use the official Discord symbol asset');
+assert.match(shareSection, /<span>参拝記録チャンネルへ<\/span><small>Discordで分かち合う<\/small>/, 'Discord share composer action must keep its explicit destination and brand labels');
 const discordShareRecoveryMarkup = [...index.matchAll(/btn\.innerHTML = '([^']*参拝記録チャンネルへ[^']*)';/g)]
   .map((match) => match[1]);
 assert.equal(discordShareRecoveryMarkup.length, 2, 'Discord share button must have both success-reset and error-reset states');
 for (const markup of discordShareRecoveryMarkup) {
-  assert.match(markup, /<i class="bi bi-share" aria-hidden="true"><\/i><span>参拝記録チャンネルへ<\/span>/,
-    'Discord share button reset states must restore the generic share icon and destination label');
-  assert.doesNotMatch(markup, /tm-brand-mark--discord/, 'Discord share button reset states must not restore a brand mark');
+  assert.match(markup, /<img class="tm-brand-mark tm-brand-mark--discord" src="https:\/\/cdn\.prod\.website-files\.com\//,
+    'Discord share button reset states must restore the official Discord symbol and destination label');
+  assert.match(markup, /<span>参拝記録チャンネルへ<\/span>/,
+    'Discord share button reset states must preserve the destination label');
 }
 assert.doesNotMatch(shareSection, /style=["'][^"']*font-size:\s*(?:2[89]|[3-9]\d)px/i,
   'share buttons must not retain inline oversized icon font sizes');
