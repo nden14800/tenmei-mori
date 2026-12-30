@@ -220,11 +220,14 @@ assert(iconSystemCss.includes('html body #view-home .home-v4-counter-grid') &&
   iconSystemCss.includes('html body #view-home .home-v4-counter-meta') &&
   iconSystemCss.includes('grid-column: 1 / -1;'),
   'ホームの2つのカウンターで見出し・数値の領域と更新情報の行を統一してください。');
-assert(iconSystemCss.includes('min-height: 30px;') &&
-  iconSystemCss.includes('margin-top: 8px;'),
-  '2つのカウンターの見出し領域と数値の開始位置を統一してください。');
-assert(iconSystemCss.includes('#view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-head') &&
-  iconSystemCss.includes('align-items: center;') &&
-  iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-icon') &&
+assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
+  iconSystemCss.includes('row-gap: 8px;') &&
+  iconSystemCss.includes('height: 30px;') &&
+  iconSystemCss.includes('align-self: start;'),
+  '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
+assert(iconSystemCss.includes('html body #view-settings .howto-guide-setting-head') &&
+  iconSystemCss.includes('html body #view-settings .howto-guide-setting-icon') &&
+  iconSystemCss.includes('html body #view-settings .howto-guide-setting-row') &&
+  iconSystemCss.includes('min-height: 64px;') &&
   iconSystemCss.includes('margin-top: 0;'),
-  '神速の祈りのアイコンを見出しブロックの中央に配置してください。');
+  '設定項目すべてのアイコン位置と行の高さを統一してください。');
