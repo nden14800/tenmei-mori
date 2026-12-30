@@ -339,3 +339,9 @@
 - デスクトップは28px、モバイルは40pxで表示し、公式ブランドアイコンの最小サイズ目安（PC 20px / Mobile 40px）を下回らないようにする。
 - 共有先は従来どおりLINE Social Pluginsの `url` と `text` を渡す。ボタン文言は公式推奨の「LINEで送る」を維持。
 - 参照: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://www.line.me/ja/logo
+
+### 2026-12-30 — LINEアイコンのraw.githack表示対策
+
+- 共有ボタン内のLINE SVGを外部画像参照・相対パス読み込みからインラインSVGへ変更。raw.githackのプレビュー階層やCloudflare Pagesの配信ルートに依存せず、HTML内で確実に描画できる構造にする。
+- LINE Social Pluginsのカスタムボタン方式、推奨ラベル「LINEで送る」、LINE Green（#06C755）、モバイル40px以上のサイズは維持。
+- 回帰テストはボタン内のSVGパス・色・ラベルを照合し、別ファイルのURL解決に依存しないことを確認する。
