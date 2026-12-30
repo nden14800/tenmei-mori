@@ -248,3 +248,12 @@
 - LINE一般ブランドアイコンはAI / PSD / PNGを配布し、変形・色変更・装飾禁止、PC最小高さ20px / モバイル40px。共有ボタンはSocial Plugins専用のデザインガイドを優先し、一般アプリアイコンを代用しない。
 - 現段階では素材ファイルを取得・同梱していない。ダウンロード可能であることだけを理由に使用許諾済みと判断しない。
 - 参照: https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://bsky.social/about/support/branding / https://www.meta.com/brand/resources/threads/ / https://www.line.me/ja/logo
+
+
+### 2026-12-30 — TikTok・Discord・Xの利用条件を再確認
+
+- TikTok for Developersの最新Brand and Design Guidelines（2026-12-16更新）は、TikTok for Developersと連携するアプリに対し、ロゴ・アイコン等の使用に事前の書面許可を要求。公式ロゴ・ボタンパックの使用、改変禁止も明記。これは開発者連携の規定として扱い、単なる外部リンク全般へ過度に一般化しない。
+- TikTokのContent Sharing Guidelines（2026-11-30更新）は、Direct Post APIによる「Share to TikTok」体験を説明し、未監査クライアントの投稿を非公開に制限。tenmei-moriの現行ボタンはAPI連携ではなくアプリへの手動遷移なので、公式Share Kitと同等とは扱わない。公式ロゴ使用許可が確認できないため現状の汎用アイコンを維持。
+- Discord公式Brand Guidelinesはロゴ素材の使用について、例外的に許可される範囲以外はDiscordの許可が必要と明記。シンボル単体はDiscordブランドが明確な場合に限定。現行のラベル付きDiscord導線では、ロゴの差し替えは権利確認まで保留。
+- Xは過去の公式パートナー向けクイックガイドにロゴの形状・余白等の指定がある一方、現在の一般的な共有Composerボタンへの使用許諾を確認できる現行一次資料は今回の調査で見つからず。Xロゴへの差し替えは保留。
+- 参照: https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://developers.tiktok.com/docs/en/content-sharing-guidelines / https://discord.com/branding / https://business.x.com/en/resources/brand-toolkit
