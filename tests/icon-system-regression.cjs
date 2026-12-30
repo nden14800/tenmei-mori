@@ -218,10 +218,10 @@ for (const [platform, handler] of [
   assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
     platform + ' share action must not use an unverified third-party brand mark');
 }
-assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/icons/line.svg" alt="" aria-hidden="true"><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must show its local self-hosted brand icon and recommended Japanese label');
+assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><svg class="tm-brand-mark tm-brand-mark--line" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><path fill="#06C755" d="' + lineIcon.match(/<path[^>]*d="([^"]+)"/)[1] + '"></path></svg><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must inline its LINE mark so preview hosts cannot break the image path');
 assert.match(index, /btn-line \.tm-brand-mark--line \{[^}]*width:28px[^}]*height:28px/s, 'LINE share icon must have an explicit desktop size');
 assert.match(index, /max-width: 767px[^}]*btn-line \.tm-brand-mark--line \{[^}]*width:40px/s, 'LINE share icon must meet the 40px mobile minimum');
-assert.match(index, /assets\/icons\/line\.svg/, 'LINE share icon must be loaded from the same site origin rather than raw GitHub');
+assert.doesNotMatch(index, /src=["'](?:\.\/)?assets\/icons\/line\.svg/, 'LINE share icon must not depend on a separately resolved image URL');
 assert.ok(index.includes('#view-result:not(.printing) .action-card-btn.btn-line span { color:#06c755; }'), 'LINE custom share button must retain the official LINE green accent');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
