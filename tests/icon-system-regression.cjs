@@ -222,7 +222,7 @@ const xShareButton = index.match(/<button onclick="shareToX\(\)"[\s\S]*?<\/butto
 assert.ok(xShareButton, 'X share action must remain present');
 assert.match(xShareButton[0], /<svg class="tm-brand-mark tm-brand-mark--x" viewBox="0 0 24 24"/,
   'X share action must use the official X mark in the share button');
-assert.match(xShareButton[1], /X \(Twitter\)/, 'X share action must retain its recognizable label');
+assert.match(xShareButton[0], /X \(Twitter\)/, 'X share action must retain its recognizable label');
 assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><svg class="tm-brand-mark tm-brand-mark--line" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><path fill="#06C755" d="' + lineIcon.match(/<path[^>]*d="([^"]+)"/)[1] + '"></path></svg><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must inline its LINE mark so preview hosts cannot break the image path');
 assert.match(index, /btn-line \.tm-brand-mark--line \{[^}]*width:28px[^}]*height:28px/s, 'LINE share icon must have an explicit desktop size');
 assert.match(index, /max-width: 767px[^}]*btn-line \.tm-brand-mark--line \{[^}]*width:40px/s, 'LINE share icon must meet the 40px mobile minimum');
