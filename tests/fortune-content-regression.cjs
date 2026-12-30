@@ -209,9 +209,9 @@ console.log(JSON.stringify({
 
 // UI polish regressions: result-slip contrast, counter rhythm, and inline icon alignment.
 const iconSystemCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
-assert(iconSystemCss.includes('align-self: flex-start !important;') &&
-  iconSystemCss.includes('margin-top: 4px !important;'),
-  '神速の祈りのアイコンと見出しを、同じ設定項目の上端・4px位置に固定してください。');
+assert(iconSystemCss.includes('settings-speed-heading') &&
+  iconSystemCss.includes('margin-top: 0 !important;'),
+  '神速の祈りの見出しだけに付いた余分な8px上余白を取り除いてください。');
 assert(iconSystemCss.includes('html body .toast-notification') &&
   iconSystemCss.includes('touch-action: pan-y pinch-zoom;') &&
   iconSystemCss.includes('overflow-x: hidden !important;') &&
@@ -222,6 +222,14 @@ assert(iconSystemCss.includes('#view-result #result-display-area > .s3r-cardwrap
   iconSystemCss.includes('max-width: 100% !important;') &&
   iconSystemCss.includes('#result-card-outer.result-card-outer'),
   'モバイルのおみくじ札は親ラッパーからカード本体まで画面幅に収めてください。');
+
+
+assert(iconSystemCss.includes('.result-main-message-area > .result-message-flow-block') &&
+  iconSystemCss.includes('flex: 1 1 0 !important;') &&
+  iconSystemCss.includes('height: clamp(190px, 58vw, 230px) !important;') &&
+  iconSystemCss.includes('.result-details-grid > .detail-column') &&
+  iconSystemCss.includes('height: clamp(150px, 43vw, 185px) !important;'),
+  'モバイルのおみくじ本文・詳細列は独立した幅と高さを持ち、文字が重ならないようにしてください。');
 
 assert(iconSystemCss.includes('vertical-align: middle;') && iconSystemCss.includes('align-self: center;'),
   'Lucide SVGアイコンを本文文字・flex行の中央にそろえてください。');
@@ -239,13 +247,10 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
   iconSystemCss.includes('height: 30px;') &&
   iconSystemCss.includes('align-self: start;'),
   '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
-assert(iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-head') &&
-  iconSystemCss.includes('align-self: flex-start !important;') &&
-  iconSystemCss.includes('align-items: flex-start !important;') &&
-  iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon') &&
-  iconSystemCss.includes('margin-top: 4px !important;') &&
-  !iconSystemCss.includes('html body #view-settings .howto-guide-setting-row {'),
-  '神速の祈りだけを他の設定項目と同じ上端位置・4pxのアイコン余白に合わせてください。');
+assert(iconSystemCss.includes('settings-speed-heading') &&
+  iconSystemCss.includes('margin-top: 0 !important;') &&
+  !iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head {'),
+  '神速の祈りの見出し行の余分な上余白だけを取り除き、他の設定項目と同じ開始位置にしてください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
   html.includes('class="howto-guide-setting-row"') &&
   html.includes('class="howto-guide-setting-head"><span class="howto-guide-setting-icon">'),
