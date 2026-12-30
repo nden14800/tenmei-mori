@@ -29,7 +29,7 @@
 - 動的に挿入されたアイコンもMutationObserverと `viewchange` で更新
 - プロフィール編集の15種類のアイコン選択肢を、キーボード操作可能なbuttonへ変更。aria-label / title / aria-pressedを追加し、Lucideのアイコン表示・hover・focus-visible・選択状態を統一
 - プロフィール保存値は従来の `bi-*` IDを維持。塗りつぶし版の `bi-sun-fill` / `bi-clipboard-check-fill` は識別性を保つため既存グリフを維持
-- ブランドアイコンは各社の公式素材と用途条件に従う。Discordリンクは公式Discord Symbol SVG、GitHubリンクはGitHub公式GitHub-Mark PNGを直接参照し、色変更・再描画をしない。SNS共有アクションのロゴ可否はサービスごとに判断する。2026-12-30の再調査で、LINEは公式の共有ボタン素材およびカスタムアイコン方式を公式に提供し、ThreadsとInstagramは公式ブランドリソースセンターからロゴ素材を配布していることを再確認。Xも現行ロゴ素材を配布している。Facebookは現行ロゴと余白・最小サイズ等の条件を守る必要があり、旧式の単独fマークを使わない。Blueskyの明示的な許可範囲はプロフィールリンク等に限定されるため共有アクションには流用しない。TikTok Developer Guidelinesは開発者連携アプリ向けの規定であり、一般共有リンクへの適用を断定しない。
+- ブランドアイコンは各社の公式素材と用途条件に従う。Discordリンク・共有アクションは公式Discord Symbol SVGを使用し、ブランド名を明示して素材を改変しない。GitHubリンクは公式GitHub-Mark PNGを使用する。SNS共有アクションのロゴ可否はサービスごとに判断し、公式素材の配布だけを利用許諾とみなさない。Facebookは現行の完全なロゴのみを使用し、単独の「f」への切り出しやロゴと「Facebook」文字の接続をしない。Blueskyの許可不要の蝶アイコン利用はプロフィールへのリンクが条件のため、投稿Composerを開く共有アクションには使わない。TikTok for Developersの現行ガイドは連携アプリでのロゴ・アイコン使用に事前の書面許可を要求するため、許可を確認できない現行共有アクションでは汎用アイコンを維持する。LINEは公式Share Buttonとカスタムアイコン方式を提供するが、Social Pluginsガイドラインへの同意・適合を確認してから採用する。
 - 御神籤棒の「天」印（`.stick-icon .bi-flower1`）は変換対象外
 
 ## 代表的な対応表（全261クラスの対応はJSマップを正本とする）
@@ -287,3 +287,37 @@
 - 共有ComposerのDiscordアクションに公式Symbolを戻し、成功・失敗時に再描画されるボタンHTMLも同じ公式素材に統一。送信処理・文言・ボタンID・Discordリンク先は変更しない。
 - `tests/icon-system-regression.cjs` は、共有ボタン本体と2つの再描画状態が公式Discord Symbol SVGと既存ラベルを維持することを検査する。
 - 参照: https://discord.com/branding
+
+
+### 2026-12-30 — SNS共有ボタンの用途別再判定（公式一次資料・実コード照合）
+
+今回の確認では、ロゴ利用の可否と、共有先を開く機能が実際に投稿共有を支援するかを分けて判定する。公式ロゴ配布ページが存在するだけでは、任意のカスタム共有ボタンへの包括的な許可とは扱わない。
+
+| サービス | 現行コードの動作 | 公式資料で確認できた条件 | 現行UIの判断 |
+|---|---|---|---|
+| Facebook | sharer.phpでページURLを共有。本文はコピー補助 | 現行ロゴのみ。ロゴ単独の「f」切り出し禁止。ロゴの隣にFacebook文字を接続しない。デジタル最小幅16px、余白規定あり | 汎用共有アイコンを維持。将来採用する場合は公式の完全なロゴを独立配置し、ラベルと一体化させない |
+| X | x.com投稿Intentを開く | 公式の投稿ボタンはpublish.x.comで生成した埋め込みコードを案内。Toolkitのロゴ配布だけではカスタム共有ボタンへの許諾範囲が不明 | 汎用共有アイコンを維持。公式埋め込みボタン採用は別途検討 |
+| LINE | LINE Social Pluginsの共有URLを開く | 公式ボタンまたはカスタムアイコン方式がある。利用ガイドラインへの同意が必要。公式ボタンとカスタムアイコンで共有可能な情報に差がある | 同意・実装条件を確認するまでは汎用共有アイコン。なお現行URLにページURLが渡っているか、別途機能検証が必要 |
+| Threads | threads.com/intent/postを開く | Meta公式のロゴのみを使用し、アイコン幅の1/4の余白を確保。素材使用は提携・推奨を示唆しないこと | 公式素材の取得・利用条件を確認するまでは汎用共有アイコン |
+| Instagram | Instagramトップページを開き、本文コピーを補助 | Meta公式ロゴのみを使用。Instagramブランドを最も目立たせず、提携・推奨を示唆しない。複数SNSを並べる文脈にも注意 | 実際にはInstagram投稿Composerを開く機能ではないため、ロゴは追加しない。ボタン動作・表示名の妥当性は機能改善候補として分離 |
+| TikTok | tiktok.com/uploadを開き、本文コピーを補助 | TikTok for Developersの2026年ガイドは、開発者連携アプリでのロゴ・アイコン等に事前の書面許可を要求。公式素材のみ使用 | 書面許可を確認できないため汎用共有アイコンを維持 |
+| Bluesky | bsky.app/intent/composeを開く | 許可不要の蝶アイコン利用はBlueskyプロフィールへのリンク（またはハンドル併記）が条件 | 投稿Composerを開く共有アクションには使わず、汎用共有アイコンを維持 |
+| Discord | tenmei-moriの参拝記録チャンネルへ送信 | ロゴはカラー・黒・白で使用可。Symbol単体はDiscordブランドが明確な文脈で使用可。ロゴの改変・再着色は禁止 | ボタンにDiscord名と送信先チャンネル名を明記し、公式Symbolを無改変で使用 |
+| その他のアプリ | Web Share API、非対応時はコピー | 特定ブランドに依存しない | 汎用共有アイコンを維持 |
+
+#### 実装上の結論
+- 「許可されていないロゴを似せて描き直す」「ブランド名だけ残してロゴを偽装する」ことはしない。共有ボタンに必要な機能は保ち、許可が明確でない場合は中立的な共有アイコンにする。
+- Blueskyはプロフィールリンク用の蝶アイコンと投稿共有アクションを分離する。現時点でプロフィールURLの存在をコードから確認できないため、新しいプロフィールリンクは追加しない。
+- TikTokは公式の書面許可を得ない限りロゴを採用しない。公式ロゴパックが配布されていることだけでは許可済みとしない。
+- LINEは公式Social Pluginsの規約同意が未確認のため、公式カスタムボタンへの切替は保留。規約同意を代行しない。
+- Instagram・TikTokは現在の実装が各サービスの投稿画面を確実に開くわけではない。ブランドアイコン監査と、共有UXの機能修正を混同せず別タスクにする。
+
+#### 追加で確認した公式資料
+- Facebook: https://www.meta.com/ja-jp/brand/resources/facebook/logo/
+- X: https://help.x.com/en/using-x/add-x-share-button / https://about.x.com/en/who-we-are/brand-toolkit
+- LINE: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/
+- Threads: https://www.meta.com/ja-jp/brand/resources/threads/
+- Instagram: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/
+- TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+- Bluesky: https://bsky.social/about/support/branding / https://bsky.social/about/support/trademarks
+- Discord: https://discord.com/branding
