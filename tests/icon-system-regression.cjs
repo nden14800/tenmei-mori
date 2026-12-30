@@ -233,6 +233,8 @@ assert.match(index, /result-v4-action-group--share \.action-card-btn:not\(\.grid
   'share cards must share consistent centered vertical geometry');
 assert.doesNotMatch(index, /filter:\\s*brightness\\(0\\) invert\\(1\\)/,
   'official Meta marks must not be recolored with CSS filters');
+assert.match(index, /@media \(max-width:767px\)[\s\S]*?action-card-btn:not\(\.grid-span-full\)[\s\S]*?min-height:96px[\s\S]*?width:40px !important; height:40px !important/s,
+  'all social share cards must use the same 40px icon and 96px minimum height on mobile, matching LINE minimum sizing');
 assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
 for (const [platform, handler] of [
   ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky']
