@@ -112,6 +112,10 @@ assert.match(script, /record\.type === 'childList'/, 'sidebar title text replace
 assert.match(script, /function syncNavigationGroupTitle\(title\)/, 'sidebar category icon synchronization must be idempotent for individual headings');
 assert.ok(mapBlock[1].includes("'bi-clock-fill': 'clock'"), 'desktop active history icon must resolve to Lucide');
 assert.ok(mapBlock[1].includes("'bi-grid-fill': 'grid-3x3'"), 'mobile active other icon must resolve to Lucide');
+assert.ok(mapBlock[1].includes("'bi-shield-exclamation': 'triangle-alert'"), 'account deletion warning must use an alert-shaped icon');
+assert.ok(mapBlock[1].includes("'bi-exclamation-circle-fill': 'triangle-alert'"), 'important/error notices must not be represented by a neutral info icon');
+assert.ok(mapBlock[1].includes("'bi-person-plus-fill': 'user-round'"), 'new account registration must use a person icon rather than a group icon');
+
 
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
 assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
@@ -169,7 +173,14 @@ assert.match(css, /nav-group:not\(:first-child\) \.nav-group-title\s*\{[^}]*just
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn\s*\{[^}]*justify-content:\s*center !important;[^}]*align-items:\s*center !important;/s, 'desktop home icon and label group must be centered');
 assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s*\{[^}]*width:\s*auto !important;[^}]*height:\s*auto !important;/s, 'desktop home icon box must not retain the oversized legacy height');
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
-assert.match(script, /element\.closest\('\.stick-icon'\)/, 'the sacred fortune-stick mark must remain untouched');
+assert.ok(index.includes('<div class="stick-icon"><img src="favicon/favicon.svg" alt="" aria-hidden="true" width="20" height="20"></div>'),
+  'homepage and draw-pool fortune-stick marks must use the canonical favicon artwork');
+assert.ok(index.includes("stick.innerHTML = `") && index.includes('<div class="stick-icon"><img src="favicon/favicon.svg"'),
+  'the selectable draw-pool fortune sticks must use the same canonical favicon artwork');
+assert.doesNotMatch(index, /<div class="stick-icon">天<\/div>/,
+  'fortune sticks must not retain the separately drawn kanji mark');
+assert.doesNotMatch(index, /\.stick-icon \.bi\.bi-flower1::before/,
+  'fortune-stick branding must not be recreated through a Bootstrap icon pseudo-element');
 assert.match(script, /var mappedName = ICON_MAP\[legacyName\]/, 'all icon states must resolve through the Lucide mapping');
 assert.match(script, /legacyName\.slice\(0, -5\)/, 'filled Bootstrap classes must fall back to their outline counterpart');
 assert.doesNotMatch(script, /isActiveNavigation|isSelectedProfileOption|isHomeNavigation/, 'selection state must not bypass Lucide rendering');
