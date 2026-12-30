@@ -815,3 +815,10 @@
 - WhatsApp公式ロゴ素材は公式リソースセンターから取得し、ガイドライン同意が前提。公式Chatボタンはチャット開始用途のため、共有Composerへ転用しない。
 - Pinterestの公式バッジCTA・プロフィール誘導と、開発者向けSave Buttonウィジェットを区別。Redditは公式ブランド素材を確認したが、一般共有Composerへのロゴ利用許可は未確認。
 - 参照: https://core.telegram.org/widgets/share / https://telegram.org/press / https://discord.com/branding / https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://developers.pinterest.com/docs/web-features/buttons/ / https://redditinc.com/brand
+
+
+### 2026-12-30 — 公式素材の取得元を確認
+
+Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram」ボタンでの使用を明示。公式共有ボタン用途の候補として扱うが、取得後にZIP内の形式・解像度を確認してから同梱する。Xは公式Brand Toolkitから素材を取得できるが、各種規約への準拠が必要で、共有Composer用途の許可が明確になったとは扱わない。Instagram / ThreadsはMeta公式Brand Resource Centerのみを素材元とし、Threadsのロゴパックは利用条件への同意後に取得する。Discordは公式Brand Kitを使用し、ロゴを改変しない。配布元の確認と利用条件の充足・同意は分けて管理する。
+
+参照: https://telegram.org/press / https://core.telegram.org/widgets/share / https://about.x.com/ja/who-we-are/brand-toolkit / https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/instagram/threads/ / https://discord.com/branding
