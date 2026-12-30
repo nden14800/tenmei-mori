@@ -117,6 +117,8 @@ assert.equal(
   false,
   '開発者について画面のプロフィール項目に絵文字が残っています。'
 );
+assert.match(html, /\.developer-study-process small\s*\{[^}]*font-size:\s*14px;[^}]*line-height:\s*1\.8;/s,
+  '開発プロセスの補助文字は他画面と同じ14px・行間1.8に揃えてください。');
 requireText(
   '.developer-study-link:focus,',
   '公式リンクの可視フォーカス規則がありません。'
