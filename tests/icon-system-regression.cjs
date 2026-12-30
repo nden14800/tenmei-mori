@@ -112,6 +112,10 @@ assert.match(script, /record\.type === 'childList'/, 'sidebar title text replace
 assert.match(script, /function syncNavigationGroupTitle\(title\)/, 'sidebar category icon synchronization must be idempotent for individual headings');
 assert.ok(mapBlock[1].includes("'bi-clock-fill': 'clock'"), 'desktop active history icon must resolve to Lucide');
 assert.ok(mapBlock[1].includes("'bi-grid-fill': 'grid-3x3'"), 'mobile active other icon must resolve to Lucide');
+assert.ok(mapBlock[1].includes("'bi-shield-exclamation': 'triangle-alert'"), 'account deletion warning must use an alert-shaped icon');
+assert.ok(mapBlock[1].includes("'bi-exclamation-circle-fill': 'triangle-alert'"), 'important/error notices must not be represented by a neutral info icon');
+assert.ok(mapBlock[1].includes("'bi-person-plus-fill': 'user-round'"), 'new account registration must use a person icon rather than a group icon');
+
 
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
 assert.ok(symbolIds.length >= 160, 'expected the initial Lucide symbol set');
