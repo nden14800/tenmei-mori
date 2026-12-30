@@ -266,3 +266,15 @@
 - Pinterest公式ブランドガイドラインは、バッジ使用時にCTAを必須とし、テンプレートによるCTAとバッジの比率を要求。これは「Pinterestに保存」等のSave機能とプロフィール誘導の文脈であり、現行の一般的な投稿共有Composerへのロゴ転用の根拠にはならない。
 - Reddit公式Trademark Use Policyはブランド資産の使用に許可が必要と明記。Snooマスコットの個人・非営利利用の案内は、サービスの共有ボタンにロゴを組み込む一般許諾とはみなさない。許可未確認のため汎用アイコンを維持。
 - 参照: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://redditinc.com/policies/trademark-use-policy / https://support.reddithelp.com/hc/ja-jp/articles/204528509-Reddit-のマスコット-Snoo-を使った創作活動に関するガイドライン
+
+
+
+### 2026-12-30 — アイコンライブラリ自体のブランドロゴ方針・ライセンス確認
+
+- Lucide公式はブランドロゴをライブラリに収録しない方針を明示し、ブランドマークが必要な場合はSimple Iconsまたは各社公式ブランド素材を使うよう案内している。Lucideは一般UIアイコン専用として扱い、ブランドロゴをLucide風に描き直さない。ISCライセンスはLucide収録アイコンのソフトウェア利用条件であり、第三者ブランドの商標利用許諾ではない。
+- Simple Iconsのプロジェクト自体はCC0だが、個々の収録ロゴがすべてCC0という意味ではない。アイコンごとにライセンス情報が異なる場合があり、情報が未掲載でも無権利・自由利用とは判断できない。Simple Icons自身も、各ブランドの許可やブランドガイドラインを確認し、必要な許諾を利用者が取得するよう明記している。
+- したがってSimple Iconsを採用しても、各社の公式ガイドラインや共有ボタン用途の制限を回避できない。公式素材が見つからない場合にSimple IconsのSVGを「公式素材」と表現することも避ける。現在の共有Composerでは、許可条件が明確でないサービスは引き続きLucideの汎用共有アイコンを使用する。
+- 参照:
+  - Lucide公式ブランドロゴ方針: https://lucide.dev/brand-logo-statement
+  - Lucideライセンス: https://github.com/lucide-icons/lucide/blob/main/LICENSE
+  - Simple Icons免責事項: https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md
