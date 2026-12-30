@@ -194,8 +194,10 @@ assert.match(index, /tm-brand-mark--discord[^>]*src="https:\/\/cdn\.prod\.websit
   'Discord links/actions must use the official Discord-hosted symbol asset');
 assert.match(index, /tm-brand-mark--github[^>]*src="https:\/\/github\.githubassets\.com\//,
   'GitHub links must use the official GitHub-hosted Invertocat asset');
-assert.match(css, /\.tm-brand-mark--discord[\s\S]*?background:\s*#fff;/,
-  'official Discord symbol must remain unmodified on a neutral background');
+assert.match(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#5865f2;[^}]*\}/s,
+  'official white Discord symbol must sit on its dedicated official Blurple backing');
+assert.doesNotMatch(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#fff;/s,
+  'Discord symbol must not inherit the neutral GitHub mark background');
 assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
   'official GitHub mark must remain unmodified on a neutral background');
 
