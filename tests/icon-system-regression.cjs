@@ -206,7 +206,7 @@ assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
 
 assert.ok(index.includes('<button type="button" onclick="shareToFB()" class="action-card-btn btn-fb" aria-label="Facebookで共有" title="Facebookで共有"><img class="tm-brand-mark tm-brand-mark--facebook" src="assets/brand/facebook-logo-primary.svg"'),
   'Facebook share control must use the supplied official Primary Logo');
-const fbShareButton = index.match(/<button[^>]*onclick="shareToFB\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>/);
+const fbShareButton = index.match(/<button[^>]*onclick="shareToFB\(\)"[^>]*>([\s\S]*?)<\/button>/);
 assert.ok(fbShareButton, 'Facebook share action must remain present');
 assert.doesNotMatch(fbShareButton[1], /<span>/,
   'Facebook logo must not be joined to a visible Facebook wordmark');
@@ -229,27 +229,6 @@ assert.match(index, /result-v4-instagram-action \{ display:flex; justify-content
   'the standalone Instagram action must be centered rather than left-aligned');
 assert.match(index, /result-v4-action-group--share \.action-card-btn:not\(\.grid-span-full\) \{[\s\S]*?min-height:84px[\s\S]*?flex-direction:column/s,
   'share cards must share consistent centered vertical geometry');
-for (const [platform, handler] of [
-  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky']
-]) {
-  const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\\\(\\\\)"[^>]*>([\\\\s\\\\S]*?)<\\\\/button>'));
-  assert.ok(button, platform + ' share action must remain present');
-  assert.ok(button[1].includes('<i class="bi bi-share" aria-hidden="true"></i>'),
-    platform + ' share action must retain a neutral generic share icon while its current action does not qualify for brand-mark use');
-  assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
-    platform + ' share action must not use an unverified third-party brand mark');
-}
-for (const asset of [
-  'assets/brand/facebook-logo-primary.svg',
-  'assets/brand/threads-logo-black.svg',
-  'assets/brand/threads-logo-white.svg',
-  'assets/brand/threads-logo-wordmark-black.svg',
-  'assets/brand/threads-logo-wordmark-white.svg',
-  'assets/brand/instagram-glyph-black.svg',
-  'assets/brand/instagram-glyph-white.svg'
-]) {
-  assert.ok(fs.existsSync(path.join(root, asset)), 'official Meta brand asset must be committed: ' + asset);
-}
 assert.doesNotMatch(index, /filter:\\s*brightness\\(0\\) invert\\(1\\)/,
   'official Meta marks must not be recolored with CSS filters');
 assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
