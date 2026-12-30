@@ -423,3 +423,49 @@
 2. Mastodon公式Share Toolを、現行の共有カード配置に追加する価値と実装要件（外部ホスト依存、プライバシー、キーボード操作、モバイル動作）を確認する。
 3. YouTube申請の返答を待ち、承認範囲と指定素材・サイズが確認できた場合のみフッターを更新する。
 4. 実ブラウザーQAは未実施のまま。CI・静的検査だけを画面表示確認の代わりとして扱わない。
+
+
+## 2026-12-30 — SNS対応サービスの選定（利用規模・用途ベース）
+
+今回の対象はロゴの使用可否だけではなく、tenmei-moriが対応するSNS自体の取捨選択。日本の利用規模を優先しつつ、グローバル到達性・おみくじ結果画像との相性・コミュニティ導線も評価する。
+
+### 判断
+
+- **追加: Reddit（共有アクションのみ）**
+  - DataReportalのDigital 2026: Japanでは、Redditの日本国内広告リーチは2025年末時点で1,280万人（人口比10.4%）。前年末からの広告リーチ増加も大きく、無視できない規模になっている。
+  - Reddit公式IRによると、2026年第3四半期の週間アクティブユニーク訪問者は5億1,520万人。世界規模の関心・趣味コミュニティに記事や結果ページを届ける選択肢として有効。
+  - Redditは一般的な共有Composerではなく、リンク投稿画面（`https://www.reddit.com/submit?url=...&title=...`）を開く。結果本文はコピーし、画像があれば保存する。モバイルでWeb Share APIが利用できる場合は既存の共有メニューを優先する。
+  - Reddit公式ブランド規定はブランド資産の利用に許可・条件を要求しているため、今回の共有ボタンは公式ロゴを模倣せず、既存の汎用共有アイコン＋「Reddit」ラベルとする。Redditとの提携・推奨を示唆しない。
+  - Redditはフッターの公式プロフィールリンクには追加しない。運営者の公開プロフィールURLと継続運用が確認できていないため、結果共有先に限定する。
+
+- **維持: LINE / YouTube / Instagram / X / TikTok / Facebook**
+  - 総務省「令和7年度 情報通信メディアの利用時間と情報行動に関する調査」（2026年6月公表）の全年代利用率は、LINE 92.9%、YouTube 81.5%、Instagram 54.8%、X 44.7%、TikTok 36.7%、Facebook 27.0%。いずれも国内の主要な到達先として十分な規模がある。
+  - LINEは国内の共有導線、YouTubeはチャンネルへの公式リンク、Instagramは画像中心の共有、Xは速報・短文、TikTokは画像・動画投稿への導線、Facebookは幅広い年齢層への共有先として役割が異なる。
+
+- **維持: Threads / Discord / Bluesky**
+  - 2025年のサイバーエージェント調査では、ThreadsはZ世代17.6%・上世代15.2%、DiscordはZ世代19.2%・上世代6.4%、Blueskyは同調査の主要表には含まれないものの、若年層の分散型SNSとして独自の投稿先を担う。
+  - ThreadsはMeta系のテキスト共有、Discordはtenmei-moriの参拝者コミュニティへの直接投稿、BlueskyはX以外の公開投稿先として重複しきらない用途がある。利用率だけで削除しない。
+
+- **今回は追加しない**
+  - Pinterest: 日本国内の広告リーチは2025年末に約919万人。画像保存との相性はあるが、現在の動的な結果画像はBlobで生成され、Pinterest側が取得できる永続画像URLを持たない。画像を正しくPinできる仕組みを用意できるまでは追加しない。
+  - Telegram / WhatsApp: 世界規模は大きいが、日本での週間利用は小さい。国内向けの共有ボタンを増やす優先度は低い。
+  - Mastodon / Misskey: 分散型SNSとしては価値があるが、国内の一般利用規模と共有ボタンの到達性が主力SNSに及ばない。専用ボタンを増やさず、必要な場合は「その他のアプリ」または端末共有を利用する。
+  - Snapchat / BeReal / LinkedIn / Twitch / note等: tenmei-moriの一般的なおみくじ結果共有に対する追加効果が現状では小さいか、利用者層・投稿形式が合わないため、今回は追加しない。
+
+### 現行UIへの反映
+
+- 結果共有グループにRedditを追加。TikTok・Blueskyと同じく、ブランドロゴの利用条件が確認できていないサービスは汎用共有アイコンを使う。
+- 既存のサービスは削除しない。国内利用率、世代別の利用、既存コミュニティ、画像・文章共有の役割を総合すると、現時点で明確に不要と判断できるものはない。
+- フッターの公式リンクは、確認済みのDiscord・GitHub・YouTubeを維持。新規プロフィールリンクは実際の公開プロフィールURLと運用方針が確定した場合のみ追加する。
+- YouTubeのブランド利用申請はユーザーが送信済みと報告。回答が届くまでは現行の汎用再生アイコンを維持し、許可された用途・素材・サイズが確認できた後に変更する。
+
+### 参照資料
+
+- 総務省調査の利用率集計（令和7年度・2026年6月公表）: https://www.soumu.go.jp/
+- DataReportal, Digital 2026: Japan: https://datareportal.com/reports/digital-2026-japan
+- DataReportal, Global social media statistics: https://datareportal.com/social-media-users?level=1
+- Reddit Q3 2026 results: https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Third-Quarter-2026-Results/default.aspx
+- Reddit brand: https://redditinc.com/brand
+- Reddit Trademark Use Policy: https://redditinc.com/policies/trademark-use-policy
+- Pinterest Save Add-On: https://help.pinterest.com/ja/business/article/save-button
+- CyberAgent 2025 SNS usage survey: https://d5jbsor3m9rwa.cloudfront.net/files/user/img/news/32772/GenZ_SNS_2025.pdf

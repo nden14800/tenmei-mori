@@ -239,7 +239,7 @@ assert.match(index, /@media \(max-width:767px\)[\s\S]*?action-card-btn:not\(\.gr
   'all social share cards must use the same 40px icon and 96px minimum height on mobile, matching LINE minimum sizing');
 assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
 for (const [platform, handler] of [
-  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky']
+  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky'], ['Reddit', 'shareToReddit']
 ]) {
   const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>'));
   assert.ok(button, platform + ' share action must remain present');
@@ -248,6 +248,8 @@ for (const [platform, handler] of [
   assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
     platform + ' share action must not use an unverified third-party brand mark');
 }
+assert.match(index, /function shareToReddit\(\)[\s\S]*?https:\/\/www\.reddit\.com\/submit\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&title=\$\{encodeURIComponent\(title\)\}/,
+  'Reddit sharing must submit the current fortune URL with a prefilled title');
 for (const asset of [
   'assets/brand/facebook-logo-primary.svg',
   'assets/brand/threads-logo-wordmark-black.svg',
