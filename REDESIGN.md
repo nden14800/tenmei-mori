@@ -806,3 +806,12 @@
 - TikTok Developer Guidelinesの事前書面許可はTikTok for Developers連携アプリ向けの規定。一般的な外部共有リンクへの適用範囲は断定しない。許可が確認できるまで汎用アイコンを維持。
 - 結論: 現時点で公式資料により共有アクション用途が明示されるのはLINE Social Plugins。ただし規約同意が前提のため、ユーザー確認なしで新しい公式素材を導入しない。index.html・共有関数・本番UIは未変更。
 - 参照: LINE https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / Facebook https://www.meta.com/ja-jp/brand/resources/facebook/logo/ / Bluesky https://bsky.social/about/support/branding / X https://about.x.com/ja/who-we-are/brand-toolkit / YouTube https://developers.google.com/youtube/terms/branding-guidelines / TikTok https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+
+
+## 2026-12-30 — SNS共有アイコン追加調査（Telegramほか）
+
+- Telegram公式Sharing ButtonはカスタムUIを明示的に許可し、Telegram公式ロゴのカスタムボタン内使用も明記。共有Composer用途の明確な候補だが、現行共有UIにTelegramボタンはないため新規追加は今回のスコープ外。
+- Discordは公式Symbolの単独使用をブランドが明確な文脈に限定。現在の共有ボタンではDiscord名の表示を維持し、公式マークを改変しない。
+- WhatsApp公式ロゴ素材は公式リソースセンターから取得し、ガイドライン同意が前提。公式Chatボタンはチャット開始用途のため、共有Composerへ転用しない。
+- Pinterestの公式バッジCTA・プロフィール誘導と、開発者向けSave Buttonウィジェットを区別。Redditは公式ブランド素材を確認したが、一般共有Composerへのロゴ利用許可は未確認。
+- 参照: https://core.telegram.org/widgets/share / https://telegram.org/press / https://discord.com/branding / https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://developers.pinterest.com/docs/web-features/buttons/ / https://redditinc.com/brand
