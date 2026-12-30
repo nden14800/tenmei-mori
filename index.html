@@ -10428,7 +10428,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                         <i class="bi bi-arrow-right" aria-hidden="true"></i>
                     </button>
                     <label class="omikuji-mindset-v4-skip">
-                        <input type="checkbox" id="mindset-skip-checkbox">
+                        <input type="checkbox" id="mindset-skip-checkbox" onchange="setMindsetSkipPreference(this.checked)">
                         <span><strong>次回から、この案内を省略する</strong><small>すぐに天命の授与所を開きます</small></span>
                     </label>
                 </div>
@@ -10436,7 +10436,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
         </section>
 
         <section id="view-draw" class="view-section omikuji-draw-v4" aria-labelledby="omikuji-draw-title">
-            <nav class="omikuji-draw-v4-progress s3r-flow" aria-label="おみくじ参拝の流れ"><ol><li class="is-on"><span>01</span><strong>心を整える</strong></li><li class="is-on"><span>02</span><strong>一枚を選ぶ</strong></li><li><span>03</span><strong>言葉を受け取る</strong></li></ol></nav>
+            <nav class="omikuji-draw-v4-progress s3r-flow" aria-label="おみくじ参拝の流れ"><ol><li class="is-on"><span>01</span><strong>心を整える</strong></li><li class="is-on"><span>02</span><strong>一枚を選ぶ</strong></li><li><span>03</span><strong>言葉を受け取る</strong></li></ol><button type="button" class="omikuji-draw-v4-show-guide" onclick="resetMindsetSkipPreference()">案内を再表示</button></nav>
             <div class="omikuji-draw-sticky">
                 <header class="draw-header-card omikuji-draw-v4-hero">
                     <div class="omikuji-draw-v4-copy">
@@ -16972,13 +16972,26 @@ async function fetchHistoryStats() {
             showView('omikuji-mindset');
         }
 
-        function proceedToDraw() {
+        function setMindsetSkipPreference(shouldSkip) {
             try {
-                const cb = document.getElementById('mindset-skip-checkbox');
-                if (cb && cb.checked) {
+                if (shouldSkip) {
                     localStorage.setItem('tenmei_mindset_skip', '1');
+                } else {
+                    localStorage.removeItem('tenmei_mindset_skip');
                 }
             } catch(e) {}
+        }
+
+        function resetMindsetSkipPreference() {
+            setMindsetSkipPreference(false);
+            const checkbox = document.getElementById('mindset-skip-checkbox');
+            if (checkbox) checkbox.checked = false;
+            showView('omikuji-mindset');
+        }
+
+        function proceedToDraw() {
+            const checkbox = document.getElementById('mindset-skip-checkbox');
+            setMindsetSkipPreference(Boolean(checkbox && checkbox.checked));
             showView('draw');
         }
 
