@@ -120,6 +120,13 @@ includes('.prefecture-observatory-layout { width: min(100% - 32px, 960px);', '�
 includes('.prefecture-observatory-hero { position: relative; display: block; margin: 0; padding: clamp(48px, 8vw, 80px) 0 40px;', '両画面のヒーローカード高が統一されている');
 includes('border-top: 2px solid var(--tm-gold); border-radius: 0; background: transparent; box-shadow: none; color: var(--tm-text);', '両画面の主要カード角丸が統一されている');
 
+
+expect(html.includes("iconElementTag: 'i'"), 'Leaflet location control uses an inline icon element');
+expect(html.includes("icon: 'bi bi-crosshair'"), 'Leaflet location control uses the shared crosshair icon');
+expect(html.includes("iconLoading: 'bi bi-loader-circle'"), 'Leaflet location loading state uses the shared spinner');
+expect(html.includes("zone + ' 毎日 0:00 更新'"), 'daily update schedule is explicitly labeled');
+expect(html.includes('id="tenmei-ui-alignment-stability"'), 'settings UI alignment rules are present');
+
 if (failures > 0) {
   console.error(`全国・土地の運気 国土見晴台回帰テスト: ${failures}件失敗`);
   process.exit(1);
