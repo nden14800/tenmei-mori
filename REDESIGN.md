@@ -783,3 +783,13 @@
 - activeナビゲーションと選択中プロフィールの`-fill`グリフを維持するよう修正。コントロールのclass変更時には子孫アイコンも再評価し、選択状態の切替に追随する。
 - Bootstrap Icons CSSはブランドグリフと選択状態のfilled表示を維持するため残す。通常の非ブランドアイコンはLucideへ移行済み。
 - 実ブラウザー確認はユーザー了承により省略。未実施として明記し、CI/静的回帰検査と混同しない。
+
+
+## 2026-12-30 — SNS共有アクションの公式ブランド素材を再監査
+
+- 初回のアイコン刷新で採用した「プロフィールリンクではない共有アクションにはブランドロゴを使わない」という一律ルールを再検討。各社の公式ガイドラインはサービスごとに条件が異なるため、この区別だけでロゴ使用不可とは判断しない。
+- LINE公式資料は、Webサイト用の公式共有ボタンとカスタムアイコン方式を明示的に提供。Threads / Instagram / FacebookはMeta Brand Resource Centerで公式素材を配布し、余白・最小サイズ・ブランド誤認防止等の条件を指定。Xも現行ロゴ素材を公式配布。
+- Blueskyの許可不要な蝶アイコン利用はプロフィールへのリンク等に限定。TikTok Developer Guidelinesの書面許可要件はDeveloper連携アプリ向けページに記載されており、通常の外部共有リンクに対する適用範囲は断定しない。
+- 現在の index.html の共有ボタンはLucide汎用アイコンのまま。公式ロゴ素材の取得・同梱とUI反映は未完了。署名付き・期限付きCDN画像URLや第三者による再描画を公式素材として採用しない。
+- 作業ブランチ chore/social-brand-guidelines-review で方針文書を更新。次工程で公式配布ファイルの入手条件を確認し、使用条件を満たす素材からリポジトリ内へ同梱する。共有処理、ラベル、DB/APIは変更しない。
+- 参照: LINE https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / Threads https://www.meta.com/ja-jp/brand/resources/instagram/threads/ / Instagram https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / Facebook https://www.meta.com/ja-jp/brand/resources/facebook/logo/ / X https://about.x.com/ja/who-we-are/brand-toolkit / Bluesky https://bsky.social/about/support/branding / TikTok https://developers.tiktok.com/docs/en/getting-started-design-guidelines
