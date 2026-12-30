@@ -204,20 +204,39 @@ assert.doesNotMatch(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#ff
 assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
   'official GitHub mark must remain unmodified on a neutral background');
 
-assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
-assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
+assert.match(index, /<button type="button" onclick="shareToFB\\(\\)" class="action-card-btn btn-fb" aria-label="Facebookで共有"[^>]*><img class="tm-brand-mark tm-brand-mark--facebook" src="assets\\/brand\\/facebook-logo-primary\\.svg"/,
+  'Facebook share control must use the supplied official Primary Logo without adjacent visible brand text');
+assert.doesNotMatch(index.match(/<button[^>]*onclick="shareToFB\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>/)?.[1] || '', /<span>/,
+  'Facebook logo must not be joined to a visible Facebook wordmark');
+assert.match(index, /<button type="button" onclick="shareToThreads\\(\\)" class="action-card-btn btn-threads" aria-label="Threadsで共有"[^>]*><img class="tm-brand-mark tm-brand-mark--threads" src="assets\\/brand\\/threads-logo-wordmark-black\\.svg"/,
+  'Threads share control must use the official supplied icon+wordmark lockup');
+const generalShareMarkup = index.slice(index.indexOf('result-v4-action-group--share'), index.indexOf('result-v4-action-group--instagram'));
+assert.doesNotMatch(generalShareMarkup, /shareToInstagram|tm-brand-mark--instagram/,
+  'Instagram must be kept out of the multi-network share group');
+assert.match(index, /result-v4-action-group--instagram[\\s\\S]*?onclick="shareToInstagram\\(\\)"[\\s\\S]*?tm-brand-mark--instagram[^>]*src="assets\\/brand\\/instagram-glyph-black\\.svg"/,
+  'Instagram must use its official glyph in a separate dedicated share section');
+assert.match(index, /lineit\\/share\\?url=\\$\\{encodeURIComponent\\(getShareUrl\\(\\)\\)\\}&text=\\$\\{encodeURIComponent\\(fullText\\)\\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
 for (const [platform, handler] of [
-  ['Facebook', 'shareToFB'], ['Threads', 'shareToThreads'],
-  ['Instagram', 'shareToInstagram'], ['TikTok', 'shareToTikTok'],
-  ['Bluesky', 'shareToBluesky']
+  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky']
 ]) {
   const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>'));
   assert.ok(button, platform + ' share action must remain present');
   assert.ok(button[1].includes('<i class="bi bi-share" aria-hidden="true"></i>'),
-    platform + ' share action must use a neutral generic share icon until its official asset use is verified');
+    platform + ' share action must retain the neutral generic share icon while its official sharing use remains unverified');
   assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
     platform + ' share action must not use an unverified third-party brand mark');
 }
+for (const asset of [
+  'assets/brand/facebook-logo-primary.svg',
+  'assets/brand/threads-logo-wordmark-black.svg',
+  'assets/brand/instagram-glyph-black.svg'
+]) {
+  assert.ok(fs.existsSync(path.join(root, asset)), 'official Meta brand asset must be committed: ' + asset);
+}
+assert.match(index, /tm-brand-mark--threads[^{]*\\{[^}]*max-height:\\s*28px/s,
+  'Threads official lockup must retain a constrained responsive height');
+assert.match(index, /tm-brand-mark--instagram[\\s\\S]*filter:brightness\\(0\\) invert\\(1\\)/,
+  'Instagram glyph must remain visible in dark mode');
 const xShareButton = index.match(/<button onclick="shareToX\(\)"[\s\S]*?<\/button>/);
 assert.ok(xShareButton, 'X share action must remain present');
 assert.match(xShareButton[0], /<svg class="tm-brand-mark tm-brand-mark--x" viewBox="0 0 24 24"/,
