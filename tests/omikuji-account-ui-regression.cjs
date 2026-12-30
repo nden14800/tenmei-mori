@@ -4,6 +4,7 @@ const path = require('node:path');
 
 const htmlPath = path.resolve(__dirname, '..', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
+const iconSystemCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/tenmei-icon-system.css'), 'utf8');
 const mindsetSection = html.match(/<section id="view-omikuji-mindset"[\s\S]*?<section id="view-draw"/)?.[0] || '';
 const drawSection = html.match(/<section id="view-draw"[\s\S]*?<section id="view-result"/)?.[0] || '';
 const resultSection = html.match(/<section id="view-result"[\s\S]*?<section id="view-zodiac"/)?.[0] || '';
@@ -177,6 +178,13 @@ assert(!accountSource.includes('profile-v4-hero'), '最上部に旧来の巨大�
 assert(html.includes('class="omikuji-draw-v4-show-guide" onclick="resetMindsetSkipPreference()"'), '授与所から心構えの案内を再表示する操作がありません。');
 assert(html.includes("localStorage.removeItem('tenmei_mindset_skip')"), '案内の省略設定をサイト内から解除できません。');
 assert(html.includes('#view-draw .omikuji-draw-v4-show-guide:focus-visible'), '案内再表示ボタンにキーボードフォーカス表示がありません。');
+const guideRule = iconSystemCss.match(/#view-draw \.omikuji-draw-v4-show-guide\s*\{([^}]*)\}/)?.[1] || '';
+assert.match(guideRule, /min-height:\s*48px;/, '案内再表示ボタンは48px以上の操作領域を確保してください。');
+assert.match(guideRule, /border-radius:\s*var\(--tm-radius-s, 8px\);/, '案内再表示ボタンは共通の角丸8pxを使用してください。');
+assert.match(guideRule, /font-size:\s*14px;/, '案内再表示ボタンの文字は共通の14pxに揃えてください。');
+assert.match(guideRule, /line-height:\s*1\.5;/, '案内再表示ボタンの行間を共通値に揃えてください。');
+const shareSupportRule = html.match(/#view-result:not\(\.printing\) \.result-v4-action-group--share \.action-card-btn\.grid-span-full > small\s*\{([^}]*)\}/)?.[1] || '';
+assert.match(shareSupportRule, /font-size:\s*14px;/, '結果画面の共有補助文を14pxに揃えてください。');
 
 console.log('おみくじ導線・アカウント設定のVer.4.0回帰テストに合格しました。');
 console.log(JSON.stringify({
