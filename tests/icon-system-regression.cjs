@@ -12,8 +12,11 @@ const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const middleware = read('functions/_middleware.js');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
+const lineIcon = read('assets/icons/line.svg');
 
 assert.match(middleware, /img-src[^;]*https:\/\/cdn\.prod\.website-files\.com/, 'Discord official brand SVG host must be allowed by the document image CSP');
+assert.match(lineIcon, /<svg[^>]*viewBox="0 0 24 24"/);
+assert.match(lineIcon, /fill="#06C755"/i, 'local LINE share icon must use the official LINE green');
 assert.match(index, /cdn\.prod\.website-files\.com\/6257adef93867e50d84d30e2\/66e3d7f4ef6498ac018f2c55_Symbol\.svg/, 'Discord brand marks must reference the official Discord-hosted SVG asset');
 const helpTriggers = [...index.matchAll(/<button class="tm-help-trigger"[\s\S]*?<\/button>/g)]
   .map(([markup]) => markup);
@@ -215,7 +218,10 @@ for (const [platform, handler] of [
   assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
     platform + ' share action must not use an unverified third-party brand mark');
 }
-assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must use the recommended Japanese share label without a fabricated logo');
+assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/icons/line.svg" alt="" aria-hidden="true"><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must show its local self-hosted brand icon and recommended Japanese label');
+assert.match(index, /btn-line \.tm-brand-mark--line \{[^}]*width:28px[^}]*height:28px/s, 'LINE share icon must have an explicit desktop size');
+assert.match(index, /max-width: 767px[^}]*btn-line \.tm-brand-mark--line \{[^}]*width:40px/s, 'LINE share icon must meet the 40px mobile minimum');
+assert.match(index, /assets\/icons\/line\.svg/, 'LINE share icon must be loaded from the same site origin rather than raw GitHub');
 assert.ok(index.includes('#view-result:not(.printing) .action-card-btn.btn-line span { color:#06c755; }'), 'LINE custom share button must retain the official LINE green accent');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
