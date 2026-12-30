@@ -210,8 +210,10 @@ console.log(JSON.stringify({
 // UI polish regressions: result-slip contrast, counter rhythm, and inline icon alignment.
 const iconSystemCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
 assert(iconSystemCss.includes('settings-speed-heading') &&
+  iconSystemCss.includes('align-items: center !important;') &&
+  iconSystemCss.includes('flex: 0 0 24px !important;') &&
   iconSystemCss.includes('margin-top: 0 !important;'),
-  '神速の祈りの見出しだけに付いた余分な8px上余白を取り除いてください。');
+  '神速の祈りのアイコンを見出しと同じ行に置き、中央揃えにしてください。');
 assert(iconSystemCss.includes('html body .toast-notification') &&
   iconSystemCss.includes('touch-action: pan-y pinch-zoom;') &&
   iconSystemCss.includes('overflow-x: hidden !important;') &&
@@ -253,5 +255,6 @@ assert(iconSystemCss.includes('settings-speed-heading') &&
   '神速の祈りの見出し行の余分な上余白だけを取り除き、他の設定項目と同じ開始位置にしてください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
   html.includes('class="howto-guide-setting-row"') &&
-  html.includes('class="howto-guide-setting-head"><span class="howto-guide-setting-icon">'),
+  html.includes('class="tm-help-heading-row"><span class="howto-guide-setting-icon">') &&
+  html.includes('<h4 id="settings-speed-heading">神速の祈り</h4>'),
   '神速の祈りは他の設定項目と同じ見出し・アイコン構造を維持してください。');
