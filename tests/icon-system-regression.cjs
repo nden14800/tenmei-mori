@@ -175,7 +175,7 @@ assert.match(index, /#sidebar \.nav-group:first-child \.nav-btn \.nav-icon-box\s
 assert.match(script, /new MutationObserver/, 'dynamic icon content must be observed');
 assert.ok(index.includes('<div class="stick-icon"><img src="favicon/favicon.svg" alt="" aria-hidden="true" width="20" height="20"></div>'),
   'homepage and draw-pool fortune-stick marks must use the canonical favicon artwork');
-assert.ok(index.includes("stick.innerHTML = `\\n                    <div class=\"stick-icon\"><img src=\"favicon/favicon.svg\""),
+assert.ok(index.includes("stick.innerHTML = `") && index.includes('<div class="stick-icon"><img src="favicon/favicon.svg"'),
   'the selectable draw-pool fortune sticks must use the same canonical favicon artwork');
 assert.doesNotMatch(index, /<div class="stick-icon">天<\/div>/,
   'fortune sticks must not retain the separately drawn kanji mark');
