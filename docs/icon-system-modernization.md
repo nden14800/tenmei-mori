@@ -330,3 +330,12 @@
 - 共有UIを汎用共有アイコン＋「LINE」から、LINE Green（#06C755）をアクセントにしたテキスト型カスタムボタン「LINEで送る」へ変更。公式ロゴを独自に描き起こすことは避け、公式ガイドに沿ったラベルを採用。
 - 既存のSocial Plugins URLは維持し、ページURLをurl、共有文をtextとして渡す。
 - 参照: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/faq/
+
+
+### 2026-12-30 — LINE共有アイコンのローカル化
+
+- LINE Social Pluginsのカスタムアイコン方式は、公式ガイドライン同意後にオリジナルデザインの「LINEで送る」ボタンへ適用できる。ユーザー本人がガイドライン同意を確認済み。
+- 共有ボタンにLINEのブランドシンボルを表示し、画像は `assets/icons/line.svg` としてサイト内に同梱。`raw.githack.com` の外部画像URLやGitHub raw URLへ依存せず、`index.html` と同じリビジョン内の相対パスで読み込む。
+- デスクトップは28px、モバイルは40pxで表示し、公式ブランドアイコンの最小サイズ目安（PC 20px / Mobile 40px）を下回らないようにする。
+- 共有先は従来どおりLINE Social Pluginsの `url` と `text` を渡す。ボタン文言は公式推奨の「LINEで送る」を維持。
+- 参照: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://www.line.me/ja/logo
