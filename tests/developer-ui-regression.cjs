@@ -117,7 +117,7 @@ assert.equal(
   false,
   '開発者について画面のプロフィール項目に絵文字が残っています。'
 );
-assert.match(html, /\.developer-study-process small\s*\{[^}]*font-size:\s*14px;[^}]*line-height:\s*1\.8;/s,
+assert(html.includes('.developer-study-process small { margin-top:4px; color:var(--tm-text-sub); font-size:14px; line-height:1.8; }'),
   '開発プロセスの補助文字は他画面と同じ14px・行間1.8に揃えてください。');
 requireText(
   '.developer-study-link:focus,',
