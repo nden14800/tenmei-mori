@@ -136,6 +136,9 @@ requireText(
 
 requireText('id="view-site-history"', '天命乃杜の変遷ビューがありません。');
 requireText('function updateSiteHistoryTimeline()', '時代の長さ・帯幅の自動計算がありません。');
+requireText("var proportionalWidth = Math.max(8, Math.round(entry.days / longest * 320));", '時代ごとの帯の土台幅が日数比例になっていません。');
+requireText("track.style.flex = '0 1 ' + proportionalWidth + 'px';", '時代ごとの帯幅が固定のままです。');
+requireText("if (fill) fill.style.width = '100%';", '日数比例の帯の塗りが土台全体に反映されていません。');
 requireText("timeZone: 'Asia/Tokyo'", '年表の日付が日本時間基準になっていません。');
 requireText('function loadShotSources(era)', '画像出典メタデータの自動読み込みがありません。');
 requireText('data-shot-source="shimen:main"', '紙面の杜の主画像に出典メタデータの紐付けがありません。');
