@@ -1,0 +1,37 @@
+name: Site history regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "assets/history/shot-sources-*.js"
+      - "scripts/history/**"
+      - "tests/developer-ui-regression.cjs"
+      - ".github/workflows/site-history-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-history-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-history:
+    name: Timeline and screenshot source regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Check source recorder syntax
+        run: node --check scripts/history/update-shot-source.cjs
+      - name: Check regression test syntax
+        run: node --check tests/developer-ui-regression.cjs
+      - name: Run developer UI and site history regression
+        run: node tests/developer-ui-regression.cjs
