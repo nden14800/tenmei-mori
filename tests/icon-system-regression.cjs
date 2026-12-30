@@ -307,6 +307,22 @@ const fallbackReveal = script.indexOf("document.documentElement.classList.remove
 assert.ok(spriteFailure > initialReveal && fallbackReveal > spriteFailure,
   'Bootstrap fallback icons must become visible if the Lucide sprite fails');
 
+
+const faviconSvgPath = 'favicon/favicon.svg';
+assert.ok(fs.existsSync(path.join(root, faviconSvgPath)), 'the canonical site mark must exist');
+assert.match(index, /<img class="maintenance-brand-mark" src="favicon\/favicon\.svg" alt="" aria-hidden="true" width="32" height="32">/,
+  'maintenance branding must use the exact canonical favicon artwork rather than a standalone text glyph');
+assert.match(index, /<div class="result-stamp-mark"><img src="favicon\/favicon\.svg" alt="" aria-hidden="true" width="40" height="40"><\/div>/,
+  'the fortune result card must use the exact canonical favicon artwork rather than a separately redrawn seal');
+assert.match(index, /\.maintenance-brand-mark\s*\{[^}]*width:32px;[^}]*height:32px;/s,
+  'maintenance favicon must have a deliberate compact size');
+assert.match(index, /\.result-stamp-mark img\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;/s,
+  'fortune result favicon must fill its responsive mark container');
+assert.doesNotMatch(index, /<span class="maintenance-brand-mark"[^>]*>天<\/span>/,
+  'maintenance must not retain the text-only substitute for the site mark');
+assert.doesNotMatch(index, /result-stamp-mark"><div style="width:22px;height:22px;[^>]*>天<\/div>/,
+  'fortune result must not retain the separately drawn red-square/white-kanji mark');
+
 const faviconBlockStart = index.indexOf('<!-- Favicon: declare before blocking inline scripts');
 const firstInlineScript = index.indexOf('<script>');
 assert.ok(faviconBlockStart > 0 && faviconBlockStart < firstInlineScript,
