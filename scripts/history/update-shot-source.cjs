@@ -30,7 +30,11 @@ if (fs.existsSync(outputPath)) {
     }
 }
 sources[kind] = { sha, committedAt };
-const output = 'window.__tmHistoryShotSources = window.__tmHistoryShotSources || {};\\n' +
-    'window.__tmHistoryShotSources.' + era + ' = ' + JSON.stringify(sources, null, 4) + ';\\n';
+const newline = String.fromCharCode(10);
+const output = [
+    'window.__tmHistoryShotSources = window.__tmHistoryShotSources || {};',
+    'window.__tmHistoryShotSources.' + era + ' = ' + JSON.stringify(sources, null, 4) + ';',
+    ''
+].join(newline);
 fs.writeFileSync(outputPath, output, 'utf8');
-process.stdout.write('Recorded ' + era + ':' + kind + ' source ' + sha.slice(0, 8) + ' (' + committedAt + ')\\n');
+process.stdout.write('Recorded ' + era + ':' + kind + ' source ' + sha.slice(0, 8) + ' (' + committedAt + ')' + newline);
