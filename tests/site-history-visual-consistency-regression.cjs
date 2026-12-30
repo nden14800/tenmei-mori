@@ -49,3 +49,19 @@ assert(html.includes('class="tmh-compare"'), '画面比較領域を維持して�
 assert(html.includes('class="tmh-lightbox"'), '画像拡大表示を維持してください。');
 
 console.log('変遷画面のVer.5.0共通意匠回帰テストに合格しました。');
+
+
+// 一周年メッセージは、実際の沿革・機能の歩み・今後の方針を具体的に伝える。
+const anniversaryStart = html.indexOf('id="site-history-first-year-title"');
+const anniversaryEnd = html.indexOf('</section>', anniversaryStart);
+assert.ok(anniversaryStart >= 0 && anniversaryEnd > anniversaryStart, '一周年メッセージの区画が見つかりません。');
+const anniversaryCopy = html.slice(anniversaryStart, anniversaryEnd);
+for (const phrase of [
+  '2025年12月10日', '2025年12月25日', '2026年1月2日',
+  '12星座', '参拝の記録', 'AIによる案内', 'Ver.5.0「紙面の杜」',
+  '二年目から、その先へ', '多言語表示', '社務所だより', '更新の軌跡',
+  '抽選や確率'
+]) {
+  assert.ok(anniversaryCopy.includes(phrase), '一周年メッセージに具体的な歩み・方針が不足しています: ' + phrase);
+}
+assert.ok(anniversaryCopy.length >= 2000, '一周年メッセージが十分な内容量になっていません。');
