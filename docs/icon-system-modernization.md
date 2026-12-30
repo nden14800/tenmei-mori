@@ -177,29 +177,30 @@
 - 公式ガイドライン: https://discord.com/branding / https://brand.github.com/ / https://www.youtube.com/howyoutubeworks/resources/brand-resources/ / https://www.meta.com/brand/resources/threads/ / https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://www.bsky.social/about/support/branding
 
 
-## SNS共有アクションの再監査（2026-12-30）
+## SNS共有アクションの再監査（2026-12-30・公式一次資料の追加確認）
 
-初回実装の「プロフィールリンクではないためブランドロゴを使用しない」という一律ルールを撤回し、各社の公式資料を用途別に確認する。一般サイトでロゴが広く使われているという慣行だけを許諾根拠にはせず、公式配布素材と個別条件を根拠にする。
+初回実装の「プロフィールリンクではないためブランドロゴを使用しない」という一律ルールは撤回する。ただし、公式ロゴのダウンロードページが存在することと、共有アクション内でそのロゴを使えることは同義ではない。用途が明示的に許可されたもの、利用条件が満たせるものだけを採用する。
 
-| サービス | 公式資料で確認できたこと | 実装判断 |
+| サービス | 公式資料で確認できたこと | 現時点の判断 |
 |---|---|---|
-| LINE | LINE Social Pluginsは公式デザインの共有ボタンと、ガイドライン同意後に使うカスタムアイコン方式を提供。公式デザインはURL共有用。 | 公式共有ボタンまたは規約に同意したカスタムアイコンを使う。既存の結果テキスト共有を維持できるかを確認して選択。 |
-| Threads | 公式Brand Resource Centerのロゴのみ使用。アイコン幅の1/4のクリアスペースが必要。 | 公式ロゴパックから取得した素材を使用し、余白を確保。 |
-| Instagram | 公式Brand Resource Centerのロゴ/スクリーンショットのみ使用。提携・スポンサー・推奨を示唆しない。 | 公式配布素材を使用し、サイトの独立した共有先であることを明確にする。 |
-| Facebook | 現行公式ロゴのデジタル最小サイズは16px。クリアスペースはロゴ幅の1/4。旧式の単独「f」マークを使用しない。 | 現行公式ロゴを最小サイズ・余白条件に従って使用。 |
-| X | 現行ロゴの公式配布素材あり。利用時はXのTrademark Guidelines等に従う。 | 公式配布素材を取得し、旧Twitter鳥ロゴを使わず現行Xロゴを使用。 |
-| Bluesky | 明示的な許可不要のソーシャルアイコン利用は、プロフィールへのリンクまたはハンドル表示等の条件付き。 | 共有アクションでは汎用アイコンを維持。 |
-| TikTok | Developer GuidelinesはTikTok for Developersと連携するアプリに対して事前書面許可等を要求。通常の外部共有リンクへの適用は資料だけでは断定できない。 | 許可要件を確認できるまで汎用アイコンを維持。 |
-| YouTube | SNSアイコンパネル等での使用条件とリンク条件がある。標準最小サイズと小サイズ用素材の適用範囲を区別する。 | 公式小サイズ素材の対象条件を確認してから採用。 |
+| LINE | LINE Social PluginsはWeb共有ボタンの公式デザインとカスタムアイコン方式を明示。サンプル画像とデザインガイドも提供。利用にはSocial Pluginsガイドラインへの同意が必要。公式LINEブランドアイコン一般にも最小サイズ（PC 20px / モバイル40px）とアイソレーション等の規定がある。 | **最有力候補**。ただしSocial Plugins利用規約への同意をこちらで代行しない。ユーザーが同意済みであることを確認するか、別途利用条件を満たすまで現状アイコンを維持。 |
+| Facebook | 現行ロゴは青い円内の白いf。最小幅16px、クリアスペースは幅の1/4。単独fは禁止。さらに「ロゴの横にFacebookと書く」ことも明示的な禁止例。 | 現UIはアイコンと「Facebook」ラベルが並ぶため、公式ロゴに単純置換しない。汎用共有アイコンを維持。 |
+| Instagram | Meta Brand Resource Centerの公式ロゴのみ使用。提携・スポンサー・推奨を示唆しないこと、ブランド名やロゴを他の商標・一般語と結合しないこと等の規定がある。 | 公式ロゴ配布の存在だけでは共有アクションへの適用可否が確定しない。現在のアイコン＋ラベル配置で問題がないかを明確にできるまで汎用アイコンを維持。 |
+| Threads | Brand Resource Centerの公式ロゴのみ使用。アイコン幅の1/4のクリアスペースが必要。ロゴパックはガイドライン等への同意後にダウンロードする形式。 | 公式素材の利用条件と共有アクションへの適用範囲を確定するまで汎用アイコンを維持。 |
+| X | 公式ガイドは外部パートナー向け。白黒ロゴ、周囲にロゴ幅相当の余白、形状保持を要求。ガイドに明示されない用途はブランド担当者への確認を促す。 | 共有投稿画面を開くボタンでの使用許諾が明示されていないため、汎用アイコンを維持。 |
+| Bluesky | 公式蝶アイコンを許可不要で使えるのは、Blueskyプロフィールへのリンク（またはリンク不可時にハンドル隣接）等の条件付き。単独蝶アイコンは共有Composerボタンに使えない。 | 共有Composerボタンでは汎用アイコンを維持。 |
+| TikTok | Developer GuidelinesはTikTok for Developers連携アプリに適用され、同ページはロゴ等の事前書面許可を要求。 | tenmei-moriの一般的な外部共有リンクがDeveloper連携に該当するとは断定しない。許可の確認なしに公式ロゴを使用せず、汎用アイコンを維持。 |
+| YouTube | YouTube Iconをソーシャルメディアアイコンパネルに使えるが、リンク先はYouTubeチャンネルでなければならない。API実装用の小サイズ素材にも別条件がある。 | 結果をYouTubeへ投稿するComposerボタンには流用しない。YouTubeチャンネルへのリンクがある場合に限り、別途条件を確認。 |
 
 ### 公式一次資料
 - LINE共有ボタン: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/
 - LINEデザインガイド: https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/
+- LINEブランドアイコン: https://www.line.me/ja/logo
 - Threads: https://www.meta.com/ja-jp/brand/resources/instagram/threads/
 - Instagram: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/
 - Facebook: https://www.meta.com/ja-jp/brand/resources/facebook/logo/
 - X: https://about.x.com/ja/who-we-are/brand-toolkit
-- Bluesky: https://bsky.social/about/support/branding
+- Bluesky: https://bsky.social/about/support/branding / https://bsky.social/about/support/icons
 - TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines
 - YouTube: https://developers.google.com/youtube/terms/branding-guidelines
 
@@ -207,5 +208,5 @@
 - 公式配布元から取得したファイルをリポジトリ内に同梱し、期限付き・署名付きCDN URLへの直接依存を避ける。
 - 公式ロゴの形状をLucide/Simple Icons等で再描画して「公式素材」と扱わない。
 - 公式素材の色・比率・形状を改変しない。余白と最小サイズを守る。
+- 公式配布ページがチェックボックスによる規約同意を要求する場合、ユーザーに代わって同意・ダウンロードしない。
 - 共有処理、リンク先、ラベル、DB/API、プロフィール設定値は変更しない。
-- 公式素材の取得条件が明示的な同意を要求する場合、同意なしにダウンロード・使用しない。
