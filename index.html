@@ -13878,7 +13878,7 @@ function escapeHtml(str) {
         toastEl.addEventListener('pointermove', (e) => {
             if (!dragging) return;
             dx = e.clientX - startX;
-            const applied = dx > 0 ? dx : dx * 0.25; // 逆方向は重くして「戻る」印象に
+            const applied = dx;
             toastEl.style.transform = `translateX(${applied}px) translateY(var(--stack-y,0px)) scale(var(--stack-scale,1))`;
             toastEl.style.opacity = String(Math.max(1 - Math.abs(applied) / 220, 0.15));
         });
@@ -13886,7 +13886,7 @@ function escapeHtml(str) {
             if (!dragging) return;
             dragging = false;
             toastEl.classList.remove('toast-dragging');
-            if (dx > THRESHOLD) {
+            if (Math.abs(dx) > THRESHOLD) {
                 dismissToast(toastEl);
             } else {
                 // 閾値未満ならスタック位置に戻す（インラインスタイルを解除してCSS側に委ねる）
