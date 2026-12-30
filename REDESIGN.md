@@ -832,3 +832,11 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - LINE一般ブランドアイコンのAI / PSD / PNG素材と、Social Plugins共有ボタン専用素材は別扱い。共有用途では専用デザインガイドを優先。
 - 配布ページの存在だけでは利用条件を満たしたことにならない。今回、素材ファイルの取得・同梱およびUI変更は行っていない。
 - 参照: https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://bsky.social/about/support/branding / https://www.meta.com/brand/resources/threads/ / https://www.line.me/ja/logo
+
+
+## 2026-12-30 — TikTok・Discord・Xの利用条件を再確認
+
+- TikTokの2026-12-16更新Developer Brand Guidelinesは、開発者連携アプリでのロゴ等の使用に事前の書面許可を要求。Content Sharing GuidelinesのShare to TikTokはAPI連携であり、現行の単純なアプリ遷移とは区別する。許可未確認のため汎用アイコンを維持。
+- Discord公式Brand Guidelinesはブランド素材の使用に原則許可が必要とし、シンボル単体にも条件を設定。現行ボタンのロゴ差し替えは保留。
+- Xは公式パートナー向け旧ガイドにロゴ形状・余白の指定があるが、現行の一般共有Composerボタンへの許諾を確認できず、差し替え保留。
+- 参照: https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://developers.tiktok.com/docs/en/content-sharing-guidelines / https://discord.com/branding / https://business.x.com/en/resources/brand-toolkit
