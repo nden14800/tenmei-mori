@@ -840,3 +840,12 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - Discord公式Brand Guidelinesはブランド素材の使用に原則許可が必要とし、シンボル単体にも条件を設定。現行ボタンのロゴ差し替えは保留。
 - Xは公式パートナー向け旧ガイドにロゴ形状・余白の指定があるが、現行の一般共有Composerボタンへの許諾を確認できず、差し替え保留。
 - 参照: https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://developers.tiktok.com/docs/en/content-sharing-guidelines / https://discord.com/branding / https://business.x.com/en/resources/brand-toolkit
+
+
+## 2026-12-30 — Instagram・WhatsApp・Pinterest・Redditの追加確認
+
+- Instagramは公式配布素材のみ使用可。ブランドの過度な強調や提携誤認を避ける必要があり、Instagram/Facebookと他SNSを同じ場所で言及することも一般的な「…でフォロー」CTA以外は避けるよう指定。複数SNS共有Composerでのロゴ利用は不整合の懸念があるため保留。
+- WhatsAppは公式素材利用の前提としてガイドライン同意が必要。未同意のため保留。
+- PinterestバッジはCTAと所定テンプレートが必須。Save機能やプロフィール誘導向けの条件で、一般共有Composerへの転用根拠にはならない。
+- Redditは商標利用に許可が必要。Snooの個人・非営利利用案内も共有UIでの一般利用許諾とは異なるため保留。
+- 参照: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://redditinc.com/policies/trademark-use-policy
