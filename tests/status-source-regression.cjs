@@ -39,6 +39,30 @@ assert.ok(fs.existsSync(path.join(root, 'status/public/logo-192.png')), 'The sta
 assert.ok(fs.existsSync(path.join(root, 'status/public/logo-512.png')), 'The status app must publish its large PWA icon from Vite public assets.');
 assert.ok(fs.existsSync(path.join(root, 'status/public/manifest.json')), 'The status app must publish its manifest from Vite public assets.');
 
+const statusManifest = JSON.parse(read('status/public/manifest.json'));
+assert.ok(statusIndexHtml.includes('<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />'),
+  'The standalone status page must use the same canonical SVG favicon as the main site.');
+assert.ok(statusIndexHtml.includes('<link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%logo-192.png" />'),
+  'The status page must retain a PNG favicon fallback using the correctly branded image.');
+assert.deepEqual(
+  fs.readFileSync(path.join(root, 'status/public/favicon.svg')),
+  fs.readFileSync(path.join(root, 'favicon/favicon.svg')),
+  'The status favicon must be an exact copy of the main site favicon.'
+);
+assert.deepEqual(
+  fs.readFileSync(path.join(root, 'status/public/logo-192.png')),
+  fs.readFileSync(path.join(root, 'favicon/web-app-manifest-192x192.png')),
+  'The status PWA 192px icon must use the main Tenmei Mori app artwork, not inherited UptimeWorker branding.'
+);
+assert.deepEqual(
+  fs.readFileSync(path.join(root, 'status/public/logo-512.png')),
+  fs.readFileSync(path.join(root, 'favicon/web-app-manifest-512x512.png')),
+  'The status PWA 512px icon must use the main Tenmei Mori app artwork, not inherited UptimeWorker branding.'
+);
+assert.ok(statusManifest.icons.some((icon) => icon.src === 'logo-192.png' && icon.sizes === '192x192'), 'Status manifest must retain its branded 192px PWA icon.');
+assert.ok(statusManifest.icons.some((icon) => icon.src === 'logo-512.png' && icon.sizes === '512x512'), 'Status manifest must retain its branded 512px PWA icon.');
+
+
 assert.ok(!fs.existsSync(path.join(root, 'status/js/static-translation.js')), 'The retired Bergamot translator must not remain alongside the current bilingual status app.');
 assert.ok(!fs.existsSync(path.join(root, 'status/data/static-translations/manifest.json')), 'The retired Argos/OpenCC translation manifest must not remain in the active status project.');
 
