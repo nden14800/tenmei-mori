@@ -257,3 +257,12 @@
 - Discord公式Brand Guidelinesはロゴ素材の使用について、例外的に許可される範囲以外はDiscordの許可が必要と明記。シンボル単体はDiscordブランドが明確な場合に限定。現行のラベル付きDiscord導線では、ロゴの差し替えは権利確認まで保留。
 - Xは過去の公式パートナー向けクイックガイドにロゴの形状・余白等の指定がある一方、現在の一般的な共有Composerボタンへの使用許諾を確認できる現行一次資料は今回の調査で見つからず。Xロゴへの差し替えは保留。
 - 参照: https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://developers.tiktok.com/docs/en/content-sharing-guidelines / https://discord.com/branding / https://business.x.com/en/resources/brand-toolkit
+
+
+### 2026-12-30 — Instagram・WhatsApp・Pinterest・Redditの追加確認
+
+- Instagram公式ブランドガイドラインは、使用するロゴをBrand Resource Center配布物に限定し、Instagramブランドが最も目立つ表現や提携・推奨を示唆する表現を禁止。また、Instagram/Facebookと他のSNSを同じ場所で言及することは、一般的な「…でフォロー」CTAを除き避けるよう指定。現行の複数SNS共有Composer内でInstagramロゴを使うのはこの条件と整合しにくいため、汎用アイコンを維持。
+- WhatsApp公式ブランドリソースは利用条件への同意が前提。公式素材のみ使用可能で、ロゴの改変・他のロゴや一般語との結合・WhatsAppを最も目立たせる表現は禁止。ユーザーによる規約同意がないため素材取得・使用は保留。
+- Pinterest公式ブランドガイドラインは、バッジ使用時にCTAを必須とし、テンプレートによるCTAとバッジの比率を要求。これは「Pinterestに保存」等のSave機能とプロフィール誘導の文脈であり、現行の一般的な投稿共有Composerへのロゴ転用の根拠にはならない。
+- Reddit公式Trademark Use Policyはブランド資産の使用に許可が必要と明記。Snooマスコットの個人・非営利利用の案内は、サービスの共有ボタンにロゴを組み込む一般許諾とはみなさない。許可未確認のため汎用アイコンを維持。
+- 参照: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://redditinc.com/policies/trademark-use-policy / https://support.reddithelp.com/hc/ja-jp/articles/204528509-Reddit-のマスコット-Snoo-を使った創作活動に関するガイドライン
