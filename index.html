@@ -12524,7 +12524,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
             <p class="tmh-eyebrow"><i class="bi bi-hourglass-split" aria-hidden="true"></i> SITE HISTORY</p>
             <div class="tm-help-heading-row"><h1 id="site-history-page-title" class="tmh-title">天命乃杜の変遷</h1><button class="tm-help-trigger" type="button" data-tm-help="site-history" aria-label="「天命乃杜の変遷」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「天命乃杜の変遷」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
             <p class="tmh-lead">2025年12月10日の開設準備室から2026年1月2日の正式公開を経て、2027年1月2日に一周年を迎えます。意匠と機能・仕組みの変化を、時代ごとに記録します。</p>
-            <p class="tmh-redline">準備室から一周年まで388日。正式公開からは365日です。</p>
+            <p class="tmh-redline">準備室開設からの日数と、正式公開からの日数を表示します。</p>
             <ul class="tmh-stats">
                 <li><button type="button" onclick="openVerHistory()"><i class="bi bi-journal-text" aria-hidden="true"></i><span>更新記録 全25件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
                 <li><button type="button" onclick="showView('news')"><i class="bi bi-newspaper" aria-hidden="true"></i><span>社務所だより 93件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
@@ -12541,7 +12541,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                     <button type="button" class="tmh-segment" data-jump="keizoku" style="flex-grow:83"><span class="tmh-segment-bar" aria-hidden="true"></span><span class="tmh-segment-name">継続</span></button>
                     <button type="button" class="tmh-segment" data-jump="shimen" style="flex-grow:14"><span class="tmh-segment-bar" aria-hidden="true"></span><span class="tmh-segment-name">紙面</span></button>
             </div>
-            <p class="tmh-timeline-note">帯の長さは時代の長さをおおよそ表します。押すとその時代へ進みます。</p>
+            <p class="tmh-timeline-note">帯の長さは時代の日数に比例します。押すとその時代へ進みます。</p>
         </div>
     </header>
     <section class="tmh-pane" aria-labelledby="site-history-eras-title">
@@ -12961,7 +12961,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                     <figcaption>
                         <span class="tmh-fig-label">完成形</span>
                         <span class="tmh-fig-caption">現在のホーム画面</span>
-                        <span class="tmh-source"><span>出典コミット</span> 7680460c (2026-12-20 20:43)</span>
+                        <span class="tmh-source" data-shot-source="shimen:main"><span>出典コミット</span> <a href="https://github.com/nden14800/tenmei-mori/commit/7680460cbfafa5c9dc968c6a90fe0be06afb3667" target="_blank" rel="noopener noreferrer">7680460c</a> <time datetime="2026-12-20T11:43:58Z">2026-12-20 20:43</time></span>
                     </figcaption>
                 </figure>
                 <figure class="tmh-figure tmh-figure--sub">
@@ -23997,6 +23997,81 @@ changes: [
         var rows = Array.prototype.slice.call(root.querySelectorAll('.tmh-row'));
         var eraOrder = rows.map(function (row) { return row.getAttribute('data-era'); });
         var shotLoading = {};
+        var shotSourceLoading = {};
+        function tokyoDateISO() {
+            var parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(new Date());
+            var values = {};
+            parts.forEach(function (part) { if (part.type !== 'literal') values[part.type] = part.value; });
+            return values.year + '-' + values.month + '-' + values.day;
+        }
+        function dateNumber(isoDate) {
+            return Date.parse(isoDate + 'T00:00:00Z');
+        }
+        function updateSiteHistoryTimeline() {
+            var today = tokyoDateISO();
+            var entries = rows.map(function (row) {
+                var era = row.getAttribute('data-era');
+                var dates = row.querySelectorAll('.tmh-period time[datetime]');
+                if (!dates.length) return null;
+                var start = dates[0].getAttribute('datetime');
+                var end = dates.length > 1 ? dates[1].getAttribute('datetime') : today;
+                var days = Math.max(1, Math.floor((dateNumber(end) - dateNumber(start)) / 86400000) + 1);
+                var daysLabel = row.querySelector('.tmh-days');
+                if (daysLabel) daysLabel.textContent = days + '日';
+                var segment = root.querySelector('.tmh-segment[data-jump="' + era + '"]');
+                if (segment) segment.style.flexGrow = String(days);
+                return { row: row, era: era, days: days };
+            }).filter(Boolean);
+            var longest = entries.reduce(function (max, entry) { return Math.max(max, entry.days); }, 1);
+            entries.forEach(function (entry) {
+                var bar = entry.row.querySelector('.tmh-bar i');
+                if (bar) bar.style.width = (entry.days / longest * 100) + '%';
+            });
+            var redline = root.querySelector('.tmh-redline');
+            if (redline) {
+                var preparationDays = Math.floor((dateNumber(today) - dateNumber('2025-12-10')) / 86400000);
+                var launchDays = Math.floor((dateNumber(today) - dateNumber('2026-01-02')) / 86400000);
+                redline.textContent = '準備室開設から' + preparationDays + '日。正式公開からは' + launchDays + '日です。';
+            }
+        }
+        function applyShotSources(era) {
+            var sources = (window.__tmHistoryShotSources || {})[era] || {};
+            root.querySelectorAll('[data-shot-source^="' + era + ':"]').forEach(function (element) {
+                var kind = element.getAttribute('data-shot-source').split(':')[1];
+                var source = sources[kind];
+                if (!source || !source.sha || !source.committedAt) return;
+                var link = element.querySelector('a');
+                var time = element.querySelector('time');
+                if (link) {
+                    link.href = 'https://github.com/nden14800/tenmei-mori/commit/' + source.sha;
+                    link.textContent = source.sha.slice(0, 8);
+                }
+                if (time) {
+                    var date = new Date(source.committedAt);
+                    var parts = new Intl.DateTimeFormat('en-CA', {
+                        timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit',
+                        day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+                    }).formatToParts(date);
+                    var values = {};
+                    parts.forEach(function (part) { if (part.type !== 'literal') values[part.type] = part.value; });
+                    time.dateTime = source.committedAt;
+                    time.textContent = values.year + '-' + values.month + '-' + values.day + ' ' + values.hour + ':' + values.minute;
+                }
+            });
+        }
+        function loadShotSources(era) {
+            if ((window.__tmHistoryShotSources || {})[era]) { applyShotSources(era); return; }
+            if (shotSourceLoading[era]) return;
+            shotSourceLoading[era] = true;
+            var sourceScript = document.createElement('script');
+            sourceScript.src = 'assets/history/shot-sources-' + era + '.js';
+            sourceScript.onload = function () { applyShotSources(era); };
+            document.head.appendChild(sourceScript);
+        }
+        updateSiteHistoryTimeline();
+        window.setInterval(updateSiteHistoryTimeline, 60000);
         function isMobile() { return window.matchMedia('(max-width:760px)').matches; }
         function applyShots(era) {
             var data = (window.__tmHistoryShots || {})[era];
@@ -24009,6 +24084,7 @@ changes: [
             });
         }
         function loadShots(era) {
+            loadShotSources(era);
             if ((window.__tmHistoryShots || {})[era]) { applyShots(era); return; }
             if (shotLoading[era]) return;
             shotLoading[era] = true;
