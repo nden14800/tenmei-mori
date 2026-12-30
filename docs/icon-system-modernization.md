@@ -166,7 +166,7 @@
 
 ## 公式ブランド素材への移行（2026-12-29・初回実装記録）
 
-- Discord: Discord公式Brand AssetsページのSymbol SVGを、Discordの公式リンク・Discordへの共有アクションに使用。ボタン内にDiscordの名称が明記され、ブランドが明確な文脈でのみ使用。素材は再着色・変形せず、白い中立背景上に配置。
+- Discord: Discord公式Brand AssetsページのSymbol SVGを、Discordの公式リンクおよび結果共有アクションに使用。共有ボタンには「Discordで分かち合う」と送信先チャンネルを明記し、ブランドが明確な文脈を維持。素材は再着色・変形せず、公式Blurpleの背景に配置。
 - GitHub: GitHub公式GitHub-Mark PNGを、GitHubプロフィールおよびリポジトリへのリンクに使用。黒い公式マークの視認性を保つため白い中立背景上に配置し、画像自体は加工しない。
 - X / LINE / Threads / Instagram / TikTok / Bluesky / Facebook: 初回実装では「プロフィールリンクではなく共有アクション」という理由で汎用共有アイコンに統一した。この判断は2026-12-30の再調査により一律ルールとしては不十分と判明。下記の「SNS共有アクションの再監査」を優先し、利用条件を満たす公式ロゴへの置換を進める。
 - YouTube: 小サイズのリンクアイコンはYouTube公式ガイドラインの標準デジタル最小サイズ条件を満たさないため、汎用再生アイコンを使用。
@@ -282,8 +282,8 @@
 
 ### 2026-12-30 — 現行コードとの照合・Discord共有アクションの調整
 
-- `main` の `index.html` を確認したところ、Discord公式Symbol SVGはDiscordへのリンクだけでなく、結果共有Composerの「Discordで分かち合う」ボタンにも使われていた。
-- Discord公式ガイドラインは、ブランド資産の利用には原則としてDiscordの許可が必要とし、Symbol単体の表示にもブランドが明確である条件を設けている。ボタン内にDiscordの名称があることだけで、許可の有無まで確定したとは扱わない。
-- そのため共有ComposerのDiscordアクションは、他SNSと同様にLucide汎用共有アイコンへ変更。送信処理・文言・ボタンID・Discordリンク先は変更しない。Discord公式リンク（コミュニティへの誘導）にあるマークは、名称とリンク先が明示されたリンク用途として別扱いで維持し、利用条件は引き続き確認対象とする。
-- `tests/icon-system-regression.cjs` に、Discord共有Composerでブランドマークを使わず、汎用共有アイコンと既存ラベルを維持する検査を追加。
+- `main` の `index.html` を再確認し、Discord共有ボタンは「Discordで分かち合う」と送信先チャンネル名を表示するため、Discordブランドが明確な文脈に該当すると判断。
+- Discord公式Brand Guidelinesはロゴのカラー・黒・白での使用を明示的に認め、Symbol単体もDiscordブランドが明確な場合に使用可能としている。今回のボタンはブランド名と送信先を明示し、公式Symbol SVGを加工せず使用する。
+- 共有ComposerのDiscordアクションに公式Symbolを戻し、成功・失敗時に再描画されるボタンHTMLも同じ公式素材に統一。送信処理・文言・ボタンID・Discordリンク先は変更しない。
+- `tests/icon-system-regression.cjs` は、共有ボタン本体と2つの再描画状態が公式Discord Symbol SVGと既存ラベルを維持することを検査する。
 - 参照: https://discord.com/branding
