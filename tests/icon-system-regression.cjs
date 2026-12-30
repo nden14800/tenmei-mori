@@ -200,6 +200,18 @@ assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
   'official GitHub mark must remain unmodified on a neutral background');
 
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
+for (const [platform, handler] of [
+  ['X', 'shareToX'], ['Facebook', 'shareToFB'], ['LINE', 'shareToLine'],
+  ['Threads', 'shareToThreads'], ['Instagram', 'shareToInstagram'],
+  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky']
+]) {
+  const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>'));
+  assert.ok(button, platform + ' share action must remain present');
+  assert.match(button[1], /<i class="bi bi-share" aria-hidden="true"><\\/i>/,
+    platform + ' share action must use a neutral generic share icon until its official asset use is verified');
+  assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
+    platform + ' share action must not use an unverified third-party brand mark');
+}
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
 assert.ok(index.includes('<i class="bi bi-link-45deg" aria-hidden="true"></i>'),
