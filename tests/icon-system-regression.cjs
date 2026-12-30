@@ -146,15 +146,16 @@ assert.match(resultShareCss, /\.action-card-btn\.btn-x\s*\{[^}]*color:var\(--tm-
 const shareSectionStart = index.indexOf('result-v4-action-group--share');
 const shareSectionEnd = index.indexOf('</section>', shareSectionStart);
 const shareSection = index.slice(shareSectionStart, shareSectionEnd);
-assert.doesNotMatch(shareSection, /tm-brand-mark--discord/, 'Discord share composer action must use a generic share icon rather than a brand mark');
-assert.match(shareSection, /<i class="bi bi-share" aria-hidden="true"><\/i><span>参拝記録チャンネルへ<\/span>/, 'Discord share composer action must retain its destination label with the generic share icon');
+assert.match(shareSection, /<img class="tm-brand-mark tm-brand-mark--discord" src="https:\/\/cdn\.prod\.website-files\.com\//, 'Discord share composer action must use the official Discord symbol asset');
+assert.match(shareSection, /<span>参拝記録チャンネルへ<\/span><small>Discordで分かち合う<\/small>/, 'Discord share composer action must keep its explicit destination and brand labels');
 const discordShareRecoveryMarkup = [...index.matchAll(/btn\.innerHTML = '([^']*参拝記録チャンネルへ[^']*)';/g)]
   .map((match) => match[1]);
 assert.equal(discordShareRecoveryMarkup.length, 2, 'Discord share button must have both success-reset and error-reset states');
 for (const markup of discordShareRecoveryMarkup) {
-  assert.match(markup, /<i class="bi bi-share" aria-hidden="true"><\/i><span>参拝記録チャンネルへ<\/span>/,
-    'Discord share button reset states must restore the generic share icon and destination label');
-  assert.doesNotMatch(markup, /tm-brand-mark--discord/, 'Discord share button reset states must not restore a brand mark');
+  assert.match(markup, /<img class="tm-brand-mark tm-brand-mark--discord" src="https:\/\/cdn\.prod\.website-files\.com\//,
+    'Discord share button reset states must restore the official Discord symbol and destination label');
+  assert.match(markup, /<span>参拝記録チャンネルへ<\/span>/,
+    'Discord share button reset states must preserve the destination label');
 }
 assert.doesNotMatch(shareSection, /style=["'][^"']*font-size:\s*(?:2[89]|[3-9]\d)px/i,
   'share buttons must not retain inline oversized icon font sizes');
@@ -193,12 +194,29 @@ assert.match(index, /tm-brand-mark--discord[^>]*src="https:\/\/cdn\.prod\.websit
   'Discord links/actions must use the official Discord-hosted symbol asset');
 assert.match(index, /tm-brand-mark--github[^>]*src="https:\/\/github\.githubassets\.com\//,
   'GitHub links must use the official GitHub-hosted Invertocat asset');
-assert.match(css, /\.tm-brand-mark--discord[\s\S]*?background:\s*#fff;/,
-  'official Discord symbol must remain unmodified on a neutral background');
+assert.match(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#5865f2;[^}]*\}/s,
+  'official white Discord symbol must sit on its dedicated official Blurple backing');
+assert.doesNotMatch(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#fff;/s,
+  'Discord symbol must not inherit the neutral GitHub mark background');
 assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
   'official GitHub mark must remain unmodified on a neutral background');
 
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
+assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
+for (const [platform, handler] of [
+  ['X', 'shareToX'], ['Facebook', 'shareToFB'],
+  ['Threads', 'shareToThreads'], ['Instagram', 'shareToInstagram'],
+  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky']
+]) {
+  const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>'));
+  assert.ok(button, platform + ' share action must remain present');
+  assert.ok(button[1].includes('<i class="bi bi-share" aria-hidden="true"></i>'),
+    platform + ' share action must use a neutral generic share icon until its official asset use is verified');
+  assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
+    platform + ' share action must not use an unverified third-party brand mark');
+}
+assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must use the recommended Japanese share label without a fabricated logo');
+assert.ok(index.includes('#view-result:not(.printing) .action-card-btn.btn-line span { color:#06c755; }'), 'LINE custom share button must retain the official LINE green accent');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
 assert.ok(index.includes('<i class="bi bi-link-45deg" aria-hidden="true"></i>'),

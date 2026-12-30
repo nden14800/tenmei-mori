@@ -1,8 +1,8 @@
 # tenmei-mori アイコンシステム刷新
 
 更新日: 2026-12-30  
-作業ブランチ: `chore/social-brand-guidelines-review`  
-状態: アイコン基盤は完成。SNS共有アクションのブランド表示は、2026-12-30の公式ガイドライン再調査を受けて見直し中。現行UIは汎用共有アイコンのままで、公式素材の取得・配置・表示確認は未完了。実ブラウザー確認は未実施。
+作業ブランチ: `fix/review-social-share-brand-icons`  
+状態: アイコン基盤とSNS共有アクションの見直しは完了。公式ガイドラインと用途を確認し、Discord公式Symbol・LINE Social Pluginsカスタムボタン・その他サービスの汎用共有アイコンを適用。実ブラウザー確認はユーザー指示によりスキップし、静的検査とCIで確認。
 
 ## 決定事項
 
@@ -29,7 +29,7 @@
 - 動的に挿入されたアイコンもMutationObserverと `viewchange` で更新
 - プロフィール編集の15種類のアイコン選択肢を、キーボード操作可能なbuttonへ変更。aria-label / title / aria-pressedを追加し、Lucideのアイコン表示・hover・focus-visible・選択状態を統一
 - プロフィール保存値は従来の `bi-*` IDを維持。塗りつぶし版の `bi-sun-fill` / `bi-clipboard-check-fill` は識別性を保つため既存グリフを維持
-- ブランドアイコンは各社の公式素材と用途条件に従う。Discordリンクは公式Discord Symbol SVG、GitHubリンクはGitHub公式GitHub-Mark PNGを直接参照し、色変更・再描画をしない。SNS共有アクションのロゴ可否はサービスごとに判断する。2026-12-30の再調査で、LINEは公式の共有ボタン素材およびカスタムアイコン方式を公式に提供し、ThreadsとInstagramは公式ブランドリソースセンターからロゴ素材を配布していることを再確認。Xも現行ロゴ素材を配布している。Facebookは現行ロゴと余白・最小サイズ等の条件を守る必要があり、旧式の単独fマークを使わない。Blueskyの明示的な許可範囲はプロフィールリンク等に限定されるため共有アクションには流用しない。TikTok Developer Guidelinesは開発者連携アプリ向けの規定であり、一般共有リンクへの適用を断定しない。
+- ブランドアイコンは各社の公式素材と用途条件に従う。Discordリンク・共有アクションは公式Discord Symbol SVGを使用し、ブランド名を明示して素材を改変しない。GitHubリンクは公式GitHub-Mark PNGを使用する。SNS共有アクションのロゴ可否はサービスごとに判断し、公式素材の配布だけを利用許諾とみなさない。Facebookは現行の完全なロゴのみを使用し、単独の「f」への切り出しやロゴと「Facebook」文字の接続をしない。Blueskyの許可不要の蝶アイコン利用はプロフィールへのリンクが条件のため、投稿Composerを開く共有アクションには使わない。TikTok for Developersの現行ガイドは連携アプリでのロゴ・アイコン使用に事前の書面許可を要求するため、許可を確認できない現行共有アクションでは汎用アイコンを維持する。LINEは公式Share Buttonとカスタムアイコン方式を提供するが、Social Pluginsガイドラインへの同意・適合を確認してから採用する。
 - 御神籤棒の「天」印（`.stick-icon .bi-flower1`）は変換対象外
 
 ## 代表的な対応表（全261クラスの対応はJSマップを正本とする）
@@ -107,8 +107,8 @@
 - [x] index.html内の動的HTMLと全assets/js/*.jsを監査対象に含め、MutationObserverで追加ノード・class変更を再描画する回帰検査を追加。Workerのプロフィール旧値も互換維持。
 - [x] アイコン互換レイヤーの回帰テストを追加（tests/icon-system-regression.cjs。プロフィールのaria属性・旧API値・公式ブランド素材の使用と旧ブランドグリフの不在も検査）
 - [x] 非ブランドの通常アイコンはLucide化済み。Bootstrap Icons CSSは既存のプロフィール選択状態・未移行の互換用途のため維持。ブランドグリフ依存は解消。
-- [x] 360 / 390 / 768 / 1366px、ライト / ダークの実ブラウザー確認はユーザー了承により省略。表示確認済みとは扱わず、未確認として記録。
-- [x] 関連する静的回帰テスト・構文チェックをGitHub Actionsで実行（結果はPRのCIを確認）。スクリーンショット・実ブラウザー動作確認はユーザー了承により省略。
+- [x] 360 / 390 / 768 / 1366px、ライト / ダークの実ブラウザー確認はユーザー指示によりスキップ。表示確認済みとは扱わず、未実施として記録。
+- [x] 関連する静的回帰テスト・構文チェックをGitHub Actionsで実行。
 
 ## 動的テンプレート・残存アイコンの監査（2026-12-29）
 
@@ -144,7 +144,7 @@
 
 ## 今回の確認制約
 
-実ブラウザーでの表示確認・スクリーンショット確認はユーザー了承により省略。通常アイコンはLucide化済みで、旧ブランドグリフは公式画像アセットまたは汎用共有アイコンへ移行済み。これは静的コード監査の結果であり、実機表示確認済みという意味ではない。
+実ブラウザーでの表示確認・スクリーンショット確認はユーザー指示によりスキップ。通常アイコンの静的監査とGitHub Actionsを実施し、実機表示確認済みとは扱わない。
 
 
 ## 自動テスト実行
@@ -166,7 +166,7 @@
 
 ## 公式ブランド素材への移行（2026-12-29・初回実装記録）
 
-- Discord: Discord公式Brand AssetsページのSymbol SVGを、Discordの公式リンク・Discordへの共有アクションに使用。ボタン内にDiscordの名称が明記され、ブランドが明確な文脈でのみ使用。素材は再着色・変形せず、白い中立背景上に配置。
+- Discord: Discord公式Brand AssetsページのSymbol SVGを、Discordの公式リンクおよび結果共有アクションに使用。共有ボタンには「Discordで分かち合う」と送信先チャンネルを明記し、ブランドが明確な文脈を維持。素材は再着色・変形せず、公式Blurpleの背景に配置。
 - GitHub: GitHub公式GitHub-Mark PNGを、GitHubプロフィールおよびリポジトリへのリンクに使用。黒い公式マークの視認性を保つため白い中立背景上に配置し、画像自体は加工しない。
 - X / LINE / Threads / Instagram / TikTok / Bluesky / Facebook: 初回実装では「プロフィールリンクではなく共有アクション」という理由で汎用共有アイコンに統一した。この判断は2026-12-30の再調査により一律ルールとしては不十分と判明。下記の「SNS共有アクションの再監査」を優先し、利用条件を満たす公式ロゴへの置換を進める。
 - YouTube: 小サイズのリンクアイコンはYouTube公式ガイドラインの標準デジタル最小サイズ条件を満たさないため、汎用再生アイコンを使用。
@@ -282,8 +282,51 @@
 
 ### 2026-12-30 — 現行コードとの照合・Discord共有アクションの調整
 
-- `main` の `index.html` を確認したところ、Discord公式Symbol SVGはDiscordへのリンクだけでなく、結果共有Composerの「Discordで分かち合う」ボタンにも使われていた。
-- Discord公式ガイドラインは、ブランド資産の利用には原則としてDiscordの許可が必要とし、Symbol単体の表示にもブランドが明確である条件を設けている。ボタン内にDiscordの名称があることだけで、許可の有無まで確定したとは扱わない。
-- そのため共有ComposerのDiscordアクションは、他SNSと同様にLucide汎用共有アイコンへ変更。送信処理・文言・ボタンID・Discordリンク先は変更しない。Discord公式リンク（コミュニティへの誘導）にあるマークは、名称とリンク先が明示されたリンク用途として別扱いで維持し、利用条件は引き続き確認対象とする。
-- `tests/icon-system-regression.cjs` に、Discord共有Composerでブランドマークを使わず、汎用共有アイコンと既存ラベルを維持する検査を追加。
+- `main` の `index.html` を再確認し、Discord共有ボタンは「Discordで分かち合う」と送信先チャンネル名を表示するため、Discordブランドが明確な文脈に該当すると判断。
+- Discord公式Brand Guidelinesはロゴのカラー・黒・白での使用を明示的に認め、Symbol単体もDiscordブランドが明確な場合に使用可能としている。今回のボタンはブランド名と送信先を明示し、公式Symbol SVGを加工せず使用する。
+- 共有ComposerのDiscordアクションに公式Symbolを戻し、成功・失敗時に再描画されるボタンHTMLも同じ公式素材に統一。送信処理・文言・ボタンID・Discordリンク先は変更しない。
+- `tests/icon-system-regression.cjs` は、共有ボタン本体と2つの再描画状態が公式Discord Symbol SVGと既存ラベルを維持することを検査する。
 - 参照: https://discord.com/branding
+
+
+### 2026-12-30 — SNS共有ボタンの用途別再判定（公式一次資料・実コード照合）
+
+今回の確認では、ロゴ利用の可否と、共有先を開く機能が実際に投稿共有を支援するかを分けて判定する。公式ロゴ配布ページが存在するだけでは、任意のカスタム共有ボタンへの包括的な許可とは扱わない。
+
+| サービス | 現行コードの動作 | 公式資料で確認できた条件 | 現行UIの判断 |
+|---|---|---|---|
+| Facebook | sharer.phpでページURLを共有。本文はコピー補助 | 現行ロゴのみ。ロゴ単独の「f」切り出し禁止。ロゴの隣にFacebook文字を接続しない。デジタル最小幅16px、余白規定あり | 汎用共有アイコンを維持。将来採用する場合は公式の完全なロゴを独立配置し、ラベルと一体化させない |
+| X | x.com投稿Intentを開く | 公式の投稿ボタンはpublish.x.comで生成した埋め込みコードを案内。Toolkitのロゴ配布だけではカスタム共有ボタンへの許諾範囲が不明 | 汎用共有アイコンを維持。公式埋め込みボタン採用は別途検討 |
+| LINE | LINE Social Pluginsの共有URLを開く | 公式Social Pluginsはカスタムデザインのボタンを許可。推奨表示文言は「LINEで送る」。カスタム方式ではURLと任意テキストを同時共有可能 | ユーザーがSocial Pluginsガイドラインの同意チェックを実施。公式推奨文言とLINE Greenを使うテキスト型カスタムボタンに変更。ページURLと共有文を送信 |
+| Threads | threads.com/intent/postを開く | Meta公式のロゴのみを使用し、アイコン幅の1/4の余白を確保。素材使用は提携・推奨を示唆しないこと | 公式素材の取得・利用条件を確認するまでは汎用共有アイコン |
+| Instagram | Instagramトップページを開き、本文コピーを補助 | Meta公式ロゴのみを使用。Instagramブランドを最も目立たせず、提携・推奨を示唆しない。複数SNSを並べる文脈にも注意 | 実際にはInstagram投稿Composerを開く機能ではないため、ロゴは追加しない。ボタン動作・表示名の妥当性は機能改善候補として分離 |
+| TikTok | tiktok.com/uploadを開き、本文コピーを補助 | TikTok for Developersの2026年ガイドは、開発者連携アプリでのロゴ・アイコン等に事前の書面許可を要求。公式素材のみ使用 | 書面許可を確認できないため汎用共有アイコンを維持 |
+| Bluesky | bsky.app/intent/composeを開く | 許可不要の蝶アイコン利用はBlueskyプロフィールへのリンク（またはハンドル併記）が条件 | 投稿Composerを開く共有アクションには使わず、汎用共有アイコンを維持 |
+| Discord | tenmei-moriの参拝記録チャンネルへ送信 | ロゴはカラー・黒・白で使用可。Symbol単体はDiscordブランドが明確な文脈で使用可。ロゴの改変・再着色は禁止 | ボタンにDiscord名と送信先チャンネル名を明記し、公式Symbolを無改変で使用 |
+| その他のアプリ | Web Share API、非対応時はコピー | 特定ブランドに依存しない | 汎用共有アイコンを維持 |
+
+#### 実装上の結論
+- 「許可されていないロゴを似せて描き直す」「ブランド名だけ残してロゴを偽装する」ことはしない。共有ボタンに必要な機能は保ち、許可が明確でない場合は中立的な共有アイコンにする。
+- Blueskyはプロフィールリンク用の蝶アイコンと投稿共有アクションを分離する。現時点でプロフィールURLの存在をコードから確認できないため、新しいプロフィールリンクは追加しない。
+- TikTokは公式の書面許可を得ない限りロゴを採用しない。公式ロゴパックが配布されていることだけでは許可済みとしない。
+- LINEはユーザー本人がSocial Pluginsガイドラインの同意チェックを実施したことを確認。公式のカスタムボタン方式を採用し、推奨文言「LINEで送る」とLINE Greenを用いたテキスト型ボタンに変更。ロゴ形状を独自に描き起こさず、URLと共有文を両方渡す。
+- Instagram・TikTokは現在の実装が各サービスの投稿画面を確実に開くわけではない。ブランドアイコン監査と、共有UXの機能修正を混同せず別タスクにする。
+
+#### 追加で確認した公式資料
+- Facebook: https://www.meta.com/ja-jp/brand/resources/facebook/logo/
+- X: https://help.x.com/en/using-x/add-x-share-button / https://about.x.com/en/who-we-are/brand-toolkit
+- LINE: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/
+- Threads: https://www.meta.com/ja-jp/brand/resources/threads/
+- Instagram: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/
+- TikTok: https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+- Bluesky: https://bsky.social/about/support/branding / https://bsky.social/about/support/trademarks
+- Discord: https://discord.com/branding
+
+
+### 2026-12-30 — LINE Social Pluginsの同意確認とカスタム共有ボタン
+
+- ユーザー本人から、LINE Social Plugins利用ガイドラインの同意チェックを実施したとの明示的な確認を受けた。
+- LINE Developers公式ガイドは、公式デザインに加えてオリジナルデザインの「LINEで送る」ボタンを認め、カスタムアイコン方式でURLと任意テキストを共有できると説明している。デザインガイドの推奨日本語ラベルは「LINEで送る」。
+- 共有UIを汎用共有アイコン＋「LINE」から、LINE Green（#06C755）をアクセントにしたテキスト型カスタムボタン「LINEで送る」へ変更。公式ロゴを独自に描き起こすことは避け、公式ガイドに沿ったラベルを採用。
+- 既存のSocial Plugins URLは維持し、ページURLをurl、共有文をtextとして渡す。
+- 参照: https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/faq/
