@@ -323,6 +323,16 @@ for (const iconPath of [
 assert.equal((index.match(/<!-- Favicon: declare before blocking inline scripts/g) || []).length, 1,
   'the document must have exactly one early favicon declaration block');
 
+assert.match(index, /id="mindset-skip-checkbox" onchange="setMindsetSkipPreference\(this\.checked\)"/,
+  'the guide skip preference must update immediately when the checkbox changes');
+assert.match(index, /function setMindsetSkipPreference\(shouldSkip\)[\s\S]*?localStorage\.removeItem\('tenmei_mindset_skip'\)/,
+  'the guide skip preference must be removable without clearing all site storage');
+assert.match(index, /function resetMindsetSkipPreference\(\)[\s\S]*?showView\('omikuji-mindset'\)/,
+  'the draw screen must provide a direct way to restore the guide');
+assert.match(index, /class="omikuji-draw-v4-show-guide" onclick="resetMindsetSkipPreference\(\)"/,
+  'the guide reset action must remain accessible from the draw screen');
+assert.match(css, /\.action-card-btn\.btn-fb > img\.tm-brand-mark--facebook\s*\{[^}]*width:\s*40px !important;[^}]*height:\s*40px !important;[^}]*\}/s,
+  'Facebook artwork must override the more-specific generic share-image sizing rule');
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and official brand asset compliance.`);
 
 // Icon migration replaces legacy <i> elements with SVGElement instances.
