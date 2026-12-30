@@ -849,3 +849,12 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - PinterestバッジはCTAと所定テンプレートが必須。Save機能やプロフィール誘導向けの条件で、一般共有Composerへの転用根拠にはならない。
 - Redditは商標利用に許可が必要。Snooの個人・非営利利用案内も共有UIでの一般利用許諾とは異なるため保留。
 - 参照: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://redditinc.com/policies/trademark-use-policy
+
+ 
+## 2026-12-30 — 心構え案内の省略設定を再表示可能に改善
+
+- 「次回から、この案内を省略する」は tenmei_mindset_skip に保存され、以降のおみくじ開始時に心構え画面を飛ばす仕様。
+- 省略設定を解除する既存の「案内を再表示」操作は授与所上部にあったが、専用スタイルと回帰テストがなく、操作の視認性・継続性が保証されていなかった。
+- 授与所の再表示ボタンをアイコン付き・48px以上・明確な枠線・キーボードフォーカス表示付きに整え、設定解除と心構え画面への復帰が分かるようにした。既存の保存キーと案内の表示条件は変更しない。
+- tests/omikuji-account-ui-regression.cjs に再表示操作・保存解除・フォーカス表示の検査を追加。
+- 実ブラウザー確認は未実施。関連回帰テストとCIで確認する。
