@@ -238,3 +238,13 @@
 - Instagram公式Brand Resource Center: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/
 - Threads公式Brand Resource Center: https://www.meta.com/ja-jp/brand/resources/instagram/threads/
 - Discord公式Brand Guidelines: https://discord.com/branding
+
+
+### 2026-12-30 — 公式素材の形式・配布条件の追加確認
+
+- LINE Social Pluginsのデザインガイドは日本語を含む6言語の共有ボタン用サンプル画像を提供し、Retina向けに原寸の2倍で配布。「LINEで送る」を推奨。これは一般のLINEアプリアイコン素材とは別扱い。利用ガイドラインへの同意は引き続き未確認。
+- Bluesky公式Brand Guidelinesは、フルロゴと蝶シンボル、ソーシャルアイコンキットをSVG / PNGで提供。ただし許可不要の蝶アイコン利用はプロフィールへのリンク（またはハンドル併記）が条件。投稿Composerを開く既存ボタンには適用しない。
+- Threads公式ロゴパックはMeta Brand Resource Center上で、ガイドライン等への同意チェック後にダウンロードする方式。こちらでチェック・同意せず、取得保留。
+- LINE一般ブランドアイコンはAI / PSD / PNGを配布し、変形・色変更・装飾禁止、PC最小高さ20px / モバイル40px。共有ボタンはSocial Plugins専用のデザインガイドを優先し、一般アプリアイコンを代用しない。
+- 現段階では素材ファイルを取得・同梱していない。ダウンロード可能であることだけを理由に使用許諾済みと判断しない。
+- 参照: https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://bsky.social/about/support/branding / https://www.meta.com/brand/resources/threads/ / https://www.line.me/ja/logo
