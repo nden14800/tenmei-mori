@@ -822,3 +822,13 @@
 Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram」ボタンでの使用を明示。公式共有ボタン用途の候補として扱うが、取得後にZIP内の形式・解像度を確認してから同梱する。Xは公式Brand Toolkitから素材を取得できるが、各種規約への準拠が必要で、共有Composer用途の許可が明確になったとは扱わない。Instagram / ThreadsはMeta公式Brand Resource Centerのみを素材元とし、Threadsのロゴパックは利用条件への同意後に取得する。Discordは公式Brand Kitを使用し、ロゴを改変しない。配布元の確認と利用条件の充足・同意は分けて管理する。
 
 参照: https://telegram.org/press / https://core.telegram.org/widgets/share / https://about.x.com/ja/who-we-are/brand-toolkit / https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/instagram/threads/ / https://discord.com/branding
+
+
+## 2026-12-30 — 公式素材の形式・配布条件の追加確認
+
+- LINEはSocial Plugins専用の共有ボタン用サンプル画像を6言語で提供し、Retina向け2倍サイズ。「LINEで送る」を推奨。一般のLINEアプリアイコンとは区別し、利用ガイドライン同意は未確認のまま保留。
+- Bluesky公式素材はSVG / PNG。蝶アイコンの許可不要利用はプロフィールリンク等に限定されるため、共有Composerボタンへは流用しない。
+- Threads公式ロゴパックはMeta公式ページ上でガイドライン等への同意後に取得する方式。こちらで同意せず、素材取得は保留。
+- LINE一般ブランドアイコンのAI / PSD / PNG素材と、Social Plugins共有ボタン専用素材は別扱い。共有用途では専用デザインガイドを優先。
+- 配布ページの存在だけでは利用条件を満たしたことにならない。今回、素材ファイルの取得・同梱およびUI変更は行っていない。
+- 参照: https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://bsky.social/about/support/branding / https://www.meta.com/brand/resources/threads/ / https://www.line.me/ja/logo
