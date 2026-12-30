@@ -24026,8 +24026,15 @@ changes: [
             }).filter(Boolean);
             var longest = entries.reduce(function (max, entry) { return Math.max(max, entry.days); }, 1);
             entries.forEach(function (entry) {
-                var bar = entry.row.querySelector('.tmh-bar i');
-                if (bar) bar.style.width = (entry.days / longest * 100) + '%';
+                var track = entry.row.querySelector('.tmh-bar');
+                var fill = track && track.querySelector('i');
+                if (track) {
+                    var proportionalWidth = Math.max(8, Math.round(entry.days / longest * 320));
+                    track.style.flex = '0 1 ' + proportionalWidth + 'px';
+                    track.style.width = proportionalWidth + 'px';
+                    track.style.maxWidth = '100%';
+                }
+                if (fill) fill.style.width = '100%';
             });
             var redline = root.querySelector('.tmh-redline');
             if (redline) {
