@@ -278,3 +278,12 @@
   - Lucide公式ブランドロゴ方針: https://lucide.dev/brand-logo-statement
   - Lucideライセンス: https://github.com/lucide-icons/lucide/blob/main/LICENSE
   - Simple Icons免責事項: https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md
+
+
+### 2026-12-30 — 現行コードとの照合・Discord共有アクションの調整
+
+- `main` の `index.html` を確認したところ、Discord公式Symbol SVGはDiscordへのリンクだけでなく、結果共有Composerの「Discordで分かち合う」ボタンにも使われていた。
+- Discord公式ガイドラインは、ブランド資産の利用には原則としてDiscordの許可が必要とし、Symbol単体の表示にもブランドが明確である条件を設けている。ボタン内にDiscordの名称があることだけで、許可の有無まで確定したとは扱わない。
+- そのため共有ComposerのDiscordアクションは、他SNSと同様にLucide汎用共有アイコンへ変更。送信処理・文言・ボタンID・Discordリンク先は変更しない。Discord公式リンク（コミュニティへの誘導）にあるマークは、名称とリンク先が明示されたリンク用途として別扱いで維持し、利用条件は引き続き確認対象とする。
+- `tests/icon-system-regression.cjs` に、Discord共有Composerでブランドマークを使わず、汎用共有アイコンと既存ラベルを維持する検査を追加。
+- 参照: https://discord.com/branding
