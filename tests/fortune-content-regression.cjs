@@ -210,8 +210,8 @@ console.log(JSON.stringify({
 // UI polish regressions: result-slip contrast, counter rhythm, and inline icon alignment.
 const iconSystemCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
 assert(iconSystemCss.includes('settings-speed-heading') &&
-  iconSystemCss.includes('transform: translateY(2px);'),
-  '神速の祈りの稲妻アイコンの視覚中心を文字の中心に合わせてください。');
+  iconSystemCss.includes('margin-top: 0 !important;'),
+  '神速の祈りの見出しだけに付いた余分な8px上余白を取り除いてください。');
 assert(iconSystemCss.includes('html body .toast-notification') &&
   iconSystemCss.includes('touch-action: pan-y pinch-zoom;') &&
   iconSystemCss.includes('overflow-x: hidden !important;') &&
@@ -248,9 +248,9 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
   iconSystemCss.includes('align-self: start;'),
   '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
 assert(iconSystemCss.includes('settings-speed-heading') &&
-  iconSystemCss.includes('transform: translateY(2px);') &&
+  iconSystemCss.includes('margin-top: 0 !important;') &&
   !iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head {'),
-  '神速の祈りの見出し全体を個別調整せず、アイコンの視覚中心だけを補正してください。');
+  '神速の祈りの見出し行の余分な上余白だけを取り除き、他の設定項目と同じ開始位置にしてください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
   html.includes('class="howto-guide-setting-row"') &&
   html.includes('class="howto-guide-setting-head"><span class="howto-guide-setting-icon">'),
