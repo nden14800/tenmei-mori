@@ -235,8 +235,12 @@ for (const asset of [
 }
 assert.match(index, /tm-brand-mark--threads[^{]*\\{[^}]*max-height:\\s*28px/s,
   'Threads official lockup must retain a constrained responsive height');
-assert.match(index, /tm-brand-mark--instagram[\\s\\S]*filter:brightness\\(0\\) invert\\(1\\)/,
-  'Instagram glyph must remain visible in dark mode');
+assert.match(index, /tm-brand-mark--threads-dark[^>]*src="assets\\/brand\\/threads-logo-wordmark-white\\.svg"/,
+  'Threads must use the official white lockup in dark mode rather than recoloring the black artwork');
+assert.match(index, /tm-brand-mark--instagram-dark[^>]*src="assets\\/brand\\/instagram-glyph-white\\.svg"/,
+  'Instagram must use the official white glyph in dark mode rather than recoloring the black artwork');
+assert.doesNotMatch(index, /filter:\\s*brightness\\(0\\) invert\\(1\\)/,
+  'official Meta marks must not be recolored with CSS filters');
 const xShareButton = index.match(/<button onclick="shareToX\(\)"[\s\S]*?<\/button>/);
 assert.ok(xShareButton, 'X share action must remain present');
 assert.match(xShareButton[0], /<svg class="tm-brand-mark tm-brand-mark--x" viewBox="0 0 24 24"/,

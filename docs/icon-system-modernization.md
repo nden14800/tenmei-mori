@@ -356,3 +356,5 @@
 - Instagramは「他のソーシャルネットワークと同じスポットで言及しない」というガイドラインを尊重し、共有ボタン群から分離した独立セクションに配置。公式Glyphを単独で表示する。
 - 共有関数 `shareToFB()`, `shareToThreads()`, `shareToInstagram()`、既存のボタン動作・URL生成は変更しない。
 - 参照: https://www.meta.com/brand/resources/facebook/logo/ 、https://www.meta.com/brand/resources/threads/ 、https://www.meta.com/brand/resources/instagram/instagram-brand/
+
+- ダークテーマでは色反転フィルターを使わず、Threads公式ホワイトロックアップとInstagram公式ホワイトGlyphを切り替えて使用。ブランド図版自体の色は変更しない。
