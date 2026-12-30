@@ -149,6 +149,10 @@ requireText('tmh-lightbox', '変遷の画像拡大がありません。');
 requireText('遷移期', '変遷の遷移期がありません。');
 requireText("showView('site-history')", '変遷への導線がありません。');
 
+const iconSystemCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/tenmei-icon-system.css'), 'utf8');
+assert(iconSystemCss.includes('.tmh-seal > .tm-icon-svg,\\n.tmh-seal > i.bi {\\n  align-self: flex-start;'),
+  'SITE HISTORYの印章アイコンを、グローバルLucide中央揃えでラベルから離さず左端に揃えてください。');
+
 console.log('開発者について画面の回帰テストに合格しました。');
 console.log(JSON.stringify({
   developerStudyTemplate: true,
