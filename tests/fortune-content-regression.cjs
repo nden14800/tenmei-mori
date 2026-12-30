@@ -240,10 +240,10 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
   iconSystemCss.includes('align-self: start;'),
   '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
 assert(iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-head') &&
-  iconSystemCss.includes('align-self: flex-start;') &&
-  iconSystemCss.includes('align-items: flex-start;') &&
+  iconSystemCss.includes('align-self: flex-start !important;') &&
+  iconSystemCss.includes('align-items: flex-start !important;') &&
   iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon') &&
-  iconSystemCss.includes('margin-top: 4px;') &&
+  iconSystemCss.includes('margin-top: 4px !important;') &&
   !iconSystemCss.includes('html body #view-settings .howto-guide-setting-row {'),
   '神速の祈りだけを他の設定項目と同じ上端位置・4pxのアイコン余白に合わせてください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
