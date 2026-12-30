@@ -8368,29 +8368,73 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
 }
 </style>
 <style id="meta-social-brand-assets-style">
-        /* Official Meta brand assets: retain source artwork and give each mark its own clear space. */
-        #view-result:not(.printing) .action-card-btn .tm-brand-mark--facebook,
-        #view-result:not(.printing) .action-card-btn .tm-brand-mark--instagram,
-        #view-result:not(.printing) .action-card-btn .tm-brand-mark--instagram-dark {
-            display:block; width:28px; height:28px; min-width:28px; flex:0 0 28px; object-fit:contain; margin:0 !important;
+        /* Keep the social actions geometrically consistent without altering official artwork. */
+        #view-result:not(.printing) .result-v4-action-group--share .unified-result-grid {
+            display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch;
         }
-        #view-result:not(.printing) .action-card-btn.btn-fb { justify-content:center !important; padding:12px !important; }
-        #view-result:not(.printing) .action-card-btn .tm-brand-mark--threads,
-        #view-result:not(.printing) .action-card-btn .tm-brand-mark--threads-dark {
-            display:block; width:116px; max-width:100%; height:auto; max-height:28px; flex:0 1 116px; object-fit:contain; margin:0 !important;
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) {
+            min-width:0; min-height:84px !important; padding:12px 10px !important;
+            display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important;
+            align-items:center !important; justify-content:center !important; gap:7px !important;
+            text-align:center !important;
         }
-        #view-result:not(.printing) .action-card-btn .tm-brand-mark--threads-dark,
-        #view-result:not(.printing) .action-card-btn .tm-brand-mark--instagram-dark { display:none !important; }
-        html.dark #view-result:not(.printing) .action-card-btn .tm-brand-mark--threads,
-        html.dark #view-result:not(.printing) .action-card-btn .tm-brand-mark--instagram { display:none !important; }
-        html.dark #view-result:not(.printing) .action-card-btn .tm-brand-mark--threads-dark,
-        html.dark #view-result:not(.printing) .action-card-btn .tm-brand-mark--instagram-dark { display:block !important; }
-        #view-result:not(.printing) .result-v4-action-group--instagram { margin-top:24px; padding-top:20px; border-top:1px solid var(--tm-border); }
-        #view-result:not(.printing) .result-v4-instagram-action { display:flex; justify-content:flex-start; }
-        #view-result:not(.printing) .result-v4-instagram-action .action-card-btn { width:100%; max-width:220px; justify-content:center !important; }
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) > i,
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) > svg {
+            width:28px !important; height:28px !important; min-width:28px; min-height:28px;
+            flex:0 0 28px !important; margin:0 !important;
+        }
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) > img {
+            display:block; width:30px; height:30px; min-width:30px; min-height:30px;
+            flex:0 0 30px; object-fit:contain; margin:0 !important;
+        }
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) > span {
+            flex:0 1 auto !important; min-width:0; width:100%; text-align:center;
+            line-height:1.25; overflow-wrap:anywhere;
+        }
+        /* Facebook's supplied Primary Logo is intentionally icon-only: no adjacent Facebook wordmark. */
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.btn-fb { padding:12px !important; }
+        /* Threads standalone symbol is used with a separate UI label, keeping card dimensions uniform. */
+        #view-result:not(.printing) .result-v4-action-group--share .tm-brand-mark--threads-dark { display:none !important; }
+        html.dark #view-result:not(.printing) .result-v4-action-group--share .tm-brand-mark--threads { display:none !important; }
+        html.dark #view-result:not(.printing) .result-v4-action-group--share .tm-brand-mark--threads-dark { display:block !important; }
+        /* Discord remains a full-width, two-line destination action. */
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.grid-span-full {
+            grid-column:1 / -1; min-height:76px !important; display:grid !important;
+            grid-template-columns:30px minmax(0,auto); grid-template-rows:auto auto;
+            justify-content:center !important; align-content:center; align-items:center;
+            column-gap:10px; row-gap:2px; text-align:left;
+        }
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.grid-span-full > img {
+            grid-column:1; grid-row:1 / span 2; width:30px; height:30px; object-fit:contain;
+            margin:0 !important;
+        }
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.grid-span-full > span {
+            grid-column:2; grid-row:1; min-width:0; flex:none;
+        }
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.grid-span-full > small {
+            grid-column:2; grid-row:2; margin:0; flex:none; font-size:13px;
+        }
+        /* Instagram remains in its own section per Meta's placement guidance, but is centered like a deliberate standalone action. */
+        #view-result:not(.printing) .result-v4-action-group--instagram {
+            margin-top:24px; padding-top:20px; border-top:1px solid var(--tm-border);
+        }
+        #view-result:not(.printing) .result-v4-instagram-action { display:flex; justify-content:center; }
+        #view-result:not(.printing) .result-v4-instagram-action .action-card-btn {
+            width:calc((100% - 10px) / 2); max-width:240px; min-height:84px !important;
+            display:flex !important; flex-direction:column !important; align-items:center !important;
+            justify-content:center !important; padding:12px 10px !important;
+        }
+        #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram,
+        #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram-dark {
+            display:block; width:30px; height:30px; min-width:30px; flex:0 0 30px; object-fit:contain; margin:0 !important;
+        }
+        #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram-dark { display:none !important; }
+        html.dark #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram { display:none !important; }
+        html.dark #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram-dark { display:block !important; }
         @media (max-width:767px) {
-            #view-result:not(.printing) .action-card-btn .tm-brand-mark--threads,
-            #view-result:not(.printing) .action-card-btn .tm-brand-mark--threads-dark { width:108px; flex-basis:108px; }
+            #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.btn-line .tm-brand-mark--line {
+                width:40px !important; height:40px !important; flex-basis:40px !important;
+            }
         }
 </style>
 </head>
@@ -10546,7 +10590,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             <button onclick="shareToX()" class="action-card-btn btn-x" aria-label="Xで共有"><svg class="tm-brand-mark tm-brand-mark--x" viewBox="0 0 24 24" role="img" aria-label="X"><path fill="currentColor" d="M18.901 1.153h3.68L14.54 10.1 24 22.847h-7.406l-5.8-7.584-6.638 7.584H.47l8.6-9.831L0 1.153h7.594l5.243 6.932zm-1.29 19.452h2.039L6.486 3.277H4.298z"></path></svg><span>X (Twitter)</span></button>
                             <button type="button" onclick="shareToFB()" class="action-card-btn btn-fb" aria-label="Facebookで共有" title="Facebookで共有"><img class="tm-brand-mark tm-brand-mark--facebook" src="assets/brand/facebook-logo-primary.svg" alt="" aria-hidden="true"></button>
                             <button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><svg class="tm-brand-mark tm-brand-mark--line" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><path fill="#06C755" d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"></path></svg><span>LINEで送る</span></button>
-                            <button type="button" onclick="shareToThreads()" class="action-card-btn btn-threads" aria-label="Threadsで共有" title="Threadsで共有"><img class="tm-brand-mark tm-brand-mark--threads" src="assets/brand/threads-logo-wordmark-black.svg" alt="" aria-hidden="true"><img class="tm-brand-mark tm-brand-mark--threads-dark" src="assets/brand/threads-logo-wordmark-white.svg" alt="" aria-hidden="true"></button>
+                            <button type="button" onclick="shareToThreads()" class="action-card-btn btn-threads" aria-label="Threadsで共有" title="Threadsで共有"><img class="tm-brand-mark tm-brand-mark--threads" src="assets/brand/threads-logo-black.svg" alt="" aria-hidden="true"><img class="tm-brand-mark tm-brand-mark--threads-dark" src="assets/brand/threads-logo-white.svg" alt="" aria-hidden="true"><span>Threads</span></button>
                             
                             <button type="button" onclick="shareToTikTok()" class="action-card-btn btn-tiktok"><i class="bi bi-share" aria-hidden="true"></i><span>TikTok</span></button>
                             <button type="button" onclick="shareToBluesky()" class="action-card-btn btn-bluesky"><i class="bi bi-share" aria-hidden="true"></i><span>Bluesky</span></button>

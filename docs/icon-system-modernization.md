@@ -358,3 +358,17 @@
 - 参照: https://www.meta.com/brand/resources/facebook/logo/ 、https://www.meta.com/brand/resources/threads/ 、https://www.meta.com/brand/resources/instagram/instagram-brand/
 
 - ダークテーマでは色反転フィルターを使わず、Threads公式ホワイトロックアップとInstagram公式ホワイトGlyphを切り替えて使用。ブランド図版自体の色は変更しない。
+
+
+### 2026-12-30 — SNS共有UIの再バランスと追加ブランド監査
+
+- Meta公式素材の導入後、Facebookのロゴ単独ボタン・Threadsの横長ロックアップ・Instagram単独セクションでカード幅と視覚密度が揃わなくなったため、ブランド図版を改変せず、共有カードの高さ・アイコン寸法・ラベル位置を統一する。
+- Threadsは公式素材パックに含まれる単体シンボル（黒／白）へ変更し、ブランド名はUIテキストとして分離。公式図版自体は比率・色を変更しない。
+- Facebookは公式Primary Logoをアイコン単独で表示し、可視のFacebook文字を隣接させない。アクセシブルネームは維持。
+- InstagramはMetaの配置条件に配慮し、他の共有先とは別セクションを維持。そのセクション内のカードだけ中央配置し、単独項目が左に寄って不均衡に見える状態を解消。
+- Xは公式Helpがpublish.x.comの埋め込みボタンを案内し、独自ボタンも商標ガイドラインに準拠すれば使用可能としている。現行のIntent共有機能を維持し、公式ガイドライン準拠を再確認する。 https://help.x.com/ja/using-x/add-x-share-button / https://help.x.com/ja/using-x/x-buttons
+- Blueskyの蝶は公式ガイドライン上、Blueskyプロフィールへのリンク（またはハンドル隣接）に限って許可不要。投稿Composer起動アクションには適用しないため、汎用共有アイコンを維持。 https://bsky.social/about/support/branding
+- TikTokは開発者向けガイドで、ロゴ・アイコン・シンボルに事前の書面許可を要求。許可の確認がないため汎用共有アイコンを維持。 https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+- YouTubeのブランドアイコンはYouTubeコンテンツ／YouTube機能へのリンクが必要。現在の共有ComposerにはYouTube投稿機能がないため追加しない。YouTubeプロフィールや公式チャンネルへの導線を設ける場合は別用途として再監査。 https://developers.google.com/youtube/terms/branding-guidelines?hl=ja
+- Discordは公式ブランドが明確な共有先チャンネルのアクションであるため、公式Symbolを無改変で使用する。 https://discord.com/branding
+- LINEはSocial Pluginsのカスタムボタン方式を継続。公式アイコン自体を再着色・変形せず、最小サイズと独立領域を維持。 https://www.line.me/ja/logo
