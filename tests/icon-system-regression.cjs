@@ -215,8 +215,8 @@ for (const [platform, handler] of [
   assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
     platform + ' share action must not use an unverified third-party brand mark');
 }
-assert.match(index, /<button type="button" onclick="shareToLine\\(\\)" class="action-card-btn btn-line" aria-label="LINEで送る"><span>LINEで送る<\\/span><\\/button>/, 'LINE Social Plugins custom button must use the recommended Japanese share label without a fabricated logo');
-assert.match(index, /#view-result:not\\(\\.printing\\) \\.action-card-btn\\.btn-line span \\{ color:#06c755; \\}/, 'LINE custom share button must retain the official LINE green accent');
+assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must use the recommended Japanese share label without a fabricated logo');
+assert.ok(index.includes('#view-result:not(.printing) .action-card-btn.btn-line span { color:#06c755; }'), 'LINE custom share button must retain the official LINE green accent');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
 assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
 assert.ok(index.includes('<i class="bi bi-link-45deg" aria-hidden="true"></i>'),
