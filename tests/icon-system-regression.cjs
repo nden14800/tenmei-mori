@@ -200,6 +200,7 @@ assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
   'official GitHub mark must remain unmodified on a neutral background');
 
 assert.match(index, /<i class="bi bi-share" aria-hidden="true"><\/i><span>Facebook<\/span>/, 'Facebook share control must not use the prohibited standalone f mark');
+assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
 for (const [platform, handler] of [
   ['X', 'shareToX'], ['Facebook', 'shareToFB'], ['LINE', 'shareToLine'],
   ['Threads', 'shareToThreads'], ['Instagram', 'shareToInstagram'],
