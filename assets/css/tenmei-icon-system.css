@@ -195,6 +195,8 @@ html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-spe
 html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon {
   align-self: flex-start !important;
   margin-top: 4px !important;
+  /* Keep the glyph vertically centered inside the same 24px icon box as sibling settings. */
+  place-items: center !important;
 }
 
 
@@ -268,6 +270,29 @@ html body .toast-notification {
     max-width: 100%;
     overflow-wrap: anywhere;
     box-sizing: border-box;
+  }
+}
+
+/* Mobile omikuji text flow:
+   renderResultToCard() measures desktop column heights and writes inline height/max-height.
+   Those fixed inline dimensions squeeze vertical Japanese text into overlapping columns on phones.
+   Override them on mobile so each block grows naturally to its content. */
+@media (max-width: 760px) {
+  html body #view-result:not(.printing) .result-message-flow-block {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+  html body #view-result:not(.printing) .detail-column {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
   }
 }
 
