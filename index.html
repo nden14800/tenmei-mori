@@ -12524,7 +12524,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
             <p class="tmh-eyebrow"><i class="bi bi-hourglass-split" aria-hidden="true"></i> SITE HISTORY</p>
             <div class="tm-help-heading-row"><h1 id="site-history-page-title" class="tmh-title">天命乃杜の変遷</h1><button class="tm-help-trigger" type="button" data-tm-help="site-history" aria-label="「天命乃杜の変遷」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「天命乃杜の変遷」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
             <p class="tmh-lead">2025年12月10日の開設準備室から2026年1月2日の正式公開を経て、2027年1月2日に一周年を迎えます。意匠と機能・仕組みの変化を、時代ごとに記録します。</p>
-            <p class="tmh-redline">準備室から一周年まで388日。正式公開からは365日です。</p>
+            <p class="tmh-redline" data-preparation-start="2025-12-10" data-public-start="2026-01-02">準備室から一周年まで388日。正式公開からは365日です。</p>
             <ul class="tmh-stats">
                 <li><button type="button" onclick="openVerHistory()"><i class="bi bi-journal-text" aria-hidden="true"></i><span>更新記録 全25件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
                 <li><button type="button" onclick="showView('news')"><i class="bi bi-newspaper" aria-hidden="true"></i><span>社務所だより 93件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
@@ -12541,7 +12541,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                     <button type="button" class="tmh-segment" data-jump="keizoku" style="flex-grow:83"><span class="tmh-segment-bar" aria-hidden="true"></span><span class="tmh-segment-name">継続</span></button>
                     <button type="button" class="tmh-segment" data-jump="shimen" style="flex-grow:14"><span class="tmh-segment-bar" aria-hidden="true"></span><span class="tmh-segment-name">紙面</span></button>
             </div>
-            <p class="tmh-timeline-note">帯の長さは時代の長さをおおよそ表します。押すとその時代へ進みます。</p>
+            <p class="tmh-timeline-note">帯の長さは各時代の日数に正確に比例します。押すとその時代へ進みます。</p>
         </div>
     </header>
     <section class="tmh-pane" aria-labelledby="site-history-eras-title">
@@ -23997,10 +23997,102 @@ changes: [
         var rows = Array.prototype.slice.call(root.querySelectorAll('.tmh-row'));
         var eraOrder = rows.map(function (row) { return row.getAttribute('data-era'); });
         var shotLoading = {};
+        // 年表・周年表示は日本時間の日付を基準に毎日自動更新する。
+        function tokyoDateString() {
+            var parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(new Date());
+            var values = {};
+            parts.forEach(function (part) { if (part.type !== 'literal') values[part.type] = part.value; });
+            return values.year + '-' + values.month + '-' + values.day;
+        }
+        function dateUtc(value) {
+            var parts = value.split('-').map(Number);
+            return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+        }
+        function inclusiveDays(start, end) {
+            return Math.max(1, Math.floor((dateUtc(end) - dateUtc(start)) / 86400000) + 1);
+        }
+        function elapsedDays(start, today) {
+            return Math.max(0, Math.floor((dateUtc(today) - dateUtc(start)) / 86400000));
+        }
+        function formatShortDate(value) {
+            var parts = value.split('-');
+            return Number(parts[1]) + '月' + Number(parts[2]) + '日';
+        }
+        function updateHistoryDates() {
+            var today = tokyoDateString();
+            var durations = [];
+            rows.forEach(function (row) {
+                var era = row.getAttribute('data-era');
+                var item = row.closest('.tmh-era');
+                var times = row.querySelectorAll('.tmh-period time[datetime]');
+                if (!item || !times.length) return;
+                var start = times[0].getAttribute('datetime');
+                var end = times.length > 1 ? times[1].getAttribute('datetime') : today;
+                var days = inclusiveDays(start, end);
+                durations.push(days);
+                var segment = root.querySelector('.tmh-segment[data-jump="' + era + '"]');
+                if (segment) {
+                    segment.style.flexGrow = String(days);
+                    segment.setAttribute('aria-label', row.querySelector('.tmh-row-name').textContent + ' ' + days + '日');
+                }
+                var dayLabel = row.querySelector('.tmh-days');
+                if (dayLabel) dayLabel.textContent = days + '日';
+                if (times.length === 1) {
+                    var currentLabel = row.querySelector('.tmh-period span');
+                    if (currentLabel) currentLabel.textContent = '現在（' + formatShortDate(today) + '）';
+                }
+            });
+            var maxDays = Math.max.apply(Math, durations.concat([1]));
+            rows.forEach(function (row) {
+                var times = row.querySelectorAll('.tmh-period time[datetime]');
+                if (!times.length) return;
+                var end = times.length > 1 ? times[1].getAttribute('datetime') : today;
+                var days = inclusiveDays(times[0].getAttribute('datetime'), end);
+                var bar = row.querySelector('.tmh-bar i');
+                if (bar) bar.style.width = (days / maxDays * 100).toFixed(2) + '%';
+            });
+            var redline = root.querySelector('.tmh-redline');
+            if (redline) {
+                var preparation = redline.getAttribute('data-preparation-start');
+                var publicStart = redline.getAttribute('data-public-start');
+                var anniversaryParts = publicStart.split('-').map(Number);
+                anniversaryParts[0] += 1;
+                var anniversary = anniversaryParts.map(function (part, index) {
+                    return index === 0 ? String(part) : String(part).padStart(2, '0');
+                }).join('-');
+                var until = Math.floor((dateUtc(anniversary) - dateUtc(today)) / 86400000);
+                var milestone = until > 0
+                    ? '正式公開一周年まであと' + until + '日。'
+                    : until === 0
+                        ? '本日、正式公開一周年を迎えました。'
+                        : '正式公開一周年から' + Math.abs(until) + '日。';
+                redline.textContent = '準備室開設から' + elapsedDays(preparation, today) + '日。正式公開から' +
+                    elapsedDays(publicStart, today) + '日。' + milestone;
+            }
+        }
+        updateHistoryDates();
+        window.setInterval(updateHistoryDates, 60000);
+        function renderShotSource(era) {
+            var data = (window.__tmHistoryShots || {})[era];
+            if (!data || !data.source) return;
+            ['main', 'sub'].forEach(function (kind) {
+                var figure = root.querySelector('[data-era-panel="' + era + '"] .tmh-figure--' + kind);
+                var source = figure && figure.querySelector('.tmh-source');
+                var meta = data.source[kind];
+                if (!source || !meta || !meta.commit) return;
+                var label = source.querySelector('span');
+                var detail = ' ' + meta.commit.slice(0, 8) + ' (' + meta.capturedAt + ')';
+                if (label) source.replaceChildren(label, document.createTextNode(detail));
+                else source.textContent = '出典コミット' + detail;
+            });
+        }
         function isMobile() { return window.matchMedia('(max-width:760px)').matches; }
         function applyShots(era) {
             var data = (window.__tmHistoryShots || {})[era];
             if (!data) return;
+            renderShotSource(era);
             root.querySelectorAll('[data-shot^="' + era + ':"]').forEach(function (img) {
                 var kind = img.getAttribute('data-shot').split(':')[1];
                 var set = data[kind] || data;
@@ -24014,7 +24106,7 @@ changes: [
             shotLoading[era] = true;
             var script = document.createElement('script');
             script.src = 'assets/history/shots-' + era + '.js';
-            script.onload = function () { applyShots(era); };
+            script.onload = function () { applyShots(era); renderShotSource(era); };
             document.head.appendChild(script);
         }
         function setOpen(era, open) {
