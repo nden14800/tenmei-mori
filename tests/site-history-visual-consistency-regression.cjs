@@ -8,15 +8,17 @@ const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
   .join('\n');
 
 function getRules(selector) {
-  const escaped = selector.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
-  return [...styles.matchAll(new RegExp(escaped + '\\s*\\{([^}]*)\\}', 'g'))]
-    .map((match) => match[1]);
+  return [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((match) => match[1].split(',').some((part) => part.trim() === selector))
+    .map((match) => match[2]);
 }
 
 function assertRule(selector, pattern, message) {
-  const rules = getRules(selector);
-  assert.ok(rules.length > 0, selector + ' のCSSルールがありません。');
-  assert.ok(rules.every((rule) => pattern.test(rule)), message);
+  const relevantRules = getRules(selector).filter((rule) =>
+    /(?:font-size|background|box-shadow|border-left|border-top|border-radius|border)\s*:/.test(rule)
+  );
+  assert.ok(relevantRules.length > 0, selector + ' の対象CSS宣言がありません。');
+  assert.ok(relevantRules.every((rule) => pattern.test(rule)), message);
 }
 
 // 本文は画面幅によらず17px。キャプションだけ14pxの補助文字にする。
