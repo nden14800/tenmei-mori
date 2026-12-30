@@ -239,14 +239,23 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
   iconSystemCss.includes('height: 30px;') &&
   iconSystemCss.includes('align-self: start;'),
   '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
+const speedIconRule = iconSystemCss.match(/html body #view-settings \.howto-guide-setting-card\[aria-labelledby="settings-speed-heading"\] \.howto-guide-setting-icon \{([\s\S]*?)\}/);
 assert(iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-head') &&
   iconSystemCss.includes('align-self: flex-start !important;') &&
   iconSystemCss.includes('align-items: flex-start !important;') &&
-  iconSystemCss.includes('html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon') &&
-  iconSystemCss.includes('margin-top: 4px !important;') &&
+  speedIconRule && speedIconRule[1].includes('margin-top: 4px !important;') &&
+  speedIconRule[1].includes('place-items: center !important;') &&
+  !speedIconRule[1].includes('align-items: flex-start') &&
   !iconSystemCss.includes('html body #view-settings .howto-guide-setting-row {'),
-  '神速の祈りだけを他の設定項目と同じ上端位置・4pxのアイコン余白に合わせてください。');
+  '神速の祈りのアイコンは他項目と同じ24px枠内で中央配置し、見出し先頭の4pxオフセットだけを共有してください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
   html.includes('class="howto-guide-setting-row"') &&
   html.includes('class="howto-guide-setting-head"><span class="howto-guide-setting-icon">'),
   '神速の祈りは他の設定項目と同じ見出し・アイコン構造を維持してください。');
+
+
+assert(iconSystemCss.includes('html body #view-result:not(.printing) .result-message-flow-block') &&
+  iconSystemCss.includes('height: auto !important;') &&
+  iconSystemCss.includes('max-height: none !important;') &&
+  iconSystemCss.includes('html body #view-result:not(.printing) .detail-column'),
+  'モバイルのおみくじ本文・詳細欄はデスクトップ用の実測固定高さを解除し、文字の重なりを防いでください。');
