@@ -134,6 +134,8 @@ assert.match(css, /img\.tm-brand-mark\s*\{[^}]*width:\s*20px;[^}]*height:\s*20px
   'official brand marks must use fixed 20px dimensions independent of inherited font size');
 assert.match(css, /img\.tm-brand-mark--large\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*flex-basis:\s*32px/s,
   'large Discord brand marks must remain fixed at 32px');
+assert.match(css, /img\.tm-brand-mark--facebook\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;[^}]*flex-basis:\s*28px/s,
+  'Facebook official SVG artboard whitespace must be compensated so the visible mark matches adjacent 20px marks');
 assert.match(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#5865f2;/s,
   'white Discord symbol must sit on the official Discord blurple backing, not a white tile');
 assert.doesNotMatch(css, /\.tm-brand-mark\s*\{[^}]*width:\s*1\.25em/s,
