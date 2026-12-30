@@ -783,3 +783,69 @@
 - activeナビゲーションと選択中プロフィールの`-fill`グリフを維持するよう修正。コントロールのclass変更時には子孫アイコンも再評価し、選択状態の切替に追随する。
 - Bootstrap Icons CSSはブランドグリフと選択状態のfilled表示を維持するため残す。通常の非ブランドアイコンはLucideへ移行済み。
 - 実ブラウザー確認はユーザー了承により省略。未実施として明記し、CI/静的回帰検査と混同しない。
+
+
+## 2026-12-30 — SNS共有アクションの公式ブランド素材を再監査
+
+- 初回のアイコン刷新で採用した「プロフィールリンクではない共有アクションにはブランドロゴを使わない」という一律ルールを再検討。各社の公式ガイドラインはサービスごとに条件が異なるため、この区別だけでロゴ使用不可とは判断しない。
+- LINE公式資料は、Webサイト用の公式共有ボタンとカスタムアイコン方式を明示的に提供。Threads / Instagram / FacebookはMeta Brand Resource Centerで公式素材を配布し、余白・最小サイズ・ブランド誤認防止等の条件を指定。Xも現行ロゴ素材を公式配布。
+- Blueskyの許可不要な蝶アイコン利用はプロフィールへのリンク等に限定。TikTok Developer Guidelinesの書面許可要件はDeveloper連携アプリ向けページに記載されており、通常の外部共有リンクに対する適用範囲は断定しない。
+- 現在の index.html の共有ボタンはLucide汎用アイコンのまま。公式ロゴ素材の取得・同梱とUI反映は未完了。署名付き・期限付きCDN画像URLや第三者による再描画を公式素材として採用しない。
+- 作業ブランチ chore/social-brand-guidelines-review で方針文書を更新。次工程で公式配布ファイルの入手条件を確認し、使用条件を満たす素材からリポジトリ内へ同梱する。共有処理、ラベル、DB/APIは変更しない。
+- 参照: LINE https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / Threads https://www.meta.com/ja-jp/brand/resources/instagram/threads/ / Instagram https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / Facebook https://www.meta.com/ja-jp/brand/resources/facebook/logo/ / X https://about.x.com/ja/who-we-are/brand-toolkit / Bluesky https://bsky.social/about/support/branding / TikTok https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+
+
+## 2026-12-30 — 公式ブランド利用条件の追加確認
+
+- Facebook公式ガイドラインは、現行ロゴの最小幅16px・幅の1/4のクリアスペースに加え、「ロゴの横にFacebookと書く」ことも禁止例として明記。現行のアイコン＋Facebook文字ラベルのボタンを公式ロゴへ単純置換しない。
+- Bluesky公式ブランドガイドラインでは、単独の蝶アイコンはプロフィールリンク等に限り許可不要。投稿Composerを開く共有ボタンには使わない。
+- YouTube Iconはソーシャルメディアアイコンパネルで使用できるが、リンク先はYouTubeチャンネルに限る。YouTube投稿Composerの共有ボタンには流用しない。
+- LINEは公式の共有ボタン・カスタムアイコン・サンプル画像を提供する一方、Social Plugins利用ガイドラインへの同意が必要。ユーザーに代わって同意せず、同意状態を確認するまで現在の共有ボタンを維持する。
+- X公式外部パートナー向けガイドは白黒ロゴとロゴ幅相当の余白を指定し、ガイドに明記されない用途はブランド担当者への確認を促す。共有Composerでの使用許諾が明示されないため汎用アイコンを維持。
+- Instagram / Threadsは公式ロゴパックを提供するが、素材配布ページへの同意や各ブランド条件を確認する必要があり、共有Composerボタンへの適用を公式に明示した資料は未確認。単純な置換は行わない。
+- TikTok Developer Guidelinesの事前書面許可はTikTok for Developers連携アプリ向けの規定。一般的な外部共有リンクへの適用範囲は断定しない。許可が確認できるまで汎用アイコンを維持。
+- 結論: 現時点で公式資料により共有アクション用途が明示されるのはLINE Social Plugins。ただし規約同意が前提のため、ユーザー確認なしで新しい公式素材を導入しない。index.html・共有関数・本番UIは未変更。
+- 参照: LINE https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / Facebook https://www.meta.com/ja-jp/brand/resources/facebook/logo/ / Bluesky https://bsky.social/about/support/branding / X https://about.x.com/ja/who-we-are/brand-toolkit / YouTube https://developers.google.com/youtube/terms/branding-guidelines / TikTok https://developers.tiktok.com/docs/en/getting-started-design-guidelines
+
+
+## 2026-12-30 — SNS共有アイコン追加調査（Telegramほか）
+
+- Telegram公式Sharing ButtonはカスタムUIを明示的に許可し、Telegram公式ロゴのカスタムボタン内使用も明記。共有Composer用途の明確な候補だが、現行共有UIにTelegramボタンはないため新規追加は今回のスコープ外。
+- Discordは公式Symbolの単独使用をブランドが明確な文脈に限定。現在の共有ボタンではDiscord名の表示を維持し、公式マークを改変しない。
+- WhatsApp公式ロゴ素材は公式リソースセンターから取得し、ガイドライン同意が前提。公式Chatボタンはチャット開始用途のため、共有Composerへ転用しない。
+- Pinterestの公式バッジCTA・プロフィール誘導と、開発者向けSave Buttonウィジェットを区別。Redditは公式ブランド素材を確認したが、一般共有Composerへのロゴ利用許可は未確認。
+- 参照: https://core.telegram.org/widgets/share / https://telegram.org/press / https://discord.com/branding / https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://developers.pinterest.com/docs/web-features/buttons/ / https://redditinc.com/brand
+
+
+### 2026-12-30 — 公式素材の取得元を確認
+
+Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram」ボタンでの使用を明示。公式共有ボタン用途の候補として扱うが、取得後にZIP内の形式・解像度を確認してから同梱する。Xは公式Brand Toolkitから素材を取得できるが、各種規約への準拠が必要で、共有Composer用途の許可が明確になったとは扱わない。Instagram / ThreadsはMeta公式Brand Resource Centerのみを素材元とし、Threadsのロゴパックは利用条件への同意後に取得する。Discordは公式Brand Kitを使用し、ロゴを改変しない。配布元の確認と利用条件の充足・同意は分けて管理する。
+
+参照: https://telegram.org/press / https://core.telegram.org/widgets/share / https://about.x.com/ja/who-we-are/brand-toolkit / https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/instagram/threads/ / https://discord.com/branding
+
+
+## 2026-12-30 — 公式素材の形式・配布条件の追加確認
+
+- LINEはSocial Plugins専用の共有ボタン用サンプル画像を6言語で提供し、Retina向け2倍サイズ。「LINEで送る」を推奨。一般のLINEアプリアイコンとは区別し、利用ガイドライン同意は未確認のまま保留。
+- Bluesky公式素材はSVG / PNG。蝶アイコンの許可不要利用はプロフィールリンク等に限定されるため、共有Composerボタンへは流用しない。
+- Threads公式ロゴパックはMeta公式ページ上でガイドライン等への同意後に取得する方式。こちらで同意せず、素材取得は保留。
+- LINE一般ブランドアイコンのAI / PSD / PNG素材と、Social Plugins共有ボタン専用素材は別扱い。共有用途では専用デザインガイドを優先。
+- 配布ページの存在だけでは利用条件を満たしたことにならない。今回、素材ファイルの取得・同梱およびUI変更は行っていない。
+- 参照: https://developers.line.biz/ja/docs/line-social-plugins/resources/design-guide/ / https://developers.line.biz/ja/docs/line-social-plugins/install-guide/using-line-share-buttons/ / https://bsky.social/about/support/branding / https://www.meta.com/brand/resources/threads/ / https://www.line.me/ja/logo
+
+
+## 2026-12-30 — TikTok・Discord・Xの利用条件を再確認
+
+- TikTokの2026-12-16更新Developer Brand Guidelinesは、開発者連携アプリでのロゴ等の使用に事前の書面許可を要求。Content Sharing GuidelinesのShare to TikTokはAPI連携であり、現行の単純なアプリ遷移とは区別する。許可未確認のため汎用アイコンを維持。
+- Discord公式Brand Guidelinesはブランド素材の使用に原則許可が必要とし、シンボル単体にも条件を設定。現行ボタンのロゴ差し替えは保留。
+- Xは公式パートナー向け旧ガイドにロゴ形状・余白の指定があるが、現行の一般共有Composerボタンへの許諾を確認できず、差し替え保留。
+- 参照: https://developers.tiktok.com/docs/en/getting-started-design-guidelines / https://developers.tiktok.com/docs/en/content-sharing-guidelines / https://discord.com/branding / https://business.x.com/en/resources/brand-toolkit
+
+
+## 2026-12-30 — Instagram・WhatsApp・Pinterest・Redditの追加確認
+
+- Instagramは公式配布素材のみ使用可。ブランドの過度な強調や提携誤認を避ける必要があり、Instagram/Facebookと他SNSを同じ場所で言及することも一般的な「…でフォロー」CTA以外は避けるよう指定。複数SNS共有Composerでのロゴ利用は不整合の懸念があるため保留。
+- WhatsAppは公式素材利用の前提としてガイドライン同意が必要。未同意のため保留。
+- PinterestバッジはCTAと所定テンプレートが必須。Save機能やプロフィール誘導向けの条件で、一般共有Composerへの転用根拠にはならない。
+- Redditは商標利用に許可が必要。Snooの個人・非営利利用案内も共有UIでの一般利用許諾とは異なるため保留。
+- 参照: https://www.meta.com/ja-jp/brand/resources/instagram/instagram-brand/ / https://www.meta.com/ja-jp/brand/resources/whatsapp/whatsapp-brand/ / https://business.pinterest.com/ja/brand-guidelines/ / https://redditinc.com/policies/trademark-use-policy
