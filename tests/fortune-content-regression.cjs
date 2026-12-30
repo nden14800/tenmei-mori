@@ -208,6 +208,20 @@ console.log(JSON.stringify({
 
 
 // UI polish regressions: result-slip contrast, counter rhythm, and inline icon alignment.
+assert(iconSystemCss.includes('align-self: flex-start !important;') &&
+  iconSystemCss.includes('margin-top: 4px !important;'),
+  '神速の祈りのアイコンと見出しを、同じ設定項目の上端・4px位置に固定してください。');
+assert(iconSystemCss.includes('html body .toast-notification') &&
+  iconSystemCss.includes('touch-action: pan-y pinch-zoom;') &&
+  iconSystemCss.includes('overflow-x: hidden !important;') &&
+  iconSystemCss.includes('overscroll-behavior-x: none;'),
+  '通知は横スクロールを禁止し、縦スクロールとピンチズームを維持してください。');
+assert(iconSystemCss.includes('#view-result #result-display-area > .s3r-cardwrap') &&
+  iconSystemCss.includes('width: 100% !important;') &&
+  iconSystemCss.includes('max-width: 100% !important;') &&
+  iconSystemCss.includes('#result-card-outer.result-card-outer'),
+  'モバイルのおみくじ札は親ラッパーからカード本体まで画面幅に収めてください。');
+
 const iconSystemCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
 assert(iconSystemCss.includes('vertical-align: middle;') && iconSystemCss.includes('align-self: center;'),
   'Lucide SVGアイコンを本文文字・flex行の中央にそろえてください。');
