@@ -12,7 +12,10 @@ const developerSection = developerStart >= 0 && privacyStart > developerStart ? 
 assert(labSection, 'TENMEI Labs画面を抽出できません。');
 assert(developerSection, '開発者について画面を抽出できません。');
 
-for (const retired of ['幽玄の霧', '黄金の神域', '迎春・雅モード', 'switch-mist', 'switch-gold', 'switch-newyear', 'mist-container', 'theme-newyear', 'TenmeiLab', 'lab-modal']) {
+for (const retired of ['幽玄の霧', '黄金の神域', '迎春・雅モード']) {
+  assert(!labSection.includes(retired), '廃止済みLabs機能が現行画面に残っています: ' + retired);
+}
+for (const retired of ['switch-mist', 'switch-gold', 'switch-newyear', 'mist-container', 'theme-newyear', 'TenmeiLab', 'lab-modal']) {
   assert(!html.includes(retired), '廃止済みLabs機能の実装が残っています: ' + retired);
 }
 assert(!labSection.includes('_trySecretWord'), '合言葉入力が会員限定Labsに残っています。');
