@@ -323,3 +323,20 @@ for (const required of [
 }
 assert(html.includes('tenmei-icon-system.css?v=20261231-settings-lucide-theme-final'),
   '設定アイコンとテーマ枠の修正CSSを確実に再取得できるようキャッシュキーを更新してください。');
+
+
+// Reading preference selector frames remain intrinsic and independent of the theme card.
+for (const required of [
+  'html body #view-settings .howto-guide-settings-grid--reading {',
+  'align-items: start !important;',
+  'html body #view-settings .howto-guide-settings-grid--reading > .howto-guide-setting-card',
+  'display: block !important;',
+  'height: auto !important;',
+  'html body #view-settings .howto-guide-settings-grid--reading > .howto-guide-setting-card > .howto-guide-option-group',
+  'flex: 0 0 auto !important;',
+  'margin: 16px 0 0 !important;',
+  'html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon',
+  'margin-top: 4px !important;',
+]) {
+  assert(iconSystemCss.includes(required), `読書設定の枠の独立性／神速の祈りアイコン位置の回帰ルールが不足しています: ${required}`);
+}
