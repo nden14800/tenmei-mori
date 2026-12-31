@@ -943,3 +943,12 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - Web調査: Bootstrap公式のCSS変数・タイポグラフィ・コンポーネント設計を参照し、既存トークンと共通部品を使う方針を確認（https://getbootstrap.com/docs/5.3/customize/css-variables/、https://getbootstrap.com/docs/5.3/content/typography/、https://getbootstrap.com/docs/5.3/customize/components/）。
 - 回帰検査: tests/new-year-countdown-ui-regression.cjsを追加し、head内CSS配置、V5共通クラス、色・書体トークン、文字サイズ、モバイル2列、装飾の除去、日本時間の表示条件、既存カウントダウンの保持を検査。onboarding-regression workflowへ接続。
 - 実ブラウザーの目視QAは未実施。PRの回帰テストとCIで確認する。
+
+
+## 2026-12-31 — 新年カウントダウンを選択タイムゾーンへ対応
+
+- 原因: カウントダウン制御だけが `Asia/Tokyo` とUTC+9の固定計算を使用しており、設定画面で選んだタイムゾーン（または任意のIANAタイムゾーン）を無視していた。
+- 修正: サイト共通の `TenmeiTime.getTimeZone()` を参照し、選択されたタイムゾーンで現在日付・新年の挨拶期間・カウントダウンを判定。新年の到達時刻は、その地域の1月1日00:00をIntl.DateTimeFormatの実際のオフセットから解決するため、固定UTCオフセットに依存しない。タイムゾーン変更イベントを受けたら即時再計算する。
+- 既存の「デバイスに合わせる」、プリセット、任意IANAタイムゾーン入力、設定保存、Ver.5.0の紙面UI、表示期間（12月26〜31日／1月1〜3日）、1秒更新を維持。
+- Web調査: MDNのIntl.DateTimeFormat（IANAタイムゾーン指定・hourCycle）とformatToParts（日時要素の分解）を参照。https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat / https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts
+- 回帰テスト: 日本時間とニューヨーク／ロンドンで同一のUTC時刻を与え、日付境界・新年の到達までの時間がそれぞれの現地時間に合うことを実行テストする。固定UTC+9の再混入も検出する。

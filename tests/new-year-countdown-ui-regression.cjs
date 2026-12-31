@@ -36,7 +36,11 @@ assert.match(styles, /@media\(max-width:768px\)/, 'モバイル用の2列表示�
 assert.doesNotMatch(styles, /linear-gradient|radial-gradient|box-shadow|border-radius|::before|backdrop-filter/, 'カード風グラデーション・影・円形装飾を使わず紙面意匠にしてください。');
 assert.ok(styles.startsWith('<style id="new-year-countdown-styles">'), '新年カウントダウンのCSSブロックが正しくありません。');
 
-assert.match(controller, /timeZone:'Asia\/Tokyo'/, '日本時間を基準にしてください。');
+assert.match(controller, /window\.TenmeiTime&&typeof window\.TenmeiTime\.getTimeZone==='function'/, 'サイト共通の選択タイムゾーンを参照してください。');
+assert.match(controller, /new Intl\.DateTimeFormat\('en-US',\{timeZone:timeZone/, '選択されたIANAタイムゾーンで日時を分解してください。');
+assert.match(controller, /function startOfLocalYear\(year\)/, '選択タイムゾーンの1月1日午前0時を算出してください。');
+assert.match(controller, /tenmei:timezone-changed/, '設定変更時にカウントダウンを即時更新してください。');
+assert.doesNotMatch(controller, /Asia\/Tokyo|Date\.UTC\([^;]+-9\*60\*60\*1000/, '日本時間固定の計算を残さないでください。');
 assert.match(controller, /date\.month===12&&date\.day>=26&&date\.day<=31/, '12月26〜31日の表示条件を維持してください。');
 assert.match(controller, /date\.month===1&&date\.day>=1&&date\.day<=3/, '1月1〜3日の挨拶表示を維持してください。');
 assert.match(controller, /window\.setInterval\(update,1000\)/, '1秒ごとの更新を維持してください。');
@@ -44,4 +48,47 @@ assert.doesNotMatch(controller, /new-year-countdown__eyebrow/, '削除した英�
 assert.match(html, /id="countdown-overlay"/, '既存のおみくじ用カウントダウンを変更しないでください。');
 
 new Function(controller.slice(controller.indexOf('>') + 1));
-process.stdout.write('New Year countdown Ver.5 paper UI regression: PASS\n');
+
+// Execute the real controller at the same instant in several zones.
+const vm = require('node:vm');
+function runAt(timeZone, isoInstant) {
+    const elements = {
+        'new-year-countdown': { dataset: {}, hidden: false, setAttribute(name, value) { this[name] = value; } },
+        'new-year-countdown-message': { textContent: '' },
+        'new-year-countdown-timer': { hidden: false },
+        'new-year-countdown-title': { textContent: '' },
+        'new-year-days': { textContent: '' },
+        'new-year-hours': { textContent: '' },
+        'new-year-minutes': { textContent: '' },
+        'new-year-seconds': { textContent: '' }
+    };
+    class FixedDate extends Date {
+        constructor(...args) { super(...(args.length ? args : [isoInstant])); }
+        static now() { return new Date(isoInstant).getTime(); }
+    }
+    const sandbox = {
+        Date: FixedDate,
+        Intl,
+        document: {
+            hidden: false,
+            getElementById(id) { return elements[id] || null; },
+            addEventListener() {}
+        },
+        window: {
+            TenmeiTime: { getTimeZone() { return timeZone; } },
+            setInterval() {},
+            addEventListener() {}
+        }
+    };
+    vm.runInNewContext(controller.slice(controller.indexOf('>') + 1), sandbox);
+    return elements;
+}
+const tokyo = runAt('Asia/Tokyo', '2026-12-31T15:00:00.000Z');
+assert.equal(tokyo['new-year-countdown-timer'].hidden, true, '東京では現地1月1日になった瞬間に挨拶へ切り替えてください。');
+assert.equal(tokyo['new-year-countdown-title'].textContent, '新しい一年が、はじまりました。');
+const newYork = runAt('America/New_York', '2026-12-31T15:00:00.000Z');
+assert.equal(newYork['new-year-countdown-timer'].hidden, false, 'ニューヨークでは同じ瞬間も12月31日なのでカウントダウンを表示してください。');
+assert.equal(newYork['new-year-hours'].textContent, '14', 'ニューヨークの現地新年まで14時間であることを確認してください。');
+const london = runAt('Europe/London', '2026-12-31T15:00:00.000Z');
+assert.equal(london['new-year-hours'].textContent, '09', 'ロンドンの現地新年まで9時間であることを確認してください。');
+process.stdout.write('New Year countdown selected-timezone regression: PASS\\n');

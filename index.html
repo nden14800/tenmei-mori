@@ -27577,15 +27577,44 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
     var timer=document.getElementById('new-year-countdown-timer');
     var fields={days:document.getElementById('new-year-days'),hours:document.getElementById('new-year-hours'),minutes:document.getElementById('new-year-minutes'),seconds:document.getElementById('new-year-seconds')};
     var heading=document.getElementById('new-year-countdown-title');
-    var formatter=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric'});
-    function tokyoDate(now){
+    var activeTimeZone=getTimeZone();
+    var formatter=createFormatter(activeTimeZone);
+    function getTimeZone(){
+        try{
+            return window.TenmeiTime&&typeof window.TenmeiTime.getTimeZone==='function'
+                ?window.TenmeiTime.getTimeZone()
+                :Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+        }catch(error){return 'UTC';}
+    }
+    function createFormatter(timeZone){
+        return new Intl.DateTimeFormat('en-US',{timeZone:timeZone,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});
+    }
+    function dateParts(now){
         var result={};
         formatter.formatToParts(now).forEach(function(part){if(part.type!=='literal')result[part.type]=Number(part.value);});
         return result;
     }
+    function startOfLocalYear(year){
+        var desired=Date.UTC(year,0,1,0,0,0);
+        var candidate=desired;
+        // Resolve local midnight using the zone's actual offset on that date (including DST rules).
+        for(var i=0;i<4;i++){
+            var parts=dateParts(new Date(candidate));
+            var represented=Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute,parts.second);
+            var correction=desired-represented;
+            candidate+=correction;
+            if(correction===0)break;
+        }
+        return candidate;
+    }
     function pad(value){return String(value).padStart(2,'0');}
     function update(){
-        var now=new Date(),date=tokyoDate(now);
+        var selectedTimeZone=getTimeZone();
+        if(selectedTimeZone!==activeTimeZone){
+            activeTimeZone=selectedTimeZone;
+            formatter=createFormatter(activeTimeZone);
+        }
+        var now=new Date(),date=dateParts(now);
         var isCountdown=date.month===12&&date.day>=26&&date.day<=31;
         var isGreeting=date.month===1&&date.day>=1&&date.day<=3;
         if(!isCountdown&&!isGreeting){root.hidden=true;return;}
@@ -27601,13 +27630,14 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
         heading.textContent='新しい一年まで、あと少し。';
         message.textContent='新しい年の訪れを、静かに待ちましょう。';
         root.setAttribute('aria-label','新年までのカウントダウン');
-        var target=Date.UTC(date.year+1,0,1,0,0,0)-9*60*60*1000;
+        var target=startOfLocalYear(date.year+1);
         var totalSeconds=Math.max(0,Math.floor((target-now.getTime())/1000));
         var values={days:Math.floor(totalSeconds/86400),hours:Math.floor(totalSeconds%86400/3600),minutes:Math.floor(totalSeconds%3600/60),seconds:totalSeconds%60};
         Object.keys(fields).forEach(function(key){fields[key].textContent=key==='days'?String(values[key]):pad(values[key]);});
     }
     update();
     window.setInterval(update,1000);
+    window.addEventListener('tenmei:timezone-changed',update);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
 })();
 </script>
