@@ -101,7 +101,7 @@ assert.equal(
 requireText('.footer-v5-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}', 'フッターのブランドマークを切り抜かず表示してください。');
 requireText('.footer-v5-social-link{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid var(--tm-border);border-radius:50%', 'SNSボタンは48pxの丸型デザインを維持してください。');
 requireText('.footer-v5-social-youtube{background:#ff0000;border-color:#ff0000;color:#fff}', 'YouTubeアイコンを赤い背景上で白く表示してください。');
-requireText('.footer-v5-social-link.footer-v5-social-discord:hover,.footer-v5-social-link.footer-v5-social-github:hover,.footer-v5-social-link.footer-v5-social-youtube:hover{color:#fff}', 'SNSブランドボタンのホバー時も白い前景色を維持してください。');
+requireText('.footer-v5-social-link.footer-v5-social-discord:hover,.footer-v5-social-link.footer-v5-social-github:hover,.footer-v5-social-link.footer-v5-social-youtube:hover{color:#fff;}', 'SNSブランドボタンのホバー時も白い前景色を維持してください。');
 const footerSection = html.match(/<footer id="site-footer"[\s\S]*?<\/footer>/)?.[0] || '';
 assert(footerSection, 'サイトフッターを抽出できません。');
 assert.equal(footerSection.includes('class="footer-v5-column"'), false, '旧フッター列が残っています。');
