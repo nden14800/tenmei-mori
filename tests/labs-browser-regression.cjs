@@ -90,6 +90,13 @@ const server = http.createServer((req, res) => {
       assert.equal(await disclosureChevron.isVisible(), true, viewport.name + ': disclosure chevron is not visible');
       assert.equal(await disclosure.evaluate((node) => node.open), false, viewport.name + ': disclosure should start collapsed');
       assert.equal(await disclosureChevron.evaluate((node) => getComputedStyle(node).transform), 'none', viewport.name + ': collapsed chevron should point down');
+      const disclosureBounds = await disclosureSummary.boundingBox();
+      const chevronBounds = await disclosureChevron.boundingBox();
+      assert(disclosureBounds && chevronBounds, viewport.name + ': disclosure alignment bounds missing');
+      assert(Math.abs((disclosureBounds.x + disclosureBounds.width) - (chevronBounds.x + chevronBounds.width)) <= 2, viewport.name + ': disclosure chevron is not aligned to the far edge');
+      const maintenanceHeadingFont = await page.locator('.developer-study-maintenance-tool h3').evaluate((node) => getComputedStyle(node).fontFamily);
+      const sharedBodyFont = await page.locator('.developer-study-repository-name').first().evaluate((node) => getComputedStyle(node).fontFamily);
+      assert.equal(maintenanceHeadingFont, sharedBodyFont, viewport.name + ': maintenance preview heading font differs from the developer page body font');
       await disclosureSummary.click();
       await page.locator('#developer-secret-input').waitFor({ state: 'visible' });
       assert.equal(await disclosure.evaluate((node) => node.open), true, viewport.name + ': disclosure did not open');
