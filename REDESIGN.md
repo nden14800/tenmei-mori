@@ -983,3 +983,13 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - Web調査: MDNのIntl.DateTimeFormat / formatToPartsと、W3CのWorking with Time and Timezones（Recurring Events）を参照。毎年の現地時刻を基準にし、固定秒数で年を足す設計を避ける考え方を確認。JSTは通年UTC+09:00のため、1月2日16:00 JSTを各年のUTC時刻へ変換している。
 - 回帰テスト: 1周年・2周年の直前と到達後、表示期間の前後、東京とニューヨークで同じ到達瞬間になること、コンパクトなレイアウト契約を検査。
 - 実ブラウザー目視QAは未実施。PRのCIで回帰テストを確認する。
+
+
+## 2026-12-31 — 全国・土地の運気マップ操作アイコンをLucideへ統一
+
+- 原因: Leaflet Fullscreen Controlは拡張独自の背景SVGを、Locate ControlはFont Awesomeのクラスアイコンを使用しており、サイト共通のLucideスプライトを使用していなかった。
+- 修正: 全画面ボタンの`content`にLucide SVGを指定し、`enterFullscreen` / `exitFullscreen`イベントに合わせて`maximize` / `minimize`を切り替える。現在地コントロールは専用クラスを指定して`map-pin`を描画し、Font Awesome依存を除去。Leafletの地図操作・位置情報取得・全画面機能は維持。
+- スタイル: 48pxの操作領域を維持し、SVGを中央配置。ライト／ダーク両テーマの既存コントロール配色を維持。
+- Web調査: Lucide公式SVG spriteガイド、Leaflet Fullscreen Control v4.0.0の実装・CSS、Locate Controlのアイコン設定を確認。
+- 回帰テスト: `tests/prefecture-ui-regression.cjs`へ両ボタンのLucide参照・状態切替・配置検査を追加し、fortune-content-regression workflowで実行する。
+- 実ブラウザー／実機の表示確認は未実施。CIの結果を確認する。
