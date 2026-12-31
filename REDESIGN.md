@@ -985,11 +985,11 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - 実ブラウザー目視QAは未実施。PRのCIで回帰テストを確認する。
 
 
-## 2026-12-31 — 全国・土地の運気マップ操作アイコンをLucideへ統一
+## 2026-12-31 — 全国・土地の運気マップ標準アイコンの表示位置を修正
 
-- 原因: Leaflet Fullscreen Controlは拡張独自の背景SVGを、Locate ControlはFont Awesomeのクラスアイコンを使用しており、サイト共通のLucideスプライトを使用していなかった。
-- 修正: 全画面ボタンの`content`にLucide SVGを指定し、`enterFullscreen` / `exitFullscreen`イベントに合わせて`maximize` / `minimize`を切り替える。現在地コントロールは専用クラスを指定して`map-pin`を描画し、Font Awesome依存を除去。Leafletの地図操作・位置情報取得・全画面機能は維持。
-- スタイル: 48pxの操作領域を維持し、SVGを中央配置。ライト／ダーク両テーマの既存コントロール配色を維持。
-- Web調査: Lucide公式SVG spriteガイド、Leaflet Fullscreen Control v4.0.0の実装・CSS、Locate Controlのアイコン設定を確認。
-- 回帰テスト: `tests/prefecture-ui-regression.cjs`へ両ボタンのLucide参照・状態切替・配置検査を追加し、fortune-content-regression workflowで実行する。
-- 実ブラウザー／実機の表示確認は未実施。CIの結果を確認する。
+- 原因: 地図の操作ボタンを48pxへ拡大した一方、Fullscreen Controlの26pxスプライト位置とLocate Controlの16pxアイコン余白は既定の小さいボタン寸法のままだった。標準アイコン自体を別ライブラリへ置き換える必要はない。
+- 修正: Leaflet Fullscreen Controlの標準SVGスプライトを48pxボタン内で中央表示し、全画面ON時のスプライト位置も合わせる。Locate Controlは標準の位置矢印／ローディングアイコンを維持し、ボタン内で中央配置。ダークテーマでは未アクティブ時の黒い標準アイコンを反転して視認性を確保。
+- JavaScriptのアイコン指定や独自SVG挿入は行わず、既存のLeaflet拡張と標準CSSアイコンを維持する。
+- Web調査: Leaflet Fullscreen 4.0.0のCSS・SVGスプライト、Locate Control 0.81.0のCSS、Leafletの標準コントロール寸法を確認。
+- 回帰テスト: 48pxボタンでの標準アイコン配置、全画面ON時のスプライト位置、Lucideへの置き換えがないことを検査。
+- 実ブラウザー／実機の目視QAは未実施。PRのCIで回帰テストを確認する。
