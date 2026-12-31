@@ -933,3 +933,15 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - 保存・依存関係: 3つの表示設定は `AppConfig` の `mist`／`gold`／`newyear` と、ゲスト／メール別 `lab_settings_*`（ログイン時は `/api/user/settings` 同期）に関連。霧の詳細値は別キー `tenmei_lab_detailed_config`。合言葉は `window._trySecretWord` の既存隠し要素処理へ接続。メンテナンス訓練は `LabAuth.isVerified()` と `checkMaintenance(true)` に依存する。
 - 既存コードには「正式採用済み機能はLabsから除外」とする古いコメントと、現行カード／設定に残る `newyear` などが混在しており、画面表示・設定保存・適用処理の三者を突き合わせてから整理する必要がある。次回はログイン状態で実際のLabs表示を一緒に確認し、各機能を「維持／統合・移動／廃止／新規置換」に分類してから、保存キー・同期・隠し要素・メンテナンス権限への影響を確認する。今回は機能・設定キー・API・表示文言を変更しない。
 - 通知履歴の全削除確認は、通知履歴自体がネイティブ `dialog.showModal()` のtop layerにあるのに、共通 `showConfirm` が通常のbodyオーバーレイだったため背面に隠れていた。全削除時のみ共通確認をネイティブdialogとしてtop layerへ積むオプションを追加し、既存の確認UI・キャンセル／Esc・フォーカストラップを維持する。
+
+## 2026-12-31 — TENMEI Labs再編・結果札デザイン試作室
+
+- Ver.5.0「紙面の杜」への主要画面刷新と社務所だよりID93の内容を照合し、Labsを「通常機能へまだ採用していない実験的な試作を確認する場所」として整理した。ID93本文・過去の社務所だより・更新履歴の過去記録は書き換えない。
+- 廃止: 「幽玄の霧」「黄金の神域」「迎春・雅モード」。カードだけでなく、関連するテーマCSS、霧のDOM、設定適用処理、設定初期化、詳細設定コントローラーを削除した。ダーク／ライト／システムテーマ、読書設定、その他のAppConfig設定は維持。
+- 保存データ移行: AppConfig.getCurrent と saveLabSettings で旧 mist / gold / newyear キーを除外。loadLabSettings は旧 tenmei_lab_detailed_config を削除し、ゲスト／ユーザー別localStorageを整理。旧キーがクラウド設定に残っていた場合は、認証済み設定APIへ整理済み設定を再送する。認証・APIの仕様自体は変更しない。
+- 移設: 合言葉入力欄とメンテナンス画面プレビューを、会員限定のLabsから公開「開発者について」画面の「開発者向け確認機能」へ移動。合言葉は既存 window._trySecretWord エンジン、メンテナンス確認は既存 checkMaintenance(true) の表示確認モードを利用。Workerの実メンテナンス状態は変更しない。隠しキーボード合言葉と既存演出は維持。
+- 新設: 「おみくじ結果札・デザイン試作室」。伝統／紙面／簡潔の3レイアウトを切り替えるプレビュー専用UI。サンプル文言・数値は架空。選択状態は保存せず、実際のおみくじ結果・履歴・共有画像・APIへ接続しない。ネイティブ dialog の showModal() / close() を使い、閉じるボタンとEscキーで終了できる。
+- 使い方ページとLabs解説ポップオーバーの案内を新しい配置・1試作カードへ追随。過去の更新履歴・公開記事は歴史的記録として維持する。
+- Web調査: Cloudscapeのプレビュー機能ガイダンス（試作状態・影響範囲の明示）、WAIのネイティブdialog技法（フォーカス移動・背景の操作抑止・Esc終了）、Chrome Developersのdialogガイドを参照。URL: https://cloudscape.design/patterns/general/announcing-beta-preview-features/ 、https://www.w3.org/WAI/WCAG22/Techniques/html/H102 、https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/dialog
+- 回帰検査: tests/labs-revamp-regression.cjs を追加。tests/maintenance-ui-regression.cjs を公開開発者ツールへ追随させ、onboarding-regression.yml でLabs再編・メンテナンス・合言葉テストを実行する。
+- 確認範囲: GitHub Actionsで回帰テストを実行して結果を確認する。実ブラウザーQAは既定方針により行わない。社務所だよりID93・記事JSON・バージョン番号・おみくじ実データは変更しない。

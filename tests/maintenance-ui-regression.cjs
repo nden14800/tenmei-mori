@@ -83,7 +83,11 @@ assert(!maintenanceFontRules.includes("'Noto Serif JP'"), 'メンテナンス画
 assert(!maintenanceFontRules.includes("'Noto Sans JP'"), 'メンテナンス画面に旧Noto Sans JP指定が残っています。');
 
 [
-  "onclick=\"if(LabAuth.isVerified()) { checkMaintenance(true); } else { showToast('会員限定機能です', 'warning'); }\"",
+  'id="view-developer"',
+  'id="developer-secret-input"',
+  'class="developer-study-maintenance-tool"',
+  'onclick="checkMaintenance(true)"',
+  'window._trySecretWord&&window._trySecretWord',
   // 2026-12-25: 合言葉は統合入力エンジン（triggerSecretWord）へ集約された
   'function triggerSecretWord(value) {',
   "if (key==='maintenance') { checkMaintenance(true); return true; }",
@@ -92,12 +96,17 @@ assert(!maintenanceFontRules.includes("'Noto Sans JP'"), 'メンテナンス画�
   assert(html.includes(text), `Labsまたは隠しコマンドによるメンテナンス訓練の契約が不足しています: ${text}`);
 });
 
-console.log('サーバーメンテナンス画面とテスト用隠しコマンドの回帰テストに合格しました。');
+assert(!html.includes('TenmeiLab'), '旧Labsコントローラーが残っています。');
+assert(!html.includes('labs-accent-maintenance'), 'メンテナンス確認UIがLabsに残っています。');
+assert(!html.includes('labs-accent-secret'), '合言葉入力UIがLabsに残っています。');
+assert(!html.includes('lab-secret-input'), '旧Labsの合言葉欄が残っています。');
+
+console.log('サーバーメンテナンス画面と公開開発者ツールの回帰テストに合格しました。');
 console.log(JSON.stringify({
   ver4MaintenanceInformationHierarchy: true,
   workerBackedMaintenanceControl: true,
   siteFontSystemApplied: true,
-  labsMemberOnlyTrainingPreserved: true,
+  publicDeveloperMaintenancePreview: true,
   hiddenCommandPreviewAvailable: true,
   lightDarkResponsiveAccessible: true,
 }, null, 2));
