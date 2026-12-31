@@ -107,9 +107,16 @@
     renderList();
   }
 
-  function clearAll() {
-    if (!state.items.length) return;
-    if (!window.confirm(state.clearAllButton ? state.clearAllButton.textContent : '')) return;
+  async function clearAll() {
+    if (!state.items.length || typeof window.showConfirm !== 'function') return;
+    var confirmed = await window.showConfirm({
+      title: '通知履歴をすべて削除しますか？',
+      message: '保存された通知履歴をすべて削除します。この操作は元に戻せません。',
+      confirmText: 'すべて削除',
+      cancelText: 'キャンセル',
+      danger: true
+    });
+    if (!confirmed) return;
     writeHistory([]);
     renderList();
   }
