@@ -74,4 +74,4 @@ const before=runAt('Asia/Tokyo','2026-12-25T14:59:59.000Z');
 assert.equal(before['anniversary-countdown'].hidden,true,'表示開始前はセクションを隠してください。');
 const after=runAt('Asia/Tokyo','2027-01-04T15:00:00.000Z');
 assert.equal(after['anniversary-countdown'].hidden,true,'表示期間終了後はセクションを隠してください。');
-process.stdout.write('Anniversary countdown regression: PASS\\n');
+process.stdout.write('Anniversary countdown regression: PASS\n');
