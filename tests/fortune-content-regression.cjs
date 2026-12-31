@@ -295,3 +295,8 @@ for (const required of [
 ]) {
   assert(iconSystemCss.includes(required), `設定アイコンとカード内ボタンの共通整列ルールが不足しています: ${required}`);
 }
+
+assert(iconSystemCss.includes('html body #view-status .timezone-setting-button') &&
+  iconSystemCss.includes('grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;') &&
+  iconSystemCss.includes('html body #view-status .timezone-setting-button > i:last-child'),
+  '稼働状況ページの再確認・プライバシー案内ボタンも設定画面と同じアイコン・文字・矢印配置にしてください。');
