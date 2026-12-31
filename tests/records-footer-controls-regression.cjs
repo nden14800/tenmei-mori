@@ -88,8 +88,12 @@ assert.equal(
 
 const foundationBlock = html.match(/<style id="tenmei-design-foundation">([\s\S]*?)<\/style>/)?.[1] || '';
 assert(foundationBlock, 'Ver.5デザイン基盤ブロックが見つかりません。');
-assert.equal(/\\.footer-v5-(?:nav|social-link|brand-mark|eyebrow|brand-name)\\b/.test(foundationBlock), false,
-  '旧フッターCSSが共通デザイン基盤から上書きしてはいけません。');
+assert.equal(
+  ['.footer-v5-nav', '.footer-v5-social-link', '.footer-v5-brand-mark', '.footer-v5-eyebrow', '.footer-v5-brand-name']
+    .some((selector) => foundationBlock.includes(selector)),
+  false,
+  '旧フッターCSSが共通デザイン基盤から上書きしてはいけません。'
+);
 requireText('.footer-v5-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))', 'デスクトップは主要4分類を上段に配置してください。');
 requireText('.footer-v5-group:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))', '「その他」は全幅を使い、リンクを複数列で整列してください。');
 requireText('.footer-v5-eyebrow{margin:0 0 4px;color:var(--tm-text-sub);font-size:14px', 'フッターの補助文字を14px以上にしてください。');
