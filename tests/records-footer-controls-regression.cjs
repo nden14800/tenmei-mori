@@ -115,7 +115,6 @@ const footerOtherEnd = footerSection.indexOf('</section>', footerOtherStart);
 assert(footerOtherStart >= 0 && footerOtherEnd > footerOtherStart, 'フッターの「その他」分類を抽出できません。');
 assert.equal(footerSection.slice(footerOtherStart, footerOtherEnd).includes('クッキー設定'), false, 'Cookie設定は主要ナビ5分類から分離してください。');
 requireText('class="footer-v5-utility-action" onclick="openCookiePreferences()"', 'Cookie設定をフッターの補助操作として残してください。');
-requireText('class="footer-v5-utility-action" onclick="openCookiePreferences()"', 'Cookie設定をフッターの補助操作として残してください。');
 assert(html.indexOf('id="mnav-lab"') < html.indexOf('id="mnav-notification-center"'), 'モバイル「その他」の通知履歴をPCナビと同じ順にしてください。');
 requireText('window.TenmeiNotificationCenter?.open()', 'フッターから通知履歴を開けるようにしてください。');
 requireText('.footer-v5-group:last-child{grid-column:1/-1', 'モバイル最終行の「その他」を全幅化して空白を残さないでください。');
