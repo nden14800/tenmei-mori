@@ -933,3 +933,13 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - 保存・依存関係: 3つの表示設定は `AppConfig` の `mist`／`gold`／`newyear` と、ゲスト／メール別 `lab_settings_*`（ログイン時は `/api/user/settings` 同期）に関連。霧の詳細値は別キー `tenmei_lab_detailed_config`。合言葉は `window._trySecretWord` の既存隠し要素処理へ接続。メンテナンス訓練は `LabAuth.isVerified()` と `checkMaintenance(true)` に依存する。
 - 既存コードには「正式採用済み機能はLabsから除外」とする古いコメントと、現行カード／設定に残る `newyear` などが混在しており、画面表示・設定保存・適用処理の三者を突き合わせてから整理する必要がある。次回はログイン状態で実際のLabs表示を一緒に確認し、各機能を「維持／統合・移動／廃止／新規置換」に分類してから、保存キー・同期・隠し要素・メンテナンス権限への影響を確認する。今回は機能・設定キー・API・表示文言を変更しない。
 - 通知履歴の全削除確認は、通知履歴自体がネイティブ `dialog.showModal()` のtop layerにあるのに、共通 `showConfirm` が通常のbodyオーバーレイだったため背面に隠れていた。全削除時のみ共通確認をネイティブdialogとしてtop layerへ積むオプションを追加し、既存の確認UI・キャンセル／Esc・フォーカストラップを維持する。
+
+
+## 2026-12-31 — 新年カウントダウンをVer.5.0「紙面の杜」へ統一
+
+- 対象: ホームの季節限定新年カウントダウン。社務所だよりID93「Ver.5.0『紙面の杜』」とREDESIGN.mdの見本5ホーム仕様を参照。
+- 原因: 初回実装は角丸パネル、グラデーション、円形装飾、影、11pxの英字小見出し、本文フォントの見出しを使い、V5のホーム共通意匠（透明背景、金の上罫、下罫、Shippori Mincho見出し、本文17px、補助14px）と不一致だった。CSSもbody終了付近に置かれ、V5の初回描画前スタイル配置ルールに従っていなかった。
+- 修正: 既存ホームのhome-v4-section-card／home-v4-section-head／home-v4-section-noteを再利用。カード面・影・グラデーション・円形装飾・英字飾りを廃し、金の上罫と本文の罫線、既存デザイントークン、明朝の数字、本文17px・補助14pxで統一。モバイルは2列表示。CSSをhead終了前へ移動し、カウントダウン本体の日本時間判定・期間・更新周期・既存IDは維持。既存のおみくじ用countdown-overlayは変更しない。
+- Web調査: Bootstrap公式のCSS変数・タイポグラフィ・コンポーネント設計を参照し、既存トークンと共通部品を使う方針を確認（https://getbootstrap.com/docs/5.3/customize/css-variables/、https://getbootstrap.com/docs/5.3/content/typography/、https://getbootstrap.com/docs/5.3/customize/components/）。
+- 回帰検査: tests/new-year-countdown-ui-regression.cjsを追加し、head内CSS配置、V5共通クラス、色・書体トークン、文字サイズ、モバイル2列、装飾の除去、日本時間の表示条件、既存カウントダウンの保持を検査。onboarding-regression workflowへ接続。
+- 実ブラウザーの目視QAは未実施。PRの回帰テストとCIで確認する。
