@@ -29,7 +29,7 @@ for (const variant of ['classic', 'editorial', 'minimal']) {
   assert(labSection.includes('data-slip-variant="' + variant + '"'), '試作レイアウトがありません: ' + variant);
 }
 const controllerStart = html.indexOf('window.TenmeiSlipStudio = Object.freeze({');
-const controllerEnd = html.indexOf('});', controllerStart);
+const controllerEnd = html.indexOf('\n});\nconst labSlipDialog', controllerStart);
 assert(controllerStart >= 0 && controllerEnd > controllerStart, '試作室の制御APIがありません。');
 const controller = html.slice(controllerStart, controllerEnd);
 assert(controller.includes('.showModal()') && controller.includes('.close()'), 'ネイティブdialogの開閉がありません。');
