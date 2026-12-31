@@ -876,3 +876,14 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - 年表の比例バー、時代区分、画像フレーム、比較機能、拡大表示、文言、リンク先、動作は維持。
 - `tests/site-history-visual-consistency-regression.cjs` を追加し、`.github/workflows/site-history-regression.yml` で検査。
 - サイト全体の再設計・公開記事・バージョン番号・データ・APIは変更しない。
+
+
+## 通知履歴（2026-12-31・実装ブランチ）
+
+- 目的: 5秒で消える既存Toastとは別に、重要な通知を後から読み返せる通知履歴を追加する。
+- 保存方式: 既存のlocalStorage利用を維持し、通知履歴専用キー `tenmei_notification_history_v1` のみ追加。IndexedDB移行や既存キーの変更は行わない。
+- 保存対象: warning/errorは自動保存。info/successは `showToast(message, type, title, { history: true })` で明示した場合のみ保存。第4引数 `{ history: false }` で除外できる。上限100件。
+- UI: サイドバーとモバイル「記録」シートに通知履歴の入口を追加。未読件数、個別既読/未読・削除、全件既読・全件削除を提供。ダークモード・モバイル対応。本文はtextContentで表示。
+- 変更ファイル: `index.html`（遅延スクリプト読込）、`assets/js/notification-center.js`、`assets/css/notification-center.css`、`tests/notification-center-regression.cjs`。
+- 確認: JavaScript構文・静的契約チェックは実施。実ブラウザQAは未実施。既存Toastの5秒表示・スワイプ削除・aria-liveの実装は変更していない。
+- 状態: feature/notification-center ブランチで実装中。本番反映は未実施。
