@@ -74,6 +74,13 @@ const server = http.createServer((req, res) => {
       await page.locator('.lab-slip-studio-close').click();
       await page.waitForFunction(() => !document.getElementById('lab-slip-studio-dialog').open);
 
+      // Resolve the site's privacy-choice overlay before testing unrelated controls.
+      const cookieBanner = page.locator('#cookie-banner');
+      if (await cookieBanner.isVisible()) {
+        await page.locator('#cookie-banner .cookie-banner__secondary').click();
+        await cookieBanner.waitFor({ state: 'hidden' });
+      }
+
       await page.evaluate(() => window.showView('developer'));
       const tools = page.locator('#view-developer .developer-study-tools-panel');
       await tools.waitFor({ state: 'visible' });
@@ -81,6 +88,11 @@ const server = http.createServer((req, res) => {
       await page.locator('#developer-secret-input').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#view-developer .developer-study-maintenance-tool button').count(), 1);
 
+      // Clear transient toast overlays; the following click is the control under test.
+      await page.evaluate(() => {
+        const toastContainer = document.getElementById('toast-container');
+        if (toastContainer) toastContainer.replaceChildren();
+      });
       await page.locator('#view-developer .developer-study-maintenance-tool button').click();
       await page.locator('.maintenance-screen').waitFor({ state: 'visible' });
       assert.match(await page.locator('.maintenance-screen').innerText(), /表示確認モード|MAINTENANCE PREVIEW|プレビュー/);
