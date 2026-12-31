@@ -23,6 +23,8 @@ assert.ok(mobileResponsive.includes('#view-result:not(.printing) .result-v4-acti
 assert.ok(mobileResponsive.includes('#view-settings .howto-guide-settings-grid'), 'settings grids reflow on mobile');
 assert.ok(mobileResponsive.includes('#site-footer .footer-v5-nav'), 'footer content can shrink and wrap');
 assert.ok(mobileResponsive.includes('#view-site-history .tmh-events li'), 'site-history event rows reflow on mobile');
+assert.ok(html.includes('.tmh-next-card {\n        display:grid;') && html.includes('grid-template-columns:minmax(0,1fr) auto;'), 'site-history next-to-read cards use a compact mobile row layout');
+assert.ok(html.includes('.tmh-next-go { grid-column:2; grid-row:1 / span 2; margin-top:0; white-space:nowrap; }'), 'site-history next-to-read actions remain aligned beside their descriptions on mobile');
 assert.ok(mobileResponsive.includes('.member-login-primary,') && mobileResponsive.includes('white-space: normal;'), 'login and visitor-name actions can wrap on narrow screens');
 
 console.log('Mobile responsive regression checks passed.');
