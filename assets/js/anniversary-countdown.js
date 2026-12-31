@@ -13,11 +13,10 @@
         minutes:document.getElementById('anniversary-minutes'),
         seconds:document.getElementById('anniversary-seconds')
     };
-    // ID2「運勢・天命乃杜」を公開いたしました。」の公開日時: 2026-01-02 16:00 JST.
-    // 1周年の到達時刻は2027-01-02 16:00 JST (= 2027-01-02T07:00:00Z).
-    var anniversaryAt=Date.parse('2027-01-02T07:00:00.000Z');
-    var visibleFrom=Date.parse('2026-12-25T15:00:00.000Z'); // 2026-12-26 00:00 JST
-    var visibleUntil=Date.parse('2027-01-04T15:00:00.000Z'); // 2027-01-05 00:00 JST
+    // 社務所だよりID2の正式公開日時: 2026-01-02 16:00 JST。
+    // 日本時間の毎年1月2日16:00を周年到達時刻とする（JSTは通年UTC+09:00）。
+    var JST_OFFSET=9*60*60*1000;
+    var FIRST_RELEASE_YEAR=2026;
     function getTimeZone(){
         try{
             return window.TenmeiTime&&typeof window.TenmeiTime.getTimeZone==='function'
@@ -25,37 +24,45 @@
                 :Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
         }catch(error){return 'UTC';}
     }
-    function updateTimeZoneLabel(timeZone,now){
-        if(!label)return;
-        var offset='UTC';
+    function getOffsetLabel(timeZone,now){
         try{
             var parts=new Intl.DateTimeFormat('en-US',{timeZone:timeZone,timeZoneName:'longOffset'}).formatToParts(now);
             var zonePart=parts.find(function(part){return part.type==='timeZoneName';});
             if(zonePart&&zonePart.value){
-                offset=zonePart.value.replace(/^GMT/,'UTC');
-                if(offset==='UTC')offset='UTC+00:00';
+                var offset=zonePart.value.replace(/^GMT/,'UTC');
+                return offset==='UTC'?'UTC+00:00':offset;
             }
         }catch(error){}
-        label.textContent='表示タイムゾーン：'+timeZone+'（'+offset+'）';
+        return 'UTC';
     }
     function pad(value){return String(value).padStart(2,'0');}
     function update(){
         var now=Date.now();
+        var jstDate=new Date(now+JST_OFFSET);
+        var jstYear=jstDate.getUTCFullYear();
+        var thisYearAnniversary=Date.UTC(jstYear,0,2,7,0,0,0);
+        var thisYearWindowEnd=Date.UTC(jstYear,0,3,15,0,0,0); // 1月4日00:00 JST
+        var isAnniversaryPeriod=now>=thisYearAnniversary&&now<thisYearWindowEnd;
+        var anniversaryYear=isAnniversaryPeriod?jstYear:(now<thisYearAnniversary?jstYear:jstYear+1);
+        var anniversaryAt=Date.UTC(anniversaryYear,0,2,7,0,0,0);
+        var visibleFrom=Date.UTC(anniversaryYear-1,11,25,15,0,0,0); // 前年12月26日00:00 JST
+        var visibleUntil=Date.UTC(anniversaryYear,0,3,15,0,0,0); // 1月4日00:00 JST
         if(now<visibleFrom||now>=visibleUntil){root.hidden=true;return;}
         root.hidden=false;
         var timeZone=getTimeZone();
-        updateTimeZoneLabel(timeZone,new Date(now));
-        if(now>=anniversaryAt){
+        if(label)label.textContent='表示：'+timeZone+'（'+getOffsetLabel(timeZone,new Date(now))+'）';
+        var anniversaryNumber=anniversaryYear-FIRST_RELEASE_YEAR;
+        if(isAnniversaryPeriod){
             timer.hidden=true;
-            heading.textContent='天命乃杜は、正式公開から1周年を迎えました。';
-            message.textContent='2026年1月2日の正式公開から、1年が経ちました。いつもご利用ありがとうございます。';
-            root.setAttribute('aria-label','天命乃杜の正式公開1周年');
+            heading.textContent='正式公開'+anniversaryNumber+'周年を迎えました';
+            message.textContent=anniversaryYear+'年1月2日、正式公開から'+anniversaryNumber+'年。';
+            root.setAttribute('aria-label','天命乃杜の正式公開'+anniversaryNumber+'周年');
             return;
         }
         timer.hidden=false;
-        heading.textContent='正式公開1周年まで、あと少し。';
-        message.textContent='2027年1月2日16:00（日本時間）に、正式公開から1周年を迎えます。';
-        root.setAttribute('aria-label','天命乃杜の正式公開1周年カウントダウン');
+        heading.textContent='正式公開'+anniversaryNumber+'周年まで';
+        message.textContent=anniversaryYear+'年1月2日 16:00（日本時間）';
+        root.setAttribute('aria-label','天命乃杜の正式公開'+anniversaryNumber+'周年カウントダウン');
         var totalSeconds=Math.max(0,Math.floor((anniversaryAt-now)/1000));
         var values={
             days:Math.floor(totalSeconds/86400),
