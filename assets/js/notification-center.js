@@ -3,7 +3,8 @@
 
   var STORAGE_KEY = 'tenmei_notification_history_v1';
   var HISTORY_LIMIT = 100;
-  var state = { items: [], dialog: null, list: null, badge: null, trigger: null, mobileTrigger: null };
+  var state = { items: [], dialog: null, list: null, trigger: null, mobileTrigger: null };
+  var mountObserver = null;
 
   function readHistory() {
     try {
@@ -17,20 +18,16 @@
           ['info', 'success', 'warning', 'error'].includes(item.type) &&
           typeof item.createdAt === 'number';
       }).slice(0, HISTORY_LIMIT);
-    } catch (_) {
-      return [];
-    }
+    } catch (_) { return []; }
   }
 
   function writeHistory(items) {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, HISTORY_LIMIT)));
       state.items = items.slice(0, HISTORY_LIMIT);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
       updateBadge();
       return true;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) { return false; }
   }
 
   function makeId() {
@@ -48,8 +45,7 @@
       createdAt: Date.now(),
       isRead: false
     };
-    var items = [item].concat(state.items).slice(0, HISTORY_LIMIT);
-    writeHistory(items);
+    writeHistory([item].concat(state.items));
   }
 
   function createElement(tag, className, text) {
@@ -59,15 +55,28 @@
     return element;
   }
 
+  function createBellIcon() {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'tm-icon-svg tm-notification-bell-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#tm-icon-bell');
+    use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#tm-icon-bell');
+    svg.appendChild(use);
+    return svg;
+  }
+
   function formatDate(timestamp) {
     try {
       return new Intl.DateTimeFormat('ja-JP', {
         year: 'numeric', month: '2-digit', day: '2-digit',
         hour: '2-digit', minute: '2-digit'
       }).format(new Date(timestamp));
-    } catch (_) {
-      return new Date(timestamp).toLocaleString();
-    }
+    } catch (_) { return new Date(timestamp).toLocaleString(); }
   }
 
   function updateBadge() {
@@ -91,10 +100,9 @@
   }
 
   function setRead(id, isRead) {
-    var items = state.items.map(function (item) {
+    writeHistory(state.items.map(function (item) {
       return item.id === id ? Object.assign({}, item, { isRead: isRead }) : item;
-    });
-    writeHistory(items);
+    }));
     renderList();
   }
 
@@ -123,7 +131,6 @@
       updateBadge();
       return;
     }
-
     state.items.forEach(function (item) {
       var article = createElement('article', 'tm-notification-item' + (item.isRead ? ' is-read' : ' is-unread'));
       article.dataset.notificationId = item.id;
@@ -136,8 +143,7 @@
       var date = createElement('time', 'tm-notification-item-date', formatDate(item.createdAt));
       date.dateTime = new Date(item.createdAt).toISOString();
       var actions = createElement('div', 'tm-notification-item-actions');
-      var readButton = createElement('button', 'tm-notification-action',
-        item.isRead ? '未読に戻す' : '既読にする');
+      var readButton = createElement('button', 'tm-notification-action', item.isRead ? '未読に戻す' : '既読にする');
       readButton.type = 'button';
       readButton.addEventListener('click', function () { setRead(item.id, !item.isRead); });
       var deleteButton = createElement('button', 'tm-notification-action is-delete', '削除');
@@ -157,25 +163,35 @@
       state.dialog.classList.remove('is-fallback-open');
     }
     state.dialog.classList.remove('is-fallback-open');
-    if (returnFocus && state.trigger) state.trigger.focus();
+    [state.trigger, state.mobileTrigger].forEach(function (button) {
+      if (button) button.setAttribute('aria-expanded', 'false');
+    });
+    if (returnFocus && state.lastTrigger && document.contains(state.lastTrigger)) state.lastTrigger.focus();
   }
 
-  function openDialog() {
+  function openDialog(trigger) {
     if (!state.dialog) return;
+    if (trigger) state.lastTrigger = trigger;
     state.items = readHistory();
     renderList();
     if (!state.dialog.open) {
       try {
+        if (typeof state.dialog.showModal !== 'function') throw new Error('showModal is unavailable');
         state.dialog.showModal();
       } catch (_) {
-        // Older or constrained WebViews may not implement showModal().
         state.dialog.classList.add('is-fallback-open');
         state.dialog.setAttribute('open', '');
       }
     }
+    [state.trigger, state.mobileTrigger].forEach(function (button) {
+      if (button) button.setAttribute('aria-expanded', 'true');
+    });
+    var closeButton = state.dialog.querySelector('.tm-notification-close');
+    if (closeButton) closeButton.focus();
   }
 
   function buildDialog() {
+    if (state.dialog) return;
     var dialog = createElement('dialog', 'tm-notification-dialog');
     dialog.setAttribute('aria-labelledby', 'tm-notification-title');
     var header = createElement('header', 'tm-notification-header');
@@ -190,7 +206,6 @@
     close.setAttribute('aria-label', '通知履歴を閉じる');
     close.addEventListener('click', function () { closeDialog(true); });
     header.append(headingWrap, close);
-
     var toolbar = createElement('div', 'tm-notification-toolbar');
     var markAll = createElement('button', 'tm-notification-action', 'すべて既読');
     markAll.type = 'button';
@@ -199,7 +214,6 @@
     clear.type = 'button';
     clear.addEventListener('click', clearAll);
     toolbar.append(markAll, clear);
-
     var list = createElement('div', 'tm-notification-list');
     list.setAttribute('aria-live', 'polite');
     dialog.append(header, toolbar, list);
@@ -207,61 +221,94 @@
       if (event.target === dialog) closeDialog(false);
     });
     dialog.addEventListener('close', function () {
-      if (state.trigger) state.trigger.setAttribute('aria-expanded', 'false');
-      if (state.mobileTrigger) state.mobileTrigger.setAttribute('aria-expanded', 'false');
+      [state.trigger, state.mobileTrigger].forEach(function (button) {
+        if (button) button.setAttribute('aria-expanded', 'false');
+      });
+      dialog.classList.remove('is-fallback-open');
     });
     document.body.appendChild(dialog);
     state.dialog = dialog;
     state.list = list;
   }
 
-  function createTrigger(className, label, iconClass) {
-    var button = createElement('button', className);
+  function bindTrigger(button) {
+    if (!button || button.dataset.tmNotificationBound === 'true') return;
+    button.dataset.tmNotificationBound = 'true';
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', 'tm-notification-dialog');
     button.setAttribute('aria-expanded', 'false');
-    // Use the site's shared Lucide compatibility layer (bi-bell -> tm-icon-bell).
-    var icon = createElement('i', iconClass);
-    icon.setAttribute('aria-hidden', 'true');
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      openDialog(button);
+    });
+  }
+
+  function createTrigger(className, label) {
+    var button = createElement('button', className);
+    button.type = 'button';
+    var icon = createBellIcon();
     var text = createElement('span', className.indexOf('nav-btn') !== -1 ? 'nav-text' : 'tm-notification-trigger-label', label);
     button.append(icon, text);
-    button.addEventListener('click', function () {
-      if (state.trigger) state.trigger.setAttribute('aria-expanded', 'true');
-      if (state.mobileTrigger) state.mobileTrigger.setAttribute('aria-expanded', 'true');
-      openDialog();
-    });
+    bindTrigger(button);
     return button;
   }
 
   function mountTriggers() {
     var sidebar = document.getElementById('sidebar-navigation-list');
-    if (sidebar && !document.getElementById('nav-notification-center')) {
-      var group = createElement('div', 'nav-group');
-      group.appendChild(createElement('div', 'nav-group-title', '通知'));
-      var button = createTrigger('nav-btn tm-notification-sidebar-trigger', '通知履歴', 'bi bi-bell');
-      button.id = 'nav-notification-center';
-      button.insertBefore(createElement('span', 'nav-icon-box'), button.firstChild);
-      button.querySelector('.nav-icon-box').appendChild(button.querySelector('i.bi-bell'));
-      group.appendChild(button);
-      sidebar.appendChild(group);
+    if (sidebar) {
+      var existing = document.getElementById('nav-notification-center');
+      if (!existing) {
+        var group = createElement('div', 'nav-group');
+        group.appendChild(createElement('div', 'nav-group-title', '通知'));
+        var button = createTrigger('nav-btn tm-notification-sidebar-trigger', '通知履歴');
+        button.id = 'nav-notification-center';
+        var iconBox = createElement('span', 'nav-icon-box');
+        iconBox.appendChild(button.querySelector('svg.tm-notification-bell-icon'));
+        button.insertBefore(iconBox, button.firstChild);
+        group.appendChild(button);
+        sidebar.appendChild(group);
+        existing = button;
+      }
+      bindTrigger(existing);
+      state.trigger = existing;
     }
-    state.trigger = document.getElementById('nav-notification-center');
-
     var mobileSheet = document.getElementById('mobile-sheet-record');
-    if (mobileSheet && !document.getElementById('mnav-notification-center')) {
-      var mobileButton = createTrigger('tm-sheet-btn tm-notification-mobile-trigger', '通知履歴', 'bi bi-bell');
-      mobileButton.id = 'mnav-notification-center';
-      mobileSheet.appendChild(mobileButton);
+    if (mobileSheet) {
+      var mobile = document.getElementById('mnav-notification-center');
+      if (!mobile) {
+        mobile = createTrigger('tm-sheet-btn tm-notification-mobile-trigger', '通知履歴');
+        mobile.id = 'mnav-notification-center';
+        mobileSheet.appendChild(mobile);
+      }
+      bindTrigger(mobile);
+      state.mobileTrigger = mobile;
     }
-    state.mobileTrigger = document.getElementById('mnav-notification-center');
     updateBadge();
+  }
+
+  function watchMountPoints() {
+    if (mountObserver || !window.MutationObserver) return;
+    mountObserver = new MutationObserver(function (records) {
+      var needsMount = records.some(function (record) {
+        return Array.prototype.some.call(record.addedNodes, function (node) {
+          return node.nodeType === 1 && (
+            (node.matches && node.matches('#sidebar-navigation-list, #mobile-sheet-record')) ||
+            (node.querySelector && (node.querySelector('#sidebar-navigation-list') || node.querySelector('#mobile-sheet-record')))
+          );
+        });
+      });
+      if (needsMount) mountTriggers();
+    });
+    mountObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   function loadStyles() {
     if (document.querySelector('link[data-tm-notification-center]')) return;
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'assets/css/notification-center.css';
+    link.href = new URL('assets/css/notification-center.css', document.baseURI).href;
     link.dataset.tmNotificationCenter = 'true';
     document.head.appendChild(link);
   }
@@ -271,7 +318,7 @@
     loadStyles();
     buildDialog();
     mountTriggers();
-
+    watchMountPoints();
     if (typeof window.showToast === 'function' && !window.showToast.__tmHistoryWrapped) {
       var originalShowToast = window.showToast;
       var wrappedShowToast = function (message, type, title, options) {
@@ -284,7 +331,6 @@
       wrappedShowToast.__tmHistoryWrapped = true;
       window.showToast = wrappedShowToast;
     }
-
     window.addEventListener('storage', function (event) {
       if (event.key !== STORAGE_KEY) return;
       state.items = readHistory();
@@ -296,10 +342,10 @@
   else init();
 
   window.TenmeiNotificationCenter = {
-    open: openDialog,
+    open: function () { openDialog(); },
     close: function () { closeDialog(false); },
     markAllRead: markAllRead,
     clearAll: clearAll,
-    refresh: function () { state.items = readHistory(); renderList(); }
+    refresh: function () { state.items = readHistory(); renderList(); mountTriggers(); }
   };
 }());
