@@ -30,12 +30,14 @@ assert.match(index, /\.tm-help-trigger__mark\s*\{[^}]*width:\s*24px; height:\s*2
   'Lucide question icons must retain the 24px help-button mark size');
 const backend = read('workers/tenmei-mori-backend.js');
 
-assert.match(script, /'mtab-fortune': \\{ inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' \\}/, 'mobile Fortune tab must match the footer and desktop category icon');
-assert.match(script, /'mtab-other': \\{ inactive: 'bi-list', active: 'bi-list' \\}/, 'mobile Other tab must match the footer and desktop category icon');
-assert.match(script, /'ホーム': 'bi-house-door-fill'[\\s\\S]*?'占う': 'bi-box-seam-fill'[\\s\\S]*?'読む': 'bi-journal-text'[\\s\\S]*?'記録': 'bi-clock-history'[\\s\\S]*?'その他': 'bi-list'/, 'all five desktop category headings must share the footer icon assignments');
-assert.match(index, /id="nav-lab"[\\s\\S]{0,500}<i class="bi bi-flask" aria-hidden="true"><\\/i>/, 'desktop Labs navigation must use the shared Lucide flask icon');
-assert.match(index, /id="mnav-lab"[\\s\\S]{0,500}<i class="bi bi-flask" aria-hidden="true"><\\/i>/, 'mobile Labs navigation must use the shared Lucide flask icon');
-assert.doesNotMatch(index, /id="(?:nav-lab|mnav-lab)"[\\s\\S]{0,600}<svg/, 'Labs navigation must not contain a standalone inline SVG');
+assert.ok(script.includes("'mtab-fortune': { inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' }"), 'mobile Fortune tab must match the footer and desktop category icon');
+assert.ok(script.includes("'mtab-other': { inactive: 'bi-list', active: 'bi-list' }"), 'mobile Other tab must match the footer and desktop category icon');
+assert.ok(script.includes("'ホーム': 'bi-house-door-fill',\n    '占う': 'bi-box-seam-fill',\n    '読む': 'bi-journal-text',\n    '記録': 'bi-clock-history',\n    'その他': 'bi-list'"), 'all five desktop category headings must share the footer icon assignments');
+const desktopLabNav = index.slice(index.indexOf('id="nav-lab"'), index.indexOf('</button>', index.indexOf('id="nav-lab"')));
+const mobileLabNav = index.slice(index.indexOf('id="mnav-lab"'), index.indexOf('</button>', index.indexOf('id="mnav-lab"')));
+assert.ok(desktopLabNav.includes('<i class="bi bi-flask" aria-hidden="true"></i>'), 'desktop Labs navigation must use the shared Lucide flask icon');
+assert.ok(mobileLabNav.includes('<i class="bi bi-flask" aria-hidden="true"></i>'), 'mobile Labs navigation must use the shared Lucide flask icon');
+assert.ok(!desktopLabNav.includes('<svg') && !mobileLabNav.includes('<svg'), 'Labs navigation must not contain a standalone inline SVG');
 
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mapBlock, 'ICON_MAP must exist');
