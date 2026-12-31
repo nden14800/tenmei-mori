@@ -32,4 +32,9 @@ expect(css.includes('.tm-notification-dialog::backdrop'), '通知履歴ダイア
 expect(css.includes('html.dark .tm-notification-dialog'), 'ダークモード対応がありません。');
 expect(css.includes('@media (max-width: 600px)'), 'モバイル表示の調整がありません。');
 expect(css.includes('.tm-notification-count'), '未読件数バッジのスタイルがありません。');
+expect(js.includes("createElement('p', 'tm-notification-eyebrow', 'NOTIFICATION')"), '通知履歴にVer.5の紙面見出しがありません。');
+expect(js.includes('headingWrap.append(eyebrow, heading, unread)'), '通知履歴の紙面見出し順が崩れています。');
+expect(css.includes('border-radius:0'), '通知履歴のUIが旧カード風の角丸のままです。');
+expect(css.includes("var(--tm-font-heading,'Shippori Mincho',serif)"), '通知履歴の見出しがサイト共通の明朝書体ではありません。');
+expect(css.includes('border-top:2px solid var(--tm-gold'), '通知履歴に紙面UIの金色の上罫がありません。');
 console.log('通知履歴の静的回帰テストに合格しました。');
