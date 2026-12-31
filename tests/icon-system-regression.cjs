@@ -30,6 +30,15 @@ assert.match(index, /\.tm-help-trigger__mark\s*\{[^}]*width:\s*24px; height:\s*2
   'Lucide question icons must retain the 24px help-button mark size');
 const backend = read('workers/tenmei-mori-backend.js');
 
+assert.ok(script.includes("'mtab-fortune': { inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' }"), 'mobile Fortune tab must match the footer and desktop category icon');
+assert.ok(script.includes("'mtab-other': { inactive: 'bi-list', active: 'bi-list' }"), 'mobile Other tab must match the footer and desktop category icon');
+assert.ok(script.includes("'ホーム': 'bi-house-door-fill',\n    '占う': 'bi-box-seam-fill',\n    '読む': 'bi-journal-text',\n    '記録': 'bi-clock-history',\n    'その他': 'bi-list'"), 'all five desktop category headings must share the footer icon assignments');
+const desktopLabNav = index.slice(index.indexOf('id="nav-lab"'), index.indexOf('</button>', index.indexOf('id="nav-lab"')));
+const mobileLabNav = index.slice(index.indexOf('id="mnav-lab"'), index.indexOf('</button>', index.indexOf('id="mnav-lab"')));
+assert.ok(desktopLabNav.includes('<i class="bi bi-flask" aria-hidden="true"></i>'), 'desktop Labs navigation must use the shared Lucide flask icon');
+assert.ok(mobileLabNav.includes('<i class="bi bi-flask" aria-hidden="true"></i>'), 'mobile Labs navigation must use the shared Lucide flask icon');
+assert.ok(!desktopLabNav.includes('<svg') && !mobileLabNav.includes('<svg'), 'Labs navigation must not contain a standalone inline SVG');
+
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mapBlock, 'ICON_MAP must exist');
 const mappings = [...mapBlock[1].matchAll(/'(bi-[^']+)'\s*:\s*'([^']+)'/g)];
@@ -91,10 +100,11 @@ assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar ca
 const mobileNavBlock = script.match(/var NAV_ICON_STATES = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mobileNavBlock, 'mobile navigation active-state map must exist');
 const mobileCategoryIcons = {
-  'mtab-fortune': 'bi-stars',
+  'mtab-home': 'bi-house-door-fill',
+  'mtab-fortune': 'bi-box-seam-fill',
   'mtab-read': 'bi-journal-text',
   'mtab-record': 'bi-clock-history',
-  'mtab-other': 'bi-grid-3x3-gap'
+  'mtab-other': 'bi-list'
 };
 for (const [id, iconClass] of Object.entries(mobileCategoryIcons)) {
   const state = mobileNavBlock[1].match(new RegExp("'" + id + "':\\s*\\{\\s*inactive:\\s*'([^']+)'"));

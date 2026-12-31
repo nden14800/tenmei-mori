@@ -295,18 +295,19 @@
     'nav-about': { inactive: 'bi-info-circle', active: 'bi-info-circle-fill' },
     'nav-privacy': { inactive: 'bi-shield-lock', active: 'bi-shield-lock-fill' },
     'nav-howto': { inactive: 'bi-question-circle', active: 'bi-question-circle-fill' },
-    'mtab-home': { inactive: 'bi-house-door', active: 'bi-house-door-fill' },
-    'mtab-fortune': { inactive: 'bi-stars', active: 'bi-stars' },
+    'mtab-home': { inactive: 'bi-house-door-fill', active: 'bi-house-door-fill' },
+    'mtab-fortune': { inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' },
     'mtab-read': { inactive: 'bi-journal-text', active: 'bi-journal-text' },
     'mtab-record': { inactive: 'bi-clock-history', active: 'bi-clock-history' },
-    'mtab-other': { inactive: 'bi-grid-3x3-gap', active: 'bi-grid-3x3-gap' }
+    'mtab-other': { inactive: 'bi-list', active: 'bi-list' }
   });
 
   var NAV_GROUP_ICONS = Object.freeze({
-    '占う': 'bi-stars',
+    'ホーム': 'bi-house-door-fill',
+    '占う': 'bi-box-seam-fill',
     '読む': 'bi-journal-text',
     '記録': 'bi-clock-history',
-    'その他': 'bi-grid-3x3-gap'
+    'その他': 'bi-list'
   });
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
