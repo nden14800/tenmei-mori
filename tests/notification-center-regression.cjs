@@ -23,6 +23,9 @@ expect(js.includes('if (options && options.history === false) return;'), '履歴
 expect(js.includes("type === 'info' || type === 'success'") && js.includes('options.history === true'), 'info/successは明示指定時のみ履歴保存してください。');
 expect(js.includes("type !== 'info' && type !== 'success' && type !== 'warning' && type !== 'error'"), '未知の通知種別を保存しないでください。');
 expect(js.includes('window.localStorage.setItem(STORAGE_KEY'), '通知履歴が保存されていません。');
+expect(js.includes('Number.isFinite(item.createdAt)') && js.includes('isRead: item.isRead === true'), '履歴の日時と既読状態を安全に正規化してください。');
+expect(js.includes('window.confirm(state.clearAllButton ? state.clearAllButton.textContent : \'\')'), '履歴の全削除前に確認を出してください。');
+expect(js.includes('state.markAllButton.disabled = unread === 0') && js.includes('state.clearAllButton.disabled = state.items.length === 0'), '一括操作の利用可否を状態に合わせてください。');
 expect(js.includes('window.localStorage.getItem(STORAGE_KEY'), '通知履歴を再読み込みできません。');
 expect(js.includes("window.addEventListener('storage'"), '別タブとの通知履歴同期がありません。');
 expect(js.includes('function markAllRead()') && js.includes('function clearAll()'), '一括既読・全削除の操作がありません。');
@@ -37,4 +40,7 @@ expect(js.includes('headingWrap.append(eyebrow, heading, unread)'), '通知履�
 expect(css.includes('border-radius:0'), '通知履歴のUIが旧カード風の角丸のままです。');
 expect(css.includes("var(--tm-font-heading,'Shippori Mincho',serif)"), '通知履歴の見出しがサイト共通の明朝書体ではありません。');
 expect(css.includes('border-top:2px solid var(--tm-gold'), '通知履歴に紙面UIの金色の上罫がありません。');
+expect(css.includes('font-size:17px;line-height:1.8;white-space:pre-wrap'), '通知本文を紙面UIの本文サイズへ統一してください。');
+expect(css.includes('min-height:48px'), '通知履歴の操作ボタンは48px以上にしてください。');
+expect(css.includes('.tm-notification-type{flex:0 0 auto;padding-top:3px;color:var(--tm-text-sub);font-size:14px'), '通知種別の文字を14px以上にしてください。');
 console.log('通知履歴の静的回帰テストに合格しました。');
