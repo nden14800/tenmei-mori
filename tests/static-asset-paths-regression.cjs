@@ -28,7 +28,7 @@ assert.equal(
   '<link rel="shortcut icon" type="image/x-icon" href="favicon/favicon.ico?v=20261229" />',
   '<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png?v=20261229" />',
   '<link rel="manifest" href="favicon/site.webmanifest?v=20261229" />',
-  '<img src="favicon/apple-touch-icon.png" alt="天命乃杜">',
+  '<img src="favicon/favicon.svg?v=20261231" alt="" aria-hidden="true" width="64" height="64">',
 ].forEach((reference) => {
   assert(html.includes(reference), `配信先非依存のアイコン参照がありません: ${reference}`);
 });
