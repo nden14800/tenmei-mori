@@ -11,14 +11,18 @@
       if (!raw) return [];
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
-      return parsed.filter(function (item) {
-        return item && typeof item.id === 'string' &&
-          typeof item.title === 'string' && typeof item.message === 'string' &&
-          ['info', 'success', 'warning', 'error'].includes(item.type) &&
-          Number.isFinite(item.createdAt);
-      }).map(function (item) {
-        return Object.assign({}, item, { isRead: item.isRead === true });
-      }).slice(0, HISTORY_LIMIT);
+      var normalized = [];
+      parsed.forEach(function (item) {
+        if (!item || typeof item.id !== 'string' ||
+            typeof item.title !== 'string' || typeof item.message !== 'string' ||
+            !['info', 'success', 'warning', 'error'].includes(item.type)) return;
+        var createdAt = typeof item.createdAt === 'number' ? item.createdAt :
+          (typeof item.createdAt === 'string' && item.createdAt.trim() !== '' && Number.isFinite(Number(item.createdAt))
+            ? Number(item.createdAt) : Date.parse(item.createdAt));
+        if (!Number.isFinite(createdAt) || Math.abs(createdAt) > 8640000000000000) return;
+        normalized.push(Object.assign({}, item, { createdAt: createdAt, isRead: item.isRead === true }));
+      });
+      return normalized.slice(0, HISTORY_LIMIT);
     } catch (_) { return []; }
   }
 
@@ -107,9 +111,16 @@
     renderList();
   }
 
-  function clearAll() {
-    if (!state.items.length) return;
-    if (!window.confirm(state.clearAllButton ? state.clearAllButton.textContent : '')) return;
+  async function clearAll() {
+    if (!state.items.length || typeof window.showConfirm !== 'function') return;
+    var confirmed = await window.showConfirm({
+      title: '通知履歴をすべて削除しますか？',
+      message: '削除した通知履歴は元に戻せません。',
+      confirmText: 'すべて削除',
+      cancelText: 'キャンセル',
+      danger: true
+    });
+    if (!confirmed) return;
     writeHistory([]);
     renderList();
   }
