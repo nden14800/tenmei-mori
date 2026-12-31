@@ -86,8 +86,12 @@ assert.equal(
   '.footer-v5-social-link',
 ].forEach((text) => requireText(text, `フッターのVer.5ナビゲーション構造またはテーマ規則が不足しています: ${text}`));
 
-const foundationBlock = html.match(/<style id="tenmei-design-foundation">([\\s\\S]*?)<\\/style>/)?.[1] || '';
-assert(foundationBlock, 'Ver.5デザイン基盤ブロックが見つかりません。');
+const foundationStart = html.indexOf('<style id="tenmei-design-foundation">');
+const foundationEnd = html.indexOf('</style>', foundationStart);
+const foundationBlock = foundationStart >= 0 && foundationEnd > foundationStart
+  ? html.slice(foundationStart, foundationEnd)
+  : '';
+assert(foundationStart >= 0, 'Ver.5デザイン基盤ブロックが見つかりません。');
 assert.equal(
   ['.footer-v5-nav', '.footer-v5-social-link', '.footer-v5-brand-mark', '.footer-v5-eyebrow', '.footer-v5-brand-name']
     .some((selector) => foundationBlock.includes(selector)),
