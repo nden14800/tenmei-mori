@@ -952,3 +952,12 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - 既存の「デバイスに合わせる」、プリセット、任意IANAタイムゾーン入力、設定保存、Ver.5.0の紙面UI、表示期間（12月26〜31日／1月1〜3日）、1秒更新を維持。
 - Web調査: MDNのIntl.DateTimeFormat（IANAタイムゾーン指定・hourCycle）とformatToParts（日時要素の分解）を参照。https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat / https://developer.mozilla.org/ja/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/formatToParts
 - 回帰テスト: 日本時間とニューヨーク／ロンドンで同一のUTC時刻を与え、日付境界・新年の到達までの時間がそれぞれの現地時間に合うことを実行テストする。固定UTC+9の再混入も検出する。
+
+
+## 2026-12-31 — 新年カウントダウンのタイムゾーン表記を動的化
+
+- 原因: カウントダウンの計算は選択タイムゾーンに対応済みだったが、補助ラベルだけ「日本時間（JST）」の固定文言で、表示と実際の基準が矛盾していた。
+- 修正: 選択中のIANAタイムゾーン名と、その時点のUTCオフセットを `Intl.DateTimeFormat` の `timeZoneName: 'longOffset'` から取得して表示。例: `Asia/Tokyo（UTC+09:00）`。DSTのある地域では現在のオフセットを表示し、タイムゾーン変更後も1秒更新ごとに再描画する。
+- 周辺表記の確認: タイムゾーン設定ダイアログは選択名・現在日時・IANA名、12星座／都道府県ランキングは「IANAタイムゾーン名 0:00 更新」を表示している。カウントダウンもIANA名＋UTCオフセットへ揃え、JST固定表記を除去。
+- Web調査: MDNのIntl.DateTimeFormatにある `timeZoneName`（`longOffset`）とIANA `timeZone`、`formatToParts()` の仕様を参照。
+- 回帰テスト: 東京／ニューヨーク／ロンドンの3ゾーンで、カウントダウン残時間とラベル（UTCオフセットを含む）の双方を実行確認する。
