@@ -47,6 +47,7 @@ const server = http.createServer((req, res) => {
       { name: 'mobile', width: 390, height: 844 },
     ]) {
       const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+      await page.addInitScript(() => localStorage.setItem('tenmei_tutorial_shown', '1'));
       await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => typeof window.TenmeiSlipStudio?.open === 'function');
 
