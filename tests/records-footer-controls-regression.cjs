@@ -89,7 +89,7 @@ assert.equal(
 const footerSection = html.match(/<footer id="site-footer"[\s\S]*?<\/footer>/)?.[0] || '';
 assert(footerSection, 'サイトフッターを抽出できません。');
 assert.equal(footerSection.includes('class="footer-v5-column"'), false, '旧フッター列が残っています。');
-requireCount(/class="footer-v5-social-link"/g, 3, '既存のDiscord・GitHub・YouTube導線が3件保持されていません。');
+requireCount(/class="footer-v5-social-link(?:\\s|\")/g, 3, '既存のDiscord・GitHub・YouTube導線が3件保持されていません。');
 requireCount(/class="footer-v5-group"/g, 5, 'Ver.5の5つのナビゲーション分類が保持されていません。');
 requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足しています。');
 
