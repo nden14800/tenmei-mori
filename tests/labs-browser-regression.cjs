@@ -95,7 +95,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await disclosure.evaluate((node) => node.open), true, viewport.name + ': disclosure did not open');
       assert.notEqual(await disclosureChevron.evaluate((node) => getComputedStyle(node).transform), 'none', viewport.name + ': expanded chevron did not rotate');
       await disclosureSummary.focus();
-      await page.keyboard.press('Space');
+      await page.keyboard.press('Enter');
       await page.waitForFunction(() => !document.querySelector('#view-developer .developer-study-tool-disclosure').open);
       await page.keyboard.press('Enter');
       await page.locator('#developer-secret-input').waitFor({ state: 'visible' });
