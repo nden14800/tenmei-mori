@@ -153,7 +153,11 @@
 
   function closeDialog(returnFocus) {
     if (!state.dialog || !state.dialog.open) return;
-    state.dialog.close();
+    try { state.dialog.close(); } catch (_) {
+      state.dialog.removeAttribute('open');
+      state.dialog.classList.remove('is-fallback-open');
+    }
+    state.dialog.classList.remove('is-fallback-open');
     if (returnFocus && state.trigger) state.trigger.focus();
   }
 
@@ -161,7 +165,15 @@
     if (!state.dialog) return;
     state.items = readHistory();
     renderList();
-    if (!state.dialog.open) state.dialog.showModal();
+    if (!state.dialog.open) {
+      try {
+        state.dialog.showModal();
+      } catch (_) {
+        // Older or constrained WebViews may not implement showModal().
+        state.dialog.classList.add('is-fallback-open');
+        state.dialog.setAttribute('open', '');
+      }
+    }
   }
 
   function buildDialog() {
@@ -209,8 +221,25 @@
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-expanded', 'false');
-    var icon = createElement('i', iconClass);
+    // Use a self-contained SVG so this dynamically-created control never depends on
+    // Bootstrap's icon font or the asynchronous legacy-icon migration observer.
+    var icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('class', 'tm-notification-bell-icon');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('width', '20');
+    icon.setAttribute('height', '20');
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '1.8');
+    icon.setAttribute('stroke-linecap', 'round');
+    icon.setAttribute('stroke-linejoin', 'round');
     icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    var bellPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    bellPath.setAttribute('d', 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9');
+    var clapperPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    clapperPath.setAttribute('d', 'M10 21h4');
+    icon.append(bellPath, clapperPath);
     var text = createElement('span', className.indexOf('nav-btn') !== -1 ? 'nav-text' : 'tm-notification-trigger-label', label);
     button.append(icon, text);
     button.addEventListener('click', function () {
@@ -229,19 +258,19 @@
       var button = createTrigger('nav-btn tm-notification-sidebar-trigger', '通知履歴', 'bi bi-bell');
       button.id = 'nav-notification-center';
       button.insertBefore(createElement('span', 'nav-icon-box'), button.firstChild);
-      button.querySelector('.nav-icon-box').appendChild(button.querySelector('i'));
+      button.querySelector('.nav-icon-box').appendChild(button.querySelector('svg.tm-notification-bell-icon'));
       group.appendChild(button);
       sidebar.appendChild(group);
-      state.trigger = button;
     }
+    state.trigger = document.getElementById('nav-notification-center');
 
     var mobileSheet = document.getElementById('mobile-sheet-record');
     if (mobileSheet && !document.getElementById('mnav-notification-center')) {
       var mobileButton = createTrigger('tm-sheet-btn tm-notification-mobile-trigger', '通知履歴', 'bi bi-bell');
       mobileButton.id = 'mnav-notification-center';
       mobileSheet.appendChild(mobileButton);
-      state.mobileTrigger = mobileButton;
     }
+    state.mobileTrigger = document.getElementById('mnav-notification-center');
     updateBadge();
   }
 
