@@ -40,7 +40,6 @@
 
   function addNotification(message, type, title, options) {
     if (options && options.history === false) return;
-    if (type !== 'warning' && type !== 'error' && !(options && options.history === true)) return;
     var item = {
       id: makeId(),
       title: String(title || ''),
@@ -153,7 +152,11 @@
 
   function closeDialog(returnFocus) {
     if (!state.dialog || !state.dialog.open) return;
-    state.dialog.close();
+    try { state.dialog.close(); } catch (_) {
+      state.dialog.removeAttribute('open');
+      state.dialog.classList.remove('is-fallback-open');
+    }
+    state.dialog.classList.remove('is-fallback-open');
     if (returnFocus && state.trigger) state.trigger.focus();
   }
 
@@ -161,7 +164,15 @@
     if (!state.dialog) return;
     state.items = readHistory();
     renderList();
-    if (!state.dialog.open) state.dialog.showModal();
+    if (!state.dialog.open) {
+      try {
+        state.dialog.showModal();
+      } catch (_) {
+        // Older or constrained WebViews may not implement showModal().
+        state.dialog.classList.add('is-fallback-open');
+        state.dialog.setAttribute('open', '');
+      }
+    }
   }
 
   function buildDialog() {
@@ -209,6 +220,7 @@
     button.type = 'button';
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-expanded', 'false');
+    // Use the site's shared Lucide compatibility layer (bi-bell -> tm-icon-bell).
     var icon = createElement('i', iconClass);
     icon.setAttribute('aria-hidden', 'true');
     var text = createElement('span', className.indexOf('nav-btn') !== -1 ? 'nav-text' : 'tm-notification-trigger-label', label);
@@ -229,19 +241,19 @@
       var button = createTrigger('nav-btn tm-notification-sidebar-trigger', '通知履歴', 'bi bi-bell');
       button.id = 'nav-notification-center';
       button.insertBefore(createElement('span', 'nav-icon-box'), button.firstChild);
-      button.querySelector('.nav-icon-box').appendChild(button.querySelector('i'));
+      button.querySelector('.nav-icon-box').appendChild(button.querySelector('i.bi-bell'));
       group.appendChild(button);
       sidebar.appendChild(group);
-      state.trigger = button;
     }
+    state.trigger = document.getElementById('nav-notification-center');
 
     var mobileSheet = document.getElementById('mobile-sheet-record');
     if (mobileSheet && !document.getElementById('mnav-notification-center')) {
       var mobileButton = createTrigger('tm-sheet-btn tm-notification-mobile-trigger', '通知履歴', 'bi bi-bell');
       mobileButton.id = 'mnav-notification-center';
       mobileSheet.appendChild(mobileButton);
-      state.mobileTrigger = mobileButton;
     }
+    state.mobileTrigger = document.getElementById('mnav-notification-center');
     updateBadge();
   }
 
