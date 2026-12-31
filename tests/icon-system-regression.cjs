@@ -30,6 +30,12 @@ assert.match(index, /\.tm-help-trigger__mark\s*\{[^}]*width:\s*24px; height:\s*2
   'Lucide question icons must retain the 24px help-button mark size');
 const backend = read('workers/tenmei-mori-backend.js');
 
+assert.match(script, /'mtab-fortune': \\{ inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' \\}/, 'mobile Fortune tab must match the footer and desktop category icon');
+assert.match(script, /'mtab-other': \\{ inactive: 'bi-list', active: 'bi-list' \\}/, 'mobile Other tab must match the footer and desktop category icon');
+assert.match(script, /'ホーム': 'bi-house-door-fill'[\\s\\S]*?'占う': 'bi-box-seam-fill'[\\s\\S]*?'読む': 'bi-journal-text'[\\s\\S]*?'記録': 'bi-clock-history'[\\s\\S]*?'その他': 'bi-list'/, 'all five desktop category headings must share the footer icon assignments');
+assert.equal((index.match(/<i class=\"bi bi-flask\" aria-hidden=\"true\"><\\/i>/g) || []).length, 2, 'desktop and mobile Labs navigation must use the shared Lucide flask icon');
+assert.doesNotMatch(index, /id=\"(?:nav-lab|mnav-lab)\"[\\s\\S]{0,600}<svg/, 'Labs navigation must not contain a standalone inline SVG');
+
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mapBlock, 'ICON_MAP must exist');
 const mappings = [...mapBlock[1].matchAll(/'(bi-[^']+)'\s*:\s*'([^']+)'/g)];
