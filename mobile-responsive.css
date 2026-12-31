@@ -319,3 +319,297 @@ html body #view-auth .auth-passport-mark {
     transition: none !important;
   }
 }
+
+
+/* 2026-12-31: mobile parity and fixed-navigation collision corrections.
+   Keep all page content above the fixed five-tab navigation and reflow editorial lists. */
+@media (max-width: 768px) {
+  /* Login / visitor-name gates: the old section-height overlay could extend behind
+     the fixed mobile tabs. Pin the gate to the visible area above the tabs and let
+     the gate itself scroll on short screens. */
+  .login-lock-container,
+  .lab-lock-container {
+    position: fixed !important;
+    inset: 0 0 calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px)) 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: clamp(24px, 7vh, 56px) 12px 24px !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    align-items: center !important;
+    justify-content: flex-start !important;
+  }
+  .member-login-gate-card {
+    width: min(100%, 430px) !important;
+    min-height: 0 !important;
+    max-width: 430px;
+    padding: clamp(22px, 6vw, 32px) !important;
+  }
+  .member-login-gate-title {
+    max-width: none;
+    overflow-wrap: anywhere;
+    font-size: clamp(1.25rem, 5vw, 1.55rem);
+  }
+
+  /* 参拝証発行: retain the current desktop paper treatment instead of restoring
+     the older rounded-card treatment only at tablet/mobile widths. */
+  #view-auth.auth-pilgrimage-view {
+    width: min(100% - 24px, 960px);
+    max-width: 960px;
+  }
+  #view-auth .auth-passport-hero {
+    display: block !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 48px 0 32px !important;
+    border: 0 !important;
+    border-top: 2px solid var(--tm-gold) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #view-auth .auth-journey-panel,
+  #view-auth .auth-workbench {
+    padding: 24px 0 !important;
+    border: 0 !important;
+    border-top: 2px solid var(--tm-gold) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #view-auth .auth-journey-panel {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+  #view-auth .auth-journey-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #view-auth .auth-stage-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #view-auth .auth-choice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #view-auth .auth-choice-card {
+    min-width: 0;
+    padding: 24px 0;
+    border: 0;
+    border-top: 1px solid var(--tm-border);
+    border-radius: 0;
+    background: transparent;
+  }
+  #view-auth .auth-google-option {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 24px 0;
+    border: 0;
+    border-top: 1px solid var(--tm-border);
+    border-radius: 0;
+    background: transparent;
+  }
+  #view-auth .auth-google-button {
+    justify-content: flex-start;
+    margin-top: 8px;
+    padding-inline: 16px;
+  }
+  #view-auth .auth-feature-summary {
+    padding: 24px 0;
+  }
+  #view-auth .auth-feature-summary .overflow-x-auto {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #view-auth .comparison-table {
+    min-width: 560px;
+  }
+
+  /* News and column archive cards had a fixed 168px metadata column at mobile sizes. */
+  #view-news .news-bulletin-card,
+  #view-column .column-library-card {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    row-gap: 12px;
+  }
+  #view-news .news-bulletin-card-meta,
+  #view-column .column-library-card-top {
+    grid-column: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 0;
+  }
+  #view-news .news-bulletin-card-copy,
+  #view-column .column-library-card-copy,
+  #view-news .news-bulletin-card-footer,
+  #view-column .column-library-card-footer {
+    grid-column: 1;
+    min-width: 0;
+  }
+  #view-news .news-bulletin-card-footer,
+  #view-column .column-library-card-footer {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 12px;
+    padding-top: 12px;
+  }
+
+  /* Settings and result details must shrink without clipping at 320px. */
+  #view-settings .howto-guide-settings-grid,
+  #view-settings .howto-guide-settings-grid--reading {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #view-result .omikuji-result-v4 {
+    width: min(100% - 24px, 960px) !important;
+    max-width: 960px !important;
+    min-width: 0 !important;
+  }
+  #view-result .omikuji-result-v4-hero {
+    min-width: 0;
+  }
+  #view-result #result-capture-container {
+    width: 100% !important;
+    max-width: 600px !important;
+    min-width: 0;
+  }
+  #view-result .result-card-outer {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    min-height: auto !important;
+    padding: clamp(18px, 5vw, 25px) clamp(12px, 4vw, 18px) !important;
+    box-sizing: border-box;
+  }
+  #view-result:not(.printing) .result-v4-action-group .unified-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #view-result:not(.printing) .result-v4-action-group .action-card-btn {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #view-result:not(.printing) .result-v4-action-group .grid-span-full {
+    grid-column: 1 / -1;
+  }
+  #view-result .result-v4-action-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #view-result .result-v4-action-group > * {
+    min-width: 0;
+  }
+
+  /* Footer links and social marks wrap instead of widening the page. */
+  #site-footer .footer-v5-heading,
+  #site-footer .footer-v5-brand {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  #site-footer .footer-v5-social {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  #site-footer .footer-v5-nav,
+  #site-footer .footer-v5-group {
+    min-width: 0;
+  }
+  #site-footer .footer-v5-group > :is(button, a) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Site-history timeline labels and event rows remain readable on narrow phones. */
+  #view-site-history .tmh-row,
+  #view-site-history .tmh-row-main,
+  #view-site-history .tmh-row-top {
+    min-width: 0;
+  }
+  #view-site-history .tmh-period,
+  #view-site-history .tmh-summary,
+  #view-site-history .tmh-event-text {
+    overflow-wrap: anywhere;
+  }
+  #view-site-history .tmh-events li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #view-site-history .tmh-events time {
+    grid-column: 1;
+  }
+  #view-site-history .tmh-lightbox-figure {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 8px;
+  }
+  #view-site-history .tmh-lightbox-figure img {
+    max-height: calc(100dvh - 120px);
+  }
+
+  /* Native login/name dialogs scroll within the changing mobile viewport. */
+  .member-login-dialog,
+  .guest-name-dialog {
+    width: min(calc(100vw - 20px), 508px);
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    overscroll-behavior: contain;
+  }
+  .member-login-dialog-surface,
+  .guest-name-dialog-surface {
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 40px 20px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  #view-auth .auth-journey-step {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  #view-auth .auth-journey-step strong {
+    font-size: clamp(12px, 3.5vw, 14px);
+    overflow-wrap: anywhere;
+  }
+  #view-auth .auth-choice-content {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+  }
+  #view-result .result-v4-action-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #view-result .result-v4-action-group .action-card-btn {
+    padding: 12px 8px !important;
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 768px) {
+  .login-lock-container,
+  .lab-lock-container {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .member-login-primary,
+  .member-login-secondary,
+  .visitor-name-gate-actions {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .member-login-primary {
+    padding-inline: 12px;
+    line-height: 1.45;
+  }
+}

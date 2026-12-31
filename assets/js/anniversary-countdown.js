@@ -36,8 +36,8 @@
         return 'UTC';
     }
     function pad(value){return String(value).padStart(2,'0');}
-    function update(){
-        var now=Date.now();
+    function update(timestamp){
+        var now=typeof timestamp==='number'?timestamp:Date.now();
         var jstDate=new Date(now+JST_OFFSET);
         var jstYear=jstDate.getUTCFullYear();
         var thisYearAnniversary=Date.UTC(jstYear,0,2,7,0,0,0);
@@ -74,8 +74,18 @@
             if(fields[key])fields[key].textContent=key==='days'?String(values[key]):pad(values[key]);
         });
     }
-    update();
-    window.setInterval(update,1000);
-    window.addEventListener('tenmei:timezone-changed',update);
-    document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
+    var countdownClock=window.TenmeiCountdownClock;
+    function refreshCountdowns(){
+        if(countdownClock&&typeof countdownClock.refresh==='function')countdownClock.refresh();
+        else update(Date.now());
+    }
+    if(countdownClock&&typeof countdownClock.subscribe==='function')countdownClock.subscribe(update);
+    else {
+        update(Date.now());
+        (function scheduleAlignedUpdate(){
+            window.setTimeout(function(){update(Date.now());scheduleAlignedUpdate();},Math.max(1,1000-(Date.now()%1000)));
+        })();
+    }
+    window.addEventListener('tenmei:timezone-changed',refreshCountdowns);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshCountdowns();});
 })();

@@ -8442,7 +8442,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
 #view-home .new-year-countdown__unit strong{font-size:clamp(30px,8vw,36px)}
 }
 </style>
-    <script src="assets/js/anniversary-countdown.js" defer></script>
+    <script src="assets/js/anniversary-countdown.js?v=20261231" defer></script>
 </head>
 
     <body>
@@ -27593,6 +27593,34 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
     var timer=document.getElementById('new-year-countdown-timer');
     var fields={days:document.getElementById('new-year-days'),hours:document.getElementById('new-year-hours'),minutes:document.getElementById('new-year-minutes'),seconds:document.getElementById('new-year-seconds')};
     var heading=document.getElementById('new-year-countdown-title');
+    var countdownClock=window.TenmeiCountdownClock;
+    if(!countdownClock||typeof countdownClock.subscribe!=='function'||typeof countdownClock.refresh!=='function'){
+        var countdownSubscribers=new Set();
+        var countdownTimer=null;
+        function emitCountdownTick(){
+            countdownTimer=null;
+            if(!countdownSubscribers.size)return;
+            var now=Date.now();
+            countdownSubscribers.forEach(function(listener){try{listener(now);}catch(error){}});
+            countdownTimer=window.setTimeout(emitCountdownTick,Math.max(1,1000-(Date.now()%1000)));
+        }
+        countdownClock={
+            subscribe:function(listener){
+                countdownSubscribers.add(listener);
+                listener(Date.now());
+                if(countdownTimer===null)countdownTimer=window.setTimeout(emitCountdownTick,Math.max(1,1000-(Date.now()%1000)));
+                return function(){
+                    countdownSubscribers.delete(listener);
+                    if(!countdownSubscribers.size&&countdownTimer!==null){window.clearTimeout(countdownTimer);countdownTimer=null;}
+                };
+            },
+            refresh:function(){
+                var now=Date.now();
+                countdownSubscribers.forEach(function(listener){try{listener(now);}catch(error){}});
+            }
+        };
+        window.TenmeiCountdownClock=countdownClock;
+    }
     var activeTimeZone=getTimeZone();
     var formatter=createFormatter(activeTimeZone);
     function getTimeZone(){
@@ -27635,13 +27663,13 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
         label.textContent='タイムゾーン：'+timeZone+'（'+offset+'）';
     }
     function pad(value){return String(value).padStart(2,'0');}
-    function update(){
+    function update(timestamp){
         var selectedTimeZone=getTimeZone();
         if(selectedTimeZone!==activeTimeZone){
             activeTimeZone=selectedTimeZone;
             formatter=createFormatter(activeTimeZone);
         }
-        var now=new Date(),date=dateParts(now);
+        var now=new Date(typeof timestamp==='number'?timestamp:Date.now()),date=dateParts(now);
         updateTimeZoneLabel(activeTimeZone,now);
         var isCountdown=date.month===12&&date.day>=26&&date.day<=31;
         var isGreeting=date.month===1&&date.day>=1&&date.day<=3;
@@ -27663,10 +27691,9 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
         var values={days:Math.floor(totalSeconds/86400),hours:Math.floor(totalSeconds%86400/3600),minutes:Math.floor(totalSeconds%3600/60),seconds:totalSeconds%60};
         Object.keys(fields).forEach(function(key){fields[key].textContent=key==='days'?String(values[key]):pad(values[key]);});
     }
-    update();
-    window.setInterval(update,1000);
-    window.addEventListener('tenmei:timezone-changed',update);
-    document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
+    countdownClock.subscribe(update);
+    window.addEventListener('tenmei:timezone-changed',function(){countdownClock.refresh();});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)countdownClock.refresh();});
 })();
 </script>
 </body>
