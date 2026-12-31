@@ -32,8 +32,8 @@ assert.doesNotMatch(section, /new-year-countdown__eyebrow|new-year-countdown__fo
 assert.match(styles, /var\(--tm-font-heading\)/, '数字はV5の見出し書体トークンを使ってください。');
 assert.match(styles, /var\(--tm-font-body\)/, '本文はV5の本文書体トークンを使ってください。');
 assert.match(styles, /var\(--tm-border\)/, '区切りはV5の罫線トークンを使ってください。');
-assert.match(styles, /font-size:14px/, '補助文字は14px以上にしてください。');
-assert.match(styles, /font-size:17px/, '説明文はV5本文サイズ17pxにしてください。');
+assert.match(styles, /font-size:13px/, 'コンパクト化した補助文字は13px以上にしてください。');
+assert.match(styles, /font-size:16px/, '説明文はコンパクト化したV5本文サイズ16pxにしてください。');
 assert.match(styles, /@media\(max-width:768px\)/, 'モバイル用の2列表示が必要です。');
 assert.doesNotMatch(styles, /linear-gradient|radial-gradient|box-shadow|border-radius|::before|backdrop-filter/, 'カード風グラデーション・影・円形装飾を使わず紙面意匠にしてください。');
 assert.ok(styles.startsWith('<style id="new-year-countdown-styles">'), '新年カウントダウンのCSSブロックが正しくありません。');
@@ -47,7 +47,11 @@ assert.match(controller, /timeZoneName:'longOffset'/, 'DSTを含む現在のオ�
 assert.doesNotMatch(controller, /Asia\/Tokyo|Date\.UTC\([^;]+-9\*60\*60\*1000/, '日本時間固定の計算を残さないでください。');
 assert.match(controller, /date\.month===12&&date\.day>=26&&date\.day<=31/, '12月26〜31日の表示条件を維持してください。');
 assert.match(controller, /date\.month===1&&date\.day>=1&&date\.day<=3/, '1月1〜3日の挨拶表示を維持してください。');
-assert.match(controller, /window\.setInterval\(update,1000\)/, '1秒ごとの更新を維持してください。');
+assert.match(controller, /countdownClock\.subscribe\(update\)/, '新年カウントダウンは共通クロックに登録してください。');
+assert.doesNotMatch(controller, /window\.setInterval\(update,1000\)/, '独立したsetIntervalを残さないでください。');
+const anniversaryController = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'anniversary-countdown.js'), 'utf8');
+assert.match(anniversaryController, /countdownClock\.subscribe\(update\)/, '周年カウントダウンも同じ共通クロックに登録してください。');
+assert.doesNotMatch(anniversaryController, /window\.setInterval\(update,1000\)/, '周年カウントダウンに独立したsetIntervalを残さないでください。');
 assert.doesNotMatch(controller, /new-year-countdown__eyebrow/, '削除した英字飾りへの参照を残さないでください。');
 assert.match(html, /id="countdown-overlay"/, '既存のおみくじ用カウントダウンを変更しないでください。');
 
@@ -82,6 +86,8 @@ function runAt(timeZone, isoInstant) {
         window: {
             TenmeiTime: { getTimeZone() { return timeZone; } },
             setInterval() {},
+            setTimeout() { return 1; },
+            clearTimeout() {},
             addEventListener() {}
         }
     };
