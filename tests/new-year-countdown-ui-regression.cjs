@@ -48,4 +48,47 @@ assert.doesNotMatch(controller, /new-year-countdown__eyebrow/, '削除した英�
 assert.match(html, /id="countdown-overlay"/, '既存のおみくじ用カウントダウンを変更しないでください。');
 
 new Function(controller.slice(controller.indexOf('>') + 1));
-process.stdout.write('New Year countdown Ver.5 paper UI regression: PASS\n');
+
+// Execute the real controller at the same instant in several zones.
+const vm = require('node:vm');
+function runAt(timeZone, isoInstant) {
+    const elements = {
+        'new-year-countdown': { dataset: {}, hidden: false, setAttribute(name, value) { this[name] = value; } },
+        'new-year-countdown-message': { textContent: '' },
+        'new-year-countdown-timer': { hidden: false },
+        'new-year-countdown-title': { textContent: '' },
+        'new-year-days': { textContent: '' },
+        'new-year-hours': { textContent: '' },
+        'new-year-minutes': { textContent: '' },
+        'new-year-seconds': { textContent: '' }
+    };
+    class FixedDate extends Date {
+        constructor(...args) { super(...(args.length ? args : [isoInstant])); }
+        static now() { return new Date(isoInstant).getTime(); }
+    }
+    const sandbox = {
+        Date: FixedDate,
+        Intl,
+        document: {
+            hidden: false,
+            getElementById(id) { return elements[id] || null; },
+            addEventListener() {}
+        },
+        window: {
+            TenmeiTime: { getTimeZone() { return timeZone; } },
+            setInterval() {},
+            addEventListener() {}
+        }
+    };
+    vm.runInNewContext(controller.slice(controller.indexOf('>') + 1), sandbox);
+    return elements;
+}
+const tokyo = runAt('Asia/Tokyo', '2026-12-31T15:00:00.000Z');
+assert.equal(tokyo['new-year-countdown-timer'].hidden, true, '東京では現地1月1日になった瞬間に挨拶へ切り替えてください。');
+assert.equal(tokyo['new-year-countdown-title'].textContent, '新しい一年が、はじまりました。');
+const newYork = runAt('America/New_York', '2026-12-31T15:00:00.000Z');
+assert.equal(newYork['new-year-countdown-timer'].hidden, false, 'ニューヨークでは同じ瞬間も12月31日なのでカウントダウンを表示してください。');
+assert.equal(newYork['new-year-hours'].textContent, '14', 'ニューヨークの現地新年まで14時間であることを確認してください。');
+const london = runAt('Europe/London', '2026-12-31T15:00:00.000Z');
+assert.equal(london['new-year-hours'].textContent, '09', 'ロンドンの現地新年まで9時間であることを確認してください。');
+process.stdout.write('New Year countdown selected-timezone regression: PASS\\n');
