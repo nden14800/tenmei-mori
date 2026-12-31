@@ -118,7 +118,8 @@
       message: '削除した通知履歴は元に戻せません。',
       confirmText: 'すべて削除',
       cancelText: 'キャンセル',
-      danger: true
+      danger: true,
+      topLayer: true
     });
     if (!confirmed) return;
     writeHistory([]);
