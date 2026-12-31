@@ -94,7 +94,7 @@ requireCount(/class="footer-v5-group"/g, 5, 'Ver.5の5つのナビゲーショ�
 requireText('src="favicon/favicon.svg?v=20261231"', 'フッターのブランドマークはおみくじ結果札と同じSVGを使ってください。');
 requireText('footer-v5-social-discord', 'Discordの公式ブランドカラーを保持してください。');
 requireText('footer-v5-social-github', 'GitHubの公式ブランドカラーを保持してください。');
-requireText('GitHub-Mark.svg', 'GitHubのブランドマークは拡大しても鮮明なSVGを使ってください。');
+requireText('GitHub-Mark.png', 'GitHubの公式ブランドマーク素材を維持してください。');
 requireText('footer-v5-social-youtube', 'YouTubeのブランドカラー枠を保持してください。');
 requireText('window.TenmeiNotificationCenter?.open()', 'フッターから通知履歴を開けるようにしてください。');
 requireText('.footer-v5-group:last-child{grid-column:1/-1', 'モバイル最終行の「その他」を全幅化して空白を残さないでください。');
