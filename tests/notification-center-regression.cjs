@@ -15,7 +15,8 @@ expect(js.includes("state.mobileTrigger = document.getElementById('mnav-notifica
 expect(js.includes("state.dialog.showModal()") && js.includes("is-fallback-open"), '通知履歴ダイアログにshowModal非対応環境の代替表示がありません。');
 expect(js.includes("var STORAGE_KEY = 'tenmei_notification_history_v1'"), '通知履歴専用のlocalStorageキーがありません。');
 expect(js.includes('var HISTORY_LIMIT = 100'), '通知履歴の上限が100件に設定されていません。');
-expect(js.includes("type !== 'warning' && type !== 'error'"), '警告・エラー以外を無条件で保存しないでください。');
+expect(!js.includes("type !== 'warning' && type !== 'error'"), '通常のToast通知も既定で履歴へ保存してください。');
+expect(js.includes('if (options && options.history === false) return;'), '履歴に残さない通知を個別に除外できません。');
 expect(js.includes('options.history === true'), '必要な成功・情報通知を明示保存するオプションがありません。');
 expect(js.includes('options.history === false'), '通知履歴への保存を明示的に除外できません。');
 expect(js.includes('window.localStorage.setItem(STORAGE_KEY'), '通知履歴が専用キーへ保存されていません。');
