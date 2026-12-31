@@ -193,6 +193,7 @@
   function buildDialog() {
     if (state.dialog) return;
     var dialog = createElement('dialog', 'tm-notification-dialog');
+    dialog.id = 'tm-notification-dialog';
     dialog.setAttribute('aria-labelledby', 'tm-notification-title');
     var header = createElement('header', 'tm-notification-header');
     var headingWrap = createElement('div', 'tm-notification-heading-wrap');
