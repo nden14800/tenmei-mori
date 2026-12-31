@@ -117,6 +117,10 @@ assert.equal(footerSection.slice(footerOtherStart, footerOtherEnd).includes('ク
 requireText('class="footer-v5-utility-action" onclick="openCookiePreferences()"', 'Cookie設定をフッターの補助操作として残してください。');
 assert(html.indexOf('id="mnav-lab"') < html.indexOf('id="mnav-notification-center"'), 'モバイル「その他」の通知履歴をPCナビと同じ順にしてください。');
 requireText('window.TenmeiNotificationCenter?.open()', 'フッターから通知履歴を開けるようにしてください。');
+requireText('.footer-v5-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))', 'フッターの主要4分類を均等な4列で配置してください。');
+requireText('.footer-v5-group:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))', '「その他」を全幅の補助ナビとして展開し、右側の空白を残さないでください。');
+requireText('@media(max-width:1100px){\n .footer-v5-nav{grid-template-columns:repeat(2,minmax(0,1fr))', 'タブレット幅で3列の中途半端な余りを作らず2列へ再配置してください。');
+requireText('font-size:14px;letter-spacing:.16em', 'フッターのブランド補助文字を14pxへ統一してください。');
 requireText('.footer-v5-group:last-child{grid-column:1/-1', 'モバイル最終行の「その他」を全幅化して空白を残さないでください。');
 requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足しています。');
 
