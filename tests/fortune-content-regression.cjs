@@ -255,10 +255,9 @@ assert(iconSystemCss.includes('settings-speed-heading') &&
   '神速の祈りの見出し行の余分な上余白だけを取り除き、他の設定項目と同じ開始位置にしてください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
   html.includes('class="howto-guide-setting-row"') &&
-  html.includes('class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-lightning-charge-fill"') &&
-  html.includes('class="tm-help-heading-row"><h4 id="settings-speed-heading">神速の祈り</h4>') &&
+  html.includes('class="tm-help-heading-row"><span class="howto-guide-setting-icon"><i class="bi bi-lightning-charge-fill"') &&
   html.includes('<h4 id="settings-speed-heading">神速の祈り</h4>'),
-  '神速の祈りは他の設定項目と同じ見出し・アイコン構造を維持してください。');
+  '神速の祈りのアイコンと見出し文字を同じ見出し行に配置してください。');
 
 
 const settingsIconCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
@@ -335,8 +334,9 @@ for (const required of [
   'html body #view-settings .howto-guide-settings-grid--reading > .howto-guide-setting-card > .howto-guide-option-group',
   'flex: 0 0 auto !important;',
   'margin: 16px 0 0 !important;',
-  'html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .howto-guide-setting-icon',
-  'margin-top: 4px !important;',
+  'html body #view-settings .howto-guide-setting-card[aria-labelledby="settings-speed-heading"] .tm-help-heading-row > .howto-guide-setting-icon',
+  'margin: 0 !important;',
+  'align-items: center !important;',
 ]) {
   assert(iconSystemCss.includes(required), `読書設定の枠の独立性／神速の祈りアイコン位置の回帰ルールが不足しています: ${required}`);
 }
