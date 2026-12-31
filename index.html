@@ -10239,7 +10239,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                         <div>
                             <h2 id="new-year-countdown-title">新しい一年まで、あと少し。</h2>
                         </div>
-                        <p class="home-v4-section-note">日本時間（JST）</p>
+                        <p id="new-year-countdown-timezone" class="home-v4-section-note">タイムゾーンを確認中…</p>
                     </div>
                     <p id="new-year-countdown-message" class="new-year-countdown__message">新しい年の訪れを、静かに待ちましょう。</p>
                     <div id="new-year-countdown-timer" class="new-year-countdown__timer" aria-label="新年までの残り時間">
@@ -27607,6 +27607,17 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
         }
         return candidate;
     }
+    function updateTimeZoneLabel(timeZone,now){
+        var label=document.getElementById('new-year-countdown-timezone');
+        if(!label)return;
+        var offset='UTC';
+        try{
+            var parts=new Intl.DateTimeFormat('en-US',{timeZone:timeZone,timeZoneName:'longOffset'}).formatToParts(now);
+            var zonePart=parts.find(function(part){return part.type==='timeZoneName';});
+            if(zonePart&&zonePart.value){offset=zonePart.value.replace(/^GMT/,'UTC');if(offset==='UTC')offset='UTC+00:00';}
+        }catch(error){}
+        label.textContent='タイムゾーン：'+timeZone+'（'+offset+'）';
+    }
     function pad(value){return String(value).padStart(2,'0');}
     function update(){
         var selectedTimeZone=getTimeZone();
@@ -27615,6 +27626,7 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
             formatter=createFormatter(activeTimeZone);
         }
         var now=new Date(),date=dateParts(now);
+        updateTimeZoneLabel(activeTimeZone,now);
         var isCountdown=date.month===12&&date.day>=26&&date.day<=31;
         var isGreeting=date.month===1&&date.day>=1&&date.day<=3;
         if(!isCountdown&&!isGreeting){root.hidden=true;return;}
