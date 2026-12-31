@@ -27,7 +27,7 @@ expect(js.includes('Number.isFinite(createdAt)') && js.includes('createdAt: crea
 expect(js.includes("typeof window.showConfirm !== 'function'") && js.includes('await window.showConfirm({') && js.includes('danger: true'), '履歴の全削除はサイト共通の紙面確認モーダルを使ってください。');
 expect(!js.includes('window.confirm('), 'ブラウザー標準の確認ダイアログを使わないでください。');
 expect(js.includes('topLayer: true'), '通知履歴の全削除確認は通知履歴ダイアログより前面のtop layerに表示してください。');
-expect(index.includes('dialog.confirm-modal-native') && index.includes('overlay.showModal()'), '通知履歴内の確認はネイティブdialogのtop layerを使ってください。');
+expect(html.includes('dialog.confirm-modal-native') && html.includes('overlay.showModal()'), '通知履歴内の確認はネイティブdialogのtop layerを使ってください。');
 expect(js.includes('state.markAllButton.disabled = unread === 0') && js.includes('state.clearAllButton.disabled = state.items.length === 0'), '一括操作の利用可否を状態に合わせてください。');
 expect(js.includes('window.localStorage.getItem(STORAGE_KEY'), '通知履歴を再読み込みできません。');
 expect(js.includes("window.addEventListener('storage'"), '別タブとの通知履歴同期がありません。');
