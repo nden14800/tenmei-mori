@@ -184,11 +184,12 @@
     dialog.setAttribute('aria-labelledby', 'tm-notification-title');
     var header = createElement('header', 'tm-notification-header');
     var headingWrap = createElement('div', 'tm-notification-heading-wrap');
+    var eyebrow = createElement('p', 'tm-notification-eyebrow', 'NOTIFICATION');
     var heading = createElement('h2', 'tm-notification-heading', '通知履歴');
     heading.id = 'tm-notification-title';
     var unread = createElement('p', 'tm-notification-unread', '未読はありません');
     unread.dataset.notificationUnread = '';
-    headingWrap.append(heading, unread);
+    headingWrap.append(eyebrow, heading, unread);
     var close = createElement('button', 'tm-notification-close', '閉じる');
     close.type = 'button';
     close.setAttribute('aria-label', '通知履歴を閉じる');
