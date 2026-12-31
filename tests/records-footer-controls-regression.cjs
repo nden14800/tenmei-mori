@@ -91,6 +91,13 @@ assert(footerSection, 'サイトフッターを抽出できません。');
 assert.equal(footerSection.includes('class="footer-v5-column"'), false, '旧フッター列が残っています。');
 requireCount(/class="footer-v5-social-link(?:\s|")/g, 3, '既存のDiscord・GitHub・YouTube導線が3件保持されていません。');
 requireCount(/class="footer-v5-group"/g, 5, 'Ver.5の5つのナビゲーション分類が保持されていません。');
+requireText('src="favicon/favicon.svg?v=20261231"', 'フッターのブランドマークはおみくじ結果札と同じSVGを使ってください。');
+requireText('footer-v5-social-discord', 'Discordの公式ブランドカラーを保持してください。');
+requireText('footer-v5-social-github', 'GitHubの公式ブランドカラーを保持してください。');
+requireText('GitHub-Mark.svg', 'GitHubのブランドマークは拡大しても鮮明なSVGを使ってください。');
+requireText('footer-v5-social-youtube', 'YouTubeのブランドカラー枠を保持してください。');
+requireText('window.TenmeiNotificationCenter?.open()', 'フッターから通知履歴を開けるようにしてください。');
+requireText('.footer-v5-group:last-child{grid-column:1/-1', 'モバイル最終行の「その他」を全幅化して空白を残さないでください。');
 requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足しています。');
 
 [
