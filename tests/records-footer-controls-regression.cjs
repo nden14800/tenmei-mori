@@ -109,6 +109,10 @@ requireText('.profile-bento-grid .theme-select-btn { min-height: 48px;', 'アカ
 assert.equal(footerSection.split("showView('privacy')").length - 1, 1, 'プライバシーへの導線がフッター下段と重複しています。');
 assert.equal(footerSection.split('https://tenmei-mori-status.pages.dev').length - 1, 1, 'サービス状況への導線がフッター下段と重複しています。');
 assert.equal(footerSection.includes('class="footer-v5-legal"'), false, '補助リンクにプライバシー・サービス状況の重複が残っています。');
+assert(footerSection.indexOf('サービス状況') < footerSection.indexOf('開発者について') && footerSection.indexOf('開発者について') < footerSection.indexOf('当サイトについて') && footerSection.indexOf('当サイトについて') < footerSection.indexOf('プライバシー') && footerSection.indexOf('プライバシー') < footerSection.indexOf('使い方') && footerSection.indexOf('使い方') < footerSection.indexOf('TENMEI Labs') && footerSection.indexOf('TENMEI Labs') < footerSection.indexOf('通知履歴'), 'フッターの「その他」項目順が現行ナビと一致していません。');
+assert(footerSection.includes('class="footer-v5-utility-action"') === false, 'Cookie設定は主要ナビ5分類から分離してください。');
+requireText('class="footer-v5-utility-action" onclick="openCookiePreferences()"', 'Cookie設定をフッターの補助操作として残してください。');
+assert(html.indexOf('id="mnav-lab"') < html.indexOf('id="mnav-notification-center"'), 'モバイル「その他」の通知履歴をPCナビと同じ順にしてください。');
 requireText('window.TenmeiNotificationCenter?.open()', 'フッターから通知履歴を開けるようにしてください。');
 requireText('.footer-v5-group:last-child{grid-column:1/-1', 'モバイル最終行の「その他」を全幅化して空白を残さないでください。');
 requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足しています。');
