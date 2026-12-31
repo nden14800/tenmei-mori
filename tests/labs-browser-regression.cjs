@@ -94,6 +94,12 @@ const server = http.createServer((req, res) => {
       await page.locator('#developer-secret-input').waitFor({ state: 'visible' });
       assert.equal(await disclosure.evaluate((node) => node.open), true, viewport.name + ': disclosure did not open');
       assert.notEqual(await disclosureChevron.evaluate((node) => getComputedStyle(node).transform), 'none', viewport.name + ': expanded chevron did not rotate');
+      await disclosureSummary.focus();
+      await page.keyboard.press('Space');
+      await page.waitForFunction(() => !document.querySelector('#view-developer .developer-study-tool-disclosure').open);
+      await page.keyboard.press('Enter');
+      await page.locator('#developer-secret-input').waitFor({ state: 'visible' });
+      assert.equal(await disclosure.evaluate((node) => node.open), true, viewport.name + ': Enter key did not reopen disclosure');
       assert.equal(await page.locator('#view-developer .developer-study-maintenance-tool button').count(), 1);
 
       // Clear transient toast overlays; the following click is the control under test.
