@@ -36,11 +36,13 @@ assert(controller.includes('.showModal()') && controller.includes('.close()'), '
 assert(!controller.includes('localStorage') && !controller.includes('saveLabSettings'), '試作室の選択が保存設定へ影響しています。');
 
 assert(developerSection.includes('<details class="developer-study-tool-disclosure"><summary><span>隠しコマンドの合言葉を入力する</span><i class="bi bi-chevron-down developer-study-tool-chevron" aria-hidden="true"></i></summary>'), '開発者向け確認機能の開閉矢印がありません。');
+assert(html.includes('.developer-study-tool-disclosure summary{display:flex;align-items:center;justify-content:space-between;gap:16px;'), '開発者向け開閉矢印の位置が他の開閉項目と統一されていません。');
 assert(html.includes('.developer-study-tool-disclosure[open] .developer-study-tool-chevron{transform:rotate(180deg)'), '開閉状態に応じた矢印の向きが定義されていません。');
 assert(html.includes('.developer-study-tool-disclosure summary:focus-visible'), '開閉項目のキーボードフォーカス表示がありません。');
 assert(developerSection.includes('id="developer-secret-input"'), '合言葉入力が開発者ページへ移動していません。');
 assert(developerSection.includes('window._trySecretWord'), '移動後の合言葉欄が既存エンジンに接続されていません。');
 assert(developerSection.includes('class="developer-study-maintenance-tool"'), 'メンテナンス画面プレビューが開発者ページへ移動していません。');
+assert(html.includes('.developer-study-maintenance-tool h3{margin:0;color:var(--tm-text);font-family:var(--tm-font-body);font-size:18px;font-weight:700;line-height:1.6}'), 'メンテナンス画面プレビューの見出しフォントが共通本文フォントに統一されていません。');
 assert(developerSection.includes('onclick="checkMaintenance(true)"'), 'メンテナンスプレビューが既存のテスト表示処理に接続されていません。');
 assert(!developerSection.includes('LabAuth.isVerified'), '開発者ページの確認機能に会員ログイン判定が残っています。');
 assert(developerSection.includes('サーバーのメンテナンス状態や他の利用者の画面には影響しません'), 'メンテナンスプレビューの影響範囲が明示されていません。');
