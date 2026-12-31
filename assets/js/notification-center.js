@@ -3,7 +3,7 @@
 
   var STORAGE_KEY = 'tenmei_notification_history_v1';
   var HISTORY_LIMIT = 100;
-  var state = { items: [], dialog: null, list: null, trigger: null, mobileTrigger: null };
+  var state = { items: [], dialog: null, list: null, trigger: null, mobileTrigger: null, markAllButton: null, clearAllButton: null };
 
   function readHistory() {
     try {
@@ -15,7 +15,9 @@
         return item && typeof item.id === 'string' &&
           typeof item.title === 'string' && typeof item.message === 'string' &&
           ['info', 'success', 'warning', 'error'].includes(item.type) &&
-          typeof item.createdAt === 'number';
+          Number.isFinite(item.createdAt);
+      }).map(function (item) {
+        return Object.assign({}, item, { isRead: item.isRead === true });
       }).slice(0, HISTORY_LIMIT);
     } catch (_) { return []; }
   }
@@ -83,6 +85,8 @@
     if (state.dialog) {
       var headingCount = state.dialog.querySelector('[data-notification-unread]');
       if (headingCount) headingCount.textContent = unread ? '未読 ' + unread + ' 件' : '未読はありません';
+      if (state.markAllButton) state.markAllButton.disabled = unread === 0;
+      if (state.clearAllButton) state.clearAllButton.disabled = state.items.length === 0;
     }
   }
 
@@ -105,6 +109,7 @@
 
   function clearAll() {
     if (!state.items.length) return;
+    if (!window.confirm(state.clearAllButton ? state.clearAllButton.textContent : '')) return;
     writeHistory([]);
     renderList();
   }
@@ -198,11 +203,15 @@
     var toolbar = createElement('div', 'tm-notification-toolbar');
     var markAll = createElement('button', 'tm-notification-action', 'すべて既読');
     markAll.type = 'button';
+    markAll.dataset.notificationMarkAll = '';
     markAll.addEventListener('click', markAllRead);
     var clear = createElement('button', 'tm-notification-action is-delete', '履歴をすべて削除');
     clear.type = 'button';
+    clear.dataset.notificationClearAll = '';
     clear.addEventListener('click', clearAll);
     toolbar.append(markAll, clear);
+    state.markAllButton = markAll;
+    state.clearAllButton = clear;
     var list = createElement('div', 'tm-notification-list');
     list.setAttribute('aria-live', 'polite');
     dialog.append(header, toolbar, list);
