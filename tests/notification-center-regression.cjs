@@ -28,4 +28,7 @@ expect(!/innerHTML\s*=/.test(js), '通知内容をinnerHTMLへ挿入してはい
 expect(css.includes('.tm-notification-dialog::backdrop'), '通知履歴ダイアログの背景処理がありません。');
 expect(css.includes('html.dark .tm-notification-dialog'), 'ダークモード対応がありません。');
 expect(css.includes('@media (max-width: 600px)'), 'モバイル表示の調整がありません。');
+expect(js.includes("createElement('i', iconClass)"), '通知ベルはサイト共通のLucide互換レイヤーを使用してください。');
+expect(js.includes("'bi bi-bell'"), '通知ベルにLucide変換対象のbi-bellクラスがありません。');
+expect(!js.includes('tm-notification-bell-icon'), '独自SVGではなく共通Lucideアイコンを使用してください。');
 console.log('通知履歴の静的回帰テストに合格しました。');
