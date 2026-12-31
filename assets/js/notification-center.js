@@ -56,17 +56,19 @@
   }
 
   function createBellIcon() {
+    // Self-contained paths: no dependency on an external sprite fetch or icon-conversion timing.
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'tm-icon-svg tm-notification-bell-icon');
+    svg.setAttribute('class', 'tm-notification-bell-icon');
     svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '20');
-    svg.setAttribute('height', '20');
+    svg.setAttribute('width', '24');
+    svg.setAttribute('height', '24');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
-    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#tm-icon-bell');
-    use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#tm-icon-bell');
-    svg.appendChild(use);
+    ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'].forEach(function (d) {
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      svg.appendChild(path);
+    });
     return svg;
   }
 
@@ -257,25 +259,24 @@
   }
 
   function mountTriggers() {
-    var sidebar = document.getElementById('sidebar-navigation-list');
-    if (sidebar) {
+    // Ver.5.0 navigation: place the desktop entry in "その他" and the mobile
+    // entry in the matching "その他" sheet, not in the retired "記録" sheet.
+    var otherGroup = document.querySelector('#sidebar-navigation-list .nav-group-bottom');
+    if (otherGroup) {
       var existing = document.getElementById('nav-notification-center');
       if (!existing) {
-        var group = createElement('div', 'nav-group');
-        group.appendChild(createElement('div', 'nav-group-title', '通知'));
         var button = createTrigger('nav-btn tm-notification-sidebar-trigger', '通知履歴');
         button.id = 'nav-notification-center';
         var iconBox = createElement('span', 'nav-icon-box');
         iconBox.appendChild(button.querySelector('svg.tm-notification-bell-icon'));
         button.insertBefore(iconBox, button.firstChild);
-        group.appendChild(button);
-        sidebar.appendChild(group);
+        otherGroup.appendChild(button);
         existing = button;
       }
       bindTrigger(existing);
       state.trigger = existing;
     }
-    var mobileSheet = document.getElementById('mobile-sheet-record');
+    var mobileSheet = document.getElementById('mobile-sheet-other');
     if (mobileSheet) {
       var mobile = document.getElementById('mnav-notification-center');
       if (!mobile) {
@@ -295,8 +296,8 @@
       var needsMount = records.some(function (record) {
         return Array.prototype.some.call(record.addedNodes, function (node) {
           return node.nodeType === 1 && (
-            (node.matches && node.matches('#sidebar-navigation-list, #mobile-sheet-record')) ||
-            (node.querySelector && (node.querySelector('#sidebar-navigation-list') || node.querySelector('#mobile-sheet-record')))
+            (node.matches && node.matches('#sidebar-navigation-list, #mobile-sheet-other')) ||
+            (node.querySelector && (node.querySelector('#sidebar-navigation-list') || node.querySelector('#mobile-sheet-other')))
           );
         });
       });
