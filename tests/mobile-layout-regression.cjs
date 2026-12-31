@@ -13,8 +13,9 @@ assert.ok(html.includes('name="viewport" content="width=device-width, initial-sc
 const mobileResponsive = fs.readFileSync('mobile-responsive.css', 'utf8');
 const outputCss = fs.readFileSync('output.css', 'utf8');
 assert.ok(outputCss.includes('@import url("./mobile-responsive.css")'), 'page-specific mobile corrections are loaded');
-assert.ok(mobileResponsive.includes('.login-lock-container,') && mobileResponsive.includes('position: fixed !important'), 'member and visitor gates stay above the fixed mobile tabs');
-assert.ok(mobileResponsive.includes('inset: 0 0 calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px)) 0 !important;'), 'gate overlay reserves the mobile navigation and safe area');
+assert.ok(mobileResponsive.includes('.login-lock-container,') && mobileResponsive.includes('position: absolute !important'), 'member and visitor gates remain anchored to their section on mobile');
+assert.ok(mobileResponsive.includes('z-index: calc(var(--tm-z-mobile-sheet, 1199) - 1) !important;'), 'mobile tabs and category sheets render above lock gates');
+assert.ok(!mobileResponsive.includes('position: fixed !important;\\n    inset: 0 0 calc(var(--tm-mobile-tab-height'), 'lock gates do not follow mobile viewport scrolling');
 assert.ok(mobileResponsive.includes('#view-auth .auth-journey-panel') && mobileResponsive.includes('border-top: 2px solid var(--tm-gold) !important;'), 'passport issue screen retains the current paper treatment on mobile');
 assert.ok(mobileResponsive.includes('#view-news .news-bulletin-card,') && mobileResponsive.includes('#view-column .column-library-card') && mobileResponsive.includes('grid-template-columns: minmax(0, 1fr);'), 'news and column lists reflow into one column');
 assert.ok(mobileResponsive.includes('#view-result #result-capture-container') && mobileResponsive.includes('#view-result .result-card-outer'), 'fortune slip fits narrow mobile widths');
