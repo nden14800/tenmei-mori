@@ -110,7 +110,11 @@ assert.equal(footerSection.split("showView('privacy')").length - 1, 1, 'プラ�
 assert.equal(footerSection.split('https://tenmei-mori-status.pages.dev').length - 1, 1, 'サービス状況への導線がフッター下段と重複しています。');
 assert.equal(footerSection.includes('class="footer-v5-legal"'), false, '補助リンクにプライバシー・サービス状況の重複が残っています。');
 assert(footerSection.indexOf('サービス状況') < footerSection.indexOf('開発者について') && footerSection.indexOf('開発者について') < footerSection.indexOf('当サイトについて') && footerSection.indexOf('当サイトについて') < footerSection.indexOf('プライバシー') && footerSection.indexOf('プライバシー') < footerSection.indexOf('使い方') && footerSection.indexOf('使い方') < footerSection.indexOf('TENMEI Labs') && footerSection.indexOf('TENMEI Labs') < footerSection.indexOf('通知履歴'), 'フッターの「その他」項目順が現行ナビと一致していません。');
-assert(footerSection.includes('class="footer-v5-utility-action"') === false, 'Cookie設定は主要ナビ5分類から分離してください。');
+const footerOtherStart = footerSection.indexOf('<section class="footer-v5-group"><h2><i class="bi bi-list"');
+const footerOtherEnd = footerSection.indexOf('</section>', footerOtherStart);
+assert(footerOtherStart >= 0 && footerOtherEnd > footerOtherStart, 'フッターの「その他」分類を抽出できません。');
+assert.equal(footerSection.slice(footerOtherStart, footerOtherEnd).includes('クッキー設定'), false, 'Cookie設定は主要ナビ5分類から分離してください。');
+requireText('class="footer-v5-utility-action" onclick="openCookiePreferences()"', 'Cookie設定をフッターの補助操作として残してください。');
 requireText('class="footer-v5-utility-action" onclick="openCookiePreferences()"', 'Cookie設定をフッターの補助操作として残してください。');
 assert(html.indexOf('id="mnav-lab"') < html.indexOf('id="mnav-notification-center"'), 'モバイル「その他」の通知履歴をPCナビと同じ順にしてください。');
 requireText('window.TenmeiNotificationCenter?.open()', 'フッターから通知履歴を開けるようにしてください。');
