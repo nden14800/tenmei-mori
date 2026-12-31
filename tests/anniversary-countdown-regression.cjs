@@ -28,6 +28,8 @@ assert.match(js,/Date\.now\(\)/);
 assert.match(js,/tenmei:timezone-changed/);
 assert.match(js,/visibilitychange/);
 assert.match(js,/timeZoneName:'longOffset'/);
+assert.match(js,/countdownClock\\.subscribe\\(update\\)/,'周年カウントダウンは共通クロックに登録してください。');
+assert.doesNotMatch(js,/window\\.setInterval\\(update,1000\\)/,'独立したsetIntervalを残さないでください。');
 
 function runAt(timeZone,isoInstant){
     const elements={
@@ -47,7 +49,7 @@ function runAt(timeZone,isoInstant){
         Date:FixedDate,
         Intl,
         document:{hidden:false,getElementById(id){return elements[id]||null;},addEventListener(){}},
-        window:{TenmeiTime:{getTimeZone(){return timeZone;}},setInterval(){},addEventListener(){}}
+        window:{TenmeiTime:{getTimeZone(){return timeZone;}},TenmeiCountdownClock:{subscribe(listener){listener(FixedDate.now());return function(){};},refresh(){}},setInterval(){},addEventListener(){}}
     };
     vm.runInNewContext(js,sandbox);
     return elements;
