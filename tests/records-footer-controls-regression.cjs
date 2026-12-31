@@ -101,6 +101,11 @@ requireText('background:#24292f;border-color:#24292f;color:#fff', 'GitHubの背�
 requireText('tm-brand-mark--discord', 'Discordのブランドマーク素材クラスを保持してください。');
 requireText('tm-brand-mark--github', 'GitHubのブランドマーク素材クラスを保持してください。');
 requireText('font:500 17px/1.7 var(--tm-font-body', 'フッターの主要リンク文字を紙面UIの本文サイズへ揃えてください。');
+requireText('.footer-v5-social-link{width:48px;height:48px}', '狭い画面でもSNSボタンを48px以上に保ってください。');
+requireText('.tmh-zoom-mark { position:absolute; right:8px; bottom:8px; display:grid; place-items:center; width:48px; height:48px;', '変遷画面の拡大操作を48px以上にしてください。');
+requireText('.result-v4-consult .btn-primary { min-height: 48px; border-radius: var(--tm-radius-s); }', '結果画面の相談ボタンを紙面UIの操作寸法へ統一してください。');
+requireText('min-height: 48px;\n                        padding: 0.65rem 1rem !important;\n                        border-radius: var(--tm-radius-s) !important;', '相談送信ボタンを48px以上にしてください。');
+requireText('.profile-bento-grid .theme-select-btn { min-height: 48px;', 'アカウント設定のテーマ選択ボタンを48px以上にしてください。');
 assert.equal(footerSection.split("showView('privacy')").length - 1, 1, 'プライバシーへの導線がフッター下段と重複しています。');
 assert.equal(footerSection.split('https://tenmei-mori-status.pages.dev').length - 1, 1, 'サービス状況への導線がフッター下段と重複しています。');
 assert.equal(footerSection.includes('class="footer-v5-legal"'), false, '補助リンクにプライバシー・サービス状況の重複が残っています。');
