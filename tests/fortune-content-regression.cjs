@@ -252,15 +252,15 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
 assert(iconSystemCss.includes('settings-speed-heading') &&
   iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head {') &&
   iconSystemCss.includes('settings-speed-heading"] .tm-help-heading-row {') &&
-  iconSystemCss.includes('settings-speed-heading"] .tm-help-heading-row > .howto-guide-setting-icon') &&
+  iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head > .howto-guide-setting-icon') &&
   iconSystemCss.includes('margin: 0 !important;') &&
   iconSystemCss.includes('align-items: center !important;'),
   '神速の祈りのアイコンと見出し文字を同じ行の中央基準で配置してください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
-  html.includes('class="howto-guide-setting-row"') &&
-  html.includes('class="tm-help-heading-row"><span class="howto-guide-setting-icon"><i class="bi bi-lightning-charge-fill"') &&
-  html.includes('<h4 id="settings-speed-heading">神速の祈り</h4>'),
-  '神速の祈りのアイコンと見出し文字を同じ見出し行に配置してください。');
+  html.includes('class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-lightning-charge-fill"') &&
+  html.includes('<div class="tm-help-heading-row"><h4 id="settings-speed-heading">神速の祈り</h4>') &&
+  html.includes('</div><p>おみくじ演出を省略</p></div></div>'),
+  '神速の祈りは他の設定と同じアイコン列・説明文列の構造を維持してください。');
 
 
 const settingsIconCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
@@ -323,8 +323,8 @@ for (const required of [
 ]) {
   assert(iconSystemCss.includes(required), `設定のLucide SVG位置と表示テーマ枠の復元ルールが不足しています: ${required}`);
 }
-assert(html.includes('tenmei-icon-system.css?v=20261231-reading-cards-speed-icon'),
-  '設定アイコンとテーマ枠の修正CSSを確実に再取得できるようキャッシュキーを更新してください。');
+assert(html.includes('tenmei-icon-system.css?v=20261231-speed-description-mobile-v2'),
+  '神速の祈りの説明文とモバイル配置の修正CSSを確実に再取得できるようキャッシュキーを更新してください。');
 
 
 // Reading preference selector frames remain intrinsic and independent of the theme card.
@@ -342,4 +342,18 @@ for (const required of [
   'align-items: center !important;',
 ]) {
   assert(iconSystemCss.includes(required), `読書設定の枠の独立性／神速の祈りアイコン位置の回帰ルールが不足しています: ${required}`);
+}
+
+
+// Speed description shares the exact settings content column on desktop and mobile.
+for (const required of [
+  'settings-speed-heading"] .howto-guide-setting-head {',
+  'grid-template-columns: 24px minmax(0, 1fr) !important;',
+  'settings-speed-heading"] .howto-guide-setting-head > div > p',
+  'margin: 4px 0 0 !important;',
+  'line-height: 1.65 !important;',
+  '@media (max-width: 760px)',
+  '@media (max-width: 380px)',
+]) {
+  assert(iconSystemCss.includes(required), `神速の祈りの説明文とモバイル配置の共通ルールが不足しています: ${required}`);
 }
