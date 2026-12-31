@@ -271,5 +271,5 @@ for (const required of [
   '@media (max-width: 760px)',
   '@media (max-width: 380px)',
 ]) {
-  assert(settingsIconCss.includes(required), \`環境・表示設定のアイコン・文字・操作部品の整列ルールが不足しています: \${required}\`);
+  assert(settingsIconCss.includes(required), `環境・表示設定のアイコン・文字・操作部品の整列ルールが不足しています: ${required}`);
 }
