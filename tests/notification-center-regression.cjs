@@ -12,7 +12,7 @@ expect(!/<script[^>]+notification-center\.js[^>]*><\/body>/s.test(html), '通知
 expect(js.includes("createElementNS('http://www.w3.org/2000/svg', 'svg')"), '通知ベルはSVGで描画してください。');
 expect(js.includes("use.setAttribute('href', '#tm-icon-bell')"), '通知ベルはLucideスプライトのbellを参照してください。');
 expect(js.includes("dialog.id = 'tm-notification-dialog'"), '通知ボタンのaria-controls参照先がありません。');
-expect(js.includes('function watchMountPoints()' && js.includes('mountObserver.observe'), '通知ボタンの遅延生成・再生成を監視してください。');
+expect(js.includes('function watchMountPoints()') && js.includes('mountObserver.observe'), '通知ボタンの遅延生成・再生成を監視してください。');
 expect(js.includes("button.dataset.tmNotificationBound === 'true'"), '通知ボタンのイベント二重登録を防止してください。');
 expect(js.includes("button.addEventListener('click'"), '通知ボタンにクリック処理がありません。');
 expect(js.includes("state.dialog.showModal()") && js.includes('is-fallback-open'), 'showModal非対応環境の代替表示がありません。');
