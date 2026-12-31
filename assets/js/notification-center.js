@@ -40,7 +40,6 @@
 
   function addNotification(message, type, title, options) {
     if (options && options.history === false) return;
-    if (type !== 'warning' && type !== 'error' && !(options && options.history === true)) return;
     var item = {
       id: makeId(),
       title: String(title || ''),
