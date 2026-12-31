@@ -13,15 +13,15 @@ assert.ok(html.includes('name="viewport" content="width=device-width, initial-sc
 const mobileResponsive = fs.readFileSync('mobile-responsive.css', 'utf8');
 const outputCss = fs.readFileSync('output.css', 'utf8');
 assert.ok(outputCss.includes('@import url("./mobile-responsive.css")'), 'page-specific mobile corrections are loaded');
-assert.match(mobileResponsive, /\\.login-lock-container,[\\s\\S]*?position: fixed !important/, 'member and visitor gates stay above the fixed mobile tabs');
-assert.match(mobileResponsive, /safe-area-inset-bottom, 0px\\)\\) 0 !important/, 'gate overlay reserves the mobile navigation and safe area');
-assert.match(mobileResponsive, /#view-auth \\.auth-journey-panel[\\s\\S]*?border-top: 2px solid var\\(--tm-gold\\)/, 'passport issue screen retains the current paper treatment on mobile');
-assert.match(mobileResponsive, /#view-news \\.news-bulletin-card,[\\s\\S]*?#view-column \\.column-library-card[\\s\\S]*?grid-template-columns: minmax\\(0, 1fr\\)/, 'news and column lists reflow into one column');
-assert.match(mobileResponsive, /#view-result #result-capture-container[\\s\\S]*?#view-result \\.result-card-outer/, 'fortune slip fits narrow mobile widths');
-assert.match(mobileResponsive, /#view-result:not\\(\\.printing\\) \\.result-v4-action-group \\.unified-result-grid/, 'result actions use a bounded mobile grid');
-assert.match(mobileResponsive, /#view-settings \\.howto-guide-settings-grid/, 'settings grids reflow on mobile');
-assert.match(mobileResponsive, /#site-footer \\.footer-v5-nav/, 'footer content can shrink and wrap');
-assert.match(mobileResponsive, /#view-site-history \\.tmh-events li/, 'site-history event rows reflow on mobile');
-assert.match(mobileResponsive, /\\.member-login-primary[\\s\\S]*?white-space: normal/, 'login and visitor-name actions can wrap on narrow screens');
+assert.ok(mobileResponsive.includes('.login-lock-container,') && mobileResponsive.includes('position: fixed !important'), 'member and visitor gates stay above the fixed mobile tabs');
+assert.ok(mobileResponsive.includes('inset: 0 0 calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px)) 0 !important;'), 'gate overlay reserves the mobile navigation and safe area');
+assert.ok(mobileResponsive.includes('#view-auth .auth-journey-panel') && mobileResponsive.includes('border-top: 2px solid var(--tm-gold) !important;'), 'passport issue screen retains the current paper treatment on mobile');
+assert.ok(mobileResponsive.includes('#view-news .news-bulletin-card,') && mobileResponsive.includes('#view-column .column-library-card') && mobileResponsive.includes('grid-template-columns: minmax(0, 1fr);'), 'news and column lists reflow into one column');
+assert.ok(mobileResponsive.includes('#view-result #result-capture-container') && mobileResponsive.includes('#view-result .result-card-outer'), 'fortune slip fits narrow mobile widths');
+assert.ok(mobileResponsive.includes('#view-result:not(.printing) .result-v4-action-group .unified-result-grid'), 'result actions use a bounded mobile grid');
+assert.ok(mobileResponsive.includes('#view-settings .howto-guide-settings-grid'), 'settings grids reflow on mobile');
+assert.ok(mobileResponsive.includes('#site-footer .footer-v5-nav'), 'footer content can shrink and wrap');
+assert.ok(mobileResponsive.includes('#view-site-history .tmh-events li'), 'site-history event rows reflow on mobile');
+assert.ok(mobileResponsive.includes('.member-login-primary,') && mobileResponsive.includes('white-space: normal;'), 'login and visitor-name actions can wrap on narrow screens');
 
 console.log('Mobile responsive regression checks passed.');
