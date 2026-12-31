@@ -5079,13 +5079,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
 .lab-slider-container { width:min(50%,320px); display:flex; align-items:center; gap:16px; }.lab-range-input { width:100%; height:48px; background:transparent; border-radius:0; appearance:none; outline:none; }.lab-range-input::-webkit-slider-thumb { appearance:none; width:24px; height:24px; border-radius:50%; background:var(--tm-accent); cursor:pointer; border:2px solid var(--tm-surface); box-shadow:none; }/* 値の表示 */
 .lab-val-display { font-family:var(--tm-font-body); font-weight:700; font-size:16px; min-width:48px; text-align:right; color:var(--tm-text); }/* --- 動的CSS変数 (JSで操作する対象) --- */
 
-/* 幽玄の霧: 透明度変数を適用 */
-.mist-blob {
-    /* デフォルト値をJSで上書きできるように変数化 */
-    opacity: var(--lab-mist-opacity, 0.6); 
-    /* アニメーション速度も変数化 */
-    animation-duration: var(--lab-mist-speed, 30s) !important;
-}.dark .chart-tooltip {
+.dark .chart-tooltip {
             background: rgba(30, 30, 30, 0.95);
             border-color: rgba(255, 255, 255, 0.1);
         }.chart-axis-text {
@@ -5132,7 +5126,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
 
         /* 1. モーダル（ポップアップ）の共通修正 
            縦に長いコンテンツでも画面内に収まり、全体をスクロール可能にする設定 */
-        #edit-profile-modal, .lab-modal-overlay {
+        #edit-profile-modal {
             /* 固定配置とサイズ確保 */
             position: fixed !important;
             top: 0 !important;
@@ -5158,10 +5152,10 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
         }/* モーダルが表示される時のスタイル（JSのinline styleを上書きして強制適用） */
-        #edit-profile-modal[style*="display: flex"], .lab-modal-overlay.active {
+        #edit-profile-modal[style*="display: flex"] {
             display: flex !important;
         }/* モーダルの中身（白いカード部分） */
-        #edit-profile-modal > div, .lab-modal-card {
+        #edit-profile-modal > div {
             /* 画面中央に配置しつつ、スクロール時は自然に流れるように */
             margin: auto; /* これで縦中央寄せ＋スクロール時の余白確保を実現 */
             width: 100% !important;
@@ -5184,8 +5178,8 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         #edit-profile-modal > div .themed-input { min-height: 56px; font-family: var(--tm-font-body); line-height: 1.8; }
         #edit-profile-modal > div > div:last-child button { min-height: 56px; padding: 0 24px; border-radius: var(--tm-radius-s, 8px); font-family: var(--tm-font-body); font-size: 17px; font-weight: 700; }
         @media (max-width: 768px) {
-            #edit-profile-modal, .lab-modal-overlay { padding: 0 !important; }
-            #edit-profile-modal > div, .lab-modal-card {
+            #edit-profile-modal { padding: 0 !important; }
+            #edit-profile-modal > div {
                 margin: auto 0 0;
                 max-width: none;
                 border-radius: var(--tm-radius-l, 16px) var(--tm-radius-l, 16px) 0 0;
@@ -9020,25 +9014,6 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                     /* 天命の授与所 おみくじ棒：白い紙＋朱色の波線枠デザインは
                        ダーク/ライト共通（実物のおみくじ札を模しているため
                        テーマに依存させない）。個別の上書きは不要。 */
-
-                    /* ---- TENMEI Labs 会員限定モーダル（ライトモード統一） ---- */
-                    html:not(.dark) .lab-modal-overlay {
-                        background: var(--tm-backdrop) !important;
-                        backdrop-filter: blur(6px) !important;
-                    }
-                    html:not(.dark) .lab-modal-card {
-                        background: var(--card-bg) !important;
-                        border-color: var(--card-border) !important;
-                        color: var(--text-main) !important;
-                    }
-                    html:not(.dark) .lab-close-btn {
-                        background: var(--input-bg) !important;
-                        color: var(--text-sub) !important;
-                    }
-                    html:not(.dark) .lab-close-btn:hover {
-                        background: #e5e7eb !important;
-                        color: var(--text-main) !important;
-                    }
 
                     /* ================================================================
                        Ver.4.0 おみくじ導線：心構え・天命の授与所・結果待機
@@ -21816,7 +21791,7 @@ const LiveChart = {
         // --- すべての設定を初期値に戻す ---
         // 環境設定（テーマ・神速の祈り・タブタイトル演出）、
         // 読書設定（文字サイズ・行間・書体・幅・アニメーションを減らす）、
-        // TENMEI Labs機能（幽玄の霧・黄金の神域・迎春雅モード）を含む、
+        // 旧Labsテーマ設定は廃止済み。現在の初期化対象は正式設定のみ。
         // 保存されている設定を全てデフォルト値に戻す
         function resetAllSettings() {
             var d = AppConfig.defaults;
@@ -25046,21 +25021,6 @@ try {
     // 画面切り替えの中核（Labロック判定の入口）を固定
     // ※ showView は function宣言のため window.showView として存在する
     freezeWindowProp('showView');
-
-    // TenmeiLab / LabAuth は const 宣言のため window.* には乗らない（再代入自体は元から不可）。
-    // ただし「オブジェクト自体は const でも、そのプロパティ（メソッド）は書き換え可能」という
-    // JSの仕様があるため、TenmeiLab.checkLoginAndBlock = function(){return true} のような
-    // メソッド差し替え攻撃を防ぐには、プロパティ単位でのfreezeが別途必要。
-    try {
-        if (typeof TenmeiLab !== 'undefined' && TenmeiLab.checkLoginAndBlock) {
-            Object.defineProperty(TenmeiLab, 'checkLoginAndBlock', {
-                value: TenmeiLab.checkLoginAndBlock,
-                writable: false,
-                configurable: false,
-                enumerable: true
-            });
-        }
-    } catch (e) {}
 
     // LabAuth（解錠判定の唯一の根拠）はメソッド以外の公開プロパティを持たないため全体をfreeze
     try {
