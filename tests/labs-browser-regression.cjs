@@ -84,8 +84,16 @@ const server = http.createServer((req, res) => {
       await page.evaluate(() => window.showView('developer'));
       const tools = page.locator('#view-developer .developer-study-tools-panel');
       await tools.waitFor({ state: 'visible' });
-      await page.locator('#view-developer .developer-study-tool-disclosure summary').click();
+      const disclosure = page.locator('#view-developer .developer-study-tool-disclosure');
+      const disclosureSummary = disclosure.locator('summary');
+      const disclosureChevron = disclosure.locator('.developer-study-tool-chevron');
+      assert.equal(await disclosureChevron.isVisible(), true, viewport.name + ': disclosure chevron is not visible');
+      assert.equal(await disclosure.evaluate((node) => node.open), false, viewport.name + ': disclosure should start collapsed');
+      assert.equal(await disclosureChevron.evaluate((node) => getComputedStyle(node).transform), 'none', viewport.name + ': collapsed chevron should point down');
+      await disclosureSummary.click();
       await page.locator('#developer-secret-input').waitFor({ state: 'visible' });
+      assert.equal(await disclosure.evaluate((node) => node.open), true, viewport.name + ': disclosure did not open');
+      assert.notEqual(await disclosureChevron.evaluate((node) => getComputedStyle(node).transform), 'none', viewport.name + ': expanded chevron did not rotate');
       assert.equal(await page.locator('#view-developer .developer-study-maintenance-tool button').count(), 1);
 
       // Clear transient toast overlays; the following click is the control under test.
