@@ -35,6 +35,9 @@ const controller = html.slice(controllerStart, controllerEnd);
 assert(controller.includes('.showModal()') && controller.includes('.close()'), 'ネイティブdialogの開閉がありません。');
 assert(!controller.includes('localStorage') && !controller.includes('saveLabSettings'), '試作室の選択が保存設定へ影響しています。');
 
+assert(developerSection.includes('<details class="developer-study-tool-disclosure"><summary><span>隠しコマンドの合言葉を入力する</span><i class="bi bi-chevron-down developer-study-tool-chevron" aria-hidden="true"></i></summary>'), '開発者向け確認機能の開閉矢印がありません。');
+assert(html.includes('.developer-study-tool-disclosure[open] .developer-study-tool-chevron{transform:rotate(180deg)'), '開閉状態に応じた矢印の向きが定義されていません。');
+assert(html.includes('.developer-study-tool-disclosure summary:focus-visible'), '開閉項目のキーボードフォーカス表示がありません。');
 assert(developerSection.includes('id="developer-secret-input"'), '合言葉入力が開発者ページへ移動していません。');
 assert(developerSection.includes('window._trySecretWord'), '移動後の合言葉欄が既存エンジンに接続されていません。');
 assert(developerSection.includes('class="developer-study-maintenance-tool"'), 'メンテナンス画面プレビューが開発者ページへ移動していません。');
