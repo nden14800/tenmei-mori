@@ -13,7 +13,7 @@ expect(html.includes('id="nav-notification-center"') && html.includes('id="mnav-
 expect(html.includes('bi bi-bell-fill'), '通知入口にサイト共通のベルアイコンがありません。');
 expect(js.includes("document.getElementById('nav-notification-center')") && js.includes("document.getElementById('mnav-notification-center')"), '通知入口の静的DOMを取得できません。');
 expect(js.includes("dialog.id = 'tm-notification-dialog'"), '通知ボタンのaria-controls参照先がありません。');
-expect(!js.includes('function watchMountPoints()'), '通知入口は実ナビゲーションへ静的に配置してください。');
+expect(!js.includes('watchMountPoints') && !js.includes('mountObserver'), '不要な旧監視処理が残っています。');
 expect(js.includes("button.dataset.tmNotificationBound === 'true'"), '通知ボタンのイベント二重登録を防止してください。');
 expect(js.includes("button.addEventListener('click'"), '通知ボタンにクリック処理がありません。');
 expect(js.includes("state.dialog.showModal()") && js.includes('is-fallback-open'), 'showModal非対応環境の代替表示がありません。');
