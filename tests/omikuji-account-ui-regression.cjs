@@ -185,6 +185,10 @@ assert.match(guideRule, /font-size:\s*14px;/, '案内再表示ボタンの文字
 assert.match(guideRule, /line-height:\s*1\.5;/, '案内再表示ボタンの行間を共通値に揃えてください。');
 const shareSupportRule = html.match(/#view-result:not\(\.printing\) \.result-v4-action-group--share \.action-card-btn\.grid-span-full > small\s*\{([^}]*)\}/)?.[1] || '';
 assert.match(shareSupportRule, /font-size:\s*14px;/, '結果画面の共有補助文を14pxに揃えてください。');
+assert(html.includes('.omikuji-lucky-note { margin: -12px 0 0; text-align: center; font-size: 14px;'), '結果札の補助文をVer.5共通の14pxへ揃えてください。');
+assert(html.includes('.omikuji-lucky-label {\n            writing-mode: vertical-rl;\n            text-orientation: mixed;\n            font-size: 14px;'), '結果札の縦書きラベルを14pxへ揃えてください。');
+assert(html.includes('.omikuji-lucky-val {\n            writing-mode: vertical-rl;\n            text-orientation: mixed;\n            font-size: 14px;'), '結果札の縦書き内容を14pxへ揃えてください。');
+assert(html.includes('border-radius: var(--tm-radius-s);\n                        color: var(--s3r-sub);\n                        background: color-mix(in srgb, var(--s3r-surface) 80%, transparent);\n                        font-family: var(--tm-font-body);\n                        font-size: 14px;'), '結果画面のメタ情報を紙面UIの14px・8px角丸へ揃えてください。');
 
 console.log('おみくじ導線・アカウント設定のVer.4.0回帰テストに合格しました。');
 console.log(JSON.stringify({
