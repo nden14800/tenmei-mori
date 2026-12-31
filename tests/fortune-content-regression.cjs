@@ -250,9 +250,12 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
   iconSystemCss.includes('align-self: start;'),
   '2つのカウンターの見出し行と数値行を同じグリッドで配置してください。');
 assert(iconSystemCss.includes('settings-speed-heading') &&
-  iconSystemCss.includes('margin-top: 0 !important;') &&
-  !iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head {'),
-  '神速の祈りの見出し行の余分な上余白だけを取り除き、他の設定項目と同じ開始位置にしてください。');
+  iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head {') &&
+  iconSystemCss.includes('settings-speed-heading"] .tm-help-heading-row {') &&
+  iconSystemCss.includes('settings-speed-heading"] .tm-help-heading-row > .howto-guide-setting-icon') &&
+  iconSystemCss.includes('margin: 0 !important;') &&
+  iconSystemCss.includes('align-items: center !important;'),
+  '神速の祈りのアイコンと見出し文字を同じ行の中央基準で配置してください。');
 assert(html.includes('aria-labelledby="settings-speed-heading"') &&
   html.includes('class="howto-guide-setting-row"') &&
   html.includes('class="tm-help-heading-row"><span class="howto-guide-setting-icon"><i class="bi bi-lightning-charge-fill"') &&
