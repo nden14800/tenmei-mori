@@ -1,0 +1,22 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const footerStart = html.indexOf('<footer id="site-footer"');
+const footerEnd = html.indexOf('</footer>', footerStart);
+if (footerStart < 0 || footerEnd < 0) throw new Error('サイト共通フッターが見つかりません。');
+const footer = html.slice(footerStart, footerEnd + '</footer>'.length);
+const expect = (condition, message) => { if (!condition) throw new Error(message); };
+
+expect(footer.includes('aria-label="フッターの主要ナビゲーション"'), 'フッターナビゲーションに識別名がありません。');
+expect(!/<a\b(?![^>]*\bhref=)[^>]*>/s.test(footer), 'hrefのないa要素が残っています。内部操作はbuttonを使用してください。');
+expect((footer.match(/<button\b/g) || []).length >= 15, '内部画面への導線がbuttonとして実装されていません。');
+expect(footer.includes('社務所だより') && footer.includes('神籤草子'), '読み物への導線が不足しています。');
+expect(footer.includes('プライバシーポリシー') && footer.includes('クッキー設定'), 'プライバシー・Cookie設定への導線がありません。');
+expect(footer.includes('discord.gg/Ys6hpbNdcV') && footer.includes('github.com/nden14800') && footer.includes('youtube.com/@nden148-x2g'), '既存の公式リンクが維持されていません。');
+expect(footer.includes('サービス状況'), 'サービス状況への導線がありません。');
+expect(html.includes('grid-template-columns:repeat(4,minmax(0,1fr))'), 'デスクトップの4分類レイアウトがありません。');
+expect(html.includes('@media(max-width:960px)'), 'タブレット向けフッター配置がありません。');
+expect(html.includes('@media(max-width:560px)'), 'スマートフォン向けフッター配置がありません。');
+console.log('フッターのナビゲーション・レスポンシブ回帰テストに合格しました。');
