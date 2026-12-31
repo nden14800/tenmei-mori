@@ -4,7 +4,6 @@
   var STORAGE_KEY = 'tenmei_notification_history_v1';
   var HISTORY_LIMIT = 100;
   var state = { items: [], dialog: null, list: null, trigger: null, mobileTrigger: null };
-  var mountObserver = null;
 
   function readHistory() {
     try {
@@ -37,6 +36,8 @@
 
   function addNotification(message, type, title, options) {
     if (options && options.history === false) return;
+    if ((type === 'info' || type === 'success') && !(options && options.history === true)) return;
+    if (type !== 'info' && type !== 'success' && type !== 'warning' && type !== 'error') return;
     var item = {
       id: makeId(),
       title: String(title || ''),
@@ -55,22 +56,6 @@
     return element;
   }
 
-  function createBellIcon() {
-    // Self-contained paths: no dependency on an external sprite fetch or icon-conversion timing.
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'tm-notification-bell-icon');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '24');
-    svg.setAttribute('height', '24');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4'].forEach(function (d) {
-      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', d);
-      svg.appendChild(path);
-    });
-    return svg;
-  }
 
   function formatDate(timestamp) {
     try {
@@ -259,51 +244,13 @@
   }
 
   function mountTriggers() {
-    // Ver.5.0 navigation: place the desktop entry in "その他" and the mobile
-    // entry in the matching "その他" sheet, not in the retired "記録" sheet.
-    var otherGroup = document.querySelector('#sidebar-navigation-list .nav-group-bottom');
-    if (otherGroup) {
-      var existing = document.getElementById('nav-notification-center');
-      if (!existing) {
-        var button = createTrigger('nav-btn tm-notification-sidebar-trigger', '通知履歴');
-        button.id = 'nav-notification-center';
-        var iconBox = createElement('span', 'nav-icon-box');
-        iconBox.appendChild(button.querySelector('svg.tm-notification-bell-icon'));
-        button.insertBefore(iconBox, button.firstChild);
-        otherGroup.appendChild(button);
-        existing = button;
-      }
-      bindTrigger(existing);
-      state.trigger = existing;
-    }
-    var mobileSheet = document.getElementById('mobile-sheet-other');
-    if (mobileSheet) {
-      var mobile = document.getElementById('mnav-notification-center');
-      if (!mobile) {
-        mobile = createTrigger('tm-sheet-btn tm-notification-mobile-trigger', '通知履歴');
-        mobile.id = 'mnav-notification-center';
-        mobileSheet.appendChild(mobile);
-      }
-      bindTrigger(mobile);
-      state.mobileTrigger = mobile;
-    }
+    // Static entries are part of the real Ver.5 desktop and mobile navigation.
+    // The shared icon system converts their Bootstrap-compatible icon classes.
+    state.trigger = document.getElementById('nav-notification-center');
+    state.mobileTrigger = document.getElementById('mnav-notification-center');
+    bindTrigger(state.trigger);
+    bindTrigger(state.mobileTrigger);
     updateBadge();
-  }
-
-  function watchMountPoints() {
-    if (mountObserver || !window.MutationObserver) return;
-    mountObserver = new MutationObserver(function (records) {
-      var needsMount = records.some(function (record) {
-        return Array.prototype.some.call(record.addedNodes, function (node) {
-          return node.nodeType === 1 && (
-            (node.matches && node.matches('#sidebar-navigation-list, #mobile-sheet-other')) ||
-            (node.querySelector && (node.querySelector('#sidebar-navigation-list') || node.querySelector('#mobile-sheet-other')))
-          );
-        });
-      });
-      if (needsMount) mountTriggers();
-    });
-    mountObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   function loadStyles() {
