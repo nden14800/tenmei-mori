@@ -4,7 +4,6 @@
   var STORAGE_KEY = 'tenmei_notification_history_v1';
   var HISTORY_LIMIT = 100;
   var state = { items: [], dialog: null, list: null, trigger: null, mobileTrigger: null };
-  var mountObserver = null;
 
   function readHistory() {
     try {
@@ -37,6 +36,8 @@
 
   function addNotification(message, type, title, options) {
     if (options && options.history === false) return;
+    if ((type === 'info' || type === 'success') && !(options && options.history === true)) return;
+    if (type !== 'info' && type !== 'success' && type !== 'warning' && type !== 'error') return;
     var item = {
       id: makeId(),
       title: String(title || ''),
@@ -55,20 +56,6 @@
     return element;
   }
 
-  function createBellIcon() {
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'tm-icon-svg tm-notification-bell-icon');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '20');
-    svg.setAttribute('height', '20');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#tm-icon-bell');
-    use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#tm-icon-bell');
-    svg.appendChild(use);
-    return svg;
-  }
 
   function formatDate(timestamp) {
     try {
@@ -246,63 +233,15 @@
     });
   }
 
-  function createTrigger(className, label) {
-    var button = createElement('button', className);
-    button.type = 'button';
-    var icon = createBellIcon();
-    var text = createElement('span', className.indexOf('nav-btn') !== -1 ? 'nav-text' : 'tm-notification-trigger-label', label);
-    button.append(icon, text);
-    bindTrigger(button);
-    return button;
-  }
 
   function mountTriggers() {
-    var sidebar = document.getElementById('sidebar-navigation-list');
-    if (sidebar) {
-      var existing = document.getElementById('nav-notification-center');
-      if (!existing) {
-        var group = createElement('div', 'nav-group');
-        group.appendChild(createElement('div', 'nav-group-title', '通知'));
-        var button = createTrigger('nav-btn tm-notification-sidebar-trigger', '通知履歴');
-        button.id = 'nav-notification-center';
-        var iconBox = createElement('span', 'nav-icon-box');
-        iconBox.appendChild(button.querySelector('svg.tm-notification-bell-icon'));
-        button.insertBefore(iconBox, button.firstChild);
-        group.appendChild(button);
-        sidebar.appendChild(group);
-        existing = button;
-      }
-      bindTrigger(existing);
-      state.trigger = existing;
-    }
-    var mobileSheet = document.getElementById('mobile-sheet-record');
-    if (mobileSheet) {
-      var mobile = document.getElementById('mnav-notification-center');
-      if (!mobile) {
-        mobile = createTrigger('tm-sheet-btn tm-notification-mobile-trigger', '通知履歴');
-        mobile.id = 'mnav-notification-center';
-        mobileSheet.appendChild(mobile);
-      }
-      bindTrigger(mobile);
-      state.mobileTrigger = mobile;
-    }
+    // Static entries are part of the real Ver.5 desktop and mobile navigation.
+    // The shared icon system converts their Bootstrap-compatible icon classes.
+    state.trigger = document.getElementById('nav-notification-center');
+    state.mobileTrigger = document.getElementById('mnav-notification-center');
+    bindTrigger(state.trigger);
+    bindTrigger(state.mobileTrigger);
     updateBadge();
-  }
-
-  function watchMountPoints() {
-    if (mountObserver || !window.MutationObserver) return;
-    mountObserver = new MutationObserver(function (records) {
-      var needsMount = records.some(function (record) {
-        return Array.prototype.some.call(record.addedNodes, function (node) {
-          return node.nodeType === 1 && (
-            (node.matches && node.matches('#sidebar-navigation-list, #mobile-sheet-record')) ||
-            (node.querySelector && (node.querySelector('#sidebar-navigation-list') || node.querySelector('#mobile-sheet-record')))
-          );
-        });
-      });
-      if (needsMount) mountTriggers();
-    });
-    mountObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   function loadStyles() {
@@ -319,7 +258,6 @@
     loadStyles();
     buildDialog();
     mountTriggers();
-    watchMountPoints();
     if (typeof window.showToast === 'function' && !window.showToast.__tmHistoryWrapped) {
       var originalShowToast = window.showToast;
       var wrappedShowToast = function (message, type, title, options) {

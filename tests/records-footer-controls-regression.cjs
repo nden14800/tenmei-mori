@@ -72,29 +72,25 @@ assert.equal(
 ].forEach((text) => requireText(text, `参拝の記録の共通意匠・テーマ・レスポンシブ規則が不足しています: ${text}`));
 
 [
-  '<footer id="site-footer" class="footer-v4" role="contentinfo">',
-  'class="footer-v5-line"',
+  '<footer id="site-footer" class="footer-v4 footer-v5" role="contentinfo">',
   'class="footer-v5-shell"',
-  'class="footer-v5-intro"',
+  'class="footer-v5-heading"',
   'class="footer-v5-brand"',
   'class="footer-v5-social"',
   'id="footer-nav-grid" class="footer-v5-nav" aria-label="フッターの主要ナビゲーション"',
+  'class="footer-v5-group"',
   'class="footer-v5-bottom"',
-  '.footer-v5-line',
   '.footer-v5-shell',
   '.footer-v5-nav',
-  '.footer-v5-column',
+  '.footer-v5-group',
   '.footer-v5-social-link',
-  '.footer-v5-social-discord',
-  '.footer-v5-social-github',
-  '.footer-v5-social-youtube',
-].forEach((text) => requireText(text, `フッターのVer.4.0構造またはテーマ規則が不足しています: ${text}`));
+].forEach((text) => requireText(text, `フッターのVer.5ナビゲーション構造またはテーマ規則が不足しています: ${text}`));
 
 const footerSection = html.match(/<footer id="site-footer"[\s\S]*?<\/footer>/)?.[0] || '';
 assert(footerSection, 'サイトフッターを抽出できません。');
-assert.equal(footerSection.includes('class="footer-v4-group"'), false, 'フッターのリンク群が個別カードとして再導入されています。');
-requireCount(/class="footer-v5-social-link footer-v5-social-(discord|github|youtube)"/g, 3, 'フッターのSNS導線が3件保持されていません。');
-requireCount(/class="footer-v5-column"/g, 4, 'フッターの4つのナビゲーション列が保持されていません。');
+assert.equal(footerSection.includes('class="footer-v5-column"'), false, '旧フッター列が残っています。');
+requireCount(/class="footer-v5-social-link"/g, 3, '既存のDiscord・GitHub・YouTube導線が3件保持されていません。');
+requireCount(/class="footer-v5-group"/g, 5, 'Ver.5の5つのナビゲーション分類が保持されていません。');
 requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足しています。');
 
 [
@@ -171,7 +167,7 @@ requireCount(/data-control-kind="date"/g, 2, 'カスタム日付選択が2件保
 console.log('参拝の記録・フッター・ページネーション・カスタム選択欄の回帰テストに合格しました。');
 console.log(JSON.stringify({
   statsVer4Structure: true,
-  footerVer4Structure: true,
+  footerVer5NavigationStructure: true,
   articlePaginationAccessible: true,
   customChoiceAndDateUiPreserved: true,
   historyPopoverStackingPreserved: true,

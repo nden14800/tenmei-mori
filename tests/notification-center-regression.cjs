@@ -9,16 +9,19 @@ const expect = (condition, message) => { if (!condition) throw new Error(message
 
 expect(html.includes('assets/js/notification-center.js'), '通知履歴スクリプトが読み込まれていません。');
 expect(!/<script[^>]+notification-center\.js[^>]*><\/body>/s.test(html), '通知スクリプトをbody終了タグより前に配置してください。');
-expect(js.includes("createElementNS('http://www.w3.org/2000/svg', 'svg')"), '通知ベルはSVGで描画してください。');
-expect(js.includes("use.setAttribute('href', '#tm-icon-bell')"), '通知ベルはLucideスプライトのbellを参照してください。');
+expect(html.includes('id="nav-notification-center"') && html.includes('id="mnav-notification-center"'), '通知入口をPC・モバイルの実ナビゲーションに配置してください。');
+expect(html.includes('bi bi-bell-fill'), '通知入口にサイト共通のベルアイコンがありません。');
+expect(js.includes("document.getElementById('nav-notification-center')") && js.includes("document.getElementById('mnav-notification-center')"), '通知入口の静的DOMを取得できません。');
 expect(js.includes("dialog.id = 'tm-notification-dialog'"), '通知ボタンのaria-controls参照先がありません。');
-expect(js.includes('function watchMountPoints()') && js.includes('mountObserver.observe'), '通知ボタンの遅延生成・再生成を監視してください。');
+expect(!js.includes('watchMountPoints') && !js.includes('mountObserver'), '不要な旧監視処理が残っています。');
 expect(js.includes("button.dataset.tmNotificationBound === 'true'"), '通知ボタンのイベント二重登録を防止してください。');
 expect(js.includes("button.addEventListener('click'"), '通知ボタンにクリック処理がありません。');
 expect(js.includes("state.dialog.showModal()") && js.includes('is-fallback-open'), 'showModal非対応環境の代替表示がありません。');
 expect(js.includes("var STORAGE_KEY = 'tenmei_notification_history_v1'"), '通知履歴専用のlocalStorageキーがありません。');
 expect(js.includes('var HISTORY_LIMIT = 100'), '通知履歴の上限が100件に設定されていません。');
 expect(js.includes('if (options && options.history === false) return;'), '履歴保存を個別に除外できません。');
+expect(js.includes("type === 'info' || type === 'success'") && js.includes('options.history === true'), 'info/successは明示指定時のみ履歴保存してください。');
+expect(js.includes("type !== 'info' && type !== 'success' && type !== 'warning' && type !== 'error'"), '未知の通知種別を保存しないでください。');
 expect(js.includes('window.localStorage.setItem(STORAGE_KEY'), '通知履歴が保存されていません。');
 expect(js.includes('window.localStorage.getItem(STORAGE_KEY'), '通知履歴を再読み込みできません。');
 expect(js.includes("window.addEventListener('storage'"), '別タブとの通知履歴同期がありません。');
@@ -28,5 +31,5 @@ expect(!/innerHTML\s*=/.test(js), '通知内容をinnerHTMLへ挿入してはい
 expect(css.includes('.tm-notification-dialog::backdrop'), '通知履歴ダイアログの背景処理がありません。');
 expect(css.includes('html.dark .tm-notification-dialog'), 'ダークモード対応がありません。');
 expect(css.includes('@media (max-width: 600px)'), 'モバイル表示の調整がありません。');
-expect(css.includes('.tm-notification-bell-icon'), '通知ベルSVGの表示スタイルがありません。');
+expect(css.includes('.tm-notification-count'), '未読件数バッジのスタイルがありません。');
 console.log('通知履歴の静的回帰テストに合格しました。');
