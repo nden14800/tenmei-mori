@@ -30,7 +30,7 @@ includes('REGIONAL FORTUNE OBSERVATORY', 'ヒーローの英字ラベルが存�
 includes('<p class="prefecture-observatory-kicker"><i class="bi bi-map" aria-hidden="true"></i> REGIONAL FORTUNE OBSERVATORY</p>', 'ヒーロー英字ラベルの左アイコンが共通構造で存在する');
 includes('全国・土地の運気', '画面の正式名称が維持されている');
 includes('id="pref-date-display"', '日付表示要素が維持されている');
-includes('独自のアルゴリズムに基づく娯楽コンテンツです。', '娯楽コンテンツの注意書きが維持されている');
+includes('天命乃杜独自の娯楽コンテンツです。', '娯楽コンテンツの注意書きが維持されている');
 includes('class="prefecture-observatory-mark"', '土地の運気を示す印章が存在する');
 expect(!html.includes('class="prefecture-observatory-title-icon"'), '主見出しの左にだけある旧アイコン構造が残っていない');
 expect(!html.includes('.prefecture-observatory-title-icon {'), '主見出し左アイコンの旧スタイルが残っていない');
@@ -62,7 +62,7 @@ includes('aria-live="polite"', 'ランキング状態表示が控えめなライ
 includes('id="prefecture-top3" class="pref-top3-container"', '上位3件の描画先が維持されている');
 includes('id="prefecture-list" class="pref-list-grid"', '4位以下の描画先が維持されている');
 includes('本日の三景', '上位3件の見出しが存在する');
-includes('47都道府県の記録', '4位以下の見出しが存在する');
+includes('<h4 id="prefecture-records-heading">47都道府県ランキング</h4>', '4位以下の見出しが存在する');
 includes('window.renderPrefectureRanking = function()', 'ランキング描画関数が維持されている');
 includes('const rankingStatus = document.getElementById(\'prefecture-ranking-status\');', 'ランキング状態要素を取得している');
 includes('rankingStatus.textContent = `全47都道府県・${dateParts ? dateParts[1] : \'\'}月${dateParts ? dateParts[2] : \'\'}日の記録`;', 'ランキング状態が当日の日付を反映する');
