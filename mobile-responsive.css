@@ -321,26 +321,19 @@ html body #view-auth .auth-passport-mark {
 }
 
 
-/* 2026-12-31: mobile parity and fixed-navigation collision corrections.
-   Keep all page content above the fixed five-tab navigation and reflow editorial lists. */
+/* 2026-12-31: mobile parity and navigation-layer corrections.
+   Keep the original section-anchored lock gate; mobile navigation stays above it. */
 @media (max-width: 768px) {
-  /* Login / visitor-name gates: the old section-height overlay could extend behind
-     the fixed mobile tabs. Pin the gate to the visible area above the tabs and let
-     the gate itself scroll on short screens. */
+  /* Keep the lock gate attached to its section, as before PR #161.
+     The fixed bottom tabs and category sheet must remain above the gate. */
   .login-lock-container,
   .lab-lock-container {
-    position: fixed !important;
-    inset: 0 0 calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px)) 0 !important;
-    width: auto !important;
-    height: auto !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
     min-height: 0 !important;
-    padding: clamp(24px, 7vh, 56px) 12px 24px !important;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    align-items: center !important;
-    justify-content: flex-start !important;
+    z-index: calc(var(--tm-z-mobile-sheet, 1199) - 1) !important;
   }
   .member-login-gate-card {
     width: min(100%, 430px) !important;

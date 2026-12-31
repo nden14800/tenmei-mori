@@ -13,8 +13,9 @@ assert.ok(html.includes('name="viewport" content="width=device-width, initial-sc
 const mobileResponsive = fs.readFileSync('mobile-responsive.css', 'utf8');
 const outputCss = fs.readFileSync('output.css', 'utf8');
 assert.ok(outputCss.includes('@import url("./mobile-responsive.css")'), 'page-specific mobile corrections are loaded');
-assert.ok(mobileResponsive.includes('.login-lock-container,') && mobileResponsive.includes('position: fixed !important'), 'member and visitor gates stay above the fixed mobile tabs');
-assert.ok(mobileResponsive.includes('inset: 0 0 calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px)) 0 !important;'), 'gate overlay reserves the mobile navigation and safe area');
+assert.ok(mobileResponsive.includes('.login-lock-container,') && mobileResponsive.includes('position: absolute !important'), 'member and visitor gates remain anchored to their section on mobile');
+assert.ok(mobileResponsive.includes('z-index: calc(var(--tm-z-mobile-sheet, 1199) - 1) !important;'), 'mobile tabs and category sheets render above lock gates');
+assert.ok(!mobileResponsive.includes('position: fixed !important'), 'lock gates do not follow mobile viewport scrolling');
 assert.ok(mobileResponsive.includes('#view-auth .auth-journey-panel') && mobileResponsive.includes('border-top: 2px solid var(--tm-gold) !important;'), 'passport issue screen retains the current paper treatment on mobile');
 assert.ok(mobileResponsive.includes('#view-news .news-bulletin-card,') && mobileResponsive.includes('#view-column .column-library-card') && mobileResponsive.includes('grid-template-columns: minmax(0, 1fr);'), 'news and column lists reflow into one column');
 assert.ok(mobileResponsive.includes('#view-result #result-capture-container') && mobileResponsive.includes('#view-result .result-card-outer'), 'fortune slip fits narrow mobile widths');
@@ -22,6 +23,8 @@ assert.ok(mobileResponsive.includes('#view-result:not(.printing) .result-v4-acti
 assert.ok(mobileResponsive.includes('#view-settings .howto-guide-settings-grid'), 'settings grids reflow on mobile');
 assert.ok(mobileResponsive.includes('#site-footer .footer-v5-nav'), 'footer content can shrink and wrap');
 assert.ok(mobileResponsive.includes('#view-site-history .tmh-events li'), 'site-history event rows reflow on mobile');
+assert.ok(html.includes('.tmh-next-card {') && html.includes('grid-template-columns:minmax(0,1fr) auto;'), 'site-history next-to-read cards use a compact mobile row layout');
+assert.ok(html.includes('.tmh-next-go { grid-column:2; grid-row:1 / span 2; margin-top:0; white-space:nowrap; }'), 'site-history next-to-read actions remain aligned beside their descriptions on mobile');
 assert.ok(mobileResponsive.includes('.member-login-primary,') && mobileResponsive.includes('white-space: normal;'), 'login and visitor-name actions can wrap on narrow screens');
 
 console.log('Mobile responsive regression checks passed.');
