@@ -33,8 +33,9 @@ const backend = read('workers/tenmei-mori-backend.js');
 assert.match(script, /'mtab-fortune': \\{ inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' \\}/, 'mobile Fortune tab must match the footer and desktop category icon');
 assert.match(script, /'mtab-other': \\{ inactive: 'bi-list', active: 'bi-list' \\}/, 'mobile Other tab must match the footer and desktop category icon');
 assert.match(script, /'ホーム': 'bi-house-door-fill'[\\s\\S]*?'占う': 'bi-box-seam-fill'[\\s\\S]*?'読む': 'bi-journal-text'[\\s\\S]*?'記録': 'bi-clock-history'[\\s\\S]*?'その他': 'bi-list'/, 'all five desktop category headings must share the footer icon assignments');
-assert.equal((index.match(/<i class=\"bi bi-flask\" aria-hidden=\"true\"><\\/i>/g) || []).length, 2, 'desktop and mobile Labs navigation must use the shared Lucide flask icon');
-assert.doesNotMatch(index, /id=\"(?:nav-lab|mnav-lab)\"[\\s\\S]{0,600}<svg/, 'Labs navigation must not contain a standalone inline SVG');
+assert.match(index, /id="nav-lab"[\\s\\S]{0,500}<i class="bi bi-flask" aria-hidden="true"><\\/i>/, 'desktop Labs navigation must use the shared Lucide flask icon');
+assert.match(index, /id="mnav-lab"[\\s\\S]{0,500}<i class="bi bi-flask" aria-hidden="true"><\\/i>/, 'mobile Labs navigation must use the shared Lucide flask icon');
+assert.doesNotMatch(index, /id="(?:nav-lab|mnav-lab)"[\\s\\S]{0,600}<svg/, 'Labs navigation must not contain a standalone inline SVG');
 
 const mapBlock = script.match(/var ICON_MAP = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mapBlock, 'ICON_MAP must exist');
@@ -97,10 +98,10 @@ assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar ca
 const mobileNavBlock = script.match(/var NAV_ICON_STATES = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mobileNavBlock, 'mobile navigation active-state map must exist');
 const mobileCategoryIcons = {
-  'mtab-fortune': 'bi-stars',
+  'mtab-fortune': 'bi-box-seam-fill',
   'mtab-read': 'bi-journal-text',
   'mtab-record': 'bi-clock-history',
-  'mtab-other': 'bi-grid-3x3-gap'
+  'mtab-other': 'bi-list'
 };
 for (const [id, iconClass] of Object.entries(mobileCategoryIcons)) {
   const state = mobileNavBlock[1].match(new RegExp("'" + id + "':\\s*\\{\\s*inactive:\\s*'([^']+)'"));
