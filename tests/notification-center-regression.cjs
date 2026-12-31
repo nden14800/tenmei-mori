@@ -24,7 +24,9 @@ expect(js.includes("type === 'info' || type === 'success'") && js.includes('opti
 expect(js.includes("type !== 'info' && type !== 'success' && type !== 'warning' && type !== 'error'"), '未知の通知種別を保存しないでください。');
 expect(js.includes('window.localStorage.setItem(STORAGE_KEY'), '通知履歴が保存されていません。');
 expect(js.includes('Number.isFinite(item.createdAt)') && js.includes('isRead: item.isRead === true'), '履歴の日時と既読状態を安全に正規化してください。');
-expect(js.includes('window.confirm(state.clearAllButton ? state.clearAllButton.textContent : \'\')'), '履歴の全削除前に確認を出してください。');
+expect(js.includes('async function clearAll()') && js.includes('await window.showConfirm({'), '履歴の全削除はサイト共通の確認モーダルを使用してください。');
+expect(js.includes("title: '通知履歴をすべて削除しますか？'") && js.includes("confirmText: 'すべて削除'") && js.includes('danger: true'), '全削除確認に操作内容と危険操作の表示がありません。');
+expect(!js.includes('window.confirm('), 'ブラウザー標準の確認ダイアログを使わず、紙面UIの共通確認モーダルを使ってください。');
 expect(js.includes('state.markAllButton.disabled = unread === 0') && js.includes('state.clearAllButton.disabled = state.items.length === 0'), '一括操作の利用可否を状態に合わせてください。');
 expect(js.includes('window.localStorage.getItem(STORAGE_KEY'), '通知履歴を再読み込みできません。');
 expect(js.includes("window.addEventListener('storage'"), '別タブとの通知履歴同期がありません。');
