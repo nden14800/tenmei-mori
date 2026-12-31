@@ -15,8 +15,10 @@ expect((footer.match(/<button\b/g) || []).length >= 15, '内部画面への導�
 expect(footer.includes('社務所だより') && footer.includes('神籤草子'), '読み物への導線が不足しています。');
 expect(footer.includes('プライバシーポリシー') && footer.includes('クッキー設定'), 'プライバシー・Cookie設定への導線がありません。');
 expect(footer.includes('discord.gg/Ys6hpbNdcV') && footer.includes('github.com/nden14800') && footer.includes('youtube.com/@nden148-x2g'), '既存の公式リンクが維持されていません。');
+expect(footer.includes('footer-v5-social-discord') && footer.includes('footer-v5-social-github') && footer.includes('footer-v5-social-youtube'), '既存SNSリンクのブランド別スタイルが失われています。');
+expect(footer.includes('favicon/favicon.svg'), 'フッターのサイトマークがベクター版faviconを使用していません。');
 expect(footer.includes('サービス状況'), 'サービス状況への導線がありません。');
-expect(html.includes('grid-template-columns:repeat(4,minmax(0,1fr))'), 'デスクトップの4分類レイアウトがありません。');
-expect(html.includes('@media(max-width:960px)'), 'タブレット向けフッター配置がありません。');
-expect(html.includes('@media(max-width:560px)'), 'スマートフォン向けフッター配置がありません。');
+expect(html.includes('grid-template-columns: repeat(5, minmax(0, 1fr)) !important'), 'デスクトップの5分類レイアウトがありません。');
+expect(html.includes('@media (max-width: 1100px)') && html.includes('repeat(3, minmax(0, 1fr)) !important'), 'タブレット向け3列フッター配置がありません。');
+expect(html.includes('@media (max-width: 760px)') && html.includes('grid-column: 1 / -1'), 'スマートフォン向けの最終分類の全幅配置がありません。');
 console.log('フッターのナビゲーション・レスポンシブ回帰テストに合格しました。');
