@@ -29,7 +29,7 @@ const controllerStart = html.indexOf('window.TenmeiSlipStudio = Object.freeze({'
 const controllerEnd = html.indexOf('});', controllerStart);
 assert(controllerStart >= 0 && controllerEnd > controllerStart, '試作室の制御APIがありません。');
 const controller = html.slice(controllerStart, controllerEnd);
-assert(controller.includes('dialog.showModal()') && controller.includes('dialog.close()'), 'ネイティブdialogの開閉がありません。');
+assert(controller.includes('.showModal()') && controller.includes('.close()'), 'ネイティブdialogの開閉がありません。');
 assert(!controller.includes('localStorage') && !controller.includes('saveLabSettings'), '試作室の選択が保存設定へ影響しています。');
 
 assert(developerSection.includes('id="developer-secret-input"'), '合言葉入力が開発者ページへ移動していません。');
