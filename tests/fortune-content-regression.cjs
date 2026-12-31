@@ -258,3 +258,18 @@ assert(html.includes('aria-labelledby="settings-speed-heading"') &&
   html.includes('class="tm-help-heading-row"><span class="howto-guide-setting-icon">') &&
   html.includes('<h4 id="settings-speed-heading">神速の祈り</h4>'),
   '神速の祈りは他の設定項目と同じ見出し・アイコン構造を維持してください。');
+
+
+const settingsIconCss = fs.readFileSync(path.join(root, 'assets/css/tenmei-icon-system.css'), 'utf8');
+for (const required of [
+  'html body #view-settings .howto-guide-setting-head {',
+  'grid-template-columns: 24px minmax(0, 1fr);',
+  'align-items: center;',
+  'html body #view-settings .howto-guide-setting-row {',
+  'grid-template-columns: minmax(0, 1fr) auto;',
+  'html body #view-settings .howto-guide-option-group .theme-select-btn',
+  '@media (max-width: 760px)',
+  '@media (max-width: 380px)',
+]) {
+  assert(settingsIconCss.includes(required), `環境・表示設定のアイコン・文字・操作部品の整列ルールが不足しています: ${required}`);
+}
