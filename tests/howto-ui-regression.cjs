@@ -112,6 +112,7 @@ assert.equal(
   '#view-howto a:focus-visible,',
   '@media (prefers-reduced-motion: reduce) {',
   '#view-howto #howto-toc-list a {',
+  'min-height: 48px;',
   '.howto-guide-option-group .theme-select-btn.active {',
   // 2026-12-19: collapsed専用規則は左レール統一で除去。残存する通常／タブレット規則で契約を検証する。
   '#main-content #view-howto.howto-guide-layout {',
