@@ -267,7 +267,6 @@
     loadStyles();
     buildDialog();
     mountTriggers();
-    watchMountPoints();
     if (typeof window.showToast === 'function' && !window.showToast.__tmHistoryWrapped) {
       var originalShowToast = window.showToast;
       var wrappedShowToast = function (message, type, title, options) {
