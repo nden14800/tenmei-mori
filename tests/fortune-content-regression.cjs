@@ -276,3 +276,27 @@ for (const required of [
 ]) {
   assert(settingsIconCss.includes(required), `環境・表示設定のアイコン・文字・操作部品の整列ルールが不足しています: ${required}`);
 }
+
+
+// Settings icon optical alignment and equal-height action buttons across the two-column card row.
+assert(html.includes('class="howto-guide-setting-card howto-guide-setting-card--timezone"') &&
+  html.includes('class="howto-guide-setting-card howto-guide-setting-card--privacy"') &&
+  html.includes('class="timezone-setting-button" type="button" onclick="openTimeZoneDialog()"') &&
+  html.includes('class="timezone-setting-button" type="button" onclick="openCookiePreferences()"'),
+  'タイムゾーンとCookieの各アクションボタンが共通のカード構造を維持してください。');
+for (const required of [
+  'html body #view-settings .howto-guide-setting-head > .howto-guide-setting-icon',
+  'transform: translateY(-1px);',
+  'html body #view-settings .howto-guide-setting-card {',
+  'height: 100%;',
+  'html body #view-settings .howto-guide-setting-card--timezone > .timezone-setting-button',
+  'margin-top: auto;',
+  'grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;',
+]) {
+  assert(iconSystemCss.includes(required), `設定アイコンとカード内ボタンの共通整列ルールが不足しています: ${required}`);
+}
+
+assert(iconSystemCss.includes('html body #view-status .timezone-setting-button') &&
+  iconSystemCss.includes('grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;') &&
+  iconSystemCss.includes('html body #view-status .timezone-setting-button > i:last-child'),
+  '稼働状況ページの再確認・プライバシー案内ボタンも設定画面と同じアイコン・文字・矢印配置にしてください。');
