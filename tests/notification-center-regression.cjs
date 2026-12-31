@@ -8,6 +8,11 @@ const css = fs.readFileSync(path.join(root, 'assets/css/notification-center.css'
 const expect = (condition, message) => { if (!condition) throw new Error(message); };
 
 expect(html.includes('assets/js/notification-center.js'), '通知履歴スクリプトが読み込まれていません。');
+expect(js.includes("createElementNS('http://www.w3.org/2000/svg', 'svg')"), '通知履歴アイコンは自己完結したSVGで描画してください。');
+expect(js.includes("button.querySelector('svg.tm-notification-bell-icon')"), 'サイドバーの通知アイコンがSVGとして配置されていません。');
+expect(js.includes("state.trigger = document.getElementById('nav-notification-center')"), '既存の通知ボタン参照を復元できません。');
+expect(js.includes("state.mobileTrigger = document.getElementById('mnav-notification-center')"), '既存のモバイル通知ボタン参照を復元できません。');
+expect(js.includes("state.dialog.showModal()") && js.includes("is-fallback-open"), '通知履歴ダイアログにshowModal非対応環境の代替表示がありません。');
 expect(js.includes("var STORAGE_KEY = 'tenmei_notification_history_v1'"), '通知履歴専用のlocalStorageキーがありません。');
 expect(js.includes('var HISTORY_LIMIT = 100'), '通知履歴の上限が100件に設定されていません。');
 expect(js.includes("type !== 'warning' && type !== 'error'"), '警告・エラー以外を無条件で保存しないでください。');
