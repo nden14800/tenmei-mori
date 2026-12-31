@@ -321,7 +321,7 @@ for (const required of [
 ]) {
   assert(iconSystemCss.includes(required), `設定のLucide SVG位置と表示テーマ枠の復元ルールが不足しています: ${required}`);
 }
-assert(html.includes('tenmei-icon-system.css?v=20261231-settings-lucide-theme-final'),
+assert(html.includes('tenmei-icon-system.css?v=20261231-reading-cards-speed-icon'),
   '設定アイコンとテーマ枠の修正CSSを確実に再取得できるようキャッシュキーを更新してください。');
 
 
