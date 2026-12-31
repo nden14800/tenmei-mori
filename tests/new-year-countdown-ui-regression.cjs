@@ -36,7 +36,11 @@ assert.match(styles, /@media\(max-width:768px\)/, 'モバイル用の2列表示�
 assert.doesNotMatch(styles, /linear-gradient|radial-gradient|box-shadow|border-radius|::before|backdrop-filter/, 'カード風グラデーション・影・円形装飾を使わず紙面意匠にしてください。');
 assert.ok(styles.startsWith('<style id="new-year-countdown-styles">'), '新年カウントダウンのCSSブロックが正しくありません。');
 
-assert.match(controller, /timeZone:'Asia\/Tokyo'/, '日本時間を基準にしてください。');
+assert.match(controller, /window\.TenmeiTime&&typeof window\.TenmeiTime\.getTimeZone==='function'/, 'サイト共通の選択タイムゾーンを参照してください。');
+assert.match(controller, /new Intl\.DateTimeFormat\('en-US',\{timeZone:timeZone/, '選択されたIANAタイムゾーンで日時を分解してください。');
+assert.match(controller, /function startOfLocalYear\(year\)/, '選択タイムゾーンの1月1日午前0時を算出してください。');
+assert.match(controller, /tenmei:timezone-changed/, '設定変更時にカウントダウンを即時更新してください。');
+assert.doesNotMatch(controller, /Asia\/Tokyo|Date\.UTC\([^;]+-9\*60\*60\*1000/, '日本時間固定の計算を残さないでください。');
 assert.match(controller, /date\.month===12&&date\.day>=26&&date\.day<=31/, '12月26〜31日の表示条件を維持してください。');
 assert.match(controller, /date\.month===1&&date\.day>=1&&date\.day<=3/, '1月1〜3日の挨拶表示を維持してください。');
 assert.match(controller, /window\.setInterval\(update,1000\)/, '1秒ごとの更新を維持してください。');
