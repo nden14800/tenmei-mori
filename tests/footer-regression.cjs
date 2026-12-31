@@ -22,6 +22,7 @@ expect(html.includes('@media(max-width:760px)'), 'スマートフォン向けフ
 expect(html.includes('@media(max-width:380px)'), '狭幅スマートフォン向けフッター配置がありません。');
 expect(html.includes('.footer-v5-group:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))'), '「その他」を下段の全幅に広げて余白を残さないでください。');
 expect(html.includes('border-radius:50%'), 'SNSボタンは丸型を維持してください。');
+expect(html.includes('.footer-v5-social-youtube{background:#ff0000;border-color:#ff0000;color:#fff}'), 'YouTubeの再生アイコンをブランド背景上で白く表示してください。');
 const foundationStart = html.indexOf('<style id="tenmei-design-foundation">');
 const foundationEnd = html.indexOf('</style>', foundationStart);
 const foundation = foundationStart >= 0 && foundationEnd > foundationStart
