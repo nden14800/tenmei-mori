@@ -85,6 +85,15 @@ includes("_prefMap = L.map('pref-map', {", 'Leaflet地図が既存IDへ初期化
 includes("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'", 'OpenStreetMapタイルが維持されている');
 includes('L.control.locate({', '現在地操作が維持されている');
 includes("strings: { title: '現在地を表示' }", '現在地操作のラベルが維持されている');
+includes("icon: 'tm-pref-map-locate-icon',", '現在地ボタンがサイト独自のLucideアイコン要素を使う');
+includes("iconLoading: 'tm-pref-map-locate-icon',", '現在地取得中も同じLucideアイコンを維持する');
+includes("locateIcon.innerHTML = prefMapLucideIcon('map-pin');", '現在地ボタンへLucideの地図ピンを描画する');
+includes("content: prefMapLucideIcon('maximize')", '全画面ボタンがLucideアイコンを初期表示する');
+includes("fullscreenButton.innerHTML = prefMapLucideIcon(isFullscreen ? 'minimize' : 'maximize');", '全画面状態に応じてLucideアイコンを切り替える');
+includes("_prefMap.on('enterFullscreen', () => syncPrefMapFullscreenIcon(true));", '全画面開始イベントでアイコンを切り替える');
+includes("_prefMap.on('exitFullscreen', () => syncPrefMapFullscreenIcon(false));", '全画面終了イベントでアイコンを戻す');
+includes('#pref-map .leaflet-control-zoom-fullscreen { display: flex;', '全画面ボタンをLucideアイコン用に整列する');
+includes('#pref-map .tm-pref-map-locate-icon { display: inline-flex;', '現在地ボタンのLucideアイコンを中央配置する');
 includes('fullscreenControl: true,', '全画面操作が維持されている');
 includes('rankingData.forEach(item => {', '全都道府県のマーカー描画が維持されている');
 includes('circle.bindPopup(popupContent', 'マーカーの詳細ポップアップが維持されている');
