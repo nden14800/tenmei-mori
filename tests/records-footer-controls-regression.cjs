@@ -86,7 +86,7 @@ assert.equal(
   '.footer-v5-social-link',
 ].forEach((text) => requireText(text, `フッターのVer.5ナビゲーション構造またはテーマ規則が不足しています: ${text}`));
 
-const footerSection = html.match(/<footer id="site-footer"[\\s\\S]*?<\\/footer>/)?.[0] || '';
+const footerSection = html.match(/<footer id="site-footer"[\s\S]*?<\/footer>/)?.[0] || '';
 assert(footerSection, 'サイトフッターを抽出できません。');
 assert.equal(footerSection.includes('class="footer-v5-column"'), false, '旧フッター列が残っています。');
 requireCount(/class="footer-v5-social-link"/g, 3, '既存のDiscord・GitHub・YouTube導線が3件保持されていません。');
