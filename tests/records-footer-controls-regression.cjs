@@ -96,6 +96,14 @@ requireText('footer-v5-social-discord', 'Discordの公式ブランドカラー�
 requireText('footer-v5-social-github', 'GitHubの公式ブランドカラーを保持してください。');
 requireText('GitHub-Mark.png', 'GitHubの公式ブランドマーク素材を維持してください。');
 requireText('footer-v5-social-youtube', 'YouTubeのブランドカラー枠を保持してください。');
+requireText('border-radius:50%', 'SNSボタンは刷新前の丸型デザインへ戻してください。');
+requireText('background:#24292f;border-color:#24292f;color:#fff', 'GitHubの背景色は刷新前の濃いグレーへ戻してください。');
+requireText('tm-brand-mark--discord', 'Discordのブランドマーク素材クラスを保持してください。');
+requireText('tm-brand-mark--github', 'GitHubのブランドマーク素材クラスを保持してください。');
+requireText('font:500 17px/1.7 var(--tm-font-body', 'フッターの主要リンク文字を紙面UIの本文サイズへ揃えてください。');
+assert.equal((footerSection.match(/showView\\('privacy'\\)/g) || []).length, 1, 'プライバシーへの導線がフッター下段と重複しています。');
+assert.equal((footerSection.match(/https:\\/\\/tenmei-mori-status\\.pages\\.dev/g) || []).length, 1, 'サービス状況への導線がフッター下段と重複しています。');
+assert.equal(footerSection.includes('class="footer-v5-legal"'), false, '補助リンクにプライバシー・サービス状況の重複が残っています。');
 requireText('window.TenmeiNotificationCenter?.open()', 'フッターから通知履歴を開けるようにしてください。');
 requireText('.footer-v5-group:last-child{grid-column:1/-1', 'モバイル最終行の「その他」を全幅化して空白を残さないでください。');
 requireCount(/showView\('/g, 15, '既存の内部画面遷移導線が不足しています。');
