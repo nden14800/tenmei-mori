@@ -252,7 +252,7 @@ assert(iconSystemCss.includes('grid-template-rows: 30px auto;') &&
 assert(iconSystemCss.includes('settings-speed-heading') &&
   iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head {') &&
   iconSystemCss.includes('settings-speed-heading"] .tm-help-heading-row {') &&
-  iconSystemCss.includes('settings-speed-heading"] .tm-help-heading-row > .howto-guide-setting-icon') &&
+  iconSystemCss.includes('settings-speed-heading"] .howto-guide-setting-head > .howto-guide-setting-icon') &&
   iconSystemCss.includes('margin: 0 !important;') &&
   iconSystemCss.includes('align-items: center !important;'),
   '神速の祈りのアイコンと見出し文字を同じ行の中央基準で配置してください。');
