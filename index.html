@@ -16116,10 +16116,33 @@ async function checkSession() {
 // ※正式採用された機能(ダークモード、短縮、雅モード)を除外しました
 // --- TENMEI Labs: 結果札デザイン試作コントローラー ---
 window.TenmeiSlipStudio = Object.freeze({
-    open: function () { const d=document.getElementById('lab-slip-studio-dialog'); if(d&&!d.open&&typeof d.showModal==='function')d.showModal(); },
-    setVariant: function (variant) { if(!['classic','editorial','minimal'].includes(variant))return; const p=document.getElementById('lab-slip-preview'); if(!p)return; p.dataset.variant=variant; document.querySelectorAll('[data-slip-variant]').forEach((b)=>b.setAttribute('aria-pressed',String(b.dataset.slipVariant===variant))); },
-    close: function () { const d=document.getElementById('lab-slip-studio-dialog'); if(d&&d.open)d.close(); }
+    open: function () {
+        const dialog = document.getElementById('lab-slip-studio-dialog');
+        if (dialog && !dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
+    },
+    setVariant: function (variant) {
+        if (!['classic', 'editorial', 'minimal'].includes(variant)) return;
+        const preview = document.getElementById('lab-slip-preview');
+        if (!preview) return;
+        preview.dataset.variant = variant;
+        document.querySelectorAll('[data-slip-variant]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.slipVariant === variant));
+        });
+    },
+    close: function () {
+        const dialog = document.getElementById('lab-slip-studio-dialog');
+        if (dialog && dialog.open) dialog.close();
+    }
 });
+const labSlipDialog = document.getElementById('lab-slip-studio-dialog');
+if (labSlipDialog) {
+    // Explicitly close on the native cancel event, even if another global
+    // keyboard handler has prevented the browser's default dialog behavior.
+    labSlipDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        labSlipDialog.close();
+    });
+}
 
 
 
