@@ -40,8 +40,9 @@ function runAt(timeZone,isoInstant){
         'anniversary-seconds':{textContent:''}
     };
     const fixedNow=new Date(isoInstant).getTime();
+    class FixedDate extends Date { static now(){return fixedNow;} }
     const sandbox={
-        Date:{now(){return fixedNow;}},
+        Date:FixedDate,
         Intl,
         document:{
             hidden:false,
