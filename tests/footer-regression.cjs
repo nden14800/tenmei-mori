@@ -22,6 +22,12 @@ expect(html.includes('@media(max-width:760px)'), 'スマートフォン向けフ
 expect(html.includes('@media(max-width:380px)'), '狭幅スマートフォン向けフッター配置がありません。');
 expect(html.includes('.footer-v5-group:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))'), '「その他」を下段の全幅に広げて余白を残さないでください。');
 expect(html.includes('border-radius:50%'), 'SNSボタンは丸型を維持してください。');
-const foundation = html.match(/<style id="tenmei-design-foundation">([\\s\\S]*?)<\\/style>/)?.[1] || '';
-expect(!/\\.footer-v5-(?:nav|social-link|brand-mark|eyebrow|brand-name)\\b/.test(foundation), '旧フッターCSSが新しいフッターを上書きしています。');
+const foundationStart = html.indexOf('<style id="tenmei-design-foundation">');
+const foundationEnd = html.indexOf('</style>', foundationStart);
+const foundation = foundationStart >= 0 && foundationEnd > foundationStart
+  ? html.slice(foundationStart, foundationEnd)
+  : '';
+expect(foundationStart >= 0, 'Ver.5デザイン基盤ブロックがありません。');
+expect(!['.footer-v5-nav', '.footer-v5-social-link', '.footer-v5-brand-mark', '.footer-v5-eyebrow', '.footer-v5-brand-name']
+  .some((selector) => foundation.includes(selector)), '旧フッターCSSが新しいフッターを上書きしています。');
 console.log('フッターのナビゲーション・レスポンシブ回帰テストに合格しました。');
