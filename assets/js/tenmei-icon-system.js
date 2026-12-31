@@ -295,7 +295,7 @@
     'nav-about': { inactive: 'bi-info-circle', active: 'bi-info-circle-fill' },
     'nav-privacy': { inactive: 'bi-shield-lock', active: 'bi-shield-lock-fill' },
     'nav-howto': { inactive: 'bi-question-circle', active: 'bi-question-circle-fill' },
-    'mtab-home': { inactive: 'bi-house-door', active: 'bi-house-door-fill' },
+    'mtab-home': { inactive: 'bi-house-door-fill', active: 'bi-house-door-fill' },
     'mtab-fortune': { inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' },
     'mtab-read': { inactive: 'bi-journal-text', active: 'bi-journal-text' },
     'mtab-record': { inactive: 'bi-clock-history', active: 'bi-clock-history' },
