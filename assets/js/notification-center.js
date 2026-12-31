@@ -233,15 +233,6 @@
     });
   }
 
-  function createTrigger(className, label) {
-    var button = createElement('button', className);
-    button.type = 'button';
-    var icon = createBellIcon();
-    var text = createElement('span', className.indexOf('nav-btn') !== -1 ? 'nav-text' : 'tm-notification-trigger-label', label);
-    button.append(icon, text);
-    bindTrigger(button);
-    return button;
-  }
 
   function mountTriggers() {
     // Static entries are part of the real Ver.5 desktop and mobile navigation.
