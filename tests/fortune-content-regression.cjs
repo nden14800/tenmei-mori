@@ -300,3 +300,26 @@ assert(iconSystemCss.includes('html body #view-status .timezone-setting-button')
   iconSystemCss.includes('grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;') &&
   iconSystemCss.includes('html body #view-status .timezone-setting-button > i:last-child'),
   '稼働状況ページの再確認・プライバシー案内ボタンも設定画面と同じアイコン・文字・矢印配置にしてください。');
+
+
+// Final regression: the rendered Lucide SVG is aligned to the heading's first line,
+// and the full-width theme card keeps its intrinsic frame and original selector gap.
+for (const required of [
+  'html body #view-settings .howto-guide-setting-head {',
+  'align-items: flex-start !important;',
+  'html body #view-settings .howto-guide-setting-head > .howto-guide-setting-icon',
+  'margin: 4px 0 0 !important;',
+  'html body #view-settings .howto-guide-setting-head > .howto-guide-setting-icon > svg.tm-icon-svg',
+  'width: 20px !important;',
+  'vertical-align: initial !important;',
+  'html body #view-settings .howto-guide-setting-card--theme {',
+  'height: auto !important;',
+  'align-self: start !important;',
+  'html body #view-settings .howto-guide-setting-card--theme > .howto-guide-option-group',
+  'margin: 16px 0 0 !important;',
+  'padding: 0 !important;',
+]) {
+  assert(iconSystemCss.includes(required), `設定のLucide SVG位置と表示テーマ枠の復元ルールが不足しています: ${required}`);
+}
+assert(html.includes('tenmei-icon-system.css?v=20261231-settings-lucide-theme-final'),
+  '設定アイコンとテーマ枠の修正CSSを確実に再取得できるようキャッシュキーを更新してください。');
