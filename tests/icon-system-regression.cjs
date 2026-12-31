@@ -98,6 +98,7 @@ assert.match(script, /var NAV_GROUP_ICONS = Object\.freeze/, 'desktop sidebar ca
 const mobileNavBlock = script.match(/var NAV_ICON_STATES = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
 assert.ok(mobileNavBlock, 'mobile navigation active-state map must exist');
 const mobileCategoryIcons = {
+  'mtab-home': 'bi-house-door-fill',
   'mtab-fortune': 'bi-box-seam-fill',
   'mtab-read': 'bi-journal-text',
   'mtab-record': 'bi-clock-history',
