@@ -23,7 +23,7 @@ expect(js.includes('var DUPLICATE_WINDOW_MS = 30000'), '短時間の重複通知
 expect(js.includes('state.items.some(function (existing)'), '履歴内の直近通知を確認してください。');
 expect(js.includes('now - existing.createdAt < DUPLICATE_WINDOW_MS'), '直近の同一通知を重複保存しないでください。');
 expect(html.includes("'Googleでログインしました', 'success', '', { history: true }"), '重要なログイン成功を履歴に残してください。');
-expect(html.includes("'プロフィールを更新しました', 'success', '', { history: true }"), 'プロフィール変更の成功を履歴に残してください。');
+expect(html.includes('"プロフィールを更新しました", "success", \'\', { history: true }'), 'プロフィール変更の成功を履歴に残してください。');
 expect(html.includes("'相談したい内容を入力してください。','warning','',{ history: false }"), '入力不足の警告を履歴から除外してください。');
 expect(html.includes("'会員限定の機能です。ログインしてご利用ください。', \"warning\", '', { history: false }"), '会員限定の案内を履歴から除外してください。');
 expect(html.includes("'AIの応答に時間がかかりすぎたため中断しました。', 'error', '', { history: false }"), '利用者が中断したAI処理を履歴から除外してください。');
