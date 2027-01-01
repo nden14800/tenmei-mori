@@ -15,6 +15,7 @@ const license = read('assets/icons/LUCIDE-LICENSE.txt');
 const lineIcon = read('assets/icons/line.svg');
 
 assert.match(middleware, /img-src[^;]*https:\/\/cdn\.prod\.website-files\.com/, 'Discord official brand SVG host must be allowed by the document image CSP');
+assert.match(middleware, /img-src[^;]*https:\/\/github\.githubassets\.com/, 'GitHub official brand mark host must be allowed by the document image CSP');
 assert.match(lineIcon, /<svg[^>]*viewBox="0 0 24 24"/);
 assert.match(lineIcon, /fill="#06C755"/i, 'local LINE share icon must use the official LINE green');
 assert.match(index, /cdn\.prod\.website-files\.com\/6257adef93867e50d84d30e2\/66e3d7f4ef6498ac018f2c55_Symbol\.svg/, 'Discord brand marks must reference the official Discord-hosted SVG asset');
