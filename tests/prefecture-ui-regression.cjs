@@ -30,7 +30,7 @@ includes('REGIONAL FORTUNE OBSERVATORY', 'ヒーローの英字ラベルが存�
 includes('<p class="prefecture-observatory-kicker"><i class="bi bi-map" aria-hidden="true"></i> REGIONAL FORTUNE OBSERVATORY</p>', 'ヒーロー英字ラベルの左アイコンが共通構造で存在する');
 includes('全国・土地の運気', '画面の正式名称が維持されている');
 includes('id="pref-date-display"', '日付表示要素が維持されている');
-includes('独自のアルゴリズムに基づく娯楽コンテンツです。', '娯楽コンテンツの注意書きが維持されている');
+includes('天命乃杜独自の娯楽コンテンツです。', '娯楽コンテンツの注意書きが維持されている');
 includes('class="prefecture-observatory-mark"', '土地の運気を示す印章が存在する');
 expect(!html.includes('class="prefecture-observatory-title-icon"'), '主見出しの左にだけある旧アイコン構造が残っていない');
 expect(!html.includes('.prefecture-observatory-title-icon {'), '主見出し左アイコンの旧スタイルが残っていない');
@@ -62,7 +62,7 @@ includes('aria-live="polite"', 'ランキング状態表示が控えめなライ
 includes('id="prefecture-top3" class="pref-top3-container"', '上位3件の描画先が維持されている');
 includes('id="prefecture-list" class="pref-list-grid"', '4位以下の描画先が維持されている');
 includes('本日の三景', '上位3件の見出しが存在する');
-includes('47都道府県の記録', '4位以下の見出しが存在する');
+includes('<h4 id="prefecture-records-heading">47都道府県ランキング</h4>', '4位以下の見出しが存在する');
 includes('window.renderPrefectureRanking = function()', 'ランキング描画関数が維持されている');
 includes('const rankingStatus = document.getElementById(\'prefecture-ranking-status\');', 'ランキング状態要素を取得している');
 includes('rankingStatus.textContent = `全47都道府県・${dateParts ? dateParts[1] : \'\'}月${dateParts ? dateParts[2] : \'\'}日の記録`;', 'ランキング状態が当日の日付を反映する');
@@ -85,6 +85,9 @@ includes("_prefMap = L.map('pref-map', {", 'Leaflet地図が既存IDへ初期化
 includes("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'", 'OpenStreetMapタイルが維持されている');
 includes('L.control.locate({', '現在地操作が維持されている');
 includes("strings: { title: '現在地を表示' }", '現在地操作のラベルが維持されている');
+includes("fullscreenControlOptions: { position: 'topleft' }", 'Fullscreen Controlの標準オプションを維持する');
+includes("L.control.locate({", 'Locate Controlの標準操作を維持する');
+expect(!html.includes('prefMapLucideIcon'), '地図コントロールにサイト共通Lucideアイコンを混在させない');
 includes('fullscreenControl: true,', '全画面操作が維持されている');
 includes('rankingData.forEach(item => {', '全都道府県のマーカー描画が維持されている');
 includes('circle.bindPopup(popupContent', 'マーカーの詳細ポップアップが維持されている');
@@ -105,6 +108,10 @@ includes('.prefecture-observatory-hero::before { display: none;', 'ヒーロー�
 includes('html.dark #pref-map .leaflet-tile-pane {', 'ダークテーマで地図タイル面を切り替える規則が存在する');
 includes('filter: invert(100%) hue-rotate(172deg) brightness(76%) saturate(62%) contrast(88%);', 'ダークテーマ用の地図タイルフィルターが存在する');
 includes('html.dark #pref-map .leaflet-bar a,', 'ダークテーマでLeaflet操作部品の色を切り替える規則が存在する');
+includes('#pref-map .leaflet-fullscreen-icon { background-position: center 11px;', '48pxの全画面ボタン内でLeaflet標準アイコンを中央配置する');
+includes('#pref-map .leaflet-fullscreen-icon.leaflet-fullscreen-on { background-position: center -15px;', '全画面状態でも標準アイコンのスプライト位置を正しく保つ');
+includes('#pref-map .leaflet-control-locate a { display: flex;', '位置情報ボタン内で標準アイコンを中央配置する');
+includes('#pref-map .leaflet-control-locate a .leaflet-control-locate-location-arrow,', '位置情報の標準矢印アイコンの余白を調整する');
 includes('html.dark #pref-map .leaflet-control-attribution {', 'ダークテーマで地図帰属表示の色を切り替える規則が存在する');
 includes('html.dark .pref-leaflet-popup .leaflet-popup-content-wrapper,', 'ダークテーマで地図ポップアップの色を切り替える規則が存在する');
 includes('html.dark .pref-popup-inner .pp-score.rank-S { color: #f1cc69; }', 'ダークテーマでSランクのポップアップ色を明るく保つ規則が存在する');

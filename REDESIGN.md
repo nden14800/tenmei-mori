@@ -983,3 +983,13 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - Web調査: MDNのIntl.DateTimeFormat / formatToPartsと、W3CのWorking with Time and Timezones（Recurring Events）を参照。毎年の現地時刻を基準にし、固定秒数で年を足す設計を避ける考え方を確認。JSTは通年UTC+09:00のため、1月2日16:00 JSTを各年のUTC時刻へ変換している。
 - 回帰テスト: 1周年・2周年の直前と到達後、表示期間の前後、東京とニューヨークで同じ到達瞬間になること、コンパクトなレイアウト契約を検査。
 - 実ブラウザー目視QAは未実施。PRのCIで回帰テストを確認する。
+
+
+## 2026-12-31 — 全国・土地の運気マップ標準アイコンの表示位置を修正
+
+- 原因: 地図の操作ボタンを48pxへ拡大した一方、Fullscreen Controlの26pxスプライト位置とLocate Controlの16pxアイコン余白は既定の小さいボタン寸法のままだった。標準アイコン自体を別ライブラリへ置き換える必要はない。
+- 修正: Leaflet Fullscreen Controlの標準SVGスプライトを48pxボタン内で中央表示し、全画面ON時のスプライト位置も合わせる。Locate Controlは標準の位置矢印／ローディングアイコンを維持し、ボタン内で中央配置。ダークテーマでは未アクティブ時の黒い標準アイコンを反転して視認性を確保。
+- JavaScriptのアイコン指定や独自SVG挿入は行わず、既存のLeaflet拡張と標準CSSアイコンを維持する。
+- Web調査: Leaflet Fullscreen 4.0.0のCSS・SVGスプライト、Locate Control 0.81.0のCSS、Leafletの標準コントロール寸法を確認。
+- 回帰テスト: 48pxボタンでの標準アイコン配置、全画面ON時のスプライト位置、Lucideへの置き換えがないことを検査。
+- 実ブラウザー／実機の目視QAは未実施。PRのCIで回帰テストを確認する。
