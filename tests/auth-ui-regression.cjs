@@ -112,6 +112,32 @@ requireText(
   'Googleログイン導線が公式ブランド用の独立ボタンとして定義されていません。'
 );
 requireText(
+  'https://developers.google.com/static/identity/images/g-logo.png',
+  'GoogleログインにはGoogle公式のGロゴアセットを使用してください。'
+);
+requireText(
+  'aria-label="ゲストと参拝証の機能比較"',
+  '機能比較表に内容を示すアクセシブルな名前がありません。'
+);
+requireText(
+  'data-label="ゲスト"',
+  'スマートフォンで比較対象を判別するラベルがありません。'
+);
+requireText(
+  '.auth-feature-summary .comparison-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));',
+  'スマートフォンで機能比較が読みやすい2列構成になっていません。'
+);
+assert.equal(
+  authSection.includes('auth-feature-summary-kicker'),
+  false,
+  '参拝証の機能比較に紙面UIと合わない英字キッカーが残っています。'
+);
+assert.equal(
+  html.includes('min-width:560px'),
+  false,
+  '参拝証の機能比較に横スクロールを強制する固定幅が残っています。'
+);
+requireText(
   'function startGoogleLogin()',
   'Googleログイン開始関数が失われています。'
 );
