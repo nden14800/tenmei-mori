@@ -25,7 +25,7 @@ expect(js.includes('now - existing.createdAt < DUPLICATE_WINDOW_MS'), '直近の
 expect(html.includes("'Googleでログインしました', 'success', '', { history: true }"), '重要なログイン成功を履歴に残してください。');
 expect(html.includes('"プロフィールを更新しました", "success", \'\', { history: true }'), 'プロフィール変更の成功を履歴に残してください。');
 expect(html.includes("'相談したい内容を入力してください。','warning','',{ history: false }"), '入力不足の警告を履歴から除外してください。');
-expect(html.includes("'会員限定の機能です。ログインしてご利用ください。', \"warning\", '', { history: false }"), '会員限定の案内を履歴から除外してください。');
+expect(html.includes('"会員限定の機能です。ログインしてご利用ください。", "warning", \'\', { history: false }'), '会員限定の案内を履歴から除外してください。');
 expect(html.includes("'AIの応答に時間がかかりすぎたため中断しました。', 'error', '', { history: false }"), '利用者が中断したAI処理を履歴から除外してください。');
 expect(js.includes('if (options && options.history === false) return;'), '履歴保存を個別に除外できません。');
 expect(js.includes("type === 'info' || type === 'success'") && js.includes('options.history === true'), 'info/successは明示指定時のみ履歴保存してください。');
