@@ -102,7 +102,8 @@ expect(/\$\{escapeHtml\(result\)\}/.test(historyRenderer), '履歴の結果表�
 const resultRenderer = between(index, 'function renderResultToCard(outerId, data, withFooter) {', '// --- 履歴・おみくじの轍');
 expect(resultRenderer.length > 0, 'renderResultToCard() を検出できません。');
 expect(!/\$\{d\.title\}|\$\{d\.content\}/.test(resultRenderer), '詳細項目が未エスケープのままHTMLへ埋め込まれています。');
-expect(/\$\{escapeHtml\(d\.title\)\}/.test(resultRenderer), '詳細項目のタイトルにescapeHtml()が適用されていません。');
+expect(/const detailTitle = d\.title === '病気' \? '体調・養生' : d\.title;/.test(resultRenderer), '詳細項目タイトルの表示名変換が維持されていません。');
+expect(/\$\{escapeHtml\(detailTitle\)\}/.test(resultRenderer), '表示名変換後の詳細項目タイトルにescapeHtml()が適用されていません。');
 expect(/\$\{escapeHtml\(d\.content\)\}/.test(resultRenderer), '詳細項目の内容にescapeHtml()が適用されていません。');
 
 const googleConnect = between(index, 'async function connectGoogleAccount() {', '// Googleアカウント連携解除');

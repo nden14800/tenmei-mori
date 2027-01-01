@@ -137,8 +137,11 @@ assert(!ver4StyleBlock.includes('#result-card-outer {'), 'おみくじ結果札�
 
 
 assert(!html.includes('bi-google'), 'GoogleロゴはBootstrap Iconsと公式ロゴで混在させてはいけません。');
-assert(html.includes('const googleBrandMark = "<svg class=\\"google-brand-mark\\"'), 'サイト共通のGoogleブランドロゴ定義がありません。');
+assert(html.includes('const googleBrandMark = "<img class=\"google-brand-mark\" src=\"https://developers.google.com/static/identity/images/g-logo.png\"'), 'Google公式の最新グラデーションGロゴを共通利用していません。');
 assert(html.includes('data-google-brand-mark'), 'ログイン画面が共通Googleロゴの描画先を持っていません。');
+assert(html.includes('Googleで続ける'), 'Googleログインの案内・操作名が統一されていません。');
+assert(html.includes('.auth-feature-table-wrap'), '参拝証の機能比較が紙面UIの表ラッパーを使用していません。');
+assert(html.includes('AI夢占いと夢の記録'), '会員限定のAI夢占い・夢の記録の説明がありません。');
 assert(html.includes("document.querySelectorAll('[data-google-brand-mark]')"), 'ログイン画面に共通Googleロゴを適用する処理がありません。');
 assert(html.includes("section.icon === 'google-brand-mark' ? googleBrandMark"), '更新履歴のGoogleロゴが共通ブランド表示を使用していません。');
 assert(!profileSection.includes('profile-v4-context-list'), 'アカウント概要と詳細セクションを重複表示してはいけません。');
