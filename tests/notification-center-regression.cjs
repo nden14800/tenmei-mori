@@ -19,6 +19,12 @@ expect(js.includes("button.addEventListener('click'"), '通知ボタンにクリ
 expect(js.includes("state.dialog.showModal()") && js.includes('is-fallback-open'), 'showModal非対応環境の代替表示がありません。');
 expect(js.includes("var STORAGE_KEY = 'tenmei_notification_history_v1'"), '通知履歴専用のlocalStorageキーがありません。');
 expect(js.includes('var HISTORY_LIMIT = 100'), '通知履歴の上限が100件に設定されていません。');
+expect(js.includes('var DUPLICATE_WINDOW_MS = 30000'), '短時間の重複通知を抑制してください。');
+expect(js.includes('now - latest.createdAt < DUPLICATE_WINDOW_MS'), '直近の同一通知を重複保存しないでください。');
+expect(html.includes("'Googleでログインしました', 'success', '', { history: true }"), '重要なログイン成功を履歴に残してください。');
+expect(html.includes("'プロフィールを更新しました', 'success', '', { history: true }"), 'プロフィール変更の成功を履歴に残してください。');
+expect(html.includes("'相談したい内容を入力してください。','warning','',{ history: false }"), '入力不足の警告を履歴から除外してください。');
+expect(html.includes("'AIの応答に時間がかかりすぎたため中断しました。', 'error', '', { history: false }"), '利用者が中断したAI処理を履歴から除外してください。');
 expect(js.includes('if (options && options.history === false) return;'), '履歴保存を個別に除外できません。');
 expect(js.includes("type === 'info' || type === 'success'") && js.includes('options.history === true'), 'info/successは明示指定時のみ履歴保存してください。');
 expect(js.includes("type !== 'info' && type !== 'success' && type !== 'warning' && type !== 'error'"), '未知の通知種別を保存しないでください。');
