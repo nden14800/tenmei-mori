@@ -29,7 +29,14 @@
         if (!Number.isFinite(createdAt) || Math.abs(createdAt) > 8640000000000000) return;
         normalized.push(Object.assign({}, item, { title: sanitizeText(item.title), message: sanitizeText(item.message), createdAt: createdAt, isRead: item.isRead === true }));
       });
-      return normalized.slice(0, HISTORY_LIMIT);
+      var limited = normalized.slice(0, HISTORY_LIMIT);
+      // 旧保存分にメール形式文字列が残っている場合、伏せ字化した内容で書き戻して
+      // localStorage生データからも除去する。
+      try {
+        var serialized = JSON.stringify(limited);
+        if (serialized !== raw) window.localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (_) {}
+      return limited;
     } catch (_) { return []; }
   }
 
@@ -154,9 +161,12 @@
       article.dataset.notificationId = item.id;
       var top = createElement('div', 'tm-notification-item-top');
       var title = createElement('h3', 'tm-notification-item-title', item.title);
-      var type = createElement('span', 'tm-notification-type tm-notification-type-' + item.type,
-        ({ info: 'お知らせ', success: '完了', warning: '注意', error: 'エラー' })[item.type]);
-      top.append(title, type);
+      var typeLabel = ({ info: 'お知らせ', success: '完了', warning: '注意', error: 'エラー' })[item.type];
+      top.appendChild(title);
+      // タイトルと種別ラベルが同じ文言（例: 完了）のときは重複表示しない
+      if (typeLabel && typeLabel !== item.title) {
+        top.appendChild(createElement('span', 'tm-notification-type tm-notification-type-' + item.type, typeLabel));
+      }
       var message = createElement('p', 'tm-notification-item-message', item.message);
       var date = createElement('time', 'tm-notification-item-date', formatDate(item.createdAt));
       date.dateTime = new Date(item.createdAt).toISOString();

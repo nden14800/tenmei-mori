@@ -32,7 +32,7 @@ DNS-AID ServiceMode SVCB/HTTPS records and DNSSEC validation are **not yet publi
 - OpenAPI: https://tenmei-mori.pages.dev/openapi.json
 - API catalog: https://tenmei-mori.pages.dev/.well-known/api-catalog
 - Read-only MCP server: https://tenmei-mori-mcp.nden14800.workers.dev/mcp
-- Status page: https://tenmei-mori.pages.dev/status/
+- Status page: https://tenmei-mori-status.pages.dev/
 
 The documented API endpoints are public and read-only. AI generation endpoints may consume service quota; agents must not invoke them automatically.
 

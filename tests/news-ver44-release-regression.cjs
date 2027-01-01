@@ -25,9 +25,9 @@ const faq = html.slice(faqStart, faqEnd);
 const questions = [...faq.matchAll(/<details class="howto-guide-faq-item"/g)];
 const groups = [...faq.matchAll(/class="howto-guide-faq-group"/g)];
 
-assert.equal(questions.length, 15, 'FAQは15項目である必要があります。');
+assert.equal(questions.length, 16, 'FAQは16項目である必要があります。');
 assert.equal(groups.length, 5, 'FAQは5カテゴリである必要があります。');
-assert.equal(knowledge.entries.length, 23, 'AI案内ナレッジは23項目である必要があります（2026-12-20にsite_history追加）。');
+assert.equal(knowledge.entries.length, 24, 'AI案内ナレッジは24項目である必要があります。');
 assert(worker.includes('const selected = [...matched, ...others].slice(0, 30);'), 'AI案内ナレッジの選択順・上限が想定と異なります。');
 
 assert.equal(manifest.sourceLanguage, 'ja', '翻訳元言語が日本語ではありません。');
@@ -68,9 +68,9 @@ assert(html.includes("openVerDetail('v50')") && html.includes('v50: {'), '更新
 assert(html.includes("openVerDetail('v44')"), '更新の軌跡にVer.4.4がありません。');
 assert(html.includes("v44: {") && html.includes("記事体験とFAQを改善") && html.includes("HTML/CSS図解"), 'Ver.4.4の詳細データがありません。');
 assert(articlesIndex.news.some((item) => item.id === 91), '前号ID91が保持されていません。');
-assert.strictEqual(articlesIndex.news[0].id, 93, '最新記事ID93が先頭にありません。');
-assert(articlesIndex.news[0].title.includes('Ver.5.0'), 'ID93がVer.5.0の記事ではありません。');
-assert.equal(archive.documents.privacy.current.edition, 39, 'プライバシーポリシーの現行版が第39版ではありません。');
+assert.strictEqual(articlesIndex.news[0].id, 94, '最新記事ID94（予約公開）が先頭にありません。');
+assert(articlesIndex.news[1].id === 93 && articlesIndex.news[1].title.includes('Ver.5.0'), 'ID93がVer.5.0の記事ではありません。');
+assert.equal(archive.documents.privacy.current.edition, 41, 'プライバシーポリシーの現行版が第41版ではありません。');
 assert(archive.documents.privacy.versions.some((v) => v.edition === 37), '第37版の公開文書アーカイブがありません。');
 
 assert(html.includes('function shareToInstagram()') && html.includes('function shareToTikTok()'), 'Instagram・TikTok共有がありません。');

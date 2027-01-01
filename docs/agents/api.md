@@ -12,14 +12,14 @@ Returns the configured maintenance state. Fields: `active` (boolean), `title`, `
 Returns public aggregate counters with `count` and `user_count` fields.
 
 ## Status page
-- Status page: https://tenmei-mori.pages.dev/status/
-- Monitor data: https://tenmei-mori.pages.dev/status/api/monitors/status
+- Status page: https://tenmei-mori-status.pages.dev/
+- Monitor data: https://tenmei-mori-status.pages.dev/api/monitors/status
 
 ## GET /status/api/monitors/status
 
 Returns the public service-monitor snapshot used by the status page and the read-only MCP `get_service_status` tool. No visitor session or API key is required.
 
-- Main-site route: `https://tenmei-mori.pages.dev/status/api/monitors/status`
+- Main-site route: `https://tenmei-mori-status.pages.dev/api/monitors/status`
 - Standalone status-page route: `https://tenmei-mori-status.pages.dev/api/monitors/status`
 - Methods: `GET` and CORS preflight `OPTIONS`; all write methods are rejected.
 - CORS: public read-only access (`Access-Control-Allow-Origin: *`); credentials are not accepted.

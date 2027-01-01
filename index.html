@@ -373,7 +373,7 @@
     <title>運勢・天命乃杜 | 今日の運勢おみくじ（無料）</title>
 
     <!-- 説明文: サイトの正しい機能に基づいた紹介文 -->
-    <meta name="description" content="完全無料で登録不要、すぐに引ける本格Webおみくじサイト。大吉から大凶まで忖度なしの12段階確率で占う「今日の運勢」や、48通りの「12星座×血液型占い」、全国の運気ランキングを毎日更新。ログインすれば過去の運勢（轍）の記録や、願いに合わせたデジタル御守の作成・保存も可能です。">
+    <meta name="description" content="完全無料で登録不要、すぐに引ける本格Webおみくじサイト。大吉から大凶まで忖度なしの12段階確率で占う「今日の運勢」や、48通りの「12星座×血液型占い」、全国の運気ランキングを毎日更新。参拝者名を設定すれば過去の運勢（轍）の記録を残せ、願いに合わせたデジタル御守の作成・保存もログインなしで可能です。">
 
     <!-- 正式なURLを検索エンジンに伝えるタグ -->
     <link rel="canonical" href="https://tenmei-mori.pages.dev/">
@@ -4842,7 +4842,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
        ============================================================ */
     #toast-container {
         position: fixed;
-        top: calc(20px + env(safe-area-inset-top, 0px));
+        bottom: calc(96px + env(safe-area-inset-bottom, 0px));
         left: 50%;
         transform: translateX(-50%);
         z-index: var(--tm-z-toast, 100100);
@@ -4852,7 +4852,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
     }.toast-notification {
         touch-action: pan-y;
         position: absolute;
-        top: 0;
+        bottom: 0;
         left: 0;
         width: 100%;
         box-sizing: border-box;
@@ -4877,7 +4877,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         color: var(--tm-text, #1a1a1a);
 
         opacity: 0;
-        transform: translateY(-14px) scale(0.96);
+        transform: translateY(14px) scale(0.96);
         transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.2s ease;
     }.dark .toast-notification {
         background: var(--tm-surface, #111);
@@ -4958,7 +4958,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
     /* モバイル：safe-areaの下に置き、重なりを防ぐ */
     @media (max-width: 768px) {
         #toast-container {
-            top: calc(env(safe-area-inset-top, 0px) + 12px);
+            bottom: calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px) + 84px);
             width: calc(100vw - 24px);
         }
     }
@@ -5655,7 +5655,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
     .omamori-panel-icon { display: none; }
     .omamori-selection-panel h3, .omamori-prayer-panel h3, .omamori-bestowal-panel h3 { margin: 0; color: var(--tm-text); font-family: var(--tm-font-heading); font-size: var(--tm-heading-section-size); font-weight: 700; letter-spacing: 0.04em; line-height: 1.3; }
     .omamori-panel-copy { max-width: 42em; margin: 8px 0 0; color: var(--tm-text-sub); font-size: 17px; line-height: 1.8; }
-    /* 主役の操作: 願い事8種をカードでなく大きな紙面行で選ぶ */
+    /* 主役の操作: 願い事11種をカードでなく大きな紙面行で選ぶ */
     #view-omamori .omamori-grid-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; margin: 0; border-bottom: 1px solid var(--tm-border); }
     #view-omamori .wish-card { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 24px; align-content: center; min-height: 128px; padding: 32px 16px; overflow: visible; border: 0; border-top: 1px solid var(--tm-border); border-radius: 0; background: transparent; color: var(--tm-text); box-shadow: none; font: inherit; text-align: left; cursor: pointer; transition: transform var(--tm-duration-fast) var(--tm-easing); }
     #view-omamori .wish-card:hover { transform: none; background: color-mix(in srgb, var(--tm-gold) 10%, transparent); box-shadow: none; }
@@ -6214,7 +6214,9 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         border-bottom: 2px solid var(--tm-gold, #c5a059);
         transform-origin: bottom center;
     }
-    .tenmei-choice__options { display: grid; max-height: 294px; gap: 1px; overflow-y: auto; overscroll-behavior: contain; padding: 0; }
+    .tenmei-choice__options { display: grid; max-height: min(420px, calc(100dvh - 160px)); gap: 1px; overflow-y: auto; overscroll-behavior: contain; padding: 0; scrollbar-width: thin; scrollbar-color: var(--tm-gold, #c5a059) transparent; }
+    .tenmei-choice__options::-webkit-scrollbar { width: 8px; }
+    .tenmei-choice__options::-webkit-scrollbar-thumb { background: var(--tm-gold, #c5a059); border-radius: 4px; }
     .tenmei-choice__option {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -8416,6 +8418,57 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
 }
 </style>
     <script src="assets/js/anniversary-countdown.js?v=20261231" defer></script>
+
+<style id="audit-fix-20270101-ui">
+/* 2027-01-01 監査C対応: 重なり・余白・折れの是正（意匠は既存トークンのまま） */
+/* チュートリアル表示中はクッキー確認を出さない（閉じた後に表示） */
+body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !important; pointer-events: none !important; }
+/* 浮動ボタンが本文末尾・フッターを覆わないよう下余白を確保 */
+#main-content { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 768px) {
+  #main-content { padding-bottom: calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px) + 152px); }
+}
+/* コラム一覧の右端注記がAIボタン下に入らないよう右余白 */
+.column-library-search-head, .column-library-list-head { padding-right: 72px; box-sizing: border-box; }
+/* 768帯ホーム: 左寄せ480px化を解消 */
+@media (min-width: 761px) and (max-width: 1100px) {
+  #view-home .home-v4-actions { width: 100%; }
+  #view-home .home-v4-lead { max-width: none; }
+}
+/* 1366本文幅: 文書系画面を中央寄せで少し広げる */
+@media (min-width: 1101px) {
+  :is(#view-howto, #view-settings, #view-status).howto-guide-layout,
+  #view-about.about-codex-layout, #view-privacy.privacy-ledger-layout {
+    width: min(100% - 32px, 1100px); max-width: 1100px; margin-inline: auto;
+  }
+}
+/* 英字シールをヒーロー右端へ（左孤立の解消） */
+.column-library-hero, .privacy-ledger-hero, .about-codex-hero {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 32px;
+}
+.column-library-hero-copy, .privacy-ledger-hero-copy, .about-codex-hero-copy { min-width: 0; flex: 1 1 auto; }
+.column-library-seal, .privacy-ledger-hero-seal, .about-codex-hero-seal { flex: 0 0 auto; margin-left: auto; text-align: center; }
+@media (max-width: 640px) {
+  .column-library-hero, .privacy-ledger-hero, .about-codex-hero { gap: 16px; }
+}
+/* 390 心構えステップ帯の不自然な折れ */
+@media (max-width: 480px) {
+  #view-omikuji-mindset .s3r-flow ol, #view-omikuji-mindset .omikuji-mindset-v4-progress ol,
+  .s3r-flow ol, .omikuji-mindset-v4-progress ol { flex-direction: column; gap: 4px; }
+  #view-omikuji-mindset .s3r-flow li, #view-omikuji-mindset .omikuji-mindset-v4-progress li,
+  .s3r-flow li, .omikuji-mindset-v4-progress li { flex-wrap: nowrap; }
+  #view-omikuji-mindset .s3r-flow li strong, #view-omikuji-mindset .omikuji-mindset-v4-progress li strong,
+  .s3r-flow li strong, .omikuji-mindset-v4-progress li strong { white-space: nowrap; }
+}
+/* 390 フッター2列の折れ */
+@media (max-width: 480px) {
+  .footer-v5-nav { grid-template-columns: 1fr !important; }
+  .footer-v5-group:last-child { grid-template-columns: 1fr !important; }
+  .footer-v5-group > a > span, .footer-v5-group > button > span { white-space: nowrap; overflow-wrap: normal; }
+}
+/* プライバシー見出しサイズの跳ねを抑える（390でも768でも同系統） */
+.privacy-ledger-hero h1, .about-codex-hero h1 { font-size: clamp(34px, 6vw, 56px); }
+</style>
 </head>
 
     <body>
@@ -11818,7 +11871,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                         <div><p>DAILY FORTUNE</p><h3>12星座占い</h3></div>
                     </header>
                     <div class="howto-guide-entry-body">
-                        <p>「占う」分類の「12星座」から、自分の星座と血液型を選ぶと、その日の運勢を確認できます。12星座×4血液型、全48通りの運勢を毎日0時に更新してランキング形式で公開しているのが特徴です。</p>
+                        <p>「占う」分類の「12星座」から、自分の星座と血液型を選ぶと、その日の運勢を確認できます。12星座×4血液型、全48通りの運勢を、環境・表示設定で選んだタイムゾーン（初期値は端末のタイムゾーン）の日付が変わるごとに更新してランキング形式で公開しているのが特徴です。</p>
                         <p>恋愛・お金・仕事など分野ごとの運勢に加え、ラッキーナンバー・ラッキーアイテム・ラッキーカラーも毎日更新されます。同じ星座・血液型の組み合わせでも、日付が変わればまた違う結果が表示されます。</p>
                         <p>結果画面の星アイコンをタップすると、その星座×血液型の組み合わせをお気に入りとして登録できます（最大5件まで）。よく確認する組み合わせを登録しておけば、いつでもすぐに見返せます。参拝証をお持ちの方限定の機能です。</p>
                     </div>
@@ -12004,11 +12057,11 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                         <div class="howto-guide-faq-group">
                             <p class="howto-guide-faq-group-title"><i class="bi bi-person-gear" aria-hidden="true"></i>アカウント</p>
                             <div class="howto-guide-faq-list">
-                                <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">ログイン方法はどれが使えますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>メールアドレス（認証コードまたはマジックリンク）と、Googleアカウントに対応しています。</p></details>
+                                <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">ログイン方法はどれが使えますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>メールアドレス（認証コードまたはマジックリンク）と、Googleアカウントに対応しています。マジックリンクとGoogleログインはパスワードの入力なしでログインできます。パスワードを忘れた場合もこれらでログインを続けられますが、パスワード自体の再設定は現在のパスワードが必要です。</p></details>
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">認証コードが届かない、または入力できないのはなぜですか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>認証コードは発行から5分間有効です。同じメールアドレスに対する認証コードの入力は、5分間に5回までに制限されており、超えると一時的に入力できません。また、認証コードの送信も1分間あたりの回数に制限があります。迷惑メールフォルダも確認し、時間をおいてから再度お試しください。新規登録でコードが届かない場合は、そのメールアドレスで既に登録済みの可能性もあります。届いたメールをご確認のうえ、ログインをお試しください。</p></details>
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">Googleアカウントの連携や解除はどこで行いますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>アカウント設定の「ログイン方法と連携」で、連携状況を確認できます。メールとGoogleの両方が連携されている場合は、Google連携を解除できます。</p></details>
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">ユーザー名やパスワードを変更するには？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>アカウント設定の「登録情報」から変更できます。変更内容によっては、現在のパスワードの入力を求められます。</p></details>
-                                <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">アカウントを削除するとどうなりますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>アカウント削除を行うと、おみくじの轍（参拝記録）、お気に入り、御守、AI夢占いの夢の記録、プロフィール、環境設定、要約への評価、ログイン情報（セッション・認証コードなど）が削除され、この端末の通知履歴も消去されます。累計参拝者数などの集計値は減りません。この操作は取り消せません。実行前に内容をよくご確認ください。</p></details>
+                                <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">アカウントを削除するとどうなりますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>アカウント削除を行うと、おみくじの轍（参拝記録）、お気に入り、AI夢占いの夢の記録、プロフィール、環境設定、要約への評価、ログイン情報（セッション・認証コードなど）が削除され、この端末の通知履歴も消去されます。端末へ保存したデジタル御守の画像はサーバーに保存されていないため、アカウント削除では消えません。累計参拝者数などの集計値は減りません。この操作は取り消せません。実行前に内容をよくご確認ください。</p></details>
                             </div>
                         </div>
                         <div class="howto-guide-faq-group">
@@ -12073,7 +12126,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                 <div class="about-codex-hero-copy">
                     <p class="about-codex-eyebrow"><i class="bi bi-journal-bookmark" aria-hidden="true"></i> SITE CHARTER</p>
                     <h1 id="about-page-title">当サイトについて</h1>
-                            <p class="about-codex-meta">制定: 2026/01/02 ・ 改定: 2026/12/06 (第30版) ・ 運営: nden148</p>
+                            <p class="about-codex-meta">制定: 2026/01/02 ・ 改定: 2027/01/01 (第31版) ・ 運営: nden148</p>
                     <p class="about-codex-lead">天命乃杜の由緒、利用規約、運営方針を一つの文書としてまとめています。</p>
                     <div class="about-codex-actions" aria-label="文書の操作">
                         <button onclick="downloadAsPDF('about')" id="about-pdf-btn" type="button">
@@ -12130,12 +12183,12 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                 <div class="about-codex-revision-history" aria-label="当サイトについての改定履歴">
                     <div class="document-revision-selector" data-revision-document="about">
                                             <p class="document-revision-selector__label">REVISION HISTORY / EDITION</p>
-                                            <div class="tenmei-choice" data-control-kind="choice" data-control-id="about-revision-select" data-control-label="当サイトについての版を選ぶ" data-options='[{"value":"30","label":"第30版","detail":"2026/12/06"},{"value":"29","label":"第29版","detail":"2026/12/06"},{"value":"28","label":"第28版","detail":"2026/11/22"},{"value":"27","label":"第27版","detail":"2026/11/20"},{"value":"26","label":"第26版","detail":"2026/10/10"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"本文未記録"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/26"},{"value":"17","label":"第17版","detail":"2026/08/14"},{"value":"16","label":"第16版","detail":"2026/07/26"},{"value":"15","label":"第15版","detail":"2026/07/25"},{"value":"14","label":"第14版","detail":"2026/07/19"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/07/11"},{"value":"11","label":"第11版","detail":"2026/07/11"},{"value":"10","label":"第10版","detail":"2026/06/20"},{"value":"9","label":"第9版","detail":"2026/06/06"},{"value":"8","label":"第8版","detail":"2026/05/01"},{"value":"7","label":"第7版","detail":"2026/01/25"},{"value":"6","label":"第6版","detail":"2026/1/23"},{"value":"5","label":"第5版","detail":"2026/1/17"},{"value":"4","label":"第4版","detail":"2026/1/14"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
-                                                <input type="hidden" id="about-revision-select" value="30">
+                                            <div class="tenmei-choice" data-control-kind="choice" data-control-id="about-revision-select" data-control-label="当サイトについての版を選ぶ" data-options='[{"value":"31","label":"第31版","detail":"2027/01/01"},{"value":"30","label":"第30版","detail":"2026/12/06"},{"value":"29","label":"第29版","detail":"2026/12/06"},{"value":"28","label":"第28版","detail":"2026/11/22"},{"value":"27","label":"第27版","detail":"2026/11/20"},{"value":"26","label":"第26版","detail":"2026/10/10"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"本文未記録"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/26"},{"value":"17","label":"第17版","detail":"2026/08/14"},{"value":"16","label":"第16版","detail":"2026/07/26"},{"value":"15","label":"第15版","detail":"2026/07/25"},{"value":"14","label":"第14版","detail":"2026/07/19"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/07/11"},{"value":"11","label":"第11版","detail":"2026/07/11"},{"value":"10","label":"第10版","detail":"2026/06/20"},{"value":"9","label":"第9版","detail":"2026/06/06"},{"value":"8","label":"第8版","detail":"2026/05/01"},{"value":"7","label":"第7版","detail":"2026/01/25"},{"value":"6","label":"第6版","detail":"2026/1/23"},{"value":"5","label":"第5版","detail":"2026/1/17"},{"value":"4","label":"第4版","detail":"2026/1/14"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
+                                                <input type="hidden" id="about-revision-select" value="31">
                                                 <button type="button" class="tenmei-choice__trigger" id="about-revision-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="about-revision-select-options" aria-label="当サイトについての版を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                                                 <div class="tenmei-choice__popover" id="about-revision-select-popover" hidden><div class="tenmei-choice__options" id="about-revision-select-options" role="listbox" aria-label="当サイトについての版を選ぶ"></div></div>
                                             </div>
-                                            <div id="about-revision-description" class="document-revision-description" aria-live="polite"><strong>第30版 ・ 2026/12/06 ・ 現行版</strong><span>利用規約第2条に、認証コードの入力回数の上限（同一メールアドレスで5分間に5回まで）を追記。</span></div><div id="about-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第30版の本文スナップショットを読み込みます。</div></div>
+                                            <div id="about-revision-description" class="document-revision-description" aria-live="polite"><strong>第31版 ・ 2027/01/01 ・ 現行版</strong><span>公式Discord参拝所で感想・不具合・改善提案を受け付けている実態に合わせて連絡窓口の記載を是正し、広告に関する記載、パスワード紛失時の扱い、機能表の現行化を行いました。第30版の本文スナップショットと現行本文にあった差分（御守作成の表記、真正性に関する段落）も本版で正本化しています。</span></div><div id="about-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第31版の本文スナップショットを読み込みます。</div></div>
                 </div>
                 </div>
                 <article class="about-codex-document" aria-label="当サイトについての本文">
@@ -12156,7 +12209,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                         </h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-sm mb-6">
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">利用料金</span><span class="font-bold">完全無料</span></div>
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">広告表示</span><span class="font-bold">なし（静寂重視）</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">広告表示</span><span class="font-bold">実在の広告はなし（静寂重視）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">会員登録</span><span class="font-bold">任意（メールまたはGoogleアカウント）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">更新頻度</span><span class="font-bold">安定稼働（不定期に機能追加）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">動作環境</span><span class="font-bold">SPA（アプリ的な画面遷移）</span></div>
@@ -12180,12 +12233,12 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             <i class="bi bi-caret-right-fill text-red-500" aria-hidden="true"></i> データ保存
                         </h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-sm mb-6">
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">履歴保存</span><span class="font-bold">会員は常時サーバー保存。未ログインでも参拝者名を設定した場合のみ、ゲストIDに紐づけてサーバー保存（名前なしの結果は保存しません）。環境・表示設定で「おみくじを履歴へ保存」をOFFにすると保存しません。退会または削除まで保存（無期限の可用性・復旧は保証しません）</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">履歴保存</span><span class="font-bold">会員はサーバー保存。未ログインでも参拝者名を設定した場合のみ、ゲストIDに紐づけてサーバー保存（名前なしの結果は保存しません）。環境・表示設定で「おみくじを履歴へ保存」をOFFにすると、会員・ゲストとも保存しません。退会または削除まで保存（無期限の可用性・復旧は保証しません）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">クラウド同期</span><span class="font-bold">ログイン時の履歴・環境設定を同期（Turso）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">履歴検索</span><span class="font-bold">検索・ページ機能付き</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">結果再表示</span><span class="font-bold">保存済みの記録を、ログインまたは同じゲストIDで再表示</span></div>
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">統計閲覧</span><span class="font-bold">リアルタイム詳細表示</span></div>
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">エクスポート</span><span class="font-bold">画像保存（高画質）</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">統計閲覧</span><span class="font-bold">定期取得による詳細表示</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">エクスポート</span><span class="font-bold">画像・PDF保存</span></div>
                         </div>
 
                         <h4 class="font-bold mt-6 mb-2 flex items-center gap-2 text-base text-gray-900 dark:text-white">
@@ -12233,8 +12286,13 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">表示カスタマイズ</span><span class="font-bold">環境・表示設定（テーマ・タイムゾーン・解析Cookie）／TENMEI LABS（実験的機能）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">サービス状況</span><span class="font-bold">公開画面・基礎API・メンテナンス状態を読み取り専用で確認</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">読込速度</span><span class="font-bold">エッジ配信による高速な表示を目指す</span></div>
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">アクセシビリティ</span><span class="font-bold">文字サイズ変更可</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">アクセシビリティ</span><span class="font-bold">読書設定（文字サイズ・行間・書体・本文幅）、アニメーションを減らす設定</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">会員ランク制度</span><span class="font-bold">あり（参拝実績連動）</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">通知履歴</span><span class="font-bold">端末内保存（最大100件）</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">天命乃杜の変遷</span><span class="font-bold">時代ごとの記録画面</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">AI案内全画面表示</span><span class="font-bold">切替可能</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">解説ボタン</span><span class="font-bold">15件</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">翻訳辞書</span><span class="font-bold">11言語・原文全件収録</span></div>
                         </div>
                     </div>
                 </section>
@@ -12277,7 +12335,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             <i class="bi bi-caret-right-fill text-gray-400" aria-hidden="true"></i> 4. 広告を掲載しない理由について
                         </h4>
                         <p class="mb-4 pl-6">
-                            当サイトには、バナー広告・アフィリエイトリンク・スポンサーコンテンツ等、いかなる形式の広告も掲載しておりません。<br>
+                            当サイトには、バナー広告・アフィリエイトリンク・スポンサーコンテンツ等、実在の広告は掲載しておりません。なお、隠し演出として架空の広告を模したデモ表示が用意されていますが、実在の商品・サービスの広告ではなく、広告収益も発生しません。<br>
                             理由はシンプルで、<strong>「参拝の場に広告は似合わない」</strong>と考えているからです。神社や寺院でおみくじを引く体験は、静けさと向き合う時間です。そこに突然バナーが現れたり、広告のために読み込みが重くなったりすることは、当サイトが目指す体験とは相容れません。<br>
                             運営にかかるサーバー費用（Cloudflare Pages・Workers・Turso等）は、現時点ではいずれも無料枠の範囲内で賄えています。費用が発生する段階になっても、広告収益ではなく別の手段を検討する予定です。当サイトは収益化を目的としておらず、純粋に「良いものを作りたい」という動機のみで運営されています。
                         </p>
@@ -12301,7 +12359,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
 
                             <div class="pl-4 border-l-2 border-gray-200 dark:border-gray-700">
                                 <h4 class="font-bold text-base mb-2 text-gray-900 dark:text-white">第2条（アカウント管理）</h4>
-                                <p>1. アカウントのパスワードはPBKDF2（ストレッチング処理付きのハッシュ関数）により不可逆的に変換され、運営者も閲覧不可能な状態で保存されます。パスワードの紛失時はアカウントの復旧ができません。<br>
+                                <p>1. アカウントのパスワードはPBKDF2（ストレッチング処理付きのハッシュ関数）により不可逆的に変換され、運営者も閲覧不可能な状態で保存されます。パスワードを紛失しても、メールリンク（マジックリンク）またはGoogle連携によるログインは継続できます。ただし、パスワード自体の再設定には現在のパスワードの入力が必要であり、紛失したパスワードを運営者が復旧・再発行することはできません。<br>
                                 2. 認証メールの送信にはMailerooを使用しています。認証コードの有効期限は5分間です。同一メールアドレスに対する認証コードの入力は5分間に5回までに制限しています。</p>
                             </div>
 
@@ -12344,8 +12402,8 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             1. 当運営は、本サービスの提供の中断、停止、終了、利用不能、またはデータの消失（ユーザーによる退会処理や、不可抗力によるサーバー障害を含む）によってユーザーに生じた損害について、一切の責任を負いません。<br>
                             2. 「おみくじの轍（履歴）」機能は、ユーザーの利便性のために提供されるものですが、永続的なデータ保存を法的に保証するものではありません。重要な結果については、画像保存機能を用いてユーザー自身の端末に物理的に保存することを強く推奨します。<br>
                             3. 本サービスからリンクされている外部サイト（SNSシェア先等）の内容やプライバシー保護については、当運営は責任を負いません。<br>
-                            4. <strong>本サービスは個人開発による実験的プロジェクトであり、専任のサポート窓口、お問い合わせフォーム、サポート用メールアドレス、有人対応窓口は設置しておりません。</strong>公式Discord参拝所はユーザー同士の交流と運営からのお知らせのためのコミュニティであり、サイトに関する問い合わせ、不具合報告、機能改善の提案を受け付ける窓口ではありません。<br>
-                            5. 公式Discord参拝所に投稿された内容について、個別返信、調査、修正、データ復旧、開示請求等への対応は行いません。緊急性の高い内容、個人情報を含む内容、第三者に見られて困る内容は投稿しないでください。<br>
+                            4. <strong>本サービスは個人開発による実験的プロジェクトであり、専任のサポート窓口、お問い合わせフォーム、サポート用メールアドレス、有人対応窓口は設置しておりません。</strong>感想、不具合と思われる現象の共有、機能改善のご提案は、公式Discord参拝所の公開チャンネルで受け付けています。ただし、個別の返信や対応をお約束するものではありません。<br>
+                            5. 公式Discord参拝所に投稿された内容について、個別返信、調査、修正、データ復旧、開示請求等への対応をお約束するものではありません。緊急性の高い内容、個人情報を含む内容、第三者に見られて困る内容は投稿しないでください。<br>
                             6. 万が一、本サービスの利用により何らかの問題が生じた場合、または個人情報の取扱いに関して懸念が生じた場合は、直ちに本サービスの利用を中止し、「アカウント削除」機能を用いてご自身のデータを完全に消去する措置をとってください。Discord上でご連絡いただいた場合であっても、個別対応をお約束するものではありません。<br>
                             7. 当サイトは、コード・文章・画像等の制作過程においてAI（人工知能）を活用して開発されています。また「記事分析ダッシュボード」等、AIによる自動分析・生成結果を表示する機能を含みます。AIによる出力は高い性能を持つ場合であっても、その正確性・完全性・最新性を保証するものではなく、誤った情報や解釈のずれを含む可能性があります。AIが出力した内容を利用者ご自身の重要な判断材料とすることは避け、参考情報としてご活用ください。<br>
                             8. 天命乃杜独自の「AI案内」は、サイト内の機能・使い方を案内するための自動応答です。個別のサポート窓口、運営者への転送、アカウント・データベース・設定の変更、パスワードや認証コードの確認・再発行を行うことはできません。氏名、住所、電話番号、メールアドレス、パスワード、認証コード、決済情報その他の個人情報・機微な情報は入力しないでください。質問文と直近最大10件の会話メッセージに加え、質問送信時のページタイトル、表示領域内で見えている見出し（最大8件）、操作ラベルと位置区分（最大12件）を回答生成のためCloudflare Workers AIへ送信します。画面全体や入力欄の値は送信対象ではありません。画面情報の一部ではメールアドレス形式・電話番号形式などを除外しますが、個人情報の入力は避けてください。当サイトでは会話履歴を保存しません。
@@ -12362,11 +12420,11 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
         <div class="tmh-hero-copy">
             <p class="tmh-eyebrow"><i class="bi bi-hourglass-split" aria-hidden="true"></i> SITE HISTORY</p>
             <div class="tm-help-heading-row"><h1 id="site-history-page-title" class="tmh-title">天命乃杜の変遷</h1><button class="tm-help-trigger" type="button" data-tm-help="site-history" aria-label="「天命乃杜の変遷」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「天命乃杜の変遷」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
-            <p class="tmh-lead">2025年12月10日の開設準備室から2026年1月2日の正式公開を経て、2027年1月2日に一周年を迎えます。意匠と機能・仕組みの変化を、時代ごとに記録します。</p>
+            <p class="tmh-lead"><span data-anniversary-lead>2025年12月10日の開設準備室から2026年1月2日の正式公開を経て、2027年1月2日に一周年を迎えます。</span>意匠と機能・仕組みの変化を、時代ごとに記録します。</p>
             <p class="tmh-redline">準備室開設からの日数と、正式公開からの日数を表示します。</p>
             <ul class="tmh-stats">
                 <li><button type="button" onclick="openVerHistory()"><i class="bi bi-journal-text" aria-hidden="true"></i><span>更新記録 全25件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
-                <li><button type="button" onclick="showView('news')"><i class="bi bi-newspaper" aria-hidden="true"></i><span>社務所だより 93件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
+                <li><button type="button" onclick="showView('news')"><i class="bi bi-newspaper" aria-hidden="true"></i><span data-site-history-news-count>社務所だより 93件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
                 <li><button type="button" onclick="showView('column')"><i class="bi bi-book" aria-hidden="true"></i><span>神籤草子 70件</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button></li>
             </ul>
         </div>
@@ -12817,7 +12875,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                 </div>
                 <div class="tmh-cols">
                     <div><h4>この画面に見えるもの</h4><p>主画像は出典コミット（2026年12月20日）時点のホーム画面です。現在の最新画面ではなく、当時の紙面の杜の状態を記録しています。副画像はVer.5.0公開時の画面で、左レールとカテゴリ、下部5タブの構成は公開時から続いています。</p></div>
-                    <div><h4>時代の説明</h4><p>AI案内の全画面表示、解説ボタン15件、翻訳4,272件・11言語の完了など、案内と読みやすさが進みました。index.htmlは2,934,661バイトから約2.07MBへ減り、プライバシーポリシーは第40版、当サイトについては第30版です。</p></div>
+                    <div><h4>時代の説明</h4><p>AI案内の全画面表示、解説ボタン15件、翻訳4,290件・11言語の完了など、案内と読みやすさが進みました。index.htmlは2,934,661バイトから約2.07MBへ減り、プライバシーポリシーは第41版、当サイトについては第31版です。</p></div>
                 </div>
                 <h4 class="tmh-events-title">出来事と関連記事</h4>
                 <ol class="tmh-events">
@@ -13090,7 +13148,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                 <div class="privacy-ledger-hero-copy">
                     <p class="privacy-ledger-eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> PRIVACY REGISTER</p>
                     <h1 id="privacy-page-title">プライバシーポリシー</h1>
-                    <p class="privacy-ledger-meta">制定: 2026/01/02 ・ 改定: 2027/01/01 (第40版) ・ 運営: nden148</p>
+                    <p class="privacy-ledger-meta">制定: 2026/01/02 ・ 改定: 2027/01/01 (第41版) ・ 運営: nden148</p>
                     <p class="privacy-ledger-lead">情報の取扱い、外部サービス、保存と削除の考え方を、一つの規程として記しています。</p>
                     <div class="privacy-ledger-actions">
                         <button type="button" onclick="downloadAsPDF('privacy')" id="privacy-pdf-btn">
@@ -13148,7 +13206,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                     <div class="privacy-ledger-article-heading">
                         <p class="privacy-ledger-section-kicker"><i class="bi bi-journal-text" aria-hidden="true"></i> POLICY TEXT</p>
                         <h2 id="privacy-articles-heading">規程本文</h2>
-                        <p>現行版（第40版）の本文です。</p>
+                        <p>現行版（第41版）の本文です。</p>
                     </div>
                     <div class="pl-4 border-l-4 border-gray-200 dark:border-gray-700">
                             <h3 class="font-bold text-lg mb-4 text-gray-900 dark:text-white flex items-center gap-2">
@@ -13289,22 +13347,22 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                                 </div>
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
                                     <p class="font-bold text-sm">8. Cloudflare Turnstile (Cloudflare, Inc.)</p>
-                                    <p class="text-gray-500">利用目的：メールアドレスによるログイン・新規登録の際、ボット（自動化されたプログラム）による不正アクセスを防ぐためのセキュリティチェック</p>
+                                    <p class="text-gray-500">利用目的：メールアドレスによるログイン・新規登録の際、ボット（自動化されたプログラム）による不正アクセスを防ぐためのセキュリティチェック。なお、Turnstileのスクリプト自体はページ表示時に常時読み込まれます。</p>
                                     <p class="text-gray-500">送信される情報：ウィジェット操作に伴うブラウザ環境情報（User Agent、画面解像度等）、アクセス元IPアドレス</p>
                                     <p class="mt-1">特記事項：Cloudflare Turnstileはユーザーの操作パターンをCloudflareのサーバーで解析し、人間による操作かボットによる操作かを自動的に判定します。取得した情報は当サイトのサーバーには保存されず、判定処理はCloudflareの管理下で行われます。「Googleでログイン」を使用される場合は本機能は適用されません。Cloudflareのデータ利用方針については <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Cloudflare プライバシーポリシー</a> をご参照ください。</p>
                                 </div>
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
                                     <p class="font-bold text-sm">9. Discord (Discord Inc.)</p>
                                     <p class="text-gray-500">利用目的：公式Discord参拝所への参加、サイト更新情報の共有、スラッシュコマンドによるおみくじ・御守・星座占い・天命相談等の提供、および公開チャンネル上でのご意見・不具合報告の受付</p>
-                                    <p class="text-gray-500">送信される情報：Discord上のユーザー名・ユーザーID、サーバー内での投稿内容、スラッシュコマンドの入力内容（/天命コマンド使用時のカテゴリ・キーワード選択を含む）、Discordが取得する通信情報等</p>
+                                    <p class="text-gray-500">送信される情報：Discord上のユーザー名・ユーザーID、サーバー内での投稿内容、スラッシュコマンドの入力内容（/天命コマンド使用時のカテゴリ・キーワード選択を含む）、Discordが取得する通信情報等。また、当サイトの結果画面からDiscordへ共有する操作を行った場合は、結果の種別・和歌・参拝者名・ラッキー項目等が当サイトのDiscord連携用Workerを経由してDiscordへ送信されます。</p>
                                     <p class="text-gray-500">/天命コマンドへの入力内容（カテゴリ・キーワード）はCloudflare Worker上でレスポンス生成のみに使用され、サーバーへの保存・記録は行いません。ただし、Discordのチャンネル上に表示された選択内容は他の参加者から閲覧される可能性があります。機微な個人情報はコマンド入力欄にも記載しないでください。</p>
                                     <p class="mt-1">特記事項：公式Discord参拝所はDiscord Inc.が提供する外部サービス上で運用されます。参加・投稿・コマンド実行に伴う情報はDiscordの管理下でも処理されます。公開チャンネルには個人情報や機微な内容を投稿しないでください。Discordのデータ利用方針については <a href="https://discord.com/privacy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Discord プライバシーポリシー</a> をご参照ください。</p>
                                 </div>
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
-                                    <p class="font-bold text-sm">10. CDN配信の静的ライブラリ（jsDelivr／cdnjs／unpkg／Google Fonts 等）</p>
+                                    <p class="font-bold text-sm">10. CDN配信の静的ライブラリ・画像（jsDelivr／cdnjs／unpkg／Google Fonts／Wikimedia Commons／Discord・GitHubのロゴ画像配信 等）</p>
                                     <p class="text-gray-500">利用目的：フォント・アイコン・地図表示・画像生成（おみくじ結果や御守の保存画像作成）等に用いるJavaScriptライブラリおよびフォントファイルの配信</p>
                                     <p class="text-gray-500">送信される情報：ファイル取得リクエストに伴うアクセス元IPアドレス、ブラウザ情報（各CDN事業者へ）</p>
-                                    <p class="mt-1">特記事項：当サイトはBootstrap Icons・Leaflet・画像保存機能（html-to-image）等の一部を、jsDelivr・cdnjs・unpkg・Google Fontsといった外部CDN経由で配信しています。unpkgは、「全国・土地の運気」の地図版タブを開いたときに、地図の操作補助ライブラリ（leaflet-gesture-handling）を取得する目的で利用します。これらはいずれも静的なファイル配信を目的とするサービスであり、当サイトから氏名・メールアドレス等の個人情報を送信することはありませんが、ファイル取得の際にIPアドレスが各事業者へ送信される点にご留意ください。各社のデータ利用方針は <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">jsDelivr</a>／<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">cdnjs (Cloudflare)</a>／<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Google Fonts</a> をご参照ください。なお、unpkgについては、公式サイト（<a href="https://unpkg.com/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">unpkg.com</a>）に、オープンソースプロジェクトとして提供され、Cloudflareのネットワークから配信される旨の記載があるものの、専用のプライバシーポリシーは確認できておらず、IPアドレスの取扱いの詳細は当サイトでは把握できません。</p>
+                                    <p class="mt-1">特記事項：当サイトはBootstrap Icons・Leaflet・画像保存機能（html-to-image）等の一部を、jsDelivr・cdnjs・unpkg・Google Fontsといった外部CDN経由で配信しています。Discordのロゴ画像はWebflowのCDN（cdn.prod.website-files.com）から、GitHubのマーク画像はgithub.githubassets.comから読み込まれます。隠し演出の架空広告デモでは、Wikimedia Commons（upload.wikimedia.org）の画像を読み込むため、画像取得に伴うIPアドレス等がWikimediaへ送信されます。unpkgは、「全国・土地の運気」の地図版タブを開いたときに、地図の操作補助ライブラリ（leaflet-gesture-handling）を取得する目的で利用します。これらはいずれも静的なファイル配信を目的とするサービスであり、当サイトから氏名・メールアドレス等の個人情報を送信することはありませんが、ファイル取得の際にIPアドレスが各事業者へ送信される点にご留意ください。各社のデータ利用方針は <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">jsDelivr</a>／<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">cdnjs (Cloudflare)</a>／<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Google Fonts</a> をご参照ください。なお、unpkgについては、公式サイト（<a href="https://unpkg.com/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">unpkg.com</a>）に、オープンソースプロジェクトとして提供され、Cloudflareのネットワークから配信される旨の記載があるものの、専用のプライバシーポリシーは確認できておらず、IPアドレスの取扱いの詳細は当サイトでは把握できません。</p>
                                 </div>
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
                                     <p class="font-bold text-sm">11. Cloudflare Workers AI (Cloudflare, Inc.)</p>
@@ -13329,7 +13387,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                                     <p class="font-bold text-sm">14. 軽量な自己配信多言語表示（事前作成の翻訳辞書）</p>
                                     <p class="text-gray-500">利用目的：利用者が言語メニューから日本語以外の表示言語を選択した場合に、公開ページ用にあらかじめ用意した翻訳辞書で表示するため</p>
                                     <p class="text-gray-500">送信される情報：選択した言語の自己配信翻訳データを当サイトから取得する際の、当サイト配信基盤への通信に伴うIPアドレス、ブラウザ情報およびリクエスト情報。公開ページ本文、ページURL、入力内容、AI案内の会話内容は翻訳APIその他の第三者へ送信しません</p>
-                                    <p class="mt-1">特記事項：翻訳辞書は、ChatGPTを用いて作成した翻訳を確認のうえ、当サイトの配信データとして公開しています。閲覧時には機械翻訳エンジンやニューラル翻訳モデルを使わず、選択言語用の静的な辞書だけを同一オリジンから取得します。辞書に収録されていない項目は日本語のまま表示されます。翻訳内容の正確性・完全性を保証するものではありませんが、公開本文は当サイトのWorker、翻訳APIその他の第三者へ送信されません。</p>
+                                    <p class="mt-1">特記事項：翻訳辞書は、ChatGPTを用いて作成した翻訳を確認のうえ、当サイトの配信データとして公開しています。閲覧時には機械翻訳エンジンやニューラル翻訳モデルを使わず、選択言語用の静的な辞書だけを同一オリジンから取得します。辞書に収録されていない項目は日本語のまま表示されます。翻訳内容の正確性・完全性を保証するものではありませんが、公開本文は当サイトのWorker、翻訳APIその他の第三者へ送信されません。なお、日付に関する情報の取得のため、当サイトのサーバー（Worker）からwhatistoday APIへ日付のみを送信する場合があります（個人情報は含みません）。また、利用者が共有ボタン等によりX・Facebook・LINE等のSNSへ結果を共有する操作を行った場合、共有内容は各SNSへ送信され、その取扱いは各社のポリシーに従います。</p>
                                 </div>
                             </div>
                         </div>
@@ -13361,11 +13419,11 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                                 <span class="text-gray-400 text-sm font-normal">07</span> 第7条（クッキー(Cookie)およびローカルストレージ）
                             </h3>
                             <p class="mb-4">
-                                1. 当サイトでは、サービスの提供に必要なセッション情報、ユーザーの利便性向上、および利用者が許可した場合に限るアクセス解析のために、クッキー（Cookie）またはブラウザのローカルストレージ（LocalStorage）機能を使用します。ブラウザ内のLocalStorageには、環境・表示設定（表示テーマ、演出省略、サイドバーの挙動、タブの呼びかけ、文字サイズ、行間、書体、本文幅、アニメーションを減らす設定、タイムゾーン）、お気に入り星座、通知履歴、解析Cookieの許可・拒否の選択状態を保存します。ログイン状態は、当サイトが発行するSecure・HttpOnly・SameSite=Lax属性付きのセッションCookieで管理します。このCookieの有効期間は30日で、ログイン状態の確認時には有効期間が更新されます。HttpOnly属性により、JavaScriptからCookie値を読み取ることはできません。ログイン中は、環境・表示設定をアカウント単位で同期するため、当該設定を当サイトのサーバーへ送信・保存します。サーバー側のセッション記録はログアウト時または退会時に削除しますが、現行Workerでは独立した有効期限判定や定期削除を確認できないため、サーバー側記録の一律の保存期間は示していません。<br>
-                                2. 解析Cookieの許可・拒否は、初回表示の選択カードまたは「環境・表示設定」からいつでも変更できます。選択状態そのものは、再表示を避けるために当該ブラウザのローカルストレージへ保存します。解析Cookieを拒否した場合、当サイトはGoogle AnalyticsおよびMicrosoft Clarityを読み込みません。必須のセッションCookieと端末内の環境・表示設定は、サービス提供のために引き続き必要となります。<br>
+                                1. 当サイトでは、サービスの提供に必要なセッション情報、ユーザーの利便性向上、および利用者が許可した場合に限るアクセス解析のために、クッキー（Cookie）またはブラウザのローカルストレージ（LocalStorage）機能を使用します。ブラウザ内のLocalStorageには、環境・表示設定（表示テーマ、演出省略、タブの呼びかけ、文字サイズ、行間、書体、本文幅、公開文書の読書設定、おみくじを履歴へ保存する設定、アニメーションを減らす設定、タイムゾーン）、通知履歴、Cookie設定（解析およびAI案内の許可・拒否）の選択状態、ゲストIDと参拝者名、初回案内（チュートリアル）の表示済み状態、心構え画面の省略設定、訪問回数、季節演出の表示済み状態を保存します。ログイン中は、表示名等の確認のためメールアドレスとユーザー名も端末内に保存されます（キー名：omikuji_user）。また、TENMEI Labsの設定は、ログイン中はメールアドレスを含むキー名（lab_settings_に続けてメールアドレス）で端末内に保存されます。お気に入り星座は端末内ではなく、ログイン中のアカウントに紐づけてサーバーに保存されます。ログイン状態は、当サイトが発行するSecure・HttpOnly・SameSite=Lax属性付きのセッションCookieで管理します。このCookieの有効期間は30日で、ログイン状態の確認時には有効期間が更新されます。HttpOnly属性により、JavaScriptからCookie値を読み取ることはできません。ログイン中は、環境・表示設定をアカウント単位で同期するため、当該設定を当サイトのサーバーへ送信・保存します。サーバー側のセッション記録はログアウト時または退会時に削除しますが、現行Workerでは独立した有効期限判定や定期削除を確認できないため、サーバー側記録の一律の保存期間は示していません。<br>
+                                2. Cookie設定（解析およびAI案内の許可・拒否）は、初回表示の選択カードまたは「環境・表示設定」からいつでも変更できます。選択状態そのものは、再表示を避けるために当該ブラウザのローカルストレージへ保存します。解析を拒否した場合、当サイトはGoogle AnalyticsおよびMicrosoft Clarityを読み込みません。AI案内を拒否した場合、AI案内への送信は行われません。必須のセッションCookieと端末内の環境・表示設定は、サービス提供のために引き続き必要となります。<br>
                                 3. タイムゾーンは、初期状態では端末から取得できるタイムゾーンを使用します。利用者が手動で変更した場合は、IANAタイムゾーン識別子をブラウザ内の環境・表示設定として保存し、画面上の日付・時刻・曜日および日次コンテンツの表示基準に使用します。位置情報を取得したり、タイムゾーン設定だけを目的に第三者へ送信したりすることはありません。<br>
                                 4. 未ログインで「参拝の記録」「おみくじの轍」をご利用いただく場合、識別用ID（ゲストID）と参拝者名はお使いの端末のローカルストレージに保存されます。一方で、ゲストIDに紐づく参拝記録およびゲストプロフィールは、当サイトのサーバーにも保存されます。ブラウザの閲覧データを消去した場合や、別の端末・ブラウザからアクセスした場合、同じゲストIDを使用できず、それまでの記録にアクセスできなくなる場合があります。参拝者名は結果ページや「おみくじの轍」で他の利用者に表示される場合があるため、本名や連絡先等を入力しないでください。長期的にアカウント単位で記録を利用したい場合は、参拝証の発行（会員登録）をおすすめします。<br>
-                                5. 重要なお知らせや警告、ログイン完了などの通知は、通知履歴としてお使いの端末のブラウザのローカルストレージ（キー名：tenmei_notification_history_v1）に最大100件まで保存します。保存する項目は、通知のタイトル・本文・種別・日時・既読状態です。通知履歴はサーバーへ送信・保存されず、メールアドレスは履歴に残しません（保存済みの履歴に含まれるメールアドレス形式の文字列も、読み込み時に伏せ字に置き換えます）。保存期間に期限はなく、上限の100件を超えた分は古いものから削除されます。通知履歴画面から個別削除・全削除ができ、ログアウト時とアカウント削除時にも消去されます。ブラウザの閲覧データを消去した場合も削除されます。<br>
+                                5. 重要なお知らせや警告、ログイン完了などの通知は、通知履歴としてお使いの端末のブラウザのローカルストレージ（キー名：tenmei_notification_history_v1）に最大100件まで保存します。保存する項目は、通知の識別子（id）・タイトル・本文・種別・日時・既読状態です。通知履歴はサーバーへ送信・保存されず、メールアドレスは履歴に残しません（保存済みの履歴に含まれるメールアドレス形式の文字列も、読み込み時に伏せ字に置き換えます）。保存期間に期限はなく、上限の100件を超えた分は古いものから削除されます。通知履歴画面から個別削除・全削除ができ、ログアウト時とアカウント削除時にも消去されます。ブラウザの閲覧データを消去した場合も削除されます。<br>
                                 6. ユーザーは、ブラウザの設定を変更することにより、Cookie等の受け入れを拒否することができます。ただし、その場合、ログイン機能や履歴保存機能など、本サービスの一部機能が正常に動作しなくなる可能性がありますので、あらかじめご了承ください。
                             </p>
                         </div>
@@ -13376,7 +13434,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             </h3>
                             <p class="mb-4">
                                 1. ユーザーは、当サイトの「アカウント設定」画面を通じて、いつでもご自身の登録情報（ユーザー名）を閲覧および修正することができます。<br>
-                                2. ユーザーは、当サイトの「アカウント設定」画面から退会手続きを行えます。当サイトは、ログイン状態での操作により本人確認を行った上で、データベース上の当該アカウントに関連するレコードを削除します。削除対象には、メールアドレス、ユーザー名、パスワードハッシュ、おみくじの履歴（history）、AI夢占いの夢の本文および生成解釈を含む夢の記録（dream_history）、プロフィール、御朱印、お気に入り、AI要約への評価・コメント記録（summary_feedback）、設定、セッション、認証コード、認証申請記録およびアカウント情報を含みます。削除後は、通常のサービス機能からこれらの記録を復元できません。<br>
+                                2. ユーザーは、当サイトの「アカウント設定」画面から退会手続きを行えます。当サイトは、ログイン状態での操作により本人確認を行った上で、データベース上の当該アカウントに関連するレコードを削除します。削除対象には、メールアドレス、ユーザー名、パスワードハッシュ、おみくじの履歴（history）、AI夢占いの夢の本文および生成解釈を含む夢の記録（dream_history）、プロフィール、旧御朱印記録（過去の機能でgoshuinテーブルに残存する場合）、お気に入り、AI要約への評価・コメント記録（summary_feedback）、設定、セッション、認証コード、認証申請記録およびアカウント情報を含みます。削除後は、通常のサービス機能からこれらの記録を復元できません。<br>
                                 3. 前項の規定にかかわらず、履歴情報および特性情報などの個人情報以外の情報については、原則として開示いたしません。
                             </p>
                         </div>
@@ -13388,16 +13446,16 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             <p class="mb-4">
                                 1. 本ポリシーの内容は、法令、サービス内容または情報の取扱いの変更に応じて改定する場合があります。重要な変更を行う場合は、本ページへの掲載その他適切な方法でお知らせします。<br>
                                 2. 当サイトが別途定める場合を除いて、変更後のプライバシーポリシーは、本ウェブサイトに掲載したときから効力を生じるものとします。<br>
-                                3. <strong>現行版：第40版（最終改定日：2027年1月1日）</strong><br>
+                                3. <strong>現行版：第41版（最終改定日：2027年1月1日）</strong><br>
                                 4. 下の選択欄から版を選ぶと、その版について確認できた実際の改定内容を表示します。本文スナップショットを確認できない版については、推測で内容を補いません。
                                 <div class="document-revision-selector" data-revision-document="privacy">
                                     <p class="document-revision-selector__label">REVISION HISTORY / EDITION</p>
-                                    <div class="tenmei-choice" data-control-kind="choice" data-control-id="privacy-revision-select" data-control-label="プライバシーポリシーの版を選ぶ" data-options='[{"value":"40","label":"第40版","detail":"2027/01/01"},{"value":"39","label":"第39版","detail":"2026/12/25"},{"value":"38","label":"第38版","detail":"2026/12/06"},{"value":"37","label":"第37版","detail":"2026/11/23"},{"value":"36","label":"第36版","detail":"2026/11/22"},{"value":"35","label":"第35版","detail":"2026/11/20"},{"value":"34","label":"第34版","detail":"2026/10/12"},{"value":"33","label":"第33版","detail":"2026/09/27"},{"value":"32","label":"第32版","detail":"2026/09/26"},{"value":"31","label":"第31版","detail":"2026/09/25"},{"value":"30","label":"第30版","detail":"2026/09/13"},{"value":"29","label":"第29版","detail":"2026/08/29"},{"value":"28","label":"第28版","detail":"2026/08/28"},{"value":"27","label":"第27版","detail":"2026/08/28"},{"value":"26","label":"第26版","detail":"2026/08/28"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"2026/08/26"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/14"},{"value":"17","label":"第17版","detail":"2026/07/31"},{"value":"16","label":"第16版","detail":"2026/07/19"},{"value":"15","label":"第15版","detail":"欠番・記録なし"},{"value":"14","label":"第14版","detail":"2026/07/11"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/05/30"},{"value":"11","label":"第11版","detail":"2026/05/19"},{"value":"10","label":"第10版","detail":"2026/05/17"},{"value":"9","label":"第9版","detail":"2026/05/17"},{"value":"8","label":"第8版","detail":"2026/05/10"},{"value":"7","label":"第7版","detail":"2026/05/09"},{"value":"6","label":"第6版","detail":"2026/01/25"},{"value":"5","label":"第5版","detail":"2026/1/23"},{"value":"4","label":"第4版","detail":"2026/1/17"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
-                                        <input type="hidden" id="privacy-revision-select" value="39">
+                                    <div class="tenmei-choice" data-control-kind="choice" data-control-id="privacy-revision-select" data-control-label="プライバシーポリシーの版を選ぶ" data-options='[{"value":"41","label":"第41版","detail":"2027/01/01"},{"value":"40","label":"第40版","detail":"2027/01/01"},{"value":"39","label":"第39版","detail":"2026/12/25"},{"value":"38","label":"第38版","detail":"2026/12/06"},{"value":"37","label":"第37版","detail":"2026/11/23"},{"value":"36","label":"第36版","detail":"2026/11/22"},{"value":"35","label":"第35版","detail":"2026/11/20"},{"value":"34","label":"第34版","detail":"2026/10/12"},{"value":"33","label":"第33版","detail":"2026/09/27"},{"value":"32","label":"第32版","detail":"2026/09/26"},{"value":"31","label":"第31版","detail":"2026/09/25"},{"value":"30","label":"第30版","detail":"2026/09/13"},{"value":"29","label":"第29版","detail":"2026/08/29"},{"value":"28","label":"第28版","detail":"2026/08/28"},{"value":"27","label":"第27版","detail":"2026/08/28"},{"value":"26","label":"第26版","detail":"2026/08/28"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"2026/08/26"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/14"},{"value":"17","label":"第17版","detail":"2026/07/31"},{"value":"16","label":"第16版","detail":"2026/07/19"},{"value":"15","label":"第15版","detail":"欠番・記録なし"},{"value":"14","label":"第14版","detail":"2026/07/11"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/05/30"},{"value":"11","label":"第11版","detail":"2026/05/19"},{"value":"10","label":"第10版","detail":"2026/05/17"},{"value":"9","label":"第9版","detail":"2026/05/17"},{"value":"8","label":"第8版","detail":"2026/05/10"},{"value":"7","label":"第7版","detail":"2026/05/09"},{"value":"6","label":"第6版","detail":"2026/01/25"},{"value":"5","label":"第5版","detail":"2026/1/23"},{"value":"4","label":"第4版","detail":"2026/1/17"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
+                                        <input type="hidden" id="privacy-revision-select" value="41">
                                         <button type="button" class="tenmei-choice__trigger" id="privacy-revision-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="privacy-revision-select-options" aria-label="プライバシーポリシーの版を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                                         <div class="tenmei-choice__popover" id="privacy-revision-select-popover" hidden><div class="tenmei-choice__options" id="privacy-revision-select-options" role="listbox" aria-label="プライバシーポリシーの版を選ぶ"></div></div>
                                     </div>
-                                    <div id="privacy-revision-description" class="document-revision-description" aria-live="polite"><strong>第40版 ・ 2027/01/01 ・ 現行版</strong><span>第7条に通知履歴の保存仕様（端末内localStorageへの保存・最大100件・メールアドレスを履歴に残さないこと・個別削除／全削除とログアウト時／アカウント削除時の消去）を追記。</span></div><div id="privacy-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第40版の本文スナップショットを読み込みます。</div></div></div>
+                                    <div id="privacy-revision-description" class="document-revision-description" aria-live="polite"><strong>第41版 ・ 2027/01/01 ・ 現行版</strong><span>公式Discord参拝所で感想・不具合・改善提案を受け付けている実態に合わせて第11条を是正し、第5条の外部サービス（Wikimedia Commons、Discord・GitHubのロゴ画像配信、whatistoday、Discord共有、Turnstileの常時読込、SNS共有先）、第7条のlocalStorage保存項目、第8条の削除対象（旧御朱印記録の扱い）を実態に合わせて是正しました。</span></div><div id="privacy-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第41版の本文スナップショットを読み込みます。</div></div></div>
                                 </div>
                         </div>
 
@@ -13417,10 +13475,10 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                             <div class="bg-red-50 dark:bg-red-900/20 p-6 rounded-xl border border-red-100 dark:border-red-900/50">
                                 <p class="mb-2 font-bold text-red-700 dark:text-red-300 flex items-center gap-2"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i> 重要：連絡先について</p>
                                 <p class="mb-4">
-                                    本サービスは個人開発による非営利・実験的なプロジェクトとして運営されております。現在、<strong>お問い合わせフォーム、サポート用メールアドレス、有人対応窓口はいずれも設置しておりません。</strong>公式Discord参拝所も、ユーザー同士の交流と告知のためのコミュニティであり、サイトに関する問い合わせ、不具合報告、機能改善の提案を受け付ける窓口ではありません。
+                                    本サービスは個人開発による非営利・実験的なプロジェクトとして運営されております。現在、<strong>お問い合わせフォーム、サポート用メールアドレス、有人対応窓口はいずれも設置しておりません。</strong>感想、不具合と思われる現象の共有、機能改善のご提案は、公式Discord参拝所の公開チャンネルで受け付けています。ただし、個別の返信や対応をお約束するものではなく、法令上の正式な開示請求窓口、苦情処理窓口、個別サポート窓口ではありません。
                                 </p>
                                 <p class="mb-4">
-                                    公式Discord参拝所は、ユーザー同士の交流および運営からのお知らせを目的とする外部コミュニティであり、法令上の正式な開示請求窓口、苦情処理窓口、個別サポート窓口ではありません。投稿内容は他の参加者から閲覧される可能性があるため、メールアドレス、認証情報、住所、電話番号、その他個人を特定できる情報は投稿しないでください。
+                                    公式Discord参拝所は、ユーザー同士の交流および運営からのお知らせを目的とする外部コミュニティです。投稿内容は他の参加者から閲覧される可能性があるため、メールアドレス、認証情報、住所、電話番号、その他個人を特定できる情報は投稿しないでください。
                                 </p>
                                 <p class="mb-2 font-bold text-gray-800 dark:text-gray-200">【対処方法】</p>
                                 <p>
@@ -13778,14 +13836,14 @@ function escapeHtml(str) {
             let y, scale, opacity;
 
             if (expanded) {
-                // ホバー中は実際の高さを積み上げて、重なりなく全部読めるようにする
-                y = cumulativeY;
+                // 下配置のため、古い通知ほど上へ積み上げる
+                y = -cumulativeY;
                 scale = 1;
                 opacity = 1;
                 cumulativeY += el.offsetHeight + EXPAND_GAP;
             } else {
                 const clampedDepth = Math.min(depth, MAX_STACK_DEPTH);
-                y = clampedDepth * PEEK_STEP;
+                y = -clampedDepth * PEEK_STEP;
                 scale = 1 - clampedDepth * 0.045;
                 opacity = depth === 0 ? 1 : (depth < MAX_STACK_DEPTH ? 0.55 : 0);
             }
@@ -13861,6 +13919,8 @@ function escapeHtml(str) {
             container.addEventListener('mouseleave', restackToasts);
         }
 
+        // 絵文字だけのタイトル（季節の挨拶など）は見出しにせず、既定タイトルへ置き換える
+        if (title && !/[\p{L}\p{N}]/u.test(String(title))) title = '';
         // タイトルの自動設定
         if (!title) {
             if (type === 'success') title = '完了';
@@ -16408,6 +16468,7 @@ function showLoading(show) {
                 target.classList.add('active');
             }
             currentState.view = viewId;
+        if (window.TenmeiCustomControls && typeof window.TenmeiCustomControls.buildVisible === 'function') window.TenmeiCustomControls.buildVisible();
             if (typeof window.tenmeiTrackUXEvent === 'function') {
                 window.tenmeiTrackUXEvent('view_open', { view_name: viewId });
                 if (viewId === 'settings') window.tenmeiTrackUXEvent('settings_open', { view_name: 'settings' });
@@ -17698,7 +17759,7 @@ function resetSearch() {
                 const spaceBelow = viewportHeight - triggerRect.bottom - gap - margin;
                 const spaceAbove = triggerRect.top - gap - margin;
                 const naturalHeight = popover.scrollHeight;
-                const flip = naturalHeight > spaceBelow && spaceAbove > spaceBelow;
+                const flip = naturalHeight > spaceBelow && spaceBelow < 240 && spaceAbove > spaceBelow;
                 popover.classList.toggle('is-flipped', flip);
                 const available = Math.max(160, flip ? spaceAbove : spaceBelow);
                 popover.style.maxHeight = Math.min(naturalHeight, available) + 'px';
@@ -18055,7 +18116,8 @@ function resetSearch() {
                 syncChoice(state);
                 return true;
             };
-            return { syncAll, closeActive, updateChoiceOptions };
+            const buildVisible = () => { roots.filter((root) => isInActiveView(root)).forEach(buildRoot); syncAll(); };
+            return { syncAll, closeActive, updateChoiceOptions, buildVisible };
         })();
         window.TenmeiCustomControls = TenmeiCustomControls;
         document.getElementById('news-category-filter')?.addEventListener('change', (event) => window.changeNewsCategory(event.target.value));
@@ -20588,7 +20650,14 @@ function renderServerPagination(currentPage, totalItems, perPage) {
         const reduceMotion = document.documentElement.classList.contains('reduce-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (typeof document.startViewTransition === 'function' && !reduceMotion) {
             try {
-                document.startViewTransition(() => { applyViewChange(); });
+                const transition = document.startViewTransition(() => { applyViewChange(); });
+                // 連続遷移で前回の遷移が中断されると finished/ready が AbortError で
+                // reject される。画面切替自体は完了しているため未処理エラーにしない。
+                if (transition) {
+                    if (transition.finished) transition.finished.catch(() => {});
+                    if (transition.ready) transition.ready.catch(() => {});
+                    if (transition.updateCallbackDone) transition.updateCallbackDone.catch(() => {});
+                }
             } catch (error) {
                 applyViewChange();
             }
@@ -22251,7 +22320,7 @@ changes: [
 {
 icon: 'bi-translate', title: '多言語表示の翻訳を完了',
 changes: [
-{ type: 'change', text: '日本語以外の11言語の静的な翻訳辞書は、Ver.4.4時点では原文3,895件に対して翻訳2,273件で未完了でした。Ver.5.0で原文全件に訳を収録し、その後の追加後も原文4,272件のすべてに11言語の訳があります。辞書は言語別のファイルへ分割しています。', sourceIds: [93]}
+{ type: 'change', text: '日本語以外の11言語の静的な翻訳辞書は、Ver.4.4時点では原文3,895件に対して翻訳2,273件で未完了でした。Ver.5.0で原文全件に訳を収録し、その後の追加後も原文4,290件のすべてに11言語の訳があります。辞書は言語別のファイルへ分割しています。', sourceIds: [93]}
 ]
 },
 {
@@ -22265,6 +22334,7 @@ changes: [
 icon: 'bi-shield-check', title: 'プライバシーポリシー第39版・第40版へ改定',
 changes: [
 { type: 'change', text: '2026年12月25日付でプライバシーポリシーを第39版へ改定しました。第5条のAI夢占いについて、夢の記録の閲覧場所の表記を、存在しない「マイページ」から現行の「AI夢占い」画面の「夢の記録」に合わせて正確化しました。'},
+{ type: 'change', text: '2027年1月1日付でプライバシーポリシーを第41版、当サイトについてを第31版へ改定しました。公式Discord参拝所で感想・不具合・改善提案を受け付けている実態に合わせて連絡窓口の記載を統一し、外部サービス・localStorage保存項目・削除対象の記載を実態に合わせて是正しました。'},
 { type: 'change', text: '2027年1月1日付でプライバシーポリシーを第40版へ改定しました。第7条に通知履歴の保存仕様を追記し、重要なお知らせや警告、ログイン完了などの通知が端末のブラウザ内（localStorage）に最大100件まで保存されること、サーバーへ送信されないこと、メールアドレスを履歴に残さないこと、通知履歴画面からの個別削除・全削除とログアウト時・アカウント削除時の消去を明記しました。'}
 ]
 }
@@ -22278,7 +22348,7 @@ changes: [
                 {
                     icon: 'bi-journal-text', title: '記事体験とFAQを改善',
                     changes: [
-                        { type: 'change', text: '「使い方」のFAQを「はじめての方へ」「結果と履歴」「AI機能」「アカウント」「設定とその他」の5カテゴリ・15項目に整理。AI悩み相談とAI夢占いの保存仕様を分け、アカウント削除の対象情報と集計値の扱いも実装に合わせて明記しました。', sourceIds: [92] },
+                        { type: 'change', text: '「使い方」のFAQを「はじめての方へ」「結果と履歴」「AI機能」「アカウント」「設定とその他」の5カテゴリ・15項目に整理（現在は16項目）。AI悩み相談とAI夢占いの保存仕様を分け、アカウント削除の対象情報と集計値の扱いも実装に合わせて明記しました。', sourceIds: [92] },
                         { type: 'change', text: 'FAQの開閉表示をシェブロン方式に変更し、回転アニメーションと対応ブラウザーでの高さの滑らかな変化を追加。prefers-reduced-motionにも対応しました。', sourceIds: [92] },
                         { type: 'change', text: '記事詳細の読書レールを改善。スクロール進捗、現在の見出し、既読項目を連動表示し、ホバー・フォーカスで見出し名を確認できるようにしました。', sourceIds: [92] },
                         { type: 'new', text: '神籤草子では、記事の見出し・段落・箇条書き・数値を読み取り、時系列・手順・比較・前後・階層・統計・判断・因果・ライフサイクル・論点整理の10種類からHTML/CSS図解を自動構成。AIによる文章生成や外部画像に頼らず、本文にない事実・数値を追加しない仕組みです。', sourceIds: [92] }
@@ -22288,7 +22358,7 @@ changes: [
                     icon: 'bi-chat-square-text', title: 'AI案内の公式ナレッジを22項目へ拡充',
                     changes: [
                         { type: 'new', text: '管理された公式ナレッジを22項目に整理し、サイト概要、機能、履歴、アカウント、設定、翻訳、プライバシーなどの案内を追加・更新しました。', sourceIds: [92] },
-                        { type: 'change', text: '質問のキーワードに一致するナレッジを先に並べ、残りの項目を続けて最大30項目まで回答生成へ渡す方式に変更。現行ナレッジは23項目のため、現在は全項目が対象となり、一致項目が先頭に配置されます。', sourceIds: [92] },
+                        { type: 'change', text: '質問のキーワードに一致するナレッジを先に並べ、残りの項目を続けて最大30項目まで回答生成へ渡す方式に変更。現行ナレッジは24項目のため、現在は全項目が対象となり、一致項目が先頭に配置されます。', sourceIds: [92] },
                         { type: 'change', text: '未確認の仕様を作り上げないこと、公式ナレッジを優先すること、秘密情報やTENMEI Labsの合言葉を案内しないことをAI案内の指示文に追加しました。', sourceIds: [92] },
                         { type: 'change', text: '質問文・直近最大10件の会話に加え、ページタイトル、表示中の見出し最大8件、操作ラベルと位置区分最大12件を回答生成の補助情報として送信する仕様を案内へ反映。画面全体や入力欄の値は送信せず、会話履歴もDB・アカウント・ブラウザー内ストレージに保存しない設計を明記しました。', sourceIds: [92] }
                     ]
@@ -26496,7 +26566,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
 (function(){
 'use strict';
 const ARCHIVE_URL='/assets/data/public-document-history.json';
-const CURRENT={about:{edition:'30',date:'2026/12/06'},privacy:{edition:'39',date:'2026/12/25'}};
+const CURRENT={about:{edition:'31',date:'2027/01/01'},privacy:{edition:'41',date:'2027/01/01'}};
 function escapeHtml(value){return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function render(documentKey,edition,archive){
   const node=document.getElementById(documentKey+'-revision-description');
@@ -27199,7 +27269,7 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
 </style>
 
 
-    <script src="assets/js/site-speech-reader.js"></script>
+    <script src="assets/js/mock-ad-loader.js"></script>
 <script src="assets/js/tenmei-mini-games.js" defer></script>
 
     <!-- ===== 解説ボタン（共有ポップオーバー1個） =====
@@ -27888,5 +27958,25 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
 .google-brand-mark { display:inline-block; width:22px; height:22px; flex:0 0 auto; object-fit:contain; vertical-align:middle; background:#fff; border-radius:2px; }
 .ver-detail-section h4 .google-brand-mark { width:1.1em; height:1.1em; margin-right:.4em; vertical-align:-.16em; }
 </style>
+
+<script>
+(function () {
+    'use strict';
+    // 一周年記事（ID94）の予約公開時刻を過ぎたら、変遷画面の現在値を切り替える。
+    var publishAt = Date.parse('2027-01-02T16:00:00+09:00');
+    function applyAnniversaryState() {
+        if (Date.now() < publishAt) return;
+        document.querySelectorAll('[data-anniversary-lead]').forEach(function (node) {
+            node.textContent = '2025年12月10日の開設準備室から2026年1月2日の正式公開を経て、2027年1月2日に一周年を迎えました。';
+        });
+        document.querySelectorAll('[data-site-history-news-count]').forEach(function (node) {
+            node.textContent = '社務所だより 94件';
+        });
+    }
+    applyAnniversaryState();
+    var wait = publishAt - Date.now();
+    if (wait > 0 && wait < 2147483647) window.setTimeout(applyAnniversaryState, wait + 1000);
+})();
+</script>
 </body>
 </html>

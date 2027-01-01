@@ -3,13 +3,13 @@ const fs=require('node:fs');
 const path=require('node:path');
 const html=fs.readFileSync(path.resolve(__dirname,'..','index.html'),'utf8');
 // 2026-12-25: 旧assets/js/tenmei-site-tts.js（段落ハイライト読み上げ）は現行に無く、
-// AGENTS.mdで「TTS（読み上げ）は再実装しない」と決定済み。現行のsite-speech-reader.jsは
+// AGENTS.mdで「TTS（読み上げ）は再実装しない」と決定済み。現行のmock-ad-loader.jsは
 // 全ページ共通の隠し広告演出（tenmei-ad-easter-egg.js）の読み込みだけを担うため、
 // 読み上げが勝手に復活していないことと、広告演出の読み込み契約を検査する。
-const speech=fs.readFileSync(path.resolve(__dirname,'..','assets/js/site-speech-reader.js'),'utf8');
+const speech=fs.readFileSync(path.resolve(__dirname,'..','assets/js/mock-ad-loader.js'),'utf8');
 const games=fs.readFileSync(path.resolve(__dirname,'..','assets/js/tenmei-mini-games.js'),'utf8');
 
-assert(html.includes('<script src="assets/js/site-speech-reader.js"></script>'), '共通スクリプトが読み込まれていません。');
+assert(html.includes('<script src="assets/js/mock-ad-loader.js"></script>'), '共通スクリプトが読み込まれていません。');
 assert(speech.includes("adScript.src = '/assets/js/tenmei-ad-easter-egg.js'"), '隠し広告演出の読み込みがありません。');
 assert(speech.includes("adScript.dataset.tenmeiMockAds = 'true'"), '隠し広告演出の二重読み込み防止印がありません。');
 assert(!speech.includes('SpeechSynthesisUtterance') && !html.includes('SpeechSynthesisUtterance'), '読み上げ（TTS）が決定に反して復活しています。');

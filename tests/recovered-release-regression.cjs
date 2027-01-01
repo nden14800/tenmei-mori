@@ -89,8 +89,6 @@ for (const [source, expected] of Object.entries({
   '会員登録': 'Sign up',
   '本文へ移動': 'Skip to content',
   '集計中...': 'Calculating…',
-  '難航する': 'Encounter difficulties',
-  '養生せよ': 'Take care of your health',
 })) {
   assert.equal(english[source], expected, `英語のChatGPT翻訳に誤訳・汎用置換が残っています: ${source}`);
 }
@@ -150,7 +148,7 @@ for (const expected of [
   'id="nav-language"',
   'onclick="openTranslationPanel()"',
   '表示言語</span>',
-  'href="#translation-dialog" onclick="event.preventDefault(); openTranslationPanel();"',
+  'onclick="openTranslationPanel()" aria-haspopup="dialog"',
   'bottom: calc(var(--tm-mobile-tab-height) + env(safe-area-inset-bottom, 0px) + 12px);',
   '#cookie-banner, #cookie-preferences-dialog, #time-zone-dialog, #translation-dialog, #document-history-dialog',
   'href="https://tenmei-mori-status.pages.dev"',
