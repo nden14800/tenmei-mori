@@ -49,8 +49,11 @@
         var visibleUntil=Date.UTC(anniversaryYear,0,3,15,0,0,0); // 1月4日00:00 JST
         if(now<visibleFrom||now>=visibleUntil){root.hidden=true;return;}
         root.hidden=false;
+        // 新年挨拶・新年カウントダウンと重なる期間は周年表示へ統合し、二重表示しない。
+        var newYearRoot=document.getElementById('new-year-countdown');
+        if(newYearRoot)newYearRoot.hidden=true;
         var timeZone=getTimeZone();
-        if(label)label.textContent='表示：'+timeZone+'（'+getOffsetLabel(timeZone,new Date(now))+'）';
+        if(label)label.textContent='タイムゾーン：'+timeZone+'（'+getOffsetLabel(timeZone,new Date(now))+'）';
         var anniversaryNumber=anniversaryYear-FIRST_RELEASE_YEAR;
         if(isAnniversaryPeriod){
             timer.hidden=true;
@@ -61,7 +64,8 @@
         }
         timer.hidden=false;
         heading.textContent='正式公開'+anniversaryNumber+'周年まで';
-        message.textContent=anniversaryYear+'年1月2日 16:00（日本時間）';
+        var jstMonth=jstDate.getUTCMonth()+1,jstDay=jstDate.getUTCDate();
+        message.textContent=((jstMonth===1&&(jstDay===1||jstDay===2))?'あけましておめでとうございます。':'')+anniversaryYear+'年1月2日 16:00（日本時間）';
         root.setAttribute('aria-label','天命乃杜の正式公開'+anniversaryNumber+'周年カウントダウン');
         var totalSeconds=Math.max(0,Math.floor((anniversaryAt-now)/1000));
         var values={

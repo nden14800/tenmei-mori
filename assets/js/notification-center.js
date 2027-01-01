@@ -6,6 +6,12 @@
   var DUPLICATE_WINDOW_MS = 30000;
   var state = { items: [], dialog: null, list: null, trigger: null, mobileTrigger: null, markAllButton: null, clearAllButton: null };
 
+  // 通知履歴にメールアドレスを残さない（既存の保存分も読み込み時に伏せる）。
+  function sanitizeText(value) {
+    return String(value == null ? '' : value)
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '（メールアドレス）');
+  }
+
   function readHistory() {
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
@@ -21,7 +27,7 @@
           (typeof item.createdAt === 'string' && item.createdAt.trim() !== '' && Number.isFinite(Number(item.createdAt))
             ? Number(item.createdAt) : Date.parse(item.createdAt));
         if (!Number.isFinite(createdAt) || Math.abs(createdAt) > 8640000000000000) return;
-        normalized.push(Object.assign({}, item, { createdAt: createdAt, isRead: item.isRead === true }));
+        normalized.push(Object.assign({}, item, { title: sanitizeText(item.title), message: sanitizeText(item.message), createdAt: createdAt, isRead: item.isRead === true }));
       });
       return normalized.slice(0, HISTORY_LIMIT);
     } catch (_) { return []; }
@@ -54,8 +60,8 @@
     if (duplicate) return;
     var item = {
       id: makeId(),
-      title: String(title || ''),
-      message: String(message == null ? '' : message),
+      title: sanitizeText(title || ''),
+      message: sanitizeText(message == null ? '' : message),
       type: type,
       createdAt: now,
       isRead: false
@@ -315,6 +321,8 @@
     close: function () { closeDialog(false); },
     markAllRead: markAllRead,
     clearAll: clearAll,
+    // 確認なしで即時消去する（ログアウト・アカウント削除時用）。
+    clearHistory: function () { writeHistory([]); renderList(); },
     refresh: function () { state.items = readHistory(); renderList(); mountTriggers(); }
   };
 }());
