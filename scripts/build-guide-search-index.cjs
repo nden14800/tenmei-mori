@@ -61,14 +61,38 @@ function mergeArticles(metas, bodyData, label, bodyPath) {
   });
 }
 
+// Scheduled publishing: an article whose publishAt is still in the future
+// at build time must not enter the search index, or its title and body
+// would leak through search before the publish instant. It joins the
+// index on the first build after publishAt. TENMEI_BUILD_NOW overrides
+// the build instant for regression checks only.
+function buildNow() {
+  const override = process.env.TENMEI_BUILD_NOW;
+  if (!override) return Date.now();
+  const parsed = Date.parse(override);
+  if (!Number.isFinite(parsed)) fail(`TENMEI_BUILD_NOW を解釈できません: ${override}`);
+  return parsed;
+}
+
+function publishedOnly(metas, now) {
+  return metas.filter((meta) => {
+    const publishTime = meta && meta.publishAt ? Date.parse(meta.publishAt) : NaN;
+    return !Number.isFinite(publishTime) || publishTime <= now;
+  });
+}
+
 function loadArticleData() {
   const index = readArticleJson('assets/data/articles-index.json');
   if (!index || index.schemaVersion !== 1 || !Array.isArray(index.news) || !Array.isArray(index.columns)) {
     fail('assets/data/articles-index.json の形式が想定外です。');
   }
-  const newsData = mergeArticles(index.news, readArticleJson('assets/data/news-articles.json'), 'ニュース', 'assets/data/news-articles.json');
-  const columnData = mergeArticles(index.columns, readArticleJson('assets/data/column-articles.json'), 'コラム', 'assets/data/column-articles.json');
-  return { newsData, columnData };
+  const now = buildNow();
+  const newsMetas = publishedOnly(index.news, now);
+  const columnMetas = publishedOnly(index.columns, now);
+  const excluded = (index.news.length - newsMetas.length) + (index.columns.length - columnMetas.length);
+  const newsData = mergeArticles(newsMetas, readArticleJson('assets/data/news-articles.json'), 'ニュース', 'assets/data/news-articles.json');
+  const columnData = mergeArticles(columnMetas, readArticleJson('assets/data/column-articles.json'), 'コラム', 'assets/data/column-articles.json');
+  return { newsData, columnData, excluded };
 }
 
 function makeSearchDocument(type, item) {
@@ -137,7 +161,7 @@ function runPagefind() {
 }
 
 try {
-  const { newsData, columnData } = loadArticleData();
+  const { newsData, columnData, excluded } = loadArticleData();
   writeSearchSources(newsData, columnData);
   const output = runPagefind();
   console.log(output);
@@ -145,6 +169,7 @@ try {
     news: newsData.length,
     columns: columnData.length,
     total: newsData.length + columnData.length,
+    excludedScheduled: excluded,
     outputDir: path.relative(root, outputDir),
   }, null, 2));
 } finally {

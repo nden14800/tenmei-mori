@@ -1015,3 +1015,14 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 - Web調査: Microsoft Notifications UX guidance、Visa Notification tray、IBM Carbon Notifications、Courier Notification Center Best Practicesを参照。重要イベントの永続化、短時間の重複抑制、Toastと履歴の役割分離を確認。
 - 回帰テスト: 重要な成功通知の保存、入力不足とAI中断の除外、30秒重複抑制を検査。
 - 実ブラウザーQAは既定方針により未実施。GitHub Actionsの回帰テスト結果を確認してから本番反映する。
+
+
+## 2027-01-01 — 記事の予約公開（publishAtゲート）と一周年記事ID94
+
+- 記事データに任意項目 `publishAt`（UTCオフセット付きISO日時）を追加。`publishAt` が未来の記事は、公開時刻まで一覧・ホーム新着・件数表示・詳細・本文検索のいずれにも表示しない。判定は絶対時刻の比較のため、閲覧者のタイムゾーンに依存しない。
+- 配信側の正本は `functions/_middleware.js`。記事索引・本文・AI案内知識のJSONを配信時に読み、未来記事と公開後文面（`contentAfterPublish`）を公開時刻まで取り除く。次回公開時刻は `x-tenmei-next-publish-at` ヘッダーで伝え、開いたままのページはその時刻に索引を読み直して記事を表示する。本体 `index.html` のローダーにも同じ絞り込みを入れ、二重に守る。
+- 検索索引（pagefind）は `scripts/build-guide-search-index.cjs` がビルド時刻時点で未来の記事を除外する。公開時刻を過ぎた後の最初のPagesビルドで索引に入る。
+- 社務所だよりID94「【一周年】天命乃杜は正式公開から一年を迎えました — 163本の記事とともに歩んだ一年」を `publishAt: 2027-01-02T16:00:00+09:00` で予約。公開前時点の記事163本・総文字数177,781字を本文の記録とし、翻訳4,272件・AI案内知識version 16（23件）は公開時点の値に合わせた。
+- AI案内知識はversion 16。記事数と一周年の文面は公開前（163本・迎えます）と公開後（164本・迎えました）を `contentAfterPublish` で切り替える。READMEの件数も公開前後の値が分かる表記にした。
+- 回帰テスト: `tests/scheduled-article-publish-regression.cjs`（公開前後の索引・本文・知識JSONの配信内容、検索索引の除外、本体ローダーの絞り込みを検査）。
+- 過去記事・公開文書本文・ワークフローは変更していない。

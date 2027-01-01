@@ -12856,7 +12856,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
                 </div>
                 <div class="tmh-cols">
                     <div><h4>この画面に見えるもの</h4><p>主画像は出典コミット（2026年12月20日）時点のホーム画面です。現在の最新画面ではなく、当時の紙面の杜の状態を記録しています。副画像はVer.5.0公開時の画面で、左レールとカテゴリ、下部5タブの構成は公開時から続いています。</p></div>
-                    <div><h4>時代の説明</h4><p>AI案内の全画面表示、解説ボタン15件、翻訳4,270件・11言語の完了など、案内と読みやすさが進みました。index.htmlは2,934,661バイトから約2.07MBへ減り、プライバシーポリシーは第39版、当サイトについては第30版です。</p></div>
+                    <div><h4>時代の説明</h4><p>AI案内の全画面表示、解説ボタン15件、翻訳4,272件・11言語の完了など、案内と読みやすさが進みました。index.htmlは2,934,661バイトから約2.07MBへ減り、プライバシーポリシーは第39版、当サイトについては第30版です。</p></div>
                 </div>
                 <h4 class="tmh-events-title">出来事と関連記事</h4>
                 <ol class="tmh-events">
@@ -14258,6 +14258,51 @@ function escapeHtml(str) {
     let articlesIndexPromise = null;
     const articleBodyPromises = { news: null, column: null };
     const articleBodiesLoaded = { news: false, column: false };
+    let scheduledArticleTimer = null;
+
+    // Scheduled publishing: an article whose publishAt is in the future is
+    // hidden from every list, count and detail view until that instant.
+    // The Pages middleware also strips it from the served JSON, and sends
+    // the next publish instant in a response header so a page that stays
+    // open across the boundary reloads the index and reveals the article
+    // without a manual refresh. publishAt carries its own UTC offset, so
+    // the comparison is timezone-independent.
+    function articlePublishTime(item) {
+        const time = item && item.publishAt ? Date.parse(item.publishAt) : NaN;
+        return Number.isFinite(time) ? time : null;
+    }
+    function visibleArticles(items, now) {
+        return items.filter(item => {
+            const publishTime = articlePublishTime(item);
+            return publishTime === null || publishTime <= now;
+        });
+    }
+    function scheduleArticleReveal(nextPublishAt) {
+        const publishTime = nextPublishAt ? Date.parse(nextPublishAt) : NaN;
+        if (!Number.isFinite(publishTime)) return;
+        const delay = publishTime - Date.now();
+        if (delay <= 0) return;
+        if (scheduledArticleTimer !== null) window.clearTimeout(scheduledArticleTimer);
+        // setTimeout overflows past about 24.8 days; re-arm in chunks.
+        scheduledArticleTimer = window.setTimeout(() => {
+            scheduledArticleTimer = null;
+            if (Date.now() < publishTime) {
+                scheduleArticleReveal(nextPublishAt);
+                return;
+            }
+            articlesIndexReady = false;
+            articlesIndexPromise = null;
+            articleBodyPromises.news = null;
+            articleBodyPromises.column = null;
+            articleBodiesLoaded.news = false;
+            articleBodiesLoaded.column = false;
+            ensureArticlesIndex().then(() => {
+                if (typeof window.renderHomeLists === 'function') window.renderHomeLists();
+                if (typeof window.renderFullNewsView === 'function') window.renderFullNewsView();
+                if (typeof window.renderFullColumnView === 'function') window.renderFullColumnView();
+            }).catch(() => {});
+        }, Math.min(delay + 250, 2147483647));
+    }
 
     function ensureArticlesIndex() {
         if (articlesIndexReady) return Promise.resolve();
@@ -14265,14 +14310,21 @@ function escapeHtml(str) {
             articlesIndexPromise = fetch('assets/data/articles-index.json')
                 .then(response => {
                     if (!response.ok) throw new Error('articles-index.json HTTP ' + response.status);
+                    scheduleArticleReveal(response.headers.get('x-tenmei-next-publish-at'));
                     return response.json();
                 })
                 .then(data => {
                     if (!data || data.schemaVersion !== 1 || !Array.isArray(data.news) || !Array.isArray(data.columns)) {
                         throw new Error('articles-index.json の形式が想定外です');
                     }
-                    newsData = data.news;
-                    columnData = data.columns;
+                    const now = Date.now();
+                    const pending = [...data.news, ...data.columns]
+                        .map(articlePublishTime)
+                        .filter(time => time !== null && time > now)
+                        .sort((a, b) => a - b);
+                    if (pending.length) scheduleArticleReveal(new Date(pending[0]).toISOString());
+                    newsData = visibleArticles(data.news, now);
+                    columnData = visibleArticles(data.columns, now);
                     articlesIndexReady = true;
                 })
                 .catch(error => {
@@ -22233,7 +22285,7 @@ changes: [
 {
 icon: 'bi-translate', title: '多言語表示の翻訳を完了',
 changes: [
-{ type: 'change', text: '日本語以外の11言語の静的な翻訳辞書は、Ver.4.4時点では原文3,895件に対して翻訳2,273件で未完了でした。Ver.5.0で原文全件に訳を収録し、その後の追加後も原文4,270件のすべてに11言語の訳があります。辞書は言語別のファイルへ分割しています。', sourceIds: [93]}
+{ type: 'change', text: '日本語以外の11言語の静的な翻訳辞書は、Ver.4.4時点では原文3,895件に対して翻訳2,273件で未完了でした。Ver.5.0で原文全件に訳を収録し、その後の追加後も原文4,272件のすべてに11言語の訳があります。辞書は言語別のファイルへ分割しています。', sourceIds: [93]}
 ]
 },
 {
