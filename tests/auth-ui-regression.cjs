@@ -137,6 +137,11 @@ assert.equal(
   false,
   '参拝証の機能比較に横スクロールを強制する固定幅が残っています。'
 );
+assert.equal(
+  html.includes('.dark .auth-google-button {'),
+  false,
+  'Google公式Gロゴを白背景以外に置くダーク専用ボタン上書きが残っています。'
+);
 requireText(
   'function startGoogleLogin()',
   'Googleログイン開始関数が失われています。'
