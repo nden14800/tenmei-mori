@@ -16075,9 +16075,9 @@ window.onload = async function() {
 
     // ▼▼▼ checkSession完了後にトースト表示 ▼▼▼
     if (googleLogin === 'success') {
-        showToast('Googleでログインしました', 'success');
+        showToast('Googleでログインしました', 'success', '', { history: true });
     } else if (googleConnect === 'success') {
-        showToast('Googleアカウントを連携しました', 'success');
+        showToast('Googleアカウントを連携しました', 'success', '', { history: true });
         if (document.getElementById('profile-dashboard-content')) {
             renderSettingsDashboard();
         }
@@ -16100,7 +16100,7 @@ window.onload = async function() {
 
     // ▼▼▼ メールのワンクリックログイン（マジックリンク）コールバック処理 ▼▼▼
     if (magicLogin === 'success') {
-        showToast('メールのリンクからログインしました', 'success');
+        showToast('メールのリンクからログインしました', 'success', '', { history: true });
     } else if (magicLogin === 'error') {
         if (magicReason === 'expired') {
             showToast('リンクの有効期限が切れています。もう一度ログインをお試しください', 'error');
@@ -17621,7 +17621,7 @@ function renderHistoryList(historyData) {
         
 // 検索ボタン
 function filterHistory() {
-    if (!hasVisitorIdentity()) return showToast("会員限定機能です", "warning");
+    if (!hasVisitorIdentity()) return showToast("会員限定機能です", "warning", '', { history: false });
     loadHistory(1);
 }
 
@@ -18335,12 +18335,12 @@ ${getShareUrl()}`;
         // --- AI悩み相談（緊急追加!21） ---
         async function submitWorryConsult(){
             const input=document.getElementById('worry-input'),btn=document.getElementById('worry-submit-btn'),area=document.getElementById('worry-response-area'),worry=(input?.value||'').trim();
-            if(!worry){if(window.showToast)window.showToast('相談したい内容を入力してください。','warning');return;}
+            if(!worry){if(window.showToast)window.showToast('相談したい内容を入力してください。','warning','',{ history: false });return;}
             if(!currentState.lastResult){if(window.showToast)window.showToast('おみくじの結果が見つかりません。','error');return;}
             btn.disabled=true;btn.innerHTML='<i class="bi bi-hourglass-split" aria-hidden="true"></i> 考え中...';showUnifiedAiLoading(area,'DIVINATION COMPANION');
             const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),45000);
             try{const res=await fetch(`${API_BASE}/api/worry-consult`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({worry,omikujiType:currentState.lastResult.type}),signal:ctl.signal});const {finalData,accumulated}=await consumeUnifiedAiStream(res,area);clearTimeout(timeout);const responseTime=finalData.response_time_ms!=null?(finalData.response_time_ms/1000).toFixed(1):null;const modelUsed=finalData.model_used||'@cf/zai-org/glm-4.7-flash';setupUnifiedAiResponseControls(area,{kicker:'DIVINATION COMPANION',infoTitle:'AI悩み相談について',infoText:`<dl class="tenmei-ai-info-list"><div><dt>使用モデル</dt><dd>${escapeHtml(modelUsed)}</dd></div><div><dt>入力</dt><dd>今日のおみくじ「${escapeHtml(currentState.lastResult.type||'不明')}」と今回入力した相談内容（${escapeHtml(worry)}）</dd></div><div><dt>出力</dt><dd>120文字以内の短い一般的な助言</dd></div>${responseTime!==null?`<div><dt>応答時間</dt><dd>約${escapeHtml(responseTime)}秒</dd></div>`:''}<div><dt>保存</dt><dd>相談内容・AI回答はデータベースに保存されません。</dd></div><div><dt>注意</dt><dd>医療・法律・金融などの専門的判断や断定的な予言を行うものではありません。</dd></div></dl>`});renderUnifiedAiMarkdown(area.querySelector('[data-ai-response-text]'),finalData.advice||finalData.text||accumulated||'');area.classList.remove('hidden','is-loading');}
-            catch(e){clearTimeout(timeout);console.error(e);area.classList.remove('is-loading');if(window.showToast)window.showToast(e.name==='AbortError'?'AIの応答に時間がかかりすぎたため中断しました。':(e.message||'相談中にエラーが発生しました。'),'error');}
+            catch(e){clearTimeout(timeout);console.error(e);area.classList.remove('is-loading');if(window.showToast)window.showToast(e.name==='AbortError'?'AIの応答に時間がかかりすぎたため中断しました。':(e.message||'相談中にエラーが発生しました。'),'error','',e.name==='AbortError'?{ history: false }:undefined);}
             finally{btn.disabled=false;btn.innerHTML='<i class="bi bi-send-fill" aria-hidden="true"></i> 相談する';}
         }
 
@@ -18351,13 +18351,13 @@ ${getShareUrl()}`;
         }
         async function submitDreamFortune(){
             const input=document.getElementById('dream-input'),btn=document.getElementById('dream-submit-btn'),area=document.getElementById('dream-response-area'),dream=(input?.value||'').trim();
-            if(!dream){if(window.showToast)window.showToast('見た夢の内容を入力してください。','warning');return;}
-            if(dream.length>400){if(window.showToast)window.showToast('夢の内容は400文字以内で入力してください。','warning');return;}
+            if(!dream){if(window.showToast)window.showToast('見た夢の内容を入力してください。','warning','',{ history: false });return;}
+            if(dream.length>400){if(window.showToast)window.showToast('夢の内容は400文字以内で入力してください。','warning','',{ history: false });return;}
             if(!currentState.user){openMemberLoginDialog('dream',btn||document.activeElement);return;}
             btn.disabled=true;btn.innerHTML='<i class="bi bi-hourglass-split" aria-hidden="true"></i> 読み解き中...';showUnifiedAiLoading(area,'DREAM INTERPRETATION');
             const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),45000);
             try{const res=await authFetch(`${API_BASE}/api/dream-fortune`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dream}),signal:ctl.signal});if(res.status===401)throw new Error('セッションが切れています。再度ログインしてください。');const {finalData,accumulated}=await consumeUnifiedAiStream(res,area);clearTimeout(timeout);const responseTime=finalData.response_time_ms!=null?(finalData.response_time_ms/1000).toFixed(1):null;const modelUsed=finalData.model_used||'@cf/zai-org/glm-4.7-flash';setupUnifiedAiResponseControls(area,{kicker:'DREAM INTERPRETATION',infoTitle:'AI夢占いについて',infoText:`<dl class="tenmei-ai-info-list"><div><dt>使用モデル</dt><dd>${escapeHtml(modelUsed)}</dd></div><div><dt>入力</dt><dd>今回入力した夢の内容（最大400文字）</dd></div><div><dt>出力</dt><dd>150文字以内の夢占い的な解釈</dd></div>${responseTime!==null?`<div><dt>応答時間</dt><dd>約${escapeHtml(responseTime)}秒</dd></div>`:''}<div><dt>保存</dt><dd>夢の本文・AIによる解釈・生成日時は会員向けの夢の記録として保存されます。</dd></div><div><dt>注意</dt><dd>夢占いは科学的に確立した診断や予言ではありません。夢の内容を振り返るための娯楽・内省向けの解釈です。</dd></div></dl>`});renderUnifiedAiMarkdown(area.querySelector('[data-ai-response-text]'),finalData.interpretation||finalData.text||accumulated||'');area.classList.remove('hidden','is-loading');if(input)input.value='';loadDreamHistory();}
-            catch(e){clearTimeout(timeout);console.error(e);area.classList.remove('is-loading');if(window.showToast)window.showToast(e.name==='AbortError'?'AIの応答に時間がかかりすぎたため中断しました。':(e.message||'夢占い中にエラーが発生しました。'),'error');}
+            catch(e){clearTimeout(timeout);console.error(e);area.classList.remove('is-loading');if(window.showToast)window.showToast(e.name==='AbortError'?'AIの応答に時間がかかりすぎたため中断しました。':(e.message||'夢占い中にエラーが発生しました。'),'error','',e.name==='AbortError'?{ history: false }:undefined);}
             finally{btn.disabled=false;btn.innerHTML='<i class="bi bi-stars" aria-hidden="true"></i> 夢を占う';}
         }
 
@@ -18506,7 +18506,7 @@ ${getShareUrl()}`;
                 console.error(e);
                 resultArea.innerHTML = `<p class="text-sm text-red-600 dark:text-red-400 p-3">要約の取得に失敗しました。しばらくしてからもう一度お試しください。</p>`;
                 if (e.name === 'AbortError' && typeof window.showToast === 'function') {
-                    window.showToast('AIの応答に時間がかかりすぎたため中断しました。', 'error');
+                    window.showToast('AIの応答に時間がかかりすぎたため中断しました。', 'error', '', { history: false });
                 }
             } finally {
                 btn.disabled = false;
@@ -19007,7 +19007,7 @@ ${getShareUrl()}`;
             if (contentType && contentType.indexOf("application/json") !== -1) {
                 const data = await res.json();
                 if(data.success) {
-                    showToast("アカウントを削除しました。\nご利用ありがとうございました。", "success");
+                    showToast("アカウントを削除しました。\nご利用ありがとうございました。", "success", '', { history: true });
                     setTimeout(() => logout(), 2000);
                 } else {
                     showToast("削除失敗: " + (data.message || data.error), "error");
@@ -19085,7 +19085,7 @@ async function disconnectGoogleAccount() {
         const res = await authFetch(`${API_BASE}/api/auth/google/disconnect`, { method: 'POST' });
         const data = await res.json();
         if (data.success) {
-            showToast('Googleアカウントの連携を解除しました', 'success');
+            showToast('Googleアカウントの連携を解除しました', 'success', '', { history: true });
             renderSettingsDashboard();
         } else {
             showToast(data.error || '連携解除に失敗しました', 'error');
@@ -19316,7 +19316,7 @@ function validateAuthField(el, onBlurOnly) {
         // ▼ alert置き換え
         if(!code || code.length !== 6) {
             shakeOtpError();
-            return showToast("6桁の認証コードを入力してください", "warning");
+            return showToast("6桁の認証コードを入力してください", "warning", '', { history: false });
         }
 
         const mode = currentState.authMode;
@@ -19365,7 +19365,7 @@ function validateAuthField(el, onBlurOnly) {
                 showView('lab');
             }
             // ▼ alert置き換え (完了通知として表示)
-            showToast(`ようこそ、${user.username} 様！\nクラウド設定を同期しました。`, "success", "認証完了");
+            showToast(`ようこそ、${user.username} 様！\nクラウド設定を同期しました。`, "success", "認証完了", { history: true });
             showView('home');
         });
     }
@@ -19456,7 +19456,7 @@ async function logout() {
             if(currentState.view === 'lab') {
                 showView('lab');
             }
-            showToast(`ようこそ、${user.username || user.email} 様！\nクラウド設定を同期しました。`, "success", "ログイン完了");
+            showToast(`ようこそ、${user.username || user.email} 様！\nクラウド設定を同期しました。`, "success", "ログイン完了", { history: true });
             showView('home');
         });
     }
@@ -19960,7 +19960,7 @@ async function logout() {
         if (index === -1) {
             if (favoriteList.length >= 5) {
                 // ▼ alert置き換え
-                showToast("お気に入りは5件までです", "warning");
+                showToast("お気に入りは5件までです", "warning", '', { history: false });
                 return;
             }
             favoriteList.push({ sign: signId, blood: bloodType });
@@ -20361,7 +20361,7 @@ function renderServerPagination(currentPage, totalItems, perPage) {
         const result = currentState.lastResult;
         const issuedAt = document.getElementById('result-pdf-issued-at');
         if (!section || !result) {
-            showToast('おみくじ結果が見つかりません。もう一度おみくじを引いてからお試しください。', 'warning', 'PDFとして保存');
+            showToast('おみくじ結果が見つかりません。もう一度おみくじを引いてからお試しください。', 'warning', 'PDFとして保存', { history: false });
             return;
         }
 
@@ -21028,7 +21028,7 @@ async function renderSettingsDashboard() {
                     body: JSON.stringify({ bio, title, icon: selectedIcon, color: selectedColor })
                 });
                 if (res.ok) {
-                    showToast("プロフィールを更新しました", "success");
+                    showToast("プロフィールを更新しました", "success", '', { history: true });
                     document.getElementById('edit-profile-modal').style.display = 'none';
                     loadUserProfile(currentState.user.username);
                 } else {
@@ -21053,19 +21053,19 @@ async function renderSettingsDashboard() {
 
         // ▼ alert置き換え
         if (!newUsername && !newPassword) {
-            return showToast("変更する項目を入力してください", "warning");
+            return showToast("変更する項目を入力してください", "warning", '', { history: false });
         }
 
         // 【Fix①】パスワードを変更する場合は、現在のパスワードの入力を必須にする
         if (newPassword && !currentPassword) {
-            return showToast("パスワードを変更するには、現在のパスワードを入力してください", "warning");
+            return showToast("パスワードを変更するには、現在のパスワードを入力してください", "warning", '', { history: false });
         }
 
         // 新規登録と同じ基準（8文字以上）をここでもチェックする。
         // これまでこの欄には長さチェックが一切無く、「67」のような極端に
         // 短いパスワードでも変更できてしまっていたため。
         if (newPassword && newPassword.length < 8) {
-            return showToast("新しいパスワードは8文字以上で入力してください", "warning");
+            return showToast("新しいパスワードは8文字以上で入力してください", "warning", '', { history: false });
         }
 
         // (例) updateAccountSettings 内の confirm 置き換え
@@ -21091,7 +21091,7 @@ async function renderSettingsDashboard() {
             if (res.ok) {
                 const data = await res.json();
                 if (data.success) {
-                    showToast("アカウント情報を更新しました", "success");
+                    showToast("アカウント情報を更新しました", "success", '', { history: true });
                     
                     if (newUsername) {
                         currentState.user.username = newUsername;
@@ -21410,28 +21410,28 @@ function renderTurnstileForMode(mode) {
         const username = usernameEl ? usernameEl.value : "";
 
         // ▼ alert置き換え
-        if(!email || !pass) return showToast("メールアドレスとパスワードを入力してください", "warning");
-        if(mode === 'register' && !username) return showToast("ユーザー名を入力してください", "warning");
+        if(!email || !pass) return showToast("メールアドレスとパスワードを入力してください", "warning", '', { history: false });
+        if(mode === 'register' && !username) return showToast("ユーザー名を入力してください", "warning", '', { history: false });
 
         // ▼ 入力形式のチェック（UIに赤枠が出ているのに送信できてしまう不具合の修正）
         // validateAuthField は表示の更新と同時に true/false を返すため、ここで結果を必ず確認する
         const emailValid = validateAuthField(emailEl, false);
         if (!emailValid) {
             emailEl.focus();
-            return showToast("メールアドレスの形式が正しくありません", "warning");
+            return showToast("メールアドレスの形式が正しくありません", "warning", '', { history: false });
         }
         if (mode === 'register') {
             const passValid = validateAuthField(passEl, false);
             if (!passValid) {
                 passEl.focus();
-                return showToast("パスワードは8文字以上で入力してください", "warning");
+                return showToast("パスワードは8文字以上で入力してください", "warning", '', { history: false });
             }
         }
 
         // Turnstileトークン取得
         const widgetId = (mode === 'login') ? turnstileLoginId : turnstileRegisterId;
         const turnstileToken = (turnstileReady && widgetId !== null) ? turnstile.getResponse(widgetId) : null;
-        if (!turnstileToken) return showToast("セキュリティチェックを完了してください", "warning");
+        if (!turnstileToken) return showToast("セキュリティチェックを完了してください", "warning", '', { history: false });
 
         showLoading(true);
 
@@ -21923,7 +21923,7 @@ const LiveChart = {
 
             // 完了通知
             if (typeof showToast === 'function') {
-                showToast('設定を初期値に戻しました', 'success');
+                showToast('設定を初期値に戻しました', 'success', '', { history: true });
             }
         }
 
@@ -23528,7 +23528,7 @@ changes: [
                     e.stopImmediatePropagation();
 
                     // 警告を出す
-                    showToast("会員限定の機能です。ログインしてご利用ください。", "warning");
+                    showToast("会員限定の機能です。ログインしてご利用ください。", "warning", '', { history: false });
                     
                     // Labsのロック画面とぼかしを強制的に復活させる
                     if (viewName === 'lab') {
@@ -26189,7 +26189,7 @@ try {
             if (window.TenmeiCookieConsent && typeof window.TenmeiCookieConsent.save === 'function') window.TenmeiCookieConsent.save({ analytics: analytics === true, supportChat: supportChat === true });
             updateCookieSummaries();
             window.closeCookiePreferences();
-            if (typeof window.showToast === 'function') window.showToast('Cookie設定を更新しました', 'success');
+            if (typeof window.showToast === 'function') window.showToast('Cookie設定を更新しました', 'success', '', { history: true });
         };
         window.saveCookiePreferencesFromDialog = function saveCookiePreferencesFromDialog() {
             const analyticsToggle = document.getElementById('cookie-analytics-toggle');

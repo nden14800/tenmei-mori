@@ -3,6 +3,7 @@
 
   var STORAGE_KEY = 'tenmei_notification_history_v1';
   var HISTORY_LIMIT = 100;
+  var DUPLICATE_WINDOW_MS = 30000;
   var state = { items: [], dialog: null, list: null, trigger: null, mobileTrigger: null, markAllButton: null, clearAllButton: null };
 
   function readHistory() {
@@ -44,12 +45,19 @@
     if (options && options.history === false) return;
     if ((type === 'info' || type === 'success') && !(options && options.history === true)) return;
     if (type !== 'info' && type !== 'success' && type !== 'warning' && type !== 'error') return;
+    var now = Date.now();
+    var duplicate = state.items.some(function (existing) {
+      return existing.type === type && existing.title === String(title || '') &&
+        existing.message === String(message == null ? '' : message) &&
+        now - existing.createdAt >= 0 && now - existing.createdAt < DUPLICATE_WINDOW_MS;
+    });
+    if (duplicate) return;
     var item = {
       id: makeId(),
       title: String(title || ''),
       message: String(message == null ? '' : message),
       type: type,
-      createdAt: Date.now(),
+      createdAt: now,
       isRead: false
     };
     writeHistory([item].concat(state.items));
