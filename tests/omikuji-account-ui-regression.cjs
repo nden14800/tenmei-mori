@@ -4,6 +4,7 @@ const path = require('node:path');
 
 const htmlPath = path.resolve(__dirname, '..', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
+const middleware = fs.readFileSync(path.resolve(__dirname, '..', 'functions/_middleware.js'), 'utf8');
 const iconSystemCss = fs.readFileSync(path.resolve(__dirname, '..', 'assets/css/tenmei-icon-system.css'), 'utf8');
 const mindsetSection = html.match(/<section id="view-omikuji-mindset"[\s\S]*?<section id="view-draw"/)?.[0] || '';
 const drawSection = html.match(/<section id="view-draw"[\s\S]*?<section id="view-result"/)?.[0] || '';
@@ -138,6 +139,7 @@ assert(!ver4StyleBlock.includes('#result-card-outer {'), 'おみくじ結果札�
 
 assert(!html.includes('bi-google'), 'GoogleロゴはBootstrap Iconsと公式ロゴで混在させてはいけません。');
 assert(html.includes('https://developers.google.com/static/identity/images/g-logo.png'), 'Google公式の最新グラデーションGロゴを共通利用していません。');
+assert(middleware.includes('https://developers.google.com/static/identity/images/g-logo.png'), 'CSPがGoogle公式Gロゴの読み込み元を許可していません。');
 assert(html.includes('data-google-brand-mark'), 'ログイン画面が共通Googleロゴの描画先を持っていません。');
 assert(html.includes('Googleで続ける'), 'Googleログインの案内・操作名が統一されていません。');
 assert(html.includes('.auth-feature-table-wrap'), '参拝証の機能比較が紙面UIの表ラッパーを使用していません。');
