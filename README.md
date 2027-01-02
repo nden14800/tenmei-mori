@@ -102,6 +102,8 @@ AI の指示文やサイト仕様を更新した場合は、`tests/ai-help-desk-
 
 本番サイトは Cloudflare Pages の GitHub 連携で `main` ブランチを監視しており、`main` への push を契機に本番デプロイされます。Cloudflare Pages の Git 連携では、production branch 以外はプレビュー環境として扱われます（実際のプレビュー作成はブランチ制御設定に従います）。詳しくは [Cloudflare Pages の Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) を参照してください。
 
+OGP画像（`assets/og-image.png`）とmaskableアイコン（`favicon/maskable-192x192.png` / `favicon/maskable-512x512.png`）はリポジトリにPNG実体を持たず、Cloudflare Pagesのビルド時に `scripts/build-guide-search-index.cjs` が `scripts/binary-assets.json` のbase64から生成します（sha256検証付き）。素材を差し替える場合はPNGではなく同JSONの該当エントリを更新してください。Google GとLINEのブランドマークは公式PNGをbase64埋め込みしたSVG（`assets/brand/google-g.svg` / `assets/brand/line-brand-icon.svg`）で配信します。
+
 GitHub Actions の `Deploy Cloudflare Pages` ワークフローは通常使いません。pagefind検索索引の生成を含む Cloudflare Pages Git 連携が本番デプロイの正本であり、別系統デプロイを有効化すると索引生成を迂回して本番を上書きする危険があります。通常の本番更新では、変更を `main` に取り込み、Cloudflare Pages のデプロイ完了を確認してください。
 
 `work` などの作業ブランチへのコミットだけでは本番デプロイは実行されません。変更を `main` に取り込んでから本番サイトを確認してください。

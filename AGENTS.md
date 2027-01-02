@@ -68,3 +68,8 @@ websearch が失敗したら、2回で打ち切り、webfetch で次を直接読
 - サイト内検索の索引は、Cloudflare Pagesのビルドコマンド先頭で `node scripts/build-guide-search-index.cjs` を実行して毎回再生成する（2026-12-25設定）。リポジトリ内の `assets/vendor/pagefind/` は古い生成物のままでよい。本番の索引はビルド生成物が正本で、記事追加時に手動で索引をpushする必要はない
 - Pagesのビルドコマンドを変更する場合は、この索引生成を外さないこと
 
+## バイナリ素材（ビルド生成）
+- GitHubコネクタはUTF-8テキスト専用でPNG/ICOをpushできない。そのため `assets/og-image.png` と `favicon/maskable-192x192.png` / `favicon/maskable-512x512.png` はリポジトリに実体を持たず、`scripts/binary-assets.json` のbase64から `scripts/build-guide-search-index.cjs` がPagesビルド時に生成する（生成時にsha256を検証し、不一致ならビルドを失敗させる）
+- これらのPNGを差し替える場合は、PNG本体ではなく `scripts/binary-assets.json` の該当エントリ（base64Linesとsha256）を更新すること。ローカル作業ツリーに生成済みPNGがあってもpush対象にしない
+- Google GとLINEのブランドマークは `assets/brand/google-g.svg` / `assets/brand/line-brand-icon.svg`（公式PNGをbase64埋め込みしたSVG）として配信する。公式形状を再描画・色変更しないこと
+

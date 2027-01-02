@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -14,8 +15,13 @@ const requiredFaviconFiles = [
   'site.webmanifest',
   'web-app-manifest-192x192.png',
   'web-app-manifest-512x512.png',
-  'maskable-192x192.png',
-  'maskable-512x512.png',
+];
+// maskableアイコンとOGP画像はPNGをpushできないため、scripts/binary-assets.json
+// のbase64からビルド時に生成する（リポジトリに実体を持たない）。
+const buildGeneratedAssets = [
+  'assets/og-image.png',
+  'favicon/maskable-192x192.png',
+  'favicon/maskable-512x512.png',
 ];
 
 assert.equal(
@@ -46,7 +52,19 @@ assert(manifest.icons.some((icon) => icon.src === 'web-app-manifest-512x512.png'
 assert(manifest.icons.some((icon) => icon.purpose === 'any'), 'Manifestにpurpose=anyのアイコンがありません。');
 assert(manifest.icons.some((icon) => icon.src === 'maskable-512x512.png' && icon.purpose === 'maskable'), '余白付きmaskableアイコン参照が不正です。');
 assert(html.includes('property="og:image" content="https://tenmei-mori.pages.dev/assets/og-image.png"'), 'OGP専用画像参照がありません。');
-assert(fs.existsSync(path.join(root, 'assets', 'og-image.png')), 'OGP専用画像がありません。');
+const binaryAssets = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'binary-assets.json'), 'utf8'));
+const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build-guide-search-index.cjs'), 'utf8');
+assert(buildScript.includes('binary-assets.json') && buildScript.includes('writeBinaryAssets'),
+  'ビルドスクリプトがバイナリ素材を生成していません。');
+for (const relativePath of buildGeneratedAssets) {
+  const entry = binaryAssets.assets && binaryAssets.assets[relativePath];
+  assert(entry && Array.isArray(entry.base64Lines), `binary-assets.json に ${relativePath} がありません。`);
+  const data = Buffer.from(entry.base64Lines.join(''), 'base64');
+  assert.equal(data.toString('ascii', 1, 4), 'PNG', `${relativePath} の生成元がPNGではありません。`);
+  assert.equal(crypto.createHash('sha256').update(data).digest('hex'), entry.sha256,
+    `${relativePath} のbase64とsha256が一致しません。`);
+  assert(buildScript.includes(`'${relativePath}'`), `ビルドスクリプトの生成対象に ${relativePath} がありません。`);
+}
 
 assert(fs.existsSync(visualScriptPath), '記事ネイティブビジュアルの共通スクリプトがありません。');
 assert(fs.existsSync(imageAssetDirectory), '記事資料画像ディレクトリがありません。');

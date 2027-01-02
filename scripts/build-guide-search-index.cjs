@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -160,7 +161,46 @@ function runPagefind() {
   return result.stdout.trim();
 }
 
+// バイナリ素材（OGP画像・maskableアイコン）はGitHubコネクタがUTF-8テキスト
+// 専用でPNGをpushできないため、scripts/binary-assets.json のbase64から
+// ビルド時に生成する。生成先はPagesビルド出力（ルート）配下の参照先パス。
+// 詳細はAGENTS.md「バイナリ素材（ビルド生成）」を参照。
+const BINARY_ASSET_PATHS = [
+  'assets/og-image.png',
+  'favicon/maskable-192x192.png',
+  'favicon/maskable-512x512.png',
+];
+
+function writeBinaryAssets() {
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'binary-assets.json'), 'utf8'));
+  } catch (error) {
+    fail(`scripts/binary-assets.json を読み取れません。${error.message}`);
+  }
+  const assets = manifest && manifest.assets;
+  if (!assets || typeof assets !== 'object') {
+    fail('scripts/binary-assets.json の形式が想定外です。');
+  }
+  for (const relativePath of BINARY_ASSET_PATHS) {
+    const entry = assets[relativePath];
+    if (!entry || !Array.isArray(entry.base64Lines) || typeof entry.sha256 !== 'string') {
+      fail(`scripts/binary-assets.json に ${relativePath} の定義がありません。`);
+    }
+    const data = Buffer.from(entry.base64Lines.join(''), 'base64');
+    const digest = crypto.createHash('sha256').update(data).digest('hex');
+    if (digest !== entry.sha256) {
+      fail(`${relativePath} の生成物ハッシュが binary-assets.json の sha256 と一致しません。`);
+    }
+    const destination = path.join(root, relativePath);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, data);
+  }
+  return [...BINARY_ASSET_PATHS];
+}
+
 try {
+  const binaryAssets = writeBinaryAssets();
   const { newsData, columnData, excluded } = loadArticleData();
   writeSearchSources(newsData, columnData);
   const output = runPagefind();
@@ -171,6 +211,7 @@ try {
     total: newsData.length + columnData.length,
     excludedScheduled: excluded,
     outputDir: path.relative(root, outputDir),
+    binaryAssets,
   }, null, 2));
 } finally {
   fs.rmSync(sourceDir, { recursive: true, force: true });

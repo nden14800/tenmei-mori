@@ -138,7 +138,7 @@ assert(!ver4StyleBlock.includes('#result-card-outer {'), 'おみくじ結果札�
 
 
 assert(!html.includes('bi-google'), 'GoogleロゴはBootstrap Iconsと公式ロゴで混在させてはいけません。');
-assert(html.includes('assets/brand/google-g.png'), 'Google公式の最新グラデーションGロゴを同一オリジンで共通利用していません。');
+assert(html.includes('assets/brand/google-g.svg'), 'Google公式の最新グラデーションGロゴを同一オリジンで共通利用していません。');
 assert(!html.includes('developers.google.com/static/identity/images/g-logo.png'), 'Google公式Gロゴを外部ホットリンクしてはいけません。');
 assert(!middleware.includes('developers.google.com/static/identity/images/g-logo.png'), 'CSPに不要なGoogle公式Gロゴの外部読み込み元が残っています。');
 assert(html.includes('data-google-brand-mark'), 'ログイン画面が共通Googleロゴの描画先を持っていません。');

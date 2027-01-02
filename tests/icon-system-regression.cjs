@@ -12,12 +12,28 @@ const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const middleware = read('functions/_middleware.js');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
-const lineIcon = fs.readFileSync(path.join(root, 'assets/brand/line-brand-icon.png'));
+const lineIconSvg = fs.readFileSync(path.join(root, 'assets/brand/line-brand-icon.svg'), 'utf8');
+const googleIconSvg = fs.readFileSync(path.join(root, 'assets/brand/google-g.svg'), 'utf8');
 
 assert.doesNotMatch(middleware, /cdn\.prod\.website-files\.com|github\.githubassets\.com/, 'brand marks are same-origin; external brand image hosts must not remain in the CSP');
+// GitHubコネクタがUTF-8テキスト専用のため、公式PNGはbase64埋め込みSVGで配信する。
+function embeddedPng(svg, label) {
+  const match = svg.match(/href="data:image\/png;base64,([A-Za-z0-9+/=\s]+)"/);
+  assert.ok(match, label + ' must embed the official PNG as base64');
+  return Buffer.from(match[1].replace(/\s+/g, ''), 'base64');
+}
+const lineIcon = embeddedPng(lineIconSvg, 'LINE brand icon');
 assert.equal(lineIcon.toString('ascii', 1, 4), 'PNG', 'LINE brand icon must be the official distributed artwork as a right-sized PNG');
 assert.ok(lineIcon.length < 20000, 'LINE brand icon must not embed the 1001px source (30KB) for a 28-40px display');
-assert.ok(!fs.existsSync(path.join(root, 'assets/brand/line-brand-icon.svg')), 'the PNG-embedded LINE SVG must stay removed');
+assert.equal(lineIcon.readUInt32BE(16), 160, 'LINE brand icon PNG must stay 160px wide');
+assert.ok(lineIconSvg.includes('viewBox="0 0 160 160"'), 'LINE brand icon SVG must keep the official square aspect');
+const googleIcon = embeddedPng(googleIconSvg, 'Google G brand icon');
+assert.equal(googleIcon.toString('ascii', 1, 4), 'PNG', 'Google G must be the official PNG artwork');
+assert.equal(googleIcon.readUInt32BE(16), 100, 'Google G PNG must stay 100px wide');
+assert.equal(googleIcon.readUInt32BE(20), 102, 'Google G PNG must stay 102px tall');
+assert.ok(googleIconSvg.includes('viewBox="0 0 100 102"'), 'Google G SVG must keep the official aspect');
+assert.ok(!index.includes('assets/brand/line-brand-icon.png') && !index.includes('assets/brand/google-g.png'),
+  'brand PNGs cannot be pushed as binaries; index must reference the embedded SVGs');
 assert.match(index, /assets\/brand\/discord-symbol-(white|blurple)\.svg/, 'Discord brand marks must use the same-origin official symbol asset');
 const helpTriggers = [...index.matchAll(/<button class="tm-help-trigger"[\s\S]*?<\/button>/g)]
   .map(([markup]) => markup);
@@ -283,8 +299,8 @@ for (const asset of [
   'assets/brand/threads-logo-white.svg',
   'assets/brand/bluesky-butterfly.svg',
   'assets/brand/reddit-snoo.svg',
-  'assets/brand/google-g.png',
-  'assets/brand/line-brand-icon.png',
+  'assets/brand/google-g.svg',
+  'assets/brand/line-brand-icon.svg',
   'assets/brand/instagram-glyph-black.svg',
   'assets/brand/instagram-glyph-white.svg'
 ]) {
@@ -299,7 +315,7 @@ assert.match(xShareButton[0], /<svg class="tm-brand-mark tm-brand-mark--x" viewB
   'X share action must use the official X mark in the share button');
 assert.match(xShareButton[0], /<span>X<\/span>/, 'X share action label must be the current brand name only');
 assert.doesNotMatch(xShareButton[0], /Twitter/, 'X share action must not retain the former brand name');
-assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/brand/line-brand-icon.png" alt="" aria-hidden="true"><span>LINEで送る</span></button>'), 'LINE share button must use the official distributed brand icon');
+assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/brand/line-brand-icon.svg" alt="" aria-hidden="true"><span>LINEで送る</span></button>'), 'LINE share button must use the official distributed brand icon');
 assert.match(index, /btn-line \.tm-brand-mark--line \{[^}]*width:28px[^}]*height:28px/s, 'LINE share icon must have an explicit desktop size');
 assert.match(index, /max-width: 767px[^}]*btn-line \.tm-brand-mark--line \{[^}]*width:40px/s, 'LINE share icon must meet the 40px mobile minimum');
 assert.doesNotMatch(index, /assets\/icons\/line\.svg/, 'the redrawn LINE path asset must stay removed');

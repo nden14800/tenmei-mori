@@ -112,7 +112,7 @@ requireText(
   'Googleログイン導線が公式ブランド用の独立ボタンとして定義されていません。'
 );
 requireText(
-  'assets/brand/google-g.png',
+  'assets/brand/google-g.svg',
   'Googleログインには同一オリジン配信のGoogle公式Gロゴアセットを使用してください。'
 );
 requireText(
