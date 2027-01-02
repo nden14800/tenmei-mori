@@ -82,7 +82,7 @@ includes('ensureLeafletLoaded().then(function()', 'Leafletが遅延読み込み�
 includes('renderPrefectureMap();', '地図描画関数が表示切替から呼ばれる');
 includes('_prefMap.invalidateSize({ pan: false, debounceMoveend: true });', '表示切替後に地図サイズを更新する');
 includes("_prefMap = L.map('pref-map', {", 'Leaflet地図が既存IDへ初期化される');
-includes("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'", 'OpenStreetMapタイルが維持されている');
+includes("L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png'", 'OpenStreetMapタイルが現行ポリシーのURLで維持されている');
 includes('L.control.locate({', '現在地操作が維持されている');
 includes("strings: { title: '現在地を表示' }", '現在地操作のラベルが維持されている');
 includes("fullscreenControlOptions: { position: 'topleft' }", 'Fullscreen Controlの標準オプションを維持する');

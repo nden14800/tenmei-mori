@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { Language, getTranslations } from '../i18n/translations'
 import { branding } from '../config/branding'
 import packageJson from '../../package.json'
-import { Coffee, Github } from 'lucide-react'
 
 interface FooterProps {
   language: Language
@@ -98,19 +97,9 @@ export default function Footer({ language }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Github className="h-3.5 w-3.5" />
+                  <img src={`${import.meta.env.BASE_URL}brand/github-mark-black.svg`} alt="" aria-hidden="true" width={20} height={20} className="h-5 w-5 dark:hidden" />
+                  <img src={`${import.meta.env.BASE_URL}brand/github-mark-white.svg`} alt="" aria-hidden="true" width={20} height={20} className="hidden h-5 w-5 dark:block" />
                   GitHub
-                </a>
-              )}
-              {branding.buymeacoffeeUrl && (
-                <a
-                  href={branding.buymeacoffeeUrl}
-                  className={footerActionClass}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Coffee className="w-3.5 h-3.5" />
-                  Buy me a coffee
                 </a>
               )}
               {branding.donationUrl && (

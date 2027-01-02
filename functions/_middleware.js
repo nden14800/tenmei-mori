@@ -116,7 +116,7 @@ async function serveScheduledJson(request, next, url) {
 
 // Repository files that are not part of the public site must not be served,
 // even though the Pages build output is the repository root.
-const NON_PUBLIC_PATH = /^(\/(tests|workers|tools|monitoring)\/|\/(mobile-responsive\.css|REDESIGN\.md|AGENTS\.md|README\.md|wrangler\.jsonc|column-\d+-image-prompt\.md)$|\/scripts\/(?!agent-discovery\.js$)|\/docs\/(?!agents\/)|\/status\/package(-lock)?\.json$)/;
+const NON_PUBLIC_PATH = /^(\/(tests|workers|tools|monitoring)\/|\/(REDESIGN\.md|AGENTS\.md|README\.md|wrangler\.jsonc|column-\d+-image-prompt\.md)$|\/scripts\/(?!agent-discovery\.js$)|\/docs\/(?!agents\/)|\/status\/package(-lock)?\.json$)/;
 
 export async function onRequest({ request, next }) {
   const url = new URL(request.url);
@@ -184,7 +184,7 @@ export async function onRequest({ request, next }) {
     }));
     const scriptElementSources = `${scriptHosts} ${scriptHashes.join(" ")}`;
     headers.set("Content-Security-Policy",
-      `default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://challenges.cloudflare.com https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net; script-src-elem ${scriptElementSources}; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://developers.google.com/static/identity/images/g-logo.png https://c.clarity.ms https://upload.wikimedia.org https://*.tile.openstreetmap.org https://www.gstatic.com https://*.cdninstagram.com; media-src 'self' data:; connect-src 'self' https://tenmei-discord-bot.nden14800.workers.dev https://tenmei-mori-backend.nden14800.workers.dev https://*.google-analytics.com https://*.clarity.ms https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src https://challenges.cloudflare.com; manifest-src 'self'; worker-src 'self' blob:; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`);
+      `default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://challenges.cloudflare.com https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net; script-src-elem ${scriptElementSources}; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://c.clarity.ms https://upload.wikimedia.org https://tile.openstreetmap.org https://www.gstatic.com https://*.cdninstagram.com; media-src 'self' data:; connect-src 'self' https://tenmei-discord-bot.nden14800.workers.dev https://tenmei-mori-backend.nden14800.workers.dev https://*.google-analytics.com https://*.clarity.ms https://challenges.cloudflare.com https://cdn.jsdelivr.net; frame-src https://challenges.cloudflare.com; manifest-src 'self'; worker-src 'self' blob:; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`);
     return new HTMLRewriter()
       .on("body", {
         element(element) {

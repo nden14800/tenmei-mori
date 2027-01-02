@@ -112,8 +112,8 @@ requireText(
   'Googleログイン導線が公式ブランド用の独立ボタンとして定義されていません。'
 );
 requireText(
-  'https://developers.google.com/static/identity/images/g-logo.png',
-  'GoogleログインにはGoogle公式のGロゴアセットを使用してください。'
+  'assets/brand/google-g.png',
+  'Googleログインには同一オリジン配信のGoogle公式Gロゴアセットを使用してください。'
 );
 requireText(
   'aria-label="ゲストと参拝証の機能比較"',

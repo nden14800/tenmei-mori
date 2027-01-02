@@ -2,13 +2,13 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Favicon: declare before blocking inline scripts so the browser never falls back to a stale implicit /favicon.ico. -->
     <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg?v=20270101" />
     <link rel="icon" type="image/png" href="favicon/favicon-96x96.png?v=20261229" sizes="96x96" />
     <link rel="shortcut icon" type="image/x-icon" href="favicon/favicon.ico?v=20261229" />
     <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png?v=20261229" />
-    <link rel="manifest" href="favicon/site.webmanifest?v=20261229" />
+    <link rel="manifest" href="favicon/site.webmanifest?v=20270102" />
     <script>
     /* 初回描画前のテーマ確定（FOUC防止）：保存済み設定（ログイン時はメール別キー）から判定し、
        後段の applyThemeByConfig と同じ結果を先に付与する。 */
@@ -153,13 +153,13 @@
                 };
                 window.clarity = clarityQueue;
             }
+            // 解析のみに同意する設定のため、広告用ストレージは常に拒否する。
             window.clarity('consentv2', {
-                ad_Storage: granted ? 'granted' : 'denied',
+                ad_Storage: 'denied',
                 analytics_Storage: granted ? 'granted' : 'denied'
             });
             // The V2 signal controls storage; the revocation call also stops Clarity tracking until consent is granted again.
-            if (granted) window.clarity('consent');
-            else window.clarity('consent', false);
+            if (!granted) window.clarity('consent', false);
         }
 
         function stopOptionalAnalytics() {
@@ -385,8 +385,12 @@
     <meta property="og:description" content="完全無料の本格デジタルおみくじ。12星座占い、デジタル御守作成機能も搭載。あなたの天命を占います。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://tenmei-mori.pages.dev/">
-    <meta property="og:image" content="https://tenmei-mori.pages.dev/favicon/web-app-manifest-512x512.png">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://tenmei-mori.pages.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="運勢・天命乃杜の天マークとサイト名">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://tenmei-mori.pages.dev/assets/og-image.png">
     <meta name="theme-color" content="#f5f4f0">
 
     <!-- ▲▲▲ 変更・追加箇所ここまで ▲▲▲ -->
@@ -815,9 +819,10 @@
         #loading-overlay.visible { opacity: 1; }
         .loader-svg { display: block; width: 80px; height: 80px; font-size: 80px; line-height: 1; animation: tm-icon-spin 1s linear infinite; transform-origin: center; }
         .tm-loader-svg { display: inline-block; width: 32px; height: 32px; font-size: 32px; line-height: 1; vertical-align: middle; animation: tm-icon-spin 1s linear infinite; transform-origin: center; }
+        .tm-inline-loader, .rank-badge-base .bi-loader-circle { display: inline-block; width: 1em; height: 1em; font-size: 1em; line-height: 1; vertical-align: -0.125em; animation: tm-icon-spin 1s linear infinite; transform-origin: center; }
         .pref-map-loading i { color: var(--pref-goldt); animation: tm-icon-spin 1s linear infinite; }
         @keyframes tm-icon-spin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) { .loader-svg, .tm-loader-svg, .pref-map-loading i { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .loader-svg, .tm-loader-svg, .tm-inline-loader, .rank-badge-base .bi-loader-circle, .pref-map-loading i { animation: none; } }
         .summary-vote-detail-toggle { display: inline-grid; width: 48px; min-width: 48px; height: 48px; place-items: center; border: 0; border-radius: var(--tm-radius-s); background: transparent; font-size: var(--tm-icon-size); cursor: pointer; }
         .loader-path {
             stroke: #ffffff; /* 白色の線 */
@@ -1187,7 +1192,7 @@
             border: 1px solid rgba(0,0,0,0.2);
             flex-shrink: 0;
             transition: transform 0.15s;
-        }.omikuji-color-swatch:hover { transform: scale(1.15); }.lucky-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.125rem; -webkit-tap-highlight-color: transparent; overflow: visible !important; z-index: 1; min-width: 48px; min-height: 48px; }#lucky-global-tip {
+        }.omikuji-color-swatch:hover { transform: scale(1.15); }.lucky-icon-btn { appearance: none; background: none; border: none; padding: 0; color: inherit; font: inherit; position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.125rem; -webkit-tap-highlight-color: transparent; overflow: visible !important; z-index: 1; min-width: 48px; min-height: 48px; }#lucky-global-tip {
             display: none;
             position: fixed;
             background: #1a1a1a;
@@ -2014,7 +2019,7 @@
     box-shadow: inset 0 0 0 7px rgba(184, 139, 57, 0.08);
 }
 .howto-guide-hero-seal i { color: var(--howto-gold); font-size: 2.05rem; }
-.howto-guide-hero-seal span { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.13em; line-height: 1.35; text-align: center; }
+.howto-guide-hero-seal span { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.35; text-align: center; }
 .howto-guide-overview {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(340px, 1.1fr);
@@ -2118,7 +2123,7 @@
 .howto-guide-setting-head p { margin: 0.08rem 0 0; color: var(--howto-muted); font-family: var(--tm-font-body); font-size: 14px; line-height: 1.55; }
 .howto-guide-setting-row { display: flex; align-items: center; justify-content: space-between; }
 .howto-guide-option-group { display: flex; width: 100%; border: 1px solid rgba(112, 73, 52, 0.14); }
-    :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group { min-height: 64px; gap: 4px; margin-top: 16px; padding: 4px; border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s); background: transparent; box-sizing: border-box; } :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group .theme-select-btn { min-height: 56px; padding: 8px; border-radius: var(--tm-radius-s); color: var(--tm-text-sub); font-size: 16px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; } :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group .theme-select-btn:hover:not(.active) { color: var(--tm-text); background: color-mix(in srgb, var(--tm-gold) 10%, transparent); } :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group .theme-select-btn.active { color: #fff; background: var(--tm-accent-solid); box-shadow: none; }
+    :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group { min-height: 64px; gap: 4px; margin-top: 16px; padding: 4px; border: 1px solid var(--tm-border); border-radius: var(--tm-radius-s); background: transparent; box-sizing: border-box; } :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group .theme-select-btn { min-width: 48px; min-height: 56px; padding: 8px; border-radius: var(--tm-radius-s); color: var(--tm-text-sub); font-size: 16px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; } :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group .theme-select-btn:hover:not(.active) { color: var(--tm-text); background: color-mix(in srgb, var(--tm-gold) 10%, transparent); } :is(#view-howto, #view-settings, #view-status) .howto-guide-option-group .theme-select-btn.active { color: #fff; background: var(--tm-accent-solid); box-shadow: none; }
 
 .howto-guide-option-group .theme-select-btn { min-height: 48px; padding: 0 0.38rem; border: 1px solid transparent; border-radius: var(--tm-radius-s, 8px); color: var(--howto-muted); font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; line-height: 1.25; }
 .howto-guide-option-group .theme-select-btn:hover:not(.active) { color: var(--howto-red-deep); background: rgba(154, 40, 48, 0.06); }
@@ -3407,7 +3412,7 @@ html.dark #pref-map .leaflet-tooltip::before { border-top-color: var(--tm-surfac
 .auth-google-button { grid-column:2; display:flex; min-height:48px; align-items:center; justify-content:center; gap:10px; width:100%; margin:0; padding:12px 12px; border:1px solid #747775; border-radius:4px; background:#fff; color:#1f1f1f; cursor:pointer; font-family:Roboto,Arial,sans-serif; font-size:14px; font-weight:500; line-height:20px; transition:border-color .15s,box-shadow .15s; box-sizing:border-box; }
 .auth-google-button:hover { border-color:#5f6368; background:#fff; box-shadow:0 1px 2px rgba(60,64,67,.24); }
 .auth-google-button:active { box-shadow:inset 0 1px 2px rgba(60,64,67,.24); transform:scale(.99); }
-.auth-google-button .google-brand-mark { width:22px; height:22px; flex:0 0 22px; }
+.auth-google-button .google-brand-mark { width:20px; height:20px; flex:0 0 20px; }
 
 
 .auth-choice-card:focus-visible,.auth-google-button:focus-visible { outline:3px solid rgba(185,28,28,.6); outline-offset:4px; }
@@ -3437,7 +3442,7 @@ html.dark #pref-map .leaflet-tooltip::before { border-top-color: var(--tm-surfac
 .auth-passport-lede { max-width: 43rem; margin-top: 0.75rem; color: var(--text-sub); font-family: var(--tm-font-body); font-size: 14px; line-height: 1.85; }
 .auth-passport-mark { position: relative; z-index: 1; display: grid; width: 104px; height: 104px; place-items: center; align-content: center; gap: 0.35rem; border: 1px solid color-mix(in srgb, var(--accent-red) 35%, var(--card-border)); border-radius: 50%; background: color-mix(in srgb, var(--card-bg) 86%, #fff 14%); box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--accent-red) 5%, transparent); color: var(--accent-red); text-align: center; }
 .auth-passport-mark i { font-size: 1.75rem; }
-.auth-passport-mark span { color: var(--text-sub); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.11em; }
+.auth-passport-mark span { color: var(--text-sub); font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.35; }
 .auth-pilgrimage-stack { display: grid; }
 
 
@@ -4842,7 +4847,8 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
        ============================================================ */
     #toast-container {
         position: fixed;
-        bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        top: calc(20px + env(safe-area-inset-top, 0px));
+        bottom: auto;
         left: 50%;
         transform: translateX(-50%);
         z-index: var(--tm-z-toast, 100100);
@@ -4852,7 +4858,8 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
     }.toast-notification {
         touch-action: pan-y;
         position: absolute;
-        bottom: 0;
+        top: 0;
+        bottom: auto;
         left: 0;
         width: 100%;
         box-sizing: border-box;
@@ -4877,7 +4884,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         color: var(--tm-text, #1a1a1a);
 
         opacity: 0;
-        transform: translateY(14px) scale(0.96);
+        transform: translateY(-14px) scale(0.96);
         transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.2s ease;
     }.dark .toast-notification {
         background: var(--tm-surface, #111);
@@ -4955,10 +4962,10 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         transform-origin: left;
     }
 
-    /* モバイル：safe-areaの下に置き、重なりを防ぐ */
+    /* モバイル：safe-areaの下（画面上部）に置き、下部タブ・クッキーバナー等と重ならないようにする */
     @media (max-width: 768px) {
         #toast-container {
-            bottom: calc(var(--tm-mobile-tab-height, 64px) + env(safe-area-inset-bottom, 0px) + 84px);
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
             width: calc(100vw - 24px);
         }
     }
@@ -5081,7 +5088,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         .icon-select-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 15px; }.icon-option { 
             width: 48px; height: 48px; border-radius: var(--tm-radius-s, 8px); border: 1px solid var(--tm-border, #e2e2e2); 
             display: flex; align-items: center; justify-content: center; cursor: pointer;
-        }.icon-option.selected { border-color: var(--accent-red); background-color: rgba(185, 28, 28, 0.1); }.color-select-grid { display: grid; grid-template-columns: repeat(auto-fill, 48px); gap: 8px; margin-bottom: 16px; }.color-option { width: 48px; height: 48px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-sizing: border-box; }.color-option.selected { border-color: var(--text-main); box-shadow: 0 0 0 2px var(--tm-surface, #fff), 0 0 0 4px var(--text-main); }/* 目盛り線のスタイル */
+        }.icon-option.selected { border-color: var(--accent-red); background-color: rgba(185, 28, 28, 0.1); }.color-select-grid { display: grid; grid-template-columns: repeat(auto-fill, 48px); gap: 8px; margin-bottom: 16px; }.color-option { appearance: none; -webkit-appearance: none; padding: 0; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-sizing: border-box; } .color-option:focus-visible { outline: 2px solid var(--tm-accent, #b91c1c); outline-offset: 3px; }.color-option.selected { border-color: var(--text-main); box-shadow: 0 0 0 2px var(--tm-surface, #fff), 0 0 0 4px var(--text-main); }/* 目盛り線のスタイル */
 
         
         /* 判定結果カード内のスマホ表示調整 */
@@ -6586,7 +6593,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
         #view-home .today-anniv-pill { display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.38rem 0.62rem; border: 1px solid rgba(184, 139, 57, 0.25); border-radius: 999px; color: var(--home-red-deep); background: var(--home-paper-soft); font-family: var(--tm-font-body); font-size: 14px; font-weight: 700; line-height: 1.4; }
         #view-home .today-anniv-pill i { color: var(--home-gold); }
         #view-home .home-v4-source { font-family: var(--tm-font-body); }
-        #view-home .home-v4-source a { color: inherit; text-underline-offset: 0.15em; }
+        #view-home .home-v4-source a { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 8px; margin: -12px -8px; color: inherit; text-underline-offset: 0.15em; }
         
         #view-home .home-v4-shortcut--gold { --home-shortcut-accent: var(--home-gold); }
         #view-home .home-v4-shortcut--green { --home-shortcut-accent: var(--home-green); }
@@ -6831,9 +6838,10 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
             display: flex; flex-direction: column; overflow: hidden;
             background: var(--vh-paper);
             transform: translateX(101%);
-            transition: transform 220ms var(--tm-easing);
+            visibility: hidden;
+            transition: transform 220ms var(--tm-easing), visibility 0s 220ms;
         }
-        .ver-detail-panel.active { transform: translateX(0); }
+        .ver-detail-panel.active { transform: translateX(0); visibility: visible; transition: transform 220ms var(--tm-easing), visibility 0s 0s; }
         .ver-detail-header {
             display: flex; align-items: center; gap: 16px; flex-shrink: 0;
             min-height: 80px; padding: 16px 40px;
@@ -8004,7 +8012,7 @@ html.dark #view-home.view-section { --home-red-deep:color-mix(in srgb, var(--tm-
 #view-omikuji-mindset .omikuji-mindset-v4-proceed > span { flex:1; display:flex; flex-direction:column; line-height:1.4; }
 #view-omikuji-mindset .omikuji-mindset-v4-proceed strong { font-size:25px; font-weight:700; letter-spacing:.1em; color:#fff; }
 #view-omikuji-mindset .omikuji-mindset-v4-proceed small { color:#f3d9d9; font-size:14px; font-family: var(--tm-font-body); }
-#view-omikuji-mindset .omikuji-mindset-v4-skip { display:flex; gap:12px; align-items:center; min-height:56px; color:var(--s3r-sub); font-size:17px; }
+#view-omikuji-mindset .omikuji-mindset-v4-skip { display:flex; gap:12px; align-items:center; min-height:56px; padding:8px; box-sizing:border-box; cursor:pointer; color:var(--s3r-sub); font-size:17px; }
 #view-omikuji-mindset .omikuji-mindset-v4-skip input { width:22px; height:22px; accent-color:var(--s3r-red); flex:none; }
 #view-omikuji-mindset .omikuji-mindset-v4-skip strong { color:var(--s3r-text); font-size:17px; font-family: var(--tm-font-body); }
 #view-omikuji-mindset .omikuji-mindset-v4-skip small { font-size:14px; color:var(--s3r-sub); }
@@ -8135,7 +8143,7 @@ html.dark #view-result:not(.printing) .action-card-btn.btn-x { color:#ffffff !im
 #view-result:not(.printing) .action-card-btn span { color:var(--s3r-text); flex:1 1 auto; min-width:0; white-space:normal; overflow-wrap:anywhere; }
 #view-result:not(.printing) .action-card-btn small { display:block; flex:1 1 100%; margin-left:32px; color:var(--s3r-sub); font-size:14px; font-weight:400; font-family: var(--tm-font-body); }
 #view-result:not(.printing) .action-card-btn.btn-line span { color:#06c755; }
-#view-result:not(.printing) .action-card-btn.btn-line .tm-brand-mark--line { width:28px !important; height:28px !important; flex:0 0 28px !important; margin:0 0 8px !important; object-fit:contain; }
+#view-result:not(.printing) .action-card-btn.btn-line .tm-brand-mark--line { width:28px !important; height:28px !important; flex:0 0 28px !important; margin:0 !important; object-fit:contain; }
 @media (max-width: 767px) { #view-result:not(.printing) .action-card-btn.btn-line .tm-brand-mark--line { width:40px !important; height:40px !important; flex-basis:40px !important; } }
 #view-result:not(.printing) .action-card-btn.btn-fb i { color:#1877f2; }
 #view-result:not(.printing) .action-card-btn.btn-threads i { color:var(--s3r-text); }
@@ -8256,9 +8264,9 @@ html.dark #view-result:not(.printing) .action-card-btn.btn-x { color:#ffffff !im
             display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch;
         }
         #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) {
-            min-width:0; min-height:84px !important; padding:12px 10px !important;
+            min-width:0; min-height:92px !important; padding:12px 10px !important;
             display:flex !important; flex-direction:column !important; flex-wrap:nowrap !important;
-            align-items:center !important; justify-content:center !important; gap:10px !important;
+            align-items:center !important; justify-content:center !important; gap:14px !important;
             text-align:center !important;
         }
         #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) > i,
@@ -8276,7 +8284,7 @@ html.dark #view-result:not(.printing) .action-card-btn.btn-x { color:#ffffff !im
         }
         /* Facebook's supplied Primary Logo is icon-only (Meta: do not write "Facebook" next to the logo).
            The artboard has built-in margins, so the box is 56px to make the visible mark ~30px like its peers. */
-        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.btn-fb { padding:12px !important; }
+        #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.btn-fb { padding:16px !important; }
         #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.btn-fb > img.tm-brand-mark--facebook {
             width:56px !important; height:56px !important; min-width:56px; min-height:56px; flex:0 0 56px !important;
         }
@@ -8307,9 +8315,9 @@ html.dark #view-result:not(.printing) .action-card-btn.btn-x { color:#ffffff !im
         }
         #view-result:not(.printing) .result-v4-instagram-action { display:flex; justify-content:center; }
         #view-result:not(.printing) .result-v4-instagram-action .action-card-btn {
-            width:calc((100% - 10px) / 2); max-width:240px; min-height:96px !important;
+            width:calc((100% - 10px) / 2); max-width:240px; min-height:104px !important;
             display:flex !important; flex-direction:column !important; align-items:center !important;
-            justify-content:center !important; padding:15px !important; gap:15px !important;
+            justify-content:center !important; padding:15px !important; gap:18px !important;
         }
         #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram,
         #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram-dark {
@@ -8321,7 +8329,11 @@ html.dark #view-result:not(.printing) .action-card-btn.btn-x { color:#ffffff !im
         @media (max-width:767px) {
             /* LINE requires a 40px minimum on mobile; bring every peer to the same footprint. */
             #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) {
-                min-height:96px !important;
+                min-height:104px !important; gap:16px !important;
+            }
+            /* LINE isolation: label gap at least 20px on mobile (14px desktop via share gap). */
+            #view-result:not(.printing) .result-v4-action-group--share .action-card-btn.btn-line {
+                gap:20px !important;
             }
             #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) > i,
             #view-result:not(.printing) .result-v4-action-group--share .action-card-btn:not(.grid-span-full) > svg,
@@ -8330,7 +8342,7 @@ html.dark #view-result:not(.printing) .action-card-btn.btn-x { color:#ffffff !im
                 flex:0 0 40px !important;
             }
             #view-result:not(.printing) .result-v4-instagram-action .action-card-btn {
-                min-height:112px !important; gap:20px !important; padding:20px !important;
+                min-height:128px !important; gap:24px !important; padding:20px !important;
             }
             #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram,
             #view-result:not(.printing) .result-v4-instagram-action .tm-brand-mark--instagram-dark {
@@ -8503,7 +8515,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <span class="nav-text">今日のおみくじ</span>
         </button>
             <button class="nav-btn" onclick="showView('zodiac')" id="nav-zodiac">
-            <span class="nav-icon-box"><i aria-hidden="true" class="bi bi-stars"></i></span>
+            <span class="nav-icon-box"><i aria-hidden="true" class="bi bi-star"></i></span>
             <span class="nav-text">12星座</span>
         </button>
             <button class="nav-btn" onclick="showView('dream')" id="nav-dream">
@@ -8518,7 +8530,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
         <div class="nav-group">
             <div class="nav-group-title">読む</div>
             <button class="nav-btn" onclick="showView('news')" id="nav-news">
-            <span class="nav-icon-box"><i aria-hidden="true" class="bi bi-bell-fill"></i></span>
+            <span class="nav-icon-box"><i aria-hidden="true" class="bi bi-newspaper"></i></span>
             <span class="nav-text">社務所だより</span>
         </button>
             <button class="nav-btn" onclick="showView('column')" id="nav-column">
@@ -8529,7 +8541,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
         <div class="nav-group">
             <div class="nav-group-title">記録</div>
             <button class="nav-btn" onclick="showView('history')" id="nav-history">
-            <span class="nav-icon-box"><i aria-hidden="true" class="bi bi-clock-history"></i></span>
+            <span class="nav-icon-box"><i aria-hidden="true" class="bi bi-history"></i></span>
             <span class="nav-text">おみくじの轍</span>
         </button>
             <button class="nav-btn" onclick="showView('stats')" id="nav-stats">
@@ -8595,18 +8607,18 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
     <div class="tm-mobile-sheet" id="mobile-sheet-fortune" role="dialog" aria-modal="false" aria-label="占う" hidden>
         <p class="tm-sheet-title">占う</p>
         <button type="button" class="tm-sheet-btn" id="mnav-omikuji" onclick="closeMobileNavSheets();startOmikuji()"><i class="bi bi-box-seam-fill" aria-hidden="true"></i><span>今日のおみくじ</span></button>
-        <button type="button" class="tm-sheet-btn" id="mnav-zodiac" onclick="closeMobileNavSheets();showView('zodiac')"><i class="bi bi-stars" aria-hidden="true"></i><span>12星座</span></button>
+        <button type="button" class="tm-sheet-btn" id="mnav-zodiac" onclick="closeMobileNavSheets();showView('zodiac')"><i class="bi bi-star" aria-hidden="true"></i><span>12星座</span></button>
         <button type="button" class="tm-sheet-btn" id="mnav-dream" onclick="closeMobileNavSheets();showView('dream')"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i><span>AI夢占い</span></button>
         <button type="button" class="tm-sheet-btn" id="mnav-omamori" onclick="closeMobileNavSheets();showView('omamori')"><i class="bi bi-shield-fill-check" aria-hidden="true"></i><span>御守</span></button>
     </div>
     <div class="tm-mobile-sheet" id="mobile-sheet-read" role="dialog" aria-modal="false" aria-label="読む" hidden>
         <p class="tm-sheet-title">読む</p>
-        <button type="button" class="tm-sheet-btn" id="mnav-news" onclick="closeMobileNavSheets();showView('news')"><i class="bi bi-bell-fill" aria-hidden="true"></i><span>社務所だより</span></button>
+        <button type="button" class="tm-sheet-btn" id="mnav-news" onclick="closeMobileNavSheets();showView('news')"><i class="bi bi-newspaper" aria-hidden="true"></i><span>社務所だより</span></button>
         <button type="button" class="tm-sheet-btn" id="mnav-column" onclick="closeMobileNavSheets();showView('column')"><i class="bi bi-journal-text" aria-hidden="true"></i><span>神籤草子</span></button>
     </div>
     <div class="tm-mobile-sheet" id="mobile-sheet-record" role="dialog" aria-modal="false" aria-label="記録" hidden>
         <p class="tm-sheet-title">記録</p>
-        <button type="button" class="tm-sheet-btn" id="mnav-history" onclick="closeMobileNavSheets();showView('history')"><i class="bi bi-clock-history" aria-hidden="true"></i><span>おみくじの轍</span></button>
+        <button type="button" class="tm-sheet-btn" id="mnav-history" onclick="closeMobileNavSheets();showView('history')"><i class="bi bi-history" aria-hidden="true"></i><span>おみくじの轍</span></button>
         <button type="button" class="tm-sheet-btn" id="mnav-stats" onclick="closeMobileNavSheets();showView('stats')"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i><span>参拝記録</span></button>
         <button type="button" class="tm-sheet-btn" id="mnav-prefecture" onclick="closeMobileNavSheets();showView('prefecture')"><i class="bi bi-map-fill" aria-hidden="true"></i><span>全国の運気</span></button>
         <button type="button" class="tm-sheet-btn" id="mnav-site-history" onclick="closeMobileNavSheets();showView('site-history')"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>天命乃杜の変遷</span></button>
@@ -8630,7 +8642,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
         <button type="button" class="mobile-tab-btn tm-tab active" id="mtab-home" data-mobile-nav="home" onclick="closeMobileNavSheets();showView('home')" aria-current="page"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>ホーム</span></button>
         <button type="button" class="mobile-tab-btn tm-tab" id="mtab-fortune" data-mobile-nav="fortune" onclick="toggleMobileNavSheet('fortune')" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-sheet-fortune"><i class="bi bi-box-seam-fill" aria-hidden="true"></i><span>占う</span></button>
         <button type="button" class="mobile-tab-btn tm-tab" id="mtab-read" data-mobile-nav="read" onclick="toggleMobileNavSheet('read')" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-sheet-read"><i class="bi bi-journal-text" aria-hidden="true"></i><span>読む</span></button>
-        <button type="button" class="mobile-tab-btn tm-tab" id="mtab-record" data-mobile-nav="record" onclick="toggleMobileNavSheet('record')" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-sheet-record"><i class="bi bi-clock-history" aria-hidden="true"></i><span>記録</span></button>
+        <button type="button" class="mobile-tab-btn tm-tab" id="mtab-record" data-mobile-nav="record" onclick="toggleMobileNavSheet('record')" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-sheet-record"><i class="bi bi-history" aria-hidden="true"></i><span>記録</span></button>
         <button type="button" class="mobile-tab-btn tm-tab" id="mtab-other" data-mobile-nav="other" onclick="toggleMobileNavSheet('other')" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-sheet-other"><i class="bi bi-list" aria-hidden="true"></i><span>その他</span></button>
     </nav>
 
@@ -10303,10 +10315,10 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         <p class="home-v4-section-note">気になる巡りから、お入りください。</p>
                     </div>
                     <div class="home-v4-shortcuts">
-                        <button type="button" onclick="trackFeatureDiscovery('zodiac','home_quick_access'); showView('zodiac')" class="home-v4-shortcut home-v4-shortcut--gold"><span class="home-v4-shortcut-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><span><strong>12星座占い</strong><small>今日の運勢ランキング</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" onclick="trackFeatureDiscovery('zodiac','home_quick_access'); showView('zodiac')" class="home-v4-shortcut home-v4-shortcut--gold"><span class="home-v4-shortcut-icon"><i class="bi bi-star" aria-hidden="true"></i></span><span><strong>12星座占い</strong><small>今日の運勢ランキング</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
                         <button type="button" onclick="trackFeatureDiscovery('prefecture','home_quick_access'); showView('prefecture')" class="home-v4-shortcut home-v4-shortcut--green"><span class="home-v4-shortcut-icon"><i class="bi bi-map" aria-hidden="true"></i></span><span><strong>全国の運気</strong><small>47都道府県の今日の運勢</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-                        <button type="button" onclick="trackFeatureDiscovery('history','home_quick_access'); showView('history')" class="home-v4-shortcut home-v4-shortcut--blue"><span class="home-v4-shortcut-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span><strong>おみくじの轍</strong><small>過去の参拝履歴と全体の傾向</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-                        <button type="button" onclick="trackFeatureDiscovery('omamori','home_quick_access'); showView('omamori')" class="home-v4-shortcut home-v4-shortcut--purple"><span class="home-v4-shortcut-icon"><i class="bi bi-gem" aria-hidden="true"></i></span><span><strong>デジタル御守</strong><small>願いに合わせて御守を作る</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" onclick="trackFeatureDiscovery('history','home_quick_access'); showView('history')" class="home-v4-shortcut home-v4-shortcut--blue"><span class="home-v4-shortcut-icon"><i class="bi bi-history" aria-hidden="true"></i></span><span><strong>おみくじの轍</strong><small>過去の参拝履歴と全体の傾向</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" onclick="trackFeatureDiscovery('omamori','home_quick_access'); showView('omamori')" class="home-v4-shortcut home-v4-shortcut--purple"><span class="home-v4-shortcut-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span><span><strong>デジタル御守</strong><small>願いに合わせて御守を作る</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
                         <button type="button" onclick="trackFeatureDiscovery('column','home_quick_access'); showView('column')" class="home-v4-shortcut home-v4-shortcut--rose"><span class="home-v4-shortcut-icon"><i class="bi bi-book-half" aria-hidden="true"></i></span><span><strong>神籤草子</strong><small>占いにまつわる読み物を読む</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
                         <button type="button" onclick="trackFeatureDiscovery('settings','home_quick_access'); showView('settings')" class="home-v4-shortcut home-v4-shortcut--slate"><span class="home-v4-shortcut-icon"><i class="bi bi-sliders2" aria-hidden="true"></i></span><span><strong>環境・表示設定</strong><small>テーマ・文字・履歴保存を調整</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
                     </div>
@@ -10315,7 +10327,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 <section class="home-v4-counter-grid" aria-label="参拝の記録">
                     <article class="home-v4-counter home-v4-counter--worshippers">
                         <div class="home-v4-counter-icon"><i class="bi bi-people-fill" aria-hidden="true"></i></div>
-                        <div class="home-v4-counter-copy"><div class="tm-help-heading-row"><p>累計参拝者数</p><button class="tm-help-trigger" type="button" data-tm-help="home-counters" aria-label="「累計参拝者数とおみくじ発行総数」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「累計参拝者数とおみくじ発行総数」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><strong id="worshipper-counter">---</strong></div>
+                        <div class="home-v4-counter-copy"><div class="tm-help-heading-row"><p>累計参拝者数</p><button class="tm-help-trigger" type="button" data-tm-help="home-counters" aria-label="「累計参拝者数とおみくじ発行総数」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><strong id="worshipper-counter">---</strong></div>
                         <div class="home-v4-counter-meta"><span><i class="bi bi-circle-fill" aria-hidden="true"></i>更新間隔：60秒</span><span><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>最終更新：<span class="counter-update-time">--:--:--</span></span></div>
                     </article>
                     <article class="home-v4-counter home-v4-counter--draws">
@@ -10331,7 +10343,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         <span id="today-anniv-date" class="home-v4-section-note"></span>
                     </div>
                     <div id="today-anniv-body" class="home-v4-anniv-list"><span>読み込み中...</span></div>
-                    <p class="home-v4-source"><a href="https://note.com/sooz/n/naffb68c7f53b" target="_blank" rel="noopener">powered by whatistodayAPI</a></p>
+                    <p class="home-v4-source"><a href="https://note.com/sooz/n/naffb68c7f53b" target="_blank" rel="noopener">powered by whatistodayAPI（解説記事: note）</a></p>
                 </section>
 
                 
@@ -10350,7 +10362,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         <button id="home-tab-more-btn" type="button" onclick="showView('news')" class="home-v4-all-link"><span>一覧へ</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
                     </div>
                     <div class="home-v4-tabs" role="tablist" aria-label="杜の便りの種類">
-                        <button id="home-tab-news-btn" type="button" onclick="switchHomeTab('news')" role="tab" aria-selected="true" aria-controls="home-tab-news-content"><i class="bi bi-bell" aria-hidden="true"></i>社務所だより</button>
+                        <button id="home-tab-news-btn" type="button" onclick="switchHomeTab('news')" role="tab" aria-selected="true" aria-controls="home-tab-news-content"><i class="bi bi-newspaper" aria-hidden="true"></i>社務所だより</button>
                         <button id="home-tab-column-btn" type="button" onclick="switchHomeTab('column')" role="tab" aria-selected="false" aria-controls="home-tab-column-content"><i class="bi bi-book-half" aria-hidden="true"></i>神籤草子</button>
                     </div>
                     <div id="home-tab-news-content" role="tabpanel"><ul id="home-news-list" class="home-v4-article-list"></ul></div>
@@ -10359,7 +10371,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
 
                 <footer class="home-v4-release" aria-label="現在のバージョン情報">
                     <span>運勢・天命乃杜 <strong>Ver. 5.0</strong></span><span aria-hidden="true">・</span><span>2026年12月20日リリース</span><span class="home-v4-release-status"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>最新版</span>
-                    <button type="button" onclick="openVerHistory()"><i class="bi bi-clock-history" aria-hidden="true"></i>更新の軌跡</button>
+                    <button type="button" onclick="openVerHistory()"><i class="bi bi-history" aria-hidden="true"></i>更新の軌跡</button>
                 </footer>
             </div>
         </section>
@@ -10442,7 +10454,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 <header class="draw-header-card omikuji-draw-v4-hero">
                     <div class="omikuji-draw-v4-copy">
                         <p class="omikuji-v4-eyebrow"><i class="bi bi-box-seam-fill" aria-hidden="true"></i> FORTUNE OFFERING</p>
-                        <div class="tm-help-heading-row"><h1 id="omikuji-draw-title" class="omikuji-v4-title">天命の授与所</h1><button class="tm-help-trigger" type="button" data-tm-help="draw" aria-label="「天命の授与所」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「天命の授与所」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+                        <div class="tm-help-heading-row"><h1 id="omikuji-draw-title" class="omikuji-v4-title">天命の授与所</h1><button class="tm-help-trigger" type="button" data-tm-help="draw" aria-label="「天命の授与所」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
                         <p class="omikuji-v4-lead">背筋を伸ばし、深く呼吸を整えて心を静めます。<br>占いたい事柄を胸の内で唱えながら、天命の一枚をお選びください。</p>
                         <div class="omikuji-draw-v4-hero-meta" aria-label="授与の案内"><span><i class="bi bi-signpost-split" aria-hidden="true"></i> 参拝の流れ 02 / 03</span><span><i class="bi bi-hand-index-thumb" aria-hidden="true"></i> 一枚を選ぶ</span></div>
                     </div>
@@ -10543,13 +10555,13 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                                 <i class="bi bi-sliders2" aria-hidden="true"></i><span>環境・表示設定</span><small>テーマ・文字・履歴保存を調整</small>
                             </button>
                             <button type="button" onclick="trackFeatureDiscovery('zodiac','result_next_actions'); showView('zodiac')" class="action-card-btn" aria-label="12星座占いを開く">
-                                <i class="bi bi-stars" aria-hidden="true"></i><span>12星座占い</span><small>今日の別の運勢を見てみる</small>
+                                <i class="bi bi-star" aria-hidden="true"></i><span>12星座占い</span><small>今日の別の運勢を見てみる</small>
                             </button>
                             <button type="button" onclick="trackFeatureDiscovery('prefecture','result_next_actions'); showView('prefecture')" class="action-card-btn" aria-label="全国の運気を開く">
                                 <i class="bi bi-map" aria-hidden="true"></i><span>全国の運気</span><small>47都道府県の運勢を見てみる</small>
                             </button>
                             <button type="button" onclick="trackFeatureDiscovery('omamori','result_next_actions'); showView('omamori')" class="action-card-btn" aria-label="デジタル御守を開く">
-                                <i class="bi bi-gem" aria-hidden="true"></i><span>デジタル御守</span><small>願いに合う御守を作る</small>
+                                <i class="bi bi-shield-check" aria-hidden="true"></i><span>デジタル御守</span><small>願いに合う御守を作る</small>
                             </button>
                             <button type="button" onclick="trackFeatureDiscovery('column','result_next_actions'); showView('column')" class="action-card-btn" aria-label="神籤草子を開く">
                                 <i class="bi bi-book-half" aria-hidden="true"></i><span>神籤草子</span><small>占いにまつわる読み物を読む</small>
@@ -10604,12 +10616,12 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         <div class="unified-result-grid">
                             <button onclick="shareToX()" class="action-card-btn btn-x" aria-label="Xで共有"><svg class="tm-brand-mark tm-brand-mark--x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68L14.54 10.1 24 22.847h-7.406l-5.8-7.584-6.638 7.584H.47l8.6-9.831L0 1.153h7.594l5.243 6.932zm-1.29 19.452h2.039L6.486 3.277H4.298z"></path></svg><span>X</span></button>
                             <button type="button" onclick="shareToFB()" class="action-card-btn btn-fb" aria-label="Facebookで共有" title="Facebookで共有"><img class="tm-brand-mark tm-brand-mark--facebook" src="assets/brand/facebook-logo-primary.svg" alt="" aria-hidden="true"></button>
-                            <button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/brand/line-brand-icon.svg" alt="" aria-hidden="true"><span>LINEで送る</span></button>
+                            <button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/brand/line-brand-icon.png" alt="" aria-hidden="true"><span>LINEで送る</span></button>
                             <button type="button" onclick="shareToThreads()" class="action-card-btn btn-threads" aria-label="Threadsで共有" title="Threadsで共有"><img class="tm-brand-mark tm-brand-mark--threads" src="assets/brand/threads-logo-black.svg" alt="" aria-hidden="true"><img class="tm-brand-mark tm-brand-mark--threads-dark" src="assets/brand/threads-logo-white.svg" alt="" aria-hidden="true"><span>Threads</span></button>
                             
                             <button type="button" onclick="shareToTikTok()" class="action-card-btn btn-tiktok" aria-label="TikTokで共有" title="TikTokで共有"><i class="bi bi-share" aria-hidden="true"></i><span>TikTok</span></button>
-                            <button type="button" onclick="shareToBluesky()" class="action-card-btn btn-bluesky" aria-label="Blueskyで共有" title="Blueskyで共有"><i class="bi bi-share" aria-hidden="true"></i><span>Bluesky</span></button>
-                            <button type="button" onclick="shareToReddit()" class="action-card-btn btn-reddit" aria-label="Redditに投稿" title="Redditに投稿"><i class="bi bi-share" aria-hidden="true"></i><span>Reddit</span></button>
+                            <button type="button" onclick="shareToBluesky()" class="action-card-btn btn-bluesky" aria-label="Blueskyで共有" title="Blueskyで共有"><img class="tm-brand-mark tm-brand-mark--bluesky" src="assets/brand/bluesky-butterfly.svg" alt="" aria-hidden="true"><span>Bluesky</span></button>
+                            <button type="button" onclick="shareToReddit()" class="action-card-btn btn-reddit" aria-label="Redditに投稿" title="Redditに投稿"><img class="tm-brand-mark tm-brand-mark--reddit" src="assets/brand/reddit-snoo.svg" alt="" aria-hidden="true"><span>Reddit</span></button>
                             <button type="button" onclick="shareToOtherApps()" class="action-card-btn btn-other"><i class="bi bi-three-dots" aria-hidden="true"></i><span>その他のアプリ</span></button>
                             <button onclick="shareToDiscord()" id="discord-share-btn" class="action-card-btn btn-discord grid-span-full"><img class="tm-brand-mark tm-brand-mark--discord" src="assets/brand/discord-symbol-blurple.svg" alt="" aria-hidden="true"><span>参拝記録チャンネルへ</span><small>Discordで分かち合う</small></button>
                         </div>
@@ -10632,7 +10644,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <header class="zodiac-oracle-hero">
                 <div class="zodiac-oracle-copy">
                     <p class="zodiac-oracle-kicker"><i class="bi bi-stars" aria-hidden="true"></i> DAILY FORTUNE RANKING</p>
-                    <div class="tm-help-heading-row"><h1 id="zodiac-page-title" class="zodiac-oracle-title">今日の運勢ランキング</h1><button class="tm-help-trigger" type="button" data-tm-help="zodiac-score" aria-label="「今日の運勢ランキングの点数とバー」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「今日の運勢ランキングの点数とバー」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+                    <div class="tm-help-heading-row"><h1 id="zodiac-page-title" class="zodiac-oracle-title">今日の運勢ランキング</h1><button class="tm-help-trigger" type="button" data-tm-help="zodiac-score" aria-label="「今日の運勢ランキングの点数とバー」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
                     <p class="zodiac-oracle-date" id="current-date-display">---</p>
                     <p class="zodiac-oracle-summary">12星座と4つの血液型、全48通りの本日の運勢をランキングでお知らせします。あなたの星座と血液型から、今日の順位と巡りを確かめてください。</p>
                     <p class="zodiac-oracle-disclaimer">※日付をもとに結果を決める、天命乃杜オリジナルの娯楽コンテンツです。実際の星の配置を計算する占星術や、血液型による性格・相性の診断ではありません。</p>
@@ -10656,12 +10668,12 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     <div class="zodiac-input-grid">
                         <div class="tenmei-choice" data-control-kind="choice" data-control-id="user-sign" data-control-label="星座を選ぶ" data-options='[{"value":"aries","label":"牡羊座","detail":"3/21–4/19","symbol":"♈"},{"value":"taurus","label":"牡牛座","detail":"4/20–5/20","symbol":"♉"},{"value":"gemini","label":"双子座","detail":"5/21–6/21","symbol":"♊"},{"value":"cancer","label":"蟹座","detail":"6/22–7/22","symbol":"♋"},{"value":"leo","label":"獅子座","detail":"7/23–8/22","symbol":"♌"},{"value":"virgo","label":"乙女座","detail":"8/23–9/22","symbol":"♍"},{"value":"libra","label":"天秤座","detail":"9/23–10/23","symbol":"♎"},{"value":"scorpio","label":"蠍座","detail":"10/24–11/22","symbol":"♏"},{"value":"sagittarius","label":"射手座","detail":"11/23–12/21","symbol":"♐"},{"value":"capricorn","label":"山羊座","detail":"12/22–1/19","symbol":"♑"},{"value":"aquarius","label":"水瓶座","detail":"1/20–2/18","symbol":"♒"},{"value":"pisces","label":"魚座","detail":"2/19–3/20","symbol":"♓"}]'>
                             <input type="hidden" id="user-sign" value="aries">
-                            <button type="button" class="tenmei-choice__trigger" id="user-sign-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="user-sign-options" aria-label="星座を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-stars" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
+                            <button type="button" class="tenmei-choice__trigger" id="user-sign-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="user-sign-options" aria-label="星座を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-star" aria-hidden="true"></i></span><span class="tenmei-choice__value">♈ 牡羊座 (3/21–4/19)</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                             <div class="tenmei-choice__popover" id="user-sign-popover" hidden><div class="tenmei-choice__options" id="user-sign-options" role="listbox" aria-label="星座を選ぶ"></div></div>
                         </div>
                         <div class="tenmei-choice" data-control-kind="choice" data-control-id="user-blood" data-control-label="血液型を選ぶ" data-options='[{"value":"A","label":"A型"},{"value":"B","label":"B型"},{"value":"O","label":"O型"},{"value":"AB","label":"AB型"}]'>
                             <input type="hidden" id="user-blood" value="A">
-                            <button type="button" class="tenmei-choice__trigger" id="user-blood-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="user-blood-options" aria-label="血液型を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-droplet-half" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
+                            <button type="button" class="tenmei-choice__trigger" id="user-blood-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="user-blood-options" aria-label="血液型を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-droplet-half" aria-hidden="true"></i></span><span class="tenmei-choice__value">A型</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                             <div class="tenmei-choice__popover" id="user-blood-popover" hidden><div class="tenmei-choice__options" id="user-blood-options" role="listbox" aria-label="血液型を選ぶ"></div></div>
                         </div>
                         <div class="zodiac-input-grid__action">
@@ -10719,7 +10731,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <header class="labs-observatory-hero">
                 <div class="labs-hero-copy">
                     <p class="labs-hero-kicker"><i class="bi bi-flask-fill" aria-hidden="true"></i> EXPERIMENTAL SANCTUARY</p>
-                    <div class="tm-help-heading-row"><h2 class="labs-observatory-title">TENMEI Labs</h2><button class="tm-help-trigger" type="button" data-tm-help="labs" aria-label="「TENMEI Labs」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「TENMEI Labs」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+                    <div class="tm-help-heading-row"><h2 class="labs-observatory-title">TENMEI Labs</h2><button class="tm-help-trigger" type="button" data-tm-help="labs" aria-label="「TENMEI Labs」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
                     <p class="labs-observatory-summary">通常機能にはまだ採用していない試作を、独立したプレビューで確かめる実験室です。<br>試作内容は実際のおみくじ結果・履歴・共有画像には反映されません。</p>
                     <div class="labs-hero-meta" aria-label="TENMEI Labs の案内">
                         <span><i class="bi bi-patch-check-fill" aria-hidden="true"></i> 参拝証会員限定</span>
@@ -10754,14 +10766,14 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                              onclick="window.TenmeiSlipStudio.open()"
                              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.TenmeiSlipStudio.open();}">
                             <div class="lab-card-header">
-                                <div class="lab-icon-box" aria-hidden="true"><i class="bi bi-layout-text-window-reverse"></i></div>
+                                <div class="lab-icon-box" aria-hidden="true"><i class="bi bi-layout-text-window-reverse" aria-hidden="true"></i></div>
                                 <span class="lab-badge badge-exp">PREVIEW</span>
                             </div>
                             <div class="lab-card-body">
                                 <h3>おみくじ結果札・デザイン試作室</h3>
                                 <p class="lab-card-desc">結果札の文字組み・余白・情報の並び方を、3つの試作デザインで見比べます。</p>
                             </div>
-                            <div class="lab-card-footer">試作を開く <i class="bi bi-arrow-up-right" aria-hidden="true"></i></div>
+                            <div class="lab-card-footer">試作を開く <i class="bi bi-arrow-right" aria-hidden="true"></i></div>
                         </div>
                     </div> <!-- /lab-grid-container -->
                 </div>
@@ -10803,7 +10815,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
     <header class="prefecture-observatory-hero">
         <div>
             <p class="prefecture-observatory-kicker"><i class="bi bi-map" aria-hidden="true"></i> REGIONAL FORTUNE OBSERVATORY</p>
-            <div class="tm-help-heading-row"><h2 class="prefecture-observatory-title">全国・土地の運気</h2><button class="tm-help-trigger" type="button" data-tm-help="prefecture" aria-label="「全国・土地の運気」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「全国・土地の運気」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+            <div class="tm-help-heading-row"><h2 class="prefecture-observatory-title">全国・土地の運気</h2><button class="tm-help-trigger" type="button" data-tm-help="prefecture" aria-label="「全国・土地の運気」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
             <p class="prefecture-observatory-summary">47都道府県の今日の運勢を、毎日変わるオリジナルのランキングで紹介します。気になる地域を選び、短いメッセージを読んでみてください。</p>
             <div class="prefecture-observatory-meta" aria-label="更新情報">
                 <strong id="pref-update-time">---</strong>
@@ -10931,12 +10943,12 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     <span class="wish-desc">道中の無事を祈る</span>
                 </button>
                 <button type="button" class="wish-card wish-health" role="listitem" onclick="OmamoriSystem.startPrayer('health')">
-                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-bandaid-fill" aria-hidden="true"></i></span>
+                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
                     <span class="wish-title">健康長寿</span>
                     <span class="wish-desc">健やかな毎日を</span>
                 </button>
                 <button type="button" class="wish-card wish-love" role="listitem" onclick="OmamoriSystem.startPrayer('love')">
-                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-heart-fill" aria-hidden="true"></i></span>
+                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-heart-handshake" aria-hidden="true"></i></span>
                     <span class="wish-title">良縁成就</span>
                     <span class="wish-desc">素敵な出会いを</span>
                 </button>
@@ -10946,7 +10958,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     <span class="wish-desc">豊かさを招く</span>
                 </button>
                 <button type="button" class="wish-card wish-study" role="listitem" onclick="OmamoriSystem.startPrayer('study')">
-                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-pen-fill" aria-hidden="true"></i></span>
+                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
                     <span class="wish-title">学業成就</span>
                     <span class="wish-desc">合格・スキル向上</span>
                 </button>
@@ -10976,7 +10988,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     <span class="wish-desc">チケット・抽選に願いを</span>
                 </button>
                 <button type="button" class="wish-card wish-seat" role="listitem" onclick="OmamoriSystem.startPrayer('seat')">
-                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                    <span class="wish-icon-box" aria-hidden="true"><i class="bi bi-armchair" aria-hidden="true"></i></span>
                     <span class="wish-title">良席祈願</span>
                     <span class="wish-desc">当日の時間を楽しめるように</span>
                 </button>
@@ -11035,7 +11047,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
     <header class="stats-record-hero">
         <div class="stats-record-copy">
             <p class="stats-record-kicker"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i> PERSONAL STATISTICS</p>
-            <div class="tm-help-heading-row"><h2 id="stats-record-title" class="stats-record-title">参拝の記録</h2><button class="tm-help-trigger" type="button" data-tm-help="stats-insight" aria-label="「倍率」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「倍率」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+            <div class="tm-help-heading-row"><h2 id="stats-record-title" class="stats-record-title">参拝の記録</h2><button class="tm-help-trigger" type="button" data-tm-help="stats-insight" aria-label="「倍率」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
             <p class="stats-record-summary">おみくじを引くたびに蓄積される、あなただけの参拝データ。<br>他の参拝者との比較や運勢の傾向を静かに確認できます。</p>
             <div class="stats-record-meta" aria-label="参拝の記録で確認できる内容">
                 <span><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i> 個人統計</span>
@@ -11137,7 +11149,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
         <!-- ビュー: 参拝証の発行（Ver.4.0 参拝証の道程テンプレート） -->
         <section id="view-auth" class="view-section auth-pilgrimage-view relative">
             <header class="auth-passport-hero tenmei-page-intro-card" aria-labelledby="auth-passport-title">
-<div class="auth-passport-copy tenmei-page-intro-copy"><p class="auth-passport-kicker tenmei-page-intro-kicker"><i class="bi bi-stars" aria-hidden="true"></i> MEMBER PASS OFFICE</p><div class="tm-help-heading-row"><h2 id="auth-passport-title" class="auth-passport-title tenmei-page-intro-title">参拝証の発行</h2><button class="tm-help-trigger" type="button" data-tm-help="auth-pass" aria-label="「参拝証」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「参拝証」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><p class="auth-passport-lede tenmei-page-intro-description">杜で積み重ねる記録と、お気に入り、会員限定の導きをひとつの参拝証へ。ログイン・新規登録・Googleログインから、ご自身に合う方法をお選びください。</p></div><div class="auth-passport-mark tenmei-page-intro-mark" aria-hidden="true"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><span>MEMBER<br>PASS</span></div>
+<div class="auth-passport-copy tenmei-page-intro-copy"><p class="auth-passport-kicker tenmei-page-intro-kicker"><i class="bi bi-stars" aria-hidden="true"></i> MEMBER PASS OFFICE</p><div class="tm-help-heading-row"><h2 id="auth-passport-title" class="auth-passport-title tenmei-page-intro-title">参拝証の発行</h2><button class="tm-help-trigger" type="button" data-tm-help="auth-pass" aria-label="「参拝証」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><p class="auth-passport-lede tenmei-page-intro-description">杜で積み重ねる記録と、お気に入り、会員限定の導きをひとつの参拝証へ。ログイン・新規登録・Googleログインから、ご自身に合う方法をお選びください。</p></div><div class="auth-passport-mark tenmei-page-intro-mark" aria-hidden="true"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><span>MEMBER<br>PASS</span></div>
 </header>
 
             <div class="auth-pilgrimage-stack">
@@ -11180,13 +11192,13 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             <button type="button" class="auth-choice-card auth-choice-card--login" data-auth-choice="login" onclick="startAuthFlow('login')" aria-describedby="auth-choice-login-description">
                                 <span class="auth-choice-topline"><span class="auth-choice-number" aria-hidden="true">壱</span><span class="auth-choice-kind">RETURNING VISITOR</span></span>
                                 <span class="auth-choice-content"><span class="auth-choice-emblem" aria-hidden="true"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i></span><span class="auth-choice-copy"><span class="auth-choice-title">ログイン</span><span id="auth-choice-login-description" class="auth-choice-description">すでに参拝証をお持ちの方</span><span class="auth-choice-detail">登録済みのメールアドレスで、記録を引き継ぎます。</span></span></span>
-                                <span class="auth-choice-action"><span>ログインへ進む</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                                <span class="auth-choice-action"><span>ログインへ進む</span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                             </button>
 
                             <button type="button" class="auth-choice-card auth-choice-card--register" data-auth-choice="register" onclick="startAuthFlow('register')" aria-describedby="auth-choice-register-description">
                                 <span class="auth-choice-topline"><span class="auth-choice-number" aria-hidden="true">弐</span><span class="auth-choice-kind">FIRST MEMBER PASS</span></span>
                                 <span class="auth-choice-content"><span class="auth-choice-emblem" aria-hidden="true"><i class="bi bi-person-plus-fill" aria-hidden="true"></i></span><span class="auth-choice-copy"><span class="auth-choice-title">新規登録</span><span id="auth-choice-register-description" class="auth-choice-description">初めて参拝証を発行する方</span><span class="auth-choice-detail">参拝の記録を、端末を越えて受け継げます。</span></span></span>
-                                <span class="auth-choice-action"><span>発行をはじめる</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                                <span class="auth-choice-action"><span>発行をはじめる</span><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                             </button>
 
                             <section class="auth-google-option" aria-labelledby="auth-google-option-title">
@@ -11272,8 +11284,8 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
 <section id="view-history" class="view-section history-ledger-layout relative" aria-labelledby="history-page-title">
     <header class="history-ledger-hero">
         <div class="history-ledger-hero-copy">
-            <p class="history-ledger-eyebrow"><i class="bi bi-clock-history" aria-hidden="true"></i> TIMELINE OF DESTINY</p>
-            <div class="tm-help-heading-row"><h2 id="history-page-title" class="history-ledger-title">おみくじの轍</h2><button class="tm-help-trigger" type="button" data-tm-help="history" aria-label="「おみくじの轍」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「おみくじの轍」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+            <p class="history-ledger-eyebrow"><i class="bi bi-history" aria-hidden="true"></i> TIMELINE OF DESTINY</p>
+            <div class="tm-help-heading-row"><h2 id="history-page-title" class="history-ledger-title">おみくじの轍</h2><button class="tm-help-trigger" type="button" data-tm-help="history" aria-label="「おみくじの轍」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
             <p class="history-ledger-summary">杜に刻まれた参拝の記録。あなたと、すべての参拝者が歩んだ天命の軌跡を辿ります。</p>
             <div class="history-ledger-meta">
                 <span>参拝履歴・統計記録</span>
@@ -11281,7 +11293,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <p class="history-ledger-disclaimer">※過去の参拝データや全国の参拝集計を時系列で確認できる公式記録です。</p>
         </div>
         <div class="history-ledger-mark" data-ver4-hero-emblem aria-hidden="true">
-            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            <i class="bi bi-history" aria-hidden="true"></i>
             <span>DESTINY<br>LOG</span>
         </div>
     </header>
@@ -11313,7 +11325,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     <span class="history-panel-icon" aria-hidden="true"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i></span>
                     <div>
                         <p class="history-panel-kicker">PILGRIMAGE OVERVIEW</p>
-                        <div class="tm-help-heading-row"><h3 id="history-insight-heading">全体の傾向</h3><button class="tm-help-trigger" type="button" data-tm-help="trend" aria-label="「全体の傾向」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「全体の傾向」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+                        <div class="tm-help-heading-row"><h3 id="history-insight-heading">全体の傾向</h3><button class="tm-help-trigger" type="button" data-tm-help="trend" aria-label="「全体の傾向」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
                         <p class="history-panel-copy">全国の参拝における運勢の巡りを、構成比として確認できます。</p>
                     </div>
                 </div>
@@ -11356,7 +11368,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <div class="control-group-row">
                 <div class="tenmei-choice flex-1" style="min-width: 120px;" data-control-kind="choice" data-control-id="search-type" data-control-label="運勢で絞り込む" data-options='[{"value":"all","label":"全ての運勢"},{"value":"大吉","label":"大吉"},{"value":"中吉","label":"中吉"},{"value":"小吉","label":"小吉"},{"value":"吉","label":"吉"},{"value":"半吉","label":"半吉"},{"value":"末吉","label":"末吉"},{"value":"末小吉","label":"末小吉"},{"value":"凶","label":"凶"},{"value":"小凶","label":"小凶"},{"value":"半凶","label":"半凶"},{"value":"末凶","label":"末凶"},{"value":"大凶","label":"大凶"}]'>
                     <input type="hidden" id="search-type" value="all">
-                    <button type="button" class="tenmei-choice__trigger" id="search-type-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="search-type-options" aria-label="運勢で絞り込む"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-funnel-fill" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
+                    <button type="button" class="tenmei-choice__trigger" id="search-type-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="search-type-options" aria-label="運勢で絞り込む"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-funnel-fill" aria-hidden="true"></i></span><span class="tenmei-choice__value">全ての運勢</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                     <div class="tenmei-choice__popover" id="search-type-popover" hidden><div class="tenmei-choice__options" id="search-type-options" role="listbox" aria-label="運勢で絞り込む"></div></div>
                 </div>
                 <input type="text" id="search-keyword" aria-label="ユーザー名で検索" placeholder="ユーザー名で検索" class="modern-filter-input flex-[2]">
@@ -11484,7 +11496,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 <div class="dream-panel-heading">
                     <div class="dream-panel-icon" aria-hidden="true"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i></div>
                     <div>
-                        <p class="dream-panel-kicker"><i class="bi bi-clock-history" aria-hidden="true"></i> PERSONAL ARCHIVE</p>
+                        <p class="dream-panel-kicker"><i class="bi bi-history" aria-hidden="true"></i> PERSONAL ARCHIVE</p>
                         <h3 id="dream-history-title">過去の夢の記録</h3>
                         <p class="dream-panel-copy">これまでに受け取った夢の解釈を、時系列で静かに振り返れます。</p>
                     </div>
@@ -11523,7 +11535,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
     <header class="news-bulletin-hero">
         <div class="news-bulletin-hero-copy">
             <p class="news-bulletin-eyebrow"><i class="bi bi-megaphone" aria-hidden="true"></i> OFFICIAL BULLETIN</p>
-            <div class="tm-help-heading-row"><h1 id="news-page-title">社務所だより</h1><button class="tm-help-trigger" type="button" data-tm-help="news" aria-label="「社務所だより」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「社務所だより」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+            <div class="tm-help-heading-row"><h1 id="news-page-title">社務所だより</h1><button class="tm-help-trigger" type="button" data-tm-help="news" aria-label="「社務所だより」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
             <p class="news-bulletin-lead">杜の更新、重要なお知らせ、技術的なご報告を、時系列で静かに記録する公式の掲示録です。</p>
             <p id="news-results-summary" class="news-bulletin-summary" aria-live="polite">掲載記録を読み込み中です。</p>
         </div>
@@ -11549,11 +11561,11 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             </label>
             <div class="news-bulletin-filter-row" aria-label="記事の絞り込みと表示順">
                 <div class="news-bulletin-filter-control">
-                    <span><i class="bi bi-tags" aria-hidden="true"></i> カテゴリ</span>
+                    <span><i class="bi bi-funnel-fill" aria-hidden="true"></i> カテゴリ</span>
                     <div class="news-bulletin-select-wrap">
                         <div class="tenmei-choice news-bulletin-choice" data-control-kind="choice" data-control-id="news-category-filter" data-control-label="カテゴリで絞り込む" data-options='[{"value":"all","label":"すべてのカテゴリ"}]'>
                             <input type="hidden" id="news-category-filter" value="all">
-                            <button type="button" class="tenmei-choice__trigger" id="news-category-filter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="news-category-filter-options" aria-label="カテゴリで絞り込む"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-tags" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
+                            <button type="button" class="tenmei-choice__trigger" id="news-category-filter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="news-category-filter-options" aria-label="カテゴリで絞り込む"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-funnel-fill" aria-hidden="true"></i></span><span class="tenmei-choice__value">すべてのカテゴリ</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                             <div class="tenmei-choice__popover" id="news-category-filter-popover" hidden><div class="tenmei-choice__options" id="news-category-filter-options" role="listbox" aria-label="カテゴリで絞り込む"></div></div>
                         </div>
                     </div>
@@ -11563,7 +11575,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     <div class="news-bulletin-select-wrap">
                         <div class="tenmei-choice news-bulletin-choice" data-control-kind="choice" data-control-id="news-sort-order" data-control-label="記事の表示順" data-options='[{"value":"newest","label":"新しい順"},{"value":"oldest","label":"古い順"},{"value":"title-asc","label":"タイトル順（あ→ん）"},{"value":"title-desc","label":"タイトル順（ん→あ）"}]'>
                             <input type="hidden" id="news-sort-order" value="newest">
-                            <button type="button" class="tenmei-choice__trigger" id="news-sort-order-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="news-sort-order-options" aria-label="記事の表示順"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-sort-down" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
+                            <button type="button" class="tenmei-choice__trigger" id="news-sort-order-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="news-sort-order-options" aria-label="記事の表示順"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-sort-down" aria-hidden="true"></i></span><span class="tenmei-choice__value">新しい順</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                             <div class="tenmei-choice__popover" id="news-sort-order-popover" hidden><div class="tenmei-choice__options" id="news-sort-order-options" role="listbox" aria-label="記事の表示順"></div></div>
                         </div>
                     </div>
@@ -11592,7 +11604,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
         <div class="column-library-hero-copy">
             <p class="column-library-eyebrow"><i class="bi bi-bookshelf" aria-hidden="true"></i> SACRED READING LIBRARY</p>
             <div class="column-library-title-row">
-                <h1 id="column-page-title">神籤草子</h1><button class="tm-help-trigger" type="button" data-tm-help="column" aria-label="「神籤草子」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「神籤草子」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button>
+                <h1 id="column-page-title">神籤草子</h1><button class="tm-help-trigger" type="button" data-tm-help="column" aria-label="「神籤草子」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button>
                 <span id="column-library-count" class="column-library-count" aria-live="polite">全70篇を収録</span>
             </div>
             <p class="column-library-lead">おみくじ・神社・暦・作法を、日々の暮らしにつながる言葉として綴る、杜の読み物の書架です。</p>
@@ -11618,14 +11630,14 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <input type="search" id="column-search-input" placeholder="キーワードを入力..." oninput="handleSearch('column', this.value)">
         </div>
         <div class="column-library-filter-row" aria-label="読み物の分類絞り込みと表示順">
-            <div class="column-library-filter-control"><span><i class="bi bi-bookmarks" aria-hidden="true"></i> 分類</span><div class="column-library-select-wrap">
+            <div class="column-library-filter-control"><span><i class="bi bi-funnel-fill" aria-hidden="true"></i> 分類</span><div class="column-library-select-wrap">
                 <div class="tenmei-choice column-library-choice" data-control-kind="choice" data-control-id="column-category-filter" data-control-label="分類で絞り込む" data-options='[{"value":"all","label":"すべての分類"}]'>
-                    <input type="hidden" id="column-category-filter" value="all"><button type="button" class="tenmei-choice__trigger" id="column-category-filter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="column-category-filter-options" aria-label="分類で絞り込む"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-bookmarks" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button><div class="tenmei-choice__popover" id="column-category-filter-popover" hidden><div class="tenmei-choice__options" id="column-category-filter-options" role="listbox" aria-label="分類で絞り込む"></div></div>
+                    <input type="hidden" id="column-category-filter" value="all"><button type="button" class="tenmei-choice__trigger" id="column-category-filter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="column-category-filter-options" aria-label="分類で絞り込む"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-funnel-fill" aria-hidden="true"></i></span><span class="tenmei-choice__value">すべての分類</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button><div class="tenmei-choice__popover" id="column-category-filter-popover" hidden><div class="tenmei-choice__options" id="column-category-filter-options" role="listbox" aria-label="分類で絞り込む"></div></div>
                 </div>
             </div></div>
             <div class="column-library-filter-control"><span><i class="bi bi-sort-down" aria-hidden="true"></i> 表示順</span><div class="column-library-select-wrap">
                 <div class="tenmei-choice column-library-choice" data-control-kind="choice" data-control-id="column-sort-order" data-control-label="読み物の表示順" data-options='[{"value":"newest","label":"新しい順"},{"value":"oldest","label":"古い順"},{"value":"title-asc","label":"タイトル順（あ→ん）"},{"value":"title-desc","label":"タイトル順（ん→あ）"}]'>
-                    <input type="hidden" id="column-sort-order" value="newest"><button type="button" class="tenmei-choice__trigger" id="column-sort-order-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="column-sort-order-options" aria-label="読み物の表示順"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-sort-down" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button><div class="tenmei-choice__popover" id="column-sort-order-popover" hidden><div class="tenmei-choice__options" id="column-sort-order-options" role="listbox" aria-label="読み物の表示順"></div></div>
+                    <input type="hidden" id="column-sort-order" value="newest"><button type="button" class="tenmei-choice__trigger" id="column-sort-order-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="column-sort-order-options" aria-label="読み物の表示順"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-sort-down" aria-hidden="true"></i></span><span class="tenmei-choice__value">新しい順</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button><div class="tenmei-choice__popover" id="column-sort-order-popover" hidden><div class="tenmei-choice__options" id="column-sort-order-options" role="listbox" aria-label="読み物の表示順"></div></div>
                 </div>
             </div></div>
         </div>
@@ -11715,19 +11727,19 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             </div>
                             <div class="theme-select-group howto-guide-option-group" data-value="system" role="group" aria-label="表示テーマ">
                                 <button type="button" class="theme-select-btn" data-theme="system" onclick="AppConfig.toggle('theme','system')" aria-pressed="false"><i class="bi bi-circle-half" aria-hidden="true"></i><span>自動</span></button>
-                                <button type="button" class="theme-select-btn" data-theme="light" onclick="AppConfig.toggle('theme','light')" aria-pressed="false"><i class="bi bi-sun-fill" aria-hidden="true"></i><span>ライト</span></button>
+                                <button type="button" class="theme-select-btn" data-theme="light" onclick="AppConfig.toggle('theme','light')" aria-pressed="false"><i class="bi bi-sun" aria-hidden="true"></i><span>ライト</span></button>
                                 <button type="button" class="theme-select-btn" data-theme="dark" onclick="AppConfig.toggle('theme','dark')" aria-pressed="false"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i><span>ダーク</span></button>
                             </div>
                         </section>
                         <section class="howto-guide-setting-card" aria-labelledby="settings-speed-heading">
                             <div class="howto-guide-setting-row">
-                                <div class="howto-guide-setting-head"><div><div class="tm-help-heading-row"><span class="howto-guide-setting-icon"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span><h4 id="settings-speed-heading">神速の祈り</h4><button class="tm-help-trigger" type="button" data-tm-help="speed" aria-label="「神速の祈り」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「神速の祈り」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><p>おみくじ演出を省略</p></div></div>
+                                <div class="howto-guide-setting-head"><div><div class="tm-help-heading-row"><span class="howto-guide-setting-icon"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span><h4 id="settings-speed-heading">神速の祈り</h4><button class="tm-help-trigger" type="button" data-tm-help="speed" aria-label="「神速の祈り」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><p>おみくじ演出を省略</p></div></div>
                                 <label class="toggle-switch howto-guide-switch"><input type="checkbox" id="settings-speed-toggle" onchange="AppConfig.toggle('speed', this.checked)" aria-label="神速の祈りを切り替える"><span class="slider" aria-hidden="true"></span><span class="howto-guide-switch-state" aria-hidden="true"></span></label>
                             </div>
                         </section>
                         <section class="howto-guide-setting-card" aria-labelledby="settings-tabtitle-heading">
                             <div class="howto-guide-setting-row">
-                                <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-window-stack" aria-hidden="true"></i></span><div><h4 id="settings-tabtitle-heading">タブの呼びかけ</h4><p>離席中、タブの文字が語りかけます</p></div></div>
+                                <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span><div><h4 id="settings-tabtitle-heading">タブの呼びかけ</h4><p>離席中、タブの文字が語りかけます</p></div></div>
                                 <label class="toggle-switch howto-guide-switch"><input type="checkbox" id="settings-tabtitle-toggle" onchange="AppConfig.toggle('tabTitle', this.checked)" aria-label="タブの呼びかけを切り替える"><span class="slider" aria-hidden="true"></span><span class="howto-guide-switch-state" aria-hidden="true"></span></label>
                             </div>
                         </section>
@@ -11760,7 +11772,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     </div>
                     <div class="howto-guide-settings-grid howto-guide-settings-grid--reading" aria-label="読書設定の項目">
                         <section class="howto-guide-setting-card" aria-labelledby="settings-font-size-heading">
-                            <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-textarea-t" aria-hidden="true"></i></span><div><h4 id="settings-font-size-heading">文字サイズ</h4><p>記事本文の文字の大きさ</p></div></div>
+                            <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-a-large-small" aria-hidden="true"></i></span><div><h4 id="settings-font-size-heading">文字サイズ</h4><p>記事本文の文字の大きさ</p></div></div>
                             <div class="theme-select-group opt-select-group howto-guide-option-group" data-setting="fontSize" data-value="md" role="group" aria-label="文字サイズ">
                                 <button type="button" class="theme-select-btn" data-value="sm" onclick="AppConfig.toggle('fontSize','sm')" aria-pressed="false"><span>小</span></button>
                                 <button type="button" class="theme-select-btn" data-value="md" onclick="AppConfig.toggle('fontSize','md')" aria-pressed="false"><span>標準</span></button>
@@ -11769,7 +11781,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             </div>
                         </section>
                         <section class="howto-guide-setting-card" aria-labelledby="settings-line-height-heading">
-                            <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-text-paragraph" aria-hidden="true"></i></span><div><h4 id="settings-line-height-heading">行間</h4><p>行と行の間隔</p></div></div>
+                            <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-align-justify" aria-hidden="true"></i></span><div><h4 id="settings-line-height-heading">行間</h4><p>行と行の間隔</p></div></div>
                             <div class="theme-select-group opt-select-group howto-guide-option-group" data-setting="lineHeight" data-value="normal" role="group" aria-label="行間">
                                 <button type="button" class="theme-select-btn" data-value="normal" onclick="AppConfig.toggle('lineHeight','normal')" aria-pressed="false"><span>標準</span></button>
                                 <button type="button" class="theme-select-btn" data-value="relaxed" onclick="AppConfig.toggle('lineHeight','relaxed')" aria-pressed="false"><span>ゆったり</span></button>
@@ -11798,7 +11810,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         </section>
                         <section class="howto-guide-setting-card" aria-labelledby="settings-reduce-motion-heading">
                             <div class="howto-guide-setting-row">
-                                <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-universal-access" aria-hidden="true"></i></span><div><h4 id="settings-reduce-motion-heading">アニメーションを減らす</h4><p>演出や画面遷移のアニメーションを抑えます</p></div></div>
+                                <div class="howto-guide-setting-head"><span class="howto-guide-setting-icon"><i class="bi bi-pause" aria-hidden="true"></i></span><div><h4 id="settings-reduce-motion-heading">アニメーションを減らす</h4><p>演出や画面遷移のアニメーションを抑えます</p></div></div>
                                 <label class="toggle-switch howto-guide-switch"><input type="checkbox" id="settings-reduce-motion-toggle" onchange="AppConfig.toggle('reduceMotion', this.checked)" aria-label="アニメーションを減らす設定を切り替える"><span class="slider" aria-hidden="true"></span><span class="howto-guide-switch-state" aria-hidden="true"></span></label>
                             </div>
                         </section>
@@ -12046,7 +12058,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             </div>
                         </div>
                         <div class="howto-guide-faq-group">
-                            <p class="howto-guide-faq-group-title"><i class="bi bi-clock-history" aria-hidden="true"></i>結果と履歴</p>
+                            <p class="howto-guide-faq-group-title"><i class="bi bi-history" aria-hidden="true"></i>結果と履歴</p>
                             <div class="howto-guide-faq-list">
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">引いた結果を履歴に残したくないときは？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>環境・表示設定の「おみくじを履歴へ保存」をOFFにしてください。名前なしで引いた結果は、履歴・運勢値・統計などへ保存されません。</p></details>
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">参拝者名に本名を使っても大丈夫ですか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>参拝者名は結果ページや「おみくじの轍」で公開される場合があります。本名は使わず、ニックネームなどをお選びください。</p></details>
@@ -12073,7 +12085,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         <div class="howto-guide-faq-group">
                             <p class="howto-guide-faq-group-title"><i class="bi bi-sliders2" aria-hidden="true"></i>設定とその他</p>
                             <div class="howto-guide-faq-list">
-                                <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">Cookieの設定で何を選べますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>AI案内や利用状況の解析など、外部サービスごとに許可・拒否を選べます。利用状況の解析をOFFにすると、解析用の同意も拒否の状態に戻ります。</p></details>
+                                <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">Cookieの設定で何を選べますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>Cookie設定では、利用状況の解析（Google AnalyticsとMicrosoft Clarityをまとめて）と、AI案内を別々に許可・拒否できます。利用状況の解析をOFFにすると、解析用の同意も拒否の状態に戻ります。</p></details>
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">翻訳はどの言語に対応していますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>英語、韓国語、中国語（簡体字・繁体字）、フランス語、ドイツ語、スペイン語、ポルトガル語、ベトナム語、インドネシア語、タイ語の11言語に対応しています。表示言語は「その他」分類の「表示言語」から選べます。翻訳はサイト自身が配信する静的な辞書を使い、原文の全件に11言語の訳を収録しています。辞書にない新しい項目は、日本語のまま表示される場合があります。</p></details>
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">通知履歴はどこに保存されますか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>重要なお知らせや警告、ログイン完了などの通知は、この端末のブラウザー内（localStorage）に最大100件まで保存され、サーバーへは送信されません。メールアドレスは履歴に残しません。通知履歴画面から個別削除・全削除ができ、ログアウト時とアカウント削除時にも消去されます。</p></details>
                                 <details class="howto-guide-faq-item"><summary><span class="howto-guide-faq-q">不具合や感想はどこに送ればよいですか？</span><i class="bi bi-chevron-down howto-guide-faq-chevron" aria-hidden="true"></i></summary><p>専任のお問い合わせフォームやサポート用メールアドレスは設置していません。感想、不具合と思われる現象の共有、改善のご提案は、公式Discord参拝所の公開チャンネルで受け付けています。個別の返信や対応をお約束するものではありません。</p></details>
@@ -12132,7 +12144,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 <div class="about-codex-hero-copy">
                     <p class="about-codex-eyebrow"><i class="bi bi-journal-bookmark" aria-hidden="true"></i> SITE CHARTER</p>
                     <h1 id="about-page-title">当サイトについて</h1>
-                            <p class="about-codex-meta">制定: 2026/01/02 ・ 改定: 2027/01/01 (第31版) ・ 運営: nden148</p>
+                            <p class="about-codex-meta">制定: 2026/01/02 ・ 改定: 2027/01/02 (第32版) ・ 運営: nden148</p>
                     <p class="about-codex-lead">天命乃杜の由緒、利用規約、運営方針を一つの文書としてまとめています。</p>
                     <div class="about-codex-actions" aria-label="文書の操作">
                         <button onclick="downloadAsPDF('about')" id="about-pdf-btn" type="button">
@@ -12140,7 +12152,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             <span>PDFとして保存・印刷</span>
                         </button>
                         <button class="document-history-trigger" type="button" onclick="openDocumentHistory('about')" aria-haspopup="dialog">
-                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            <i class="bi bi-history" aria-hidden="true"></i>
                             <span>以前の版を見る</span>
                         </button>
                         <p>スマートフォン・タブレットでは、共有メニュー経由で印刷画面が開きます（プレビューは「印刷」選択後に表示されます）。</p>
@@ -12189,12 +12201,12 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 <div class="about-codex-revision-history" aria-label="当サイトについての改定履歴">
                     <div class="document-revision-selector" data-revision-document="about">
                                             <p class="document-revision-selector__label">REVISION HISTORY / EDITION</p>
-                                            <div class="tenmei-choice" data-control-kind="choice" data-control-id="about-revision-select" data-control-label="当サイトについての版を選ぶ" data-options='[{"value":"31","label":"第31版","detail":"2027/01/01"},{"value":"30","label":"第30版","detail":"2026/12/06"},{"value":"29","label":"第29版","detail":"2026/12/06"},{"value":"28","label":"第28版","detail":"2026/11/22"},{"value":"27","label":"第27版","detail":"2026/11/20"},{"value":"26","label":"第26版","detail":"2026/10/10"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"本文未記録"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/26"},{"value":"17","label":"第17版","detail":"2026/08/14"},{"value":"16","label":"第16版","detail":"2026/07/26"},{"value":"15","label":"第15版","detail":"2026/07/25"},{"value":"14","label":"第14版","detail":"2026/07/19"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/07/11"},{"value":"11","label":"第11版","detail":"2026/07/11"},{"value":"10","label":"第10版","detail":"2026/06/20"},{"value":"9","label":"第9版","detail":"2026/06/06"},{"value":"8","label":"第8版","detail":"2026/05/01"},{"value":"7","label":"第7版","detail":"2026/01/25"},{"value":"6","label":"第6版","detail":"2026/1/23"},{"value":"5","label":"第5版","detail":"2026/1/17"},{"value":"4","label":"第4版","detail":"2026/1/14"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
-                                                <input type="hidden" id="about-revision-select" value="31">
-                                                <button type="button" class="tenmei-choice__trigger" id="about-revision-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="about-revision-select-options" aria-label="当サイトについての版を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
+                                            <div class="tenmei-choice" data-control-kind="choice" data-control-id="about-revision-select" data-control-label="当サイトについての版を選ぶ" data-options='[{"value":"32","label":"第32版","detail":"2027/01/02"},{"value":"31","label":"第31版","detail":"2027/01/01"},{"value":"30","label":"第30版","detail":"2026/12/06"},{"value":"29","label":"第29版","detail":"2026/12/06"},{"value":"28","label":"第28版","detail":"2026/11/22"},{"value":"27","label":"第27版","detail":"2026/11/20"},{"value":"26","label":"第26版","detail":"2026/10/10"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"本文未記録"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/26"},{"value":"17","label":"第17版","detail":"2026/08/14"},{"value":"16","label":"第16版","detail":"2026/07/26"},{"value":"15","label":"第15版","detail":"2026/07/25"},{"value":"14","label":"第14版","detail":"2026/07/19"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/07/11"},{"value":"11","label":"第11版","detail":"2026/07/11"},{"value":"10","label":"第10版","detail":"2026/06/20"},{"value":"9","label":"第9版","detail":"2026/06/06"},{"value":"8","label":"第8版","detail":"2026/05/01"},{"value":"7","label":"第7版","detail":"2026/01/25"},{"value":"6","label":"第6版","detail":"2026/1/23"},{"value":"5","label":"第5版","detail":"2026/1/17"},{"value":"4","label":"第4版","detail":"2026/1/14"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
+                                                <input type="hidden" id="about-revision-select" value="32">
+                                                <button type="button" class="tenmei-choice__trigger" id="about-revision-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="about-revision-select-options" aria-label="当サイトについての版を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span class="tenmei-choice__value">第32版 (2027/01/02)</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                                                 <div class="tenmei-choice__popover" id="about-revision-select-popover" hidden><div class="tenmei-choice__options" id="about-revision-select-options" role="listbox" aria-label="当サイトについての版を選ぶ"></div></div>
                                             </div>
-                                            <div id="about-revision-description" class="document-revision-description" aria-live="polite"><strong>第31版 ・ 2027/01/01 ・ 現行版</strong><span>公式Discord参拝所で感想・不具合・改善提案を受け付けている実態に合わせて連絡窓口の記載を是正し、広告に関する記載、パスワード紛失時の扱い、機能表の現行化を行いました。第30版の本文スナップショットと現行本文にあった差分（御守作成の表記、真正性に関する段落）も本版で正本化しています。</span></div><div id="about-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第31版の本文スナップショットを読み込みます。</div></div>
+                                            <div id="about-revision-description" class="document-revision-description" aria-live="polite"><strong>第32版 ・ 2027/01/02 ・ 現行版</strong><span>機能表の認証方式を実態（メールアドレス＋パスワード＋認証コード／マジックリンク／Googleログイン）に合わせて是正し、無料枠・レスポンシブ対応の表現に時点と範囲を明記しました。</span></div><div id="about-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第32版の本文スナップショットを読み込みます。</div></div>
                 </div>
                 </div>
                 <article class="about-codex-document" aria-label="当サイトについての本文">
@@ -12219,7 +12231,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">会員登録</span><span class="font-bold">任意（メールまたはGoogleアカウント）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">更新頻度</span><span class="font-bold">安定稼働（不定期に機能追加）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">動作環境</span><span class="font-bold">SPA（アプリ的な画面遷移）</span></div>
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">スマホ最適化</span><span class="font-bold">完全レスポンシブ対応</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">スマホ最適化</span><span class="font-bold">主要なスマートフォン・タブレット・PC表示に対応</span></div>
                         </div>
 
                         <h4 class="font-bold mt-6 mb-2 flex items-center gap-2 text-base text-gray-900 dark:text-white">
@@ -12277,7 +12289,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         </h4>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-sm mb-6">
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">サーバー基盤</span><span class="font-bold">Cloudflare Edge</span></div>
-                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">認証方式</span><span class="font-bold">OTPメール（Maileroo）／Googleログイン</span></div>
+                            <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">認証方式</span><span class="font-bold">メールアドレス＋パスワード＋認証コード／マジックリンク（Maileroo）／Googleログイン</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">DB堅牢性</span><span class="font-bold">Turso（Edge SQLite）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">パスワード保護</span><span class="font-bold">PBKDF2（ストレッチング済）</span></div>
                             <div class="flex justify-between border-b border-gray-100 dark:border-gray-800 py-1.5"><span class="text-gray-500 dark:text-gray-500">シェア画像</span><span class="font-bold">html-to-image生成</span></div>
@@ -12343,7 +12355,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                         <p class="mb-4 pl-6">
                             当サイトには、バナー広告・アフィリエイトリンク・スポンサーコンテンツ等、実在の広告は掲載しておりません。なお、隠し演出として架空の広告を模したデモ表示が用意されていますが、実在の商品・サービスの広告ではなく、広告収益も発生しません。<br>
                             理由はシンプルで、<strong>「参拝の場に広告は似合わない」</strong>と考えているからです。神社や寺院でおみくじを引く体験は、静けさと向き合う時間です。そこに突然バナーが現れたり、広告のために読み込みが重くなったりすることは、当サイトが目指す体験とは相容れません。<br>
-                            運営にかかるサーバー費用（Cloudflare Pages・Workers・Turso等）は、現時点ではいずれも無料枠の範囲内で賄えています。費用が発生する段階になっても、広告収益ではなく別の手段を検討する予定です。当サイトは収益化を目的としておらず、純粋に「良いものを作りたい」という動機のみで運営されています。
+                            運営にかかるサーバー費用（Cloudflare Pages・Workers・Turso等）は、2027年1月2日時点では、運営者が確認した範囲で無料枠内に収まっています。費用が発生する段階になっても、広告収益ではなく別の手段を検討する予定です。当サイトは収益化を目的としておらず、純粋に「良いものを作りたい」という動機のみで運営されています。
                         </p>
                     </div>
                 </section>
@@ -12425,7 +12437,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
     <header class="tmh-hero">
         <div class="tmh-hero-copy">
             <p class="tmh-eyebrow"><i class="bi bi-hourglass-split" aria-hidden="true"></i> SITE HISTORY</p>
-            <div class="tm-help-heading-row"><h1 id="site-history-page-title" class="tmh-title">天命乃杜の変遷</h1><button class="tm-help-trigger" type="button" data-tm-help="site-history" aria-label="「天命乃杜の変遷」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「天命乃杜の変遷」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
+            <div class="tm-help-heading-row"><h1 id="site-history-page-title" class="tmh-title">天命乃杜の変遷</h1><button class="tm-help-trigger" type="button" data-tm-help="site-history" aria-label="「天命乃杜の変遷」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div>
             <p class="tmh-lead"><span data-anniversary-lead>2025年12月10日の開設準備室から2026年1月2日の正式公開を経て、2027年1月2日に一周年を迎えます。</span>意匠と機能・仕組みの変化を、時代ごとに記録します。</p>
             <p class="tmh-redline">準備室開設からの日数と、正式公開からの日数を表示します。</p>
             <ul class="tmh-stats">
@@ -12881,7 +12893,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 </div>
                 <div class="tmh-cols">
                     <div><h4>この画面に見えるもの</h4><p>主画像は出典コミット（2026年12月20日）時点のホーム画面です。現在の最新画面ではなく、当時の紙面の杜の状態を記録しています。副画像はVer.5.0公開時の画面で、左レールとカテゴリ、下部5タブの構成は公開時から続いています。</p></div>
-                    <div><h4>時代の説明</h4><p>AI案内の全画面表示、解説ボタン15件、翻訳4,293件・11言語の完了など、案内と読みやすさが進みました。index.htmlは2,934,661バイトから約2.09MBへ減り、プライバシーポリシーは第42版、当サイトについては第31版です。</p></div>
+                    <div><h4>時代の説明</h4><p>AI案内の全画面表示、解説ボタン15件、翻訳4,297件・11言語の完了など、案内と読みやすさが進みました。index.htmlは2,934,661バイトから約2.09MBへ減り、プライバシーポリシーは第43版、当サイトについては第32版です。</p></div>
                 </div>
                 <h4 class="tmh-events-title">出来事と関連記事</h4>
                 <ol class="tmh-events">
@@ -13089,7 +13101,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <span class="developer-study-pane-index" aria-hidden="true">04</span>
         </div>
         <div class="developer-study-link-list">
-            <a href="https://discord.gg/Ys6hpbNdcV" target="_blank" rel="noopener noreferrer" class="developer-study-link" style="--developer-link-color: #5865F2;" aria-label="公式Discord参拝所を新しいタブで開く">
+            <a href="https://discord.gg/Ys6hpbNdcV" target="_blank" rel="noopener noreferrer" class="developer-study-link" style="--developer-link-color: #5865F2;" aria-label="公式Discord参拝所を新しいタブで開く" title="公式Discord参拝所">
                 <span class="developer-study-link-top"><span class="developer-study-link-icon"><img class="tm-brand-mark tm-brand-mark--discord" src="assets/brand/discord-symbol-blurple.svg" alt="" aria-hidden="true"></span><i class="bi bi-arrow-up-right developer-study-link-external" aria-hidden="true"></i></span>
                 <span class="developer-study-link-bottom"><span class="developer-study-link-name">公式Discord参拝所</span><span class="developer-study-link-kind">COMMUNITY</span></span>
             </a>
@@ -13117,21 +13129,21 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 <a href="https://github.com/nden14800/tenmei-mori" target="_blank" rel="noopener noreferrer" class="developer-study-repository" aria-label="tenmei-mori 天命乃杜 本体のGitHubリポジトリを新しいタブで開く">
                     <span class="developer-study-repository-mark"><img class="tm-brand-mark tm-brand-mark--github" src="assets/brand/github-mark-black.svg" alt="" aria-hidden="true"><img class="tm-brand-mark tm-brand-mark--github-dark" src="assets/brand/github-mark-white.svg" alt="" aria-hidden="true"></span>
                     <span><span class="developer-study-repository-name">tenmei-mori</span><span class="developer-study-repository-description">天命乃杜 本体（index.html・認証／AI案内バックエンド）</span><span class="developer-study-repository-kind">MAIN SITE REPOSITORY</span></span>
-                    <i class="bi bi-arrow-up-right developer-study-repository-external" aria-hidden="true"></i>
+                    <i class="bi bi-box-arrow-up-right developer-study-repository-external" aria-hidden="true"></i>
                 </a>
             </li>
             <li>
                 <a href="https://github.com/nden14800/tenmei-mori-article-analysis-dashboard" target="_blank" rel="noopener noreferrer" class="developer-study-repository" aria-label="tenmei-mori-article-analysis-dashboardのGitHubリポジトリを新しいタブで開く">
                     <span class="developer-study-repository-mark"><img class="tm-brand-mark tm-brand-mark--github" src="assets/brand/github-mark-black.svg" alt="" aria-hidden="true"><img class="tm-brand-mark tm-brand-mark--github-dark" src="assets/brand/github-mark-white.svg" alt="" aria-hidden="true"></span>
                     <span><span class="developer-study-repository-name">tenmei-mori-article-analysis-dashboard</span><span class="developer-study-repository-description">社務所だより・神籤草子の記事を分析・可視化する外部ダッシュボード</span><span class="developer-study-repository-kind">ARTICLE ANALYSIS DASHBOARD</span></span>
-                    <i class="bi bi-arrow-up-right developer-study-repository-external" aria-hidden="true"></i>
+                    <i class="bi bi-box-arrow-up-right developer-study-repository-external" aria-hidden="true"></i>
                 </a>
             </li>
             <li>
                 <a href="https://github.com/nden14800/tenmei-mori/tree/main/status" target="_blank" rel="noopener noreferrer" class="developer-study-repository" aria-label="天命乃杜のサービス状況ページのGitHubソースを新しいタブで開く">
                     <span class="developer-study-repository-mark"><i class="bi bi-activity" aria-hidden="true"></i></span>
                     <span><span class="developer-study-repository-name">tenmei-mori/status</span><span class="developer-study-repository-description">本体とは独立して公開するサービス状況ページのソース</span><span class="developer-study-repository-kind">SERVICE STATUS SOURCE</span></span>
-                    <i class="bi bi-arrow-up-right developer-study-repository-external" aria-hidden="true"></i>
+                    <i class="bi bi-box-arrow-up-right developer-study-repository-external" aria-hidden="true"></i>
                 </a>
             </li>
         </ul>
@@ -13154,7 +13166,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                 <div class="privacy-ledger-hero-copy">
                     <p class="privacy-ledger-eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> PRIVACY REGISTER</p>
                     <h1 id="privacy-page-title">プライバシーポリシー</h1>
-                    <p class="privacy-ledger-meta">制定: 2026/01/02 ・ 改定: 2027/01/01 (第42版) ・ 運営: nden148</p>
+                    <p class="privacy-ledger-meta">制定: 2026/01/02 ・ 改定: 2027/01/02 (第43版) ・ 運営: nden148</p>
                     <p class="privacy-ledger-lead">情報の取扱い、外部サービス、保存と削除の考え方を、一つの規程として記しています。</p>
                     <div class="privacy-ledger-actions">
                         <button type="button" onclick="downloadAsPDF('privacy')" id="privacy-pdf-btn">
@@ -13162,7 +13174,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             <span>PDFとして保存・印刷</span>
                         </button>
                         <button class="document-history-trigger" type="button" onclick="openDocumentHistory('privacy')" aria-haspopup="dialog">
-                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            <i class="bi bi-history" aria-hidden="true"></i>
                             <span>以前の版を見る</span>
                         </button>
                         <p>スマートフォン・タブレットでは、共有メニュー経由で印刷画面が開きます（プレビューは「印刷」選択後に表示されます）。</p>
@@ -13212,7 +13224,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                     <div class="privacy-ledger-article-heading">
                         <p class="privacy-ledger-section-kicker"><i class="bi bi-journal-text" aria-hidden="true"></i> POLICY TEXT</p>
                         <h2 id="privacy-articles-heading">規程本文</h2>
-                        <p>現行版（第42版）の本文です。</p>
+                        <p>現行版（第43版）の本文です。</p>
                     </div>
                     <div class="pl-4 border-l-4 border-gray-200 dark:border-gray-700">
                             <h3 class="font-bold text-lg mb-4 text-gray-900 dark:text-white flex items-center gap-2">
@@ -13291,7 +13303,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                                 当サイトは、次の外国の事業者が提供するサービスを利用して、個人データを保存または処理しています。サービス提供事業者の所在する国と、個人データが保存・処理されるサーバーの所在する国は、次のとおりです。
                             </p>
                             <ul class="list-disc pl-6 space-y-2 mt-2">
-                                <li><strong>Turso（データベース）：</strong>提供事業者（ChiselStrike, Inc.）の所在国は米国です。データベースの保存先は、TursoのAWS東京リージョン（日本）です。バックアップ等の保存場所は、Tursoの公表情報では確認できていません。</li>
+                                <li><strong>Turso（データベース）：</strong>Tursoは2026年10月からSupabaseの一部として提供され、利用条件はSupabaseの規約に従います。データベースの保存先は、TursoのAWS東京リージョン（日本）です。有料プランにおけるデータ処理補足契約（DPA）の適用範囲、無料プランでの取扱い、バックアップ等の保存場所は、契約プランと公式公表情報に基づいて確認した範囲で記載しており、確認できていない範囲については断定しません。</li>
                                 <li><strong>Cloudflare（Cloudflare Workers・Cloudflare Workers AI）：</strong>提供事業者（Cloudflare, Inc.）の所在国は米国です。リクエストを受けた世界各地のデータセンターで処理されるため、サーバーの所在国を特定できません。参考として、Cloudflareは自社のプライバシーポリシーで、情報を主に米国および欧州経済領域で保管し、世界各地から参照する場合があると説明しています。</li>
                                 <li><strong>Maileroo（認証メールの送信）：</strong>提供事業者（Maileroo Group Pty Ltd）の所在国はオーストラリアです。主な処理設備は、第5条1項のとおりEU内（ドイツ、オランダ、フランス、フィンランドなど）にあります。ただし、補助サブプロセッサーには米国、英国、スイスの事業者も含まれ、これらの国で処理・アクセスされる場合があります。</li>
                             </ul>
@@ -13321,10 +13333,10 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                                     <p class="mt-1">特記事項：Cloudflareは当サイトの公開・防御・API処理の基盤です。当サイトは、各機能の提供と不正利用防止に必要な範囲でCloudflareを利用します。Cloudflare側での取扱いは同社のポリシーをご確認ください。Cloudflareのデータ利用方針については <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Cloudflare プライバシーポリシー</a> をご参照ください。</p>
                                 </div>
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
-                                    <p class="font-bold text-sm">3. Turso (ChiselStrike, Inc.)</p>
+                                    <p class="font-bold text-sm">3. Turso（Supabase傘下）</p>
                                     <p class="text-gray-500">利用目的：ユーザー情報、履歴データ、統計データの保管および認証管理</p>
                                     <p class="text-gray-500">送信される情報：メールアドレス、パスワード（ハッシュ化済）、ユーザー名、利用履歴、ログイン中に同期する環境・表示設定、認証セッション情報、機能の不正利用防止に用いるレート制限情報</p>
-                                    <p class="mt-1">特記事項：TursoはSQLite互換のエッジデータベースであり、データはLibSQL/HTTPプロトコルを通じて安全に送信・保存されます。AI機能を含む一部のAPIでは不正利用防止のため、アクセス元IPアドレスを含む制限用キー、利用回数、期限をレート制限情報として保存します。レート制限情報にはAI悩み相談の質問本文やAI回答、記事要約の元記事本文は含めません。期限（expires_at）は制限期間の判定に使われ、同じキーが再利用された際に既存行が更新されますが、期限到来時に全行を物理削除する定期処理は現行Workerで確認できません。そのため、期限はデータベース上の削除期限を意味しません。AI夢占いの夢本文・解釈、記事要約の生成結果、要約評価の保存範囲は第11項・第13項の記載に従います。Tursoのデータ利用方針については <a href="https://turso.tech/privacy-policy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Turso プライバシーポリシー</a> をご参照ください。</p>
+                                    <p class="mt-1">特記事項：Tursoは2026年10月からSupabaseの一部として提供され、利用条件はSupabaseの規約に従います。有料プランにおけるDPAの適用範囲や無料プランでの取扱いは、契約プランと公式公表情報に基づいて確認した範囲で記載しており、確認できていない範囲については断定しません。TursoはSQLite互換のエッジデータベースであり、データはLibSQL/HTTPプロトコルを通じて安全に送信・保存されます。AI機能を含む一部のAPIでは不正利用防止のため、アクセス元IPアドレスを含む制限用キー、利用回数、期限をレート制限情報として保存します。レート制限情報にはAI悩み相談の質問本文やAI回答、記事要約の元記事本文は含めません。期限（expires_at）は制限期間の判定に使われ、同じキーが再利用された際に既存行が更新されますが、期限到来時に全行を物理削除する定期処理は現行Workerで確認できません。そのため、期限はデータベース上の削除期限を意味しません。AI夢占いの夢本文・解釈、記事要約の生成結果、要約評価の保存範囲は第11項・第13項の記載に従います。Tursoのデータ利用方針については <a href="https://turso.tech/privacy-policy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Turso プライバシーポリシー</a> をご参照ください。</p>
                                 </div>
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
                                     <p class="font-bold text-sm">4. Google Analytics (Google LLC)</p>
@@ -13365,7 +13377,7 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                                     <p class="mt-1">特記事項：公式Discord参拝所はDiscord Inc.が提供する外部サービス上で運用されます。参加・投稿・コマンド実行に伴う情報はDiscordの管理下でも処理されます。公開チャンネルには個人情報や機微な内容を投稿しないでください。Discordのデータ利用方針については <a href="https://discord.com/privacy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Discord プライバシーポリシー</a> をご参照ください。</p>
                                 </div>
                                 <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
-                                    <p class="font-bold text-sm">10. CDN配信の静的ライブラリ・画像（jsDelivr／cdnjs／unpkg／Google Fonts／Wikimedia Commons／Discord・GitHubのロゴ画像配信 等）</p>
+                                    <p class="font-bold text-sm">10. CDN配信の静的ライブラリ・画像（jsDelivr／cdnjs／unpkg／Google Fonts／Wikimedia Commons 等）</p>
                                     <p class="text-gray-500">利用目的：フォント・アイコン・地図表示・画像生成（おみくじ結果や御守の保存画像作成）等に用いるJavaScriptライブラリおよびフォントファイルの配信</p>
                                     <p class="text-gray-500">送信される情報：ファイル取得リクエストに伴うアクセス元IPアドレス、ブラウザ情報（各CDN事業者へ）</p>
                                     <p class="mt-1">特記事項：当サイトの通常アイコンは、同一オリジンから配信するLucide SVGを使用しています。Leaflet・画像保存機能（html-to-image）等の一部は、jsDelivr・cdnjs・unpkg・Google Fontsといった外部CDN経由で配信しています。Discord・GitHub・LINE・YouTube等のブランドマーク画像は、同一オリジンから配信しています。隠し演出の架空広告デモでは、Wikimedia Commons（upload.wikimedia.org）の画像を読み込むため、画像取得に伴うIPアドレス等がWikimediaへ送信されます。unpkgは、「全国・土地の運気」の地図版タブを開いたときに、地図の操作補助ライブラリ（leaflet-gesture-handling）を取得する目的で利用します。これらはいずれも静的なファイル配信を目的とするサービスであり、当サイトから氏名・メールアドレス等の個人情報を送信することはありませんが、ファイル取得の際にIPアドレスが各事業者へ送信される点にご留意ください。各社のデータ利用方針は <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">jsDelivr</a>／<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">cdnjs (Cloudflare)</a>／<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">Google Fonts</a> をご参照ください。なお、unpkgについては、公式サイト（<a href="https://unpkg.com/" target="_blank" rel="noopener noreferrer" class="underline text-blue-500">unpkg.com</a>）に、オープンソースプロジェクトとして提供され、Cloudflareのネットワークから配信される旨の記載があるものの、専用のプライバシーポリシーは確認できておらず、IPアドレスの取扱いの詳細は当サイトでは把握できません。</p>
@@ -13393,7 +13405,13 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                                     <p class="font-bold text-sm">14. 軽量な自己配信多言語表示（事前作成の翻訳辞書）</p>
                                     <p class="text-gray-500">利用目的：利用者が言語メニューから日本語以外の表示言語を選択した場合に、公開ページ用にあらかじめ用意した翻訳辞書で表示するため</p>
                                     <p class="text-gray-500">送信される情報：選択した言語の自己配信翻訳データを当サイトから取得する際の、当サイト配信基盤への通信に伴うIPアドレス、ブラウザ情報およびリクエスト情報。公開ページ本文、ページURL、入力内容、AI案内の会話内容は翻訳APIその他の第三者へ送信しません</p>
-                                    <p class="mt-1">特記事項：翻訳辞書は、ChatGPTを用いて作成した翻訳を確認のうえ、当サイトの配信データとして公開しています。閲覧時には機械翻訳エンジンやニューラル翻訳モデルを使わず、選択言語用の静的な辞書だけを同一オリジンから取得します。辞書に収録されていない項目は日本語のまま表示されます。翻訳内容の正確性・完全性を保証するものではありませんが、公開本文は当サイトのWorker、翻訳APIその他の第三者へ送信されません。なお、日付に関する情報の取得のため、当サイトのサーバー（Worker）からwhatistoday APIへ日付のみを送信する場合があります（個人情報は含みません）。また、利用者が共有ボタン等によりX・Facebook・LINE等のSNSへ結果を共有する操作を行った場合、共有内容は各SNSへ送信され、その取扱いは各社のポリシーに従います。</p>
+                                    <p class="mt-1">特記事項：翻訳辞書は、ChatGPTを用いて作成した翻訳を確認のうえ、当サイトの配信データとして公開しています。閲覧時には機械翻訳エンジンやニューラル翻訳モデルを使わず、選択言語用の静的な辞書だけを同一オリジンから取得します。静的辞書の対象として抽出した原文すべてに11言語の訳を収録しています。ただし、数値・名前・日付などを含む動的な表示文の一部は、辞書と完全一致しない場合に日本語のまま表示されることがあります。翻訳内容の正確性・完全性を保証するものではありませんが、公開本文は当サイトのWorker、翻訳APIその他の第三者へ送信されません。また、利用者が共有ボタン等によりX・Facebook・LINE等のSNSへ結果を共有する操作を行った場合、共有内容は各SNSへ送信され、その取扱いは各社のポリシーに従います。</p>
+                                </div>
+                                <div class="bg-white dark:bg-black/20 p-3 rounded border border-gray-200 dark:border-gray-700 text-sm">
+                                    <p class="font-bold text-sm">15. whatistoday API（日付情報の取得）</p>
+                                    <p class="text-gray-500">利用目的：日付に関する情報（記念日等）の取得</p>
+                                    <p class="text-gray-500">送信される情報：対象の日付のみ（個人情報は含みません）。当サイトのサーバー（Worker）から送信し、結果は日次でキャッシュします</p>
+                                    <p class="mt-1">特記事項：利用者の氏名・メールアドレス等の個人情報をwhatistoday APIへ送信することはありません。</p>
                                 </div>
                             </div>
                         </div>
@@ -13452,16 +13470,16 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
                             <p class="mb-4">
                                 1. 本ポリシーの内容は、法令、サービス内容または情報の取扱いの変更に応じて改定する場合があります。重要な変更を行う場合は、本ページへの掲載その他適切な方法でお知らせします。<br>
                                 2. 当サイトが別途定める場合を除いて、変更後のプライバシーポリシーは、本ウェブサイトに掲載したときから効力を生じるものとします。<br>
-                                3. <strong>現行版：第42版（最終改定日：2027年1月1日）</strong><br>
+                                3. <strong>現行版：第43版（最終改定日：2027年1月2日）</strong><br>
                                 4. 下の選択欄から版を選ぶと、その版について確認できた実際の改定内容を表示します。本文スナップショットを確認できない版については、推測で内容を補いません。
                                 <div class="document-revision-selector" data-revision-document="privacy">
                                     <p class="document-revision-selector__label">REVISION HISTORY / EDITION</p>
-                                    <div class="tenmei-choice" data-control-kind="choice" data-control-id="privacy-revision-select" data-control-label="プライバシーポリシーの版を選ぶ" data-options='[{"value":"42","label":"第42版","detail":"2027/01/01"},{"value":"41","label":"第41版","detail":"2027/01/01"},{"value":"40","label":"第40版","detail":"2027/01/01"},{"value":"39","label":"第39版","detail":"2026/12/25"},{"value":"38","label":"第38版","detail":"2026/12/06"},{"value":"37","label":"第37版","detail":"2026/11/23"},{"value":"36","label":"第36版","detail":"2026/11/22"},{"value":"35","label":"第35版","detail":"2026/11/20"},{"value":"34","label":"第34版","detail":"2026/10/12"},{"value":"33","label":"第33版","detail":"2026/09/27"},{"value":"32","label":"第32版","detail":"2026/09/26"},{"value":"31","label":"第31版","detail":"2026/09/25"},{"value":"30","label":"第30版","detail":"2026/09/13"},{"value":"29","label":"第29版","detail":"2026/08/29"},{"value":"28","label":"第28版","detail":"2026/08/28"},{"value":"27","label":"第27版","detail":"2026/08/28"},{"value":"26","label":"第26版","detail":"2026/08/28"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"2026/08/26"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/14"},{"value":"17","label":"第17版","detail":"2026/07/31"},{"value":"16","label":"第16版","detail":"2026/07/19"},{"value":"15","label":"第15版","detail":"欠番・記録なし"},{"value":"14","label":"第14版","detail":"2026/07/11"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/05/30"},{"value":"11","label":"第11版","detail":"2026/05/19"},{"value":"10","label":"第10版","detail":"2026/05/17"},{"value":"9","label":"第9版","detail":"2026/05/17"},{"value":"8","label":"第8版","detail":"2026/05/10"},{"value":"7","label":"第7版","detail":"2026/05/09"},{"value":"6","label":"第6版","detail":"2026/01/25"},{"value":"5","label":"第5版","detail":"2026/1/23"},{"value":"4","label":"第4版","detail":"2026/1/17"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
-                                        <input type="hidden" id="privacy-revision-select" value="42">
-                                        <button type="button" class="tenmei-choice__trigger" id="privacy-revision-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="privacy-revision-select-options" aria-label="プライバシーポリシーの版を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span class="tenmei-choice__value"></span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
+                                    <div class="tenmei-choice" data-control-kind="choice" data-control-id="privacy-revision-select" data-control-label="プライバシーポリシーの版を選ぶ" data-options='[{"value":"43","label":"第43版","detail":"2027/01/02"},{"value":"42","label":"第42版","detail":"2027/01/01"},{"value":"41","label":"第41版","detail":"2027/01/01"},{"value":"40","label":"第40版","detail":"2027/01/01"},{"value":"39","label":"第39版","detail":"2026/12/25"},{"value":"38","label":"第38版","detail":"2026/12/06"},{"value":"37","label":"第37版","detail":"2026/11/23"},{"value":"36","label":"第36版","detail":"2026/11/22"},{"value":"35","label":"第35版","detail":"2026/11/20"},{"value":"34","label":"第34版","detail":"2026/10/12"},{"value":"33","label":"第33版","detail":"2026/09/27"},{"value":"32","label":"第32版","detail":"2026/09/26"},{"value":"31","label":"第31版","detail":"2026/09/25"},{"value":"30","label":"第30版","detail":"2026/09/13"},{"value":"29","label":"第29版","detail":"2026/08/29"},{"value":"28","label":"第28版","detail":"2026/08/28"},{"value":"27","label":"第27版","detail":"2026/08/28"},{"value":"26","label":"第26版","detail":"2026/08/28"},{"value":"25","label":"第25版","detail":"2026/08/27"},{"value":"24","label":"第24版","detail":"2026/08/26"},{"value":"23","label":"第23版","detail":"2026/08/26"},{"value":"22","label":"第22版","detail":"2026/08/26"},{"value":"21","label":"第21版","detail":"2026/08/26"},{"value":"20","label":"第20版","detail":"2026/08/26"},{"value":"19","label":"第19版","detail":"2026/08/26"},{"value":"18","label":"第18版","detail":"2026/08/14"},{"value":"17","label":"第17版","detail":"2026/07/31"},{"value":"16","label":"第16版","detail":"2026/07/19"},{"value":"15","label":"第15版","detail":"欠番・記録なし"},{"value":"14","label":"第14版","detail":"2026/07/11"},{"value":"13","label":"第13版","detail":"2026/07/11"},{"value":"12","label":"第12版","detail":"2026/05/30"},{"value":"11","label":"第11版","detail":"2026/05/19"},{"value":"10","label":"第10版","detail":"2026/05/17"},{"value":"9","label":"第9版","detail":"2026/05/17"},{"value":"8","label":"第8版","detail":"2026/05/10"},{"value":"7","label":"第7版","detail":"2026/05/09"},{"value":"6","label":"第6版","detail":"2026/01/25"},{"value":"5","label":"第5版","detail":"2026/1/23"},{"value":"4","label":"第4版","detail":"2026/1/17"},{"value":"3","label":"第3版","detail":"2026/1/5"}]'>
+                                        <input type="hidden" id="privacy-revision-select" value="43">
+                                        <button type="button" class="tenmei-choice__trigger" id="privacy-revision-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="privacy-revision-select-options" aria-label="プライバシーポリシーの版を選ぶ"><span class="tenmei-choice__icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span><span class="tenmei-choice__value">第43版 (2027/01/02)</span><i class="bi bi-chevron-down tenmei-choice__chevron" aria-hidden="true"></i></button>
                                         <div class="tenmei-choice__popover" id="privacy-revision-select-popover" hidden><div class="tenmei-choice__options" id="privacy-revision-select-options" role="listbox" aria-label="プライバシーポリシーの版を選ぶ"></div></div>
                                     </div>
-                                    <div id="privacy-revision-description" class="document-revision-description" aria-live="polite"><strong>第42版 ・ 2027/01/01 ・ 現行版</strong><span>第7条のセッション有効期間の説明を実装（発行から30日の絶対期限で、ログイン状態の確認では延長されず、期限切れ記録は照合時に削除）に合わせて是正し、第5条の特記事項を、通常アイコンは同一オリジン配信のLucide SVGであること、Discord・GitHub等のブランドマークも同一オリジンから配信することに合わせて是正しました。</span></div><div id="privacy-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第42版の本文スナップショットを読み込みます。</div></div></div>
+                                    <div id="privacy-revision-description" class="document-revision-description" aria-live="polite"><strong>第43版 ・ 2027/01/02 ・ 現行版</strong><span>Tursoが2026年10月からSupabaseの一部として提供されている実態に合わせて提供主体・規約の記載を是正し、第5条の外部サービス見出しの是正、whatistoday APIの日付送信を独立項目化、翻訳の動的表示文に関する説明の正確化を行いました。</span></div><div id="privacy-revision-snapshot" class="document-revision-snapshot" aria-live="polite"><div class="document-revision-snapshot__loading">第43版の本文スナップショットを読み込みます。</div></div></div>
                                 </div>
                         </div>
 
@@ -13507,14 +13525,14 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
         
         <footer id="site-footer" class="footer-v4 footer-v5" role="contentinfo">
 <div class="footer-v5-shell"><div class="footer-v5-heading"><div class="footer-v5-brand"><a class="footer-v5-brand-mark" href="#" onclick="event.preventDefault();showView('home');" aria-label="天命乃杜のホームへ"><img src="favicon/favicon.svg?v=20270101" alt="" aria-hidden="true" width="64" height="64"></a><div><p class="footer-v5-eyebrow">TENMEI MORI</p><p class="footer-v5-brand-name">運勢・天命乃杜</p></div></div><div class="footer-v5-social" aria-label="公式リンク">
-<a class="footer-v5-social-link footer-v5-social-discord" href="https://discord.gg/Ys6hpbNdcV" target="_blank" rel="noopener noreferrer" aria-label="公式Discord参拝所を新しいタブで開く"><img class="tm-brand-mark tm-brand-mark--discord" src="assets/brand/discord-symbol-white.svg" alt="" aria-hidden="true"></a>
-<a class="footer-v5-social-link footer-v5-social-github" href="https://github.com/nden14800" target="_blank" rel="noopener noreferrer" aria-label="nden14800のGitHubを新しいタブで開く"><img class="tm-brand-mark tm-brand-mark--github" src="assets/brand/github-mark-white.svg" alt="" aria-hidden="true"></a>
-<a class="footer-v5-social-link footer-v5-social-youtube" href="https://www.youtube.com/@nden148-x2g" target="_blank" rel="noopener noreferrer" aria-label="nden148のYouTubeを新しいタブで開く"><img class="tm-brand-mark tm-brand-mark--youtube" src="assets/brand/youtube-icon.svg" alt="" aria-hidden="true"></a></div></div>
+<a class="footer-v5-social-link footer-v5-social-discord" href="https://discord.gg/Ys6hpbNdcV" target="_blank" rel="noopener noreferrer" aria-label="公式Discord参拝所を新しいタブで開く" title="公式Discord参拝所"><img class="tm-brand-mark tm-brand-mark--discord" src="assets/brand/discord-symbol-white.svg" alt="" aria-hidden="true"></a>
+<a class="footer-v5-social-link footer-v5-social-github" href="https://github.com/nden14800" target="_blank" rel="noopener noreferrer" aria-label="nden14800のGitHubを新しいタブで開く" title="GitHub（nden14800）"><img class="tm-brand-mark tm-brand-mark--github" src="assets/brand/github-mark-white.svg" alt="" aria-hidden="true"></a>
+<a class="footer-v5-social-link footer-v5-social-youtube" href="https://www.youtube.com/@nden148-x2g" target="_blank" rel="noopener noreferrer" aria-label="nden148のYouTubeを新しいタブで開く" title="YouTube（nden148）"><img class="tm-brand-mark tm-brand-mark--youtube" src="assets/brand/youtube-icon.svg" alt="" aria-hidden="true"></a></div></div>
 <nav id="footer-nav-grid" class="footer-v5-nav" aria-label="フッターの主要ナビゲーション">
 <section class="footer-v5-group"><h2><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>ホーム</span></h2><button type="button" onclick="showView('home')"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>ホームへ戻る</span></button></section>
 <section class="footer-v5-group"><h2><i class="bi bi-box-seam-fill" aria-hidden="true"></i><span>占う</span></h2><button type="button" onclick="startOmikuji()"><i class="bi bi-box-seam-fill" aria-hidden="true"></i><span>今日のおみくじ</span></button><button type="button" onclick="showView('zodiac')"><i class="bi bi-stars" aria-hidden="true"></i><span>12星座</span></button><button type="button" onclick="showView('dream')"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i><span>AI夢占い</span></button><button type="button" onclick="showView('omamori')"><i class="bi bi-shield-fill-check" aria-hidden="true"></i><span>御守</span></button></section>
-<section class="footer-v5-group"><h2><i class="bi bi-journal-text" aria-hidden="true"></i><span>読む</span></h2><button type="button" onclick="showView('news')"><i class="bi bi-bell-fill" aria-hidden="true"></i><span>社務所だより</span></button><button type="button" onclick="showView('column')"><i class="bi bi-journal-text" aria-hidden="true"></i><span>神籤草子</span></button></section>
-<section class="footer-v5-group"><h2><i class="bi bi-clock-history" aria-hidden="true"></i><span>記録</span></h2><button type="button" onclick="showView('history')"><i class="bi bi-clock-history" aria-hidden="true"></i><span>おみくじの轍</span></button><button type="button" onclick="showView('stats')"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i><span>参拝記録</span></button><button type="button" onclick="showView('prefecture')"><i class="bi bi-map-fill" aria-hidden="true"></i><span>全国の運気</span></button><button type="button" onclick="showView('site-history')"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>天命乃杜の変遷</span></button></section>
+<section class="footer-v5-group"><h2><i class="bi bi-journal-text" aria-hidden="true"></i><span>読む</span></h2><button type="button" onclick="showView('news')"><i class="bi bi-newspaper" aria-hidden="true"></i><span>社務所だより</span></button><button type="button" onclick="showView('column')"><i class="bi bi-journal-text" aria-hidden="true"></i><span>神籤草子</span></button></section>
+<section class="footer-v5-group"><h2><i class="bi bi-history" aria-hidden="true"></i><span>記録</span></h2><button type="button" onclick="showView('history')"><i class="bi bi-history" aria-hidden="true"></i><span>おみくじの轍</span></button><button type="button" onclick="showView('stats')"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i><span>参拝記録</span></button><button type="button" onclick="showView('prefecture')"><i class="bi bi-map-fill" aria-hidden="true"></i><span>全国の運気</span></button><button type="button" onclick="showView('site-history')"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>天命乃杜の変遷</span></button></section>
 <section class="footer-v5-group"><h2><i class="bi bi-list" aria-hidden="true"></i><span>その他</span></h2><button type="button" onclick="handleProfileClick()"><i class="bi bi-person-circle" aria-hidden="true"></i><span>ログイン</span></button><button type="button" onclick="showView('settings')"><i class="bi bi-sliders2" aria-hidden="true"></i><span>環境・表示設定</span></button><button type="button" onclick="openTranslationPanel()" aria-haspopup="dialog" aria-controls="translation-dialog"><i class="bi bi-translate" aria-hidden="true"></i><span>表示言語</span></button><a href="https://tenmei-mori-status.pages.dev" target="_blank" rel="noopener noreferrer"><i class="bi bi-activity" aria-hidden="true"></i><span>サービス状況</span><i class="bi bi-box-arrow-up-right footer-v5-external" aria-hidden="true"></i></a><button type="button" onclick="showView('developer')"><i class="bi bi-code-slash" aria-hidden="true"></i><span>開発者について</span></button><button type="button" onclick="showView('about')"><i class="bi bi-info-circle" aria-hidden="true"></i><span>当サイトについて</span></button><button type="button" onclick="showView('privacy')"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>プライバシー</span></button><button type="button" onclick="showView('howto')"><i class="bi bi-question-circle" aria-hidden="true"></i><span>使い方</span></button><button type="button" onclick="showView('lab')"><i class="bi bi-flask-fill" aria-hidden="true"></i><span>TENMEI Labs</span></button><button type="button" onclick="window.TenmeiNotificationCenter?.open()"><i class="bi bi-bell-fill" aria-hidden="true"></i><span>通知履歴</span></button></section>
 </nav><div class="footer-v5-bottom"><span>© <span id="footer-copyright-year">2027</span> 天命乃杜 / nden148</span><button type="button" class="footer-v5-utility-action" onclick="openCookiePreferences()"><i class="bi bi-sliders2" aria-hidden="true"></i><span>クッキー設定</span></button></div></div></footer>
 
@@ -13620,10 +13638,10 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
     </dialog>
 
     <!-- プロフィール編集モーダル (修正版) -->
-    <div id="edit-profile-modal" onclick="if(event.target === this) this.style.display='none'">
+    <div id="edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" onclick="if(event.target === this) closeEditProfileModal()">
         <div class="bg-white dark:bg-zinc-900 p-6 rounded-xl w-full max-w-md mx-4 shadow-2xl border border-gray-200 dark:border-gray-700 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold">プロフィール編集</h3>
+                <h3 class="text-xl font-bold" id="edit-profile-title">プロフィール編集</h3>
                 <button type="button" onclick="resetProfileEdit()" class="text-sm text-red-500 hover:underline" style="min-height:48px; min-width:48px; padding:8px 16px;">リセット</button>
             </div>
             
@@ -13644,8 +13662,8 @@ body:has(#tutorial-overlay.active) .cookie-banner { visibility: hidden !importan
             <textarea id="edit-bio" class="w-full mb-6 h-32 themed-input" placeholder="自己紹介を入力..."></textarea>
             
             <div class="flex justify-end gap-2">
-                <button onclick="document.getElementById('edit-profile-modal').style.display='none'" class="px-4 py-2 rounded border hover:bg-gray-100 dark:hover:bg-zinc-800">キャンセル</button>
-                <button onclick="saveProfileChanges()" class="btn-primary px-4 py-2">保存する</button>
+                <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded border hover:bg-gray-100 dark:hover:bg-zinc-800">キャンセル</button>
+                <button type="button" onclick="saveProfileChanges()" class="btn-primary px-4 py-2">保存する</button>
             </div>
         </div>
     </div>
@@ -13842,14 +13860,14 @@ function escapeHtml(str) {
             let y, scale, opacity;
 
             if (expanded) {
-                // 下配置のため、古い通知ほど上へ積み上げる
-                y = -cumulativeY;
+                // 上部配置のため、古い通知ほど下へ積み上げる
+                y = cumulativeY;
                 scale = 1;
                 opacity = 1;
                 cumulativeY += el.offsetHeight + EXPAND_GAP;
             } else {
                 const clampedDepth = Math.min(depth, MAX_STACK_DEPTH);
-                y = -clampedDepth * PEEK_STEP;
+                y = clampedDepth * PEEK_STEP;
                 scale = 1 - clampedDepth * 0.045;
                 opacity = depth === 0 ? 1 : (depth < MAX_STACK_DEPTH ? 0.55 : 0);
             }
@@ -13914,7 +13932,31 @@ function escapeHtml(str) {
         toastEl.addEventListener('pointercancel', endDrag);
     }
 
-    window.showToast = function(message, type = 'info', title = '') {
+    // 自動トースト（季節・周年告知等）は、チュートリアル表示中・クッキーバナー未回答中は
+    // 出さずにキューへ回し、初回フロー完了後に表示する（同意取得や案内を遮らないため）。
+    const autoToastQueue = [];
+    let autoToastTimer = null;
+    const autoToastBlocked = () => {
+        const tutorial = document.getElementById('tutorial-overlay');
+        if (tutorial && tutorial.classList.contains('active')) return true;
+        const banner = document.getElementById('cookie-banner');
+        if (banner && !banner.hidden) return true;
+        return false;
+    };
+    const flushAutoToasts = () => {
+        if (autoToastBlocked()) return;
+        if (autoToastTimer) { clearInterval(autoToastTimer); autoToastTimer = null; }
+        while (autoToastQueue.length) {
+            const next = autoToastQueue.shift();
+            window.showToast(next.message, next.type, next.title, Object.assign({}, next.options, { auto: false }));
+        }
+    };
+    window.showToast = function(message, type = 'info', title = '', options = {}) {
+        if (options && options.auto && autoToastBlocked()) {
+            autoToastQueue.push({ message, type, title, options });
+            if (!autoToastTimer) autoToastTimer = setInterval(flushAutoToasts, 500);
+            return;
+        }
         let container = document.getElementById('toast-container');
         if (!container) {
             container = document.createElement('div');
@@ -13998,11 +14040,13 @@ function escapeHtml(str) {
             easing: 'linear',
             fill: 'forwards'
         });
-        // ホバー中（＝展開して読んでいる最中）はカウントダウンを止め、離れたら再開する
+        // ホバー中・フォーカス中（＝展開して読んでいる最中）はカウントダウンを止め、離れたら再開する
         const onEnter = () => progressAnim.pause();
-        const onLeave = () => progressAnim.play();
+        const onLeave = () => { if (!container.matches(':hover') && !container.contains(document.activeElement)) progressAnim.play(); };
         container.addEventListener('mouseenter', onEnter);
         container.addEventListener('mouseleave', onLeave);
+        container.addEventListener('focusin', onEnter);
+        container.addEventListener('focusout', onLeave);
 
         // 表示アニメーション（少し遅らせて発火）
         requestAnimationFrame(() => {
@@ -14017,6 +14061,8 @@ function escapeHtml(str) {
         toast.addEventListener('remove', () => {
             container.removeEventListener('mouseenter', onEnter);
             container.removeEventListener('mouseleave', onLeave);
+            container.removeEventListener('focusin', onEnter);
+            container.removeEventListener('focusout', onLeave);
         });
     };
 
@@ -14091,7 +14137,7 @@ function escapeHtml(str) {
                     const next = e.shiftKey
                         ? (idx <= 0 ? focusables.length - 1 : idx - 1)
                         : (idx === focusables.length - 1 ? 0 : idx + 1);
-                    focusables[next].focus();
+                    focusables[next]?.focus();
                 }
             };
 
@@ -14106,7 +14152,7 @@ function escapeHtml(str) {
                 overlay.classList.add('active');
                 // 危険な操作をEnterキーの誤操作で実行してしまわないよう、
                 // デフォルトフォーカスは常に「キャンセル」側に置く
-                btnCancel.focus();
+                btnCancel?.focus();
             });
         });
     };
@@ -14449,7 +14495,7 @@ let historyPageState = {
         if (t.includes('セキュリティ')) return 'bi-shield-lock-fill';
         if (t.includes('不具合') || t.includes('バグ')) return 'bi-bug';
         if (t.includes('メンテナンス') || t.includes('システム')) return 'bi-cone-striped';
-        if (t.includes('新機能')) return 'bi-stars';
+        if (t.includes('新機能')) return 'bi-badge-plus';
         if (t.includes('デザイン') || t.includes('意匠') || t.includes('改装')) return 'bi-palette';
         if (t.includes('解説') || t.includes('規約') || t.includes('技術')) return 'bi-book';
         if (t.includes('挨拶') || t.includes('イベント')) return 'bi-flower1';
@@ -14856,7 +14902,7 @@ window.renderFullColumnView = function() {
     if (totalItems === 0) {
         container.innerHTML = `
             <div class="column-library-empty">
-                <i class="bi bi-journal-x" aria-hidden="true"></i>
+                <i class="bi bi-search-x" aria-hidden="true"></i>
                 <p>該当する読み物が見つかりませんでした。</p>
             </div>`;
         pagination.innerHTML = '';
@@ -15469,7 +15515,7 @@ window.renderPrefectureMap = function() {
     });
     _prefMap._tenmeiDate = dateStr;
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 18
     }).addTo(_prefMap);
@@ -15759,7 +15805,7 @@ function generatePrefectureText(prefName, score, rng, index) {
             
             const btn = event.target.closest('button');
             const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> 生成中...';
+            btn.innerHTML = '<i class="bi bi-loader-circle tm-inline-loader" aria-hidden="true"></i> 生成中...';
             btn.disabled = true;
 
             // ★変更(PageSpeed対応): html-to-imageはこの機能を使う瞬間まで未読み込みなので先に読み込む
@@ -17804,6 +17850,7 @@ function resetSearch() {
                 const selectedIndex = Math.max(0, state.options.findIndex((option) => option.value === state.input.value));
                 const selected = state.options[selectedIndex];
                 state.valueNode.textContent = selected.detail ? `${selected.symbol ? `${selected.symbol} ` : ''}${selected.label} (${selected.detail})` : `${selected.symbol ? `${selected.symbol} ` : ''}${selected.label}`;
+                if (state.root.dataset.controlLabel) state.trigger.setAttribute('aria-label', `${state.root.dataset.controlLabel}。現在の選択は${state.valueNode.textContent}`);
                 state.optionNodes.forEach((optionNode, index) => {
                     const isSelected = index === selectedIndex;
                     optionNode.setAttribute('aria-selected', String(isSelected));
@@ -18114,7 +18161,18 @@ function resetSearch() {
                 const state = choiceStates.get(id);
                 const root = state?.root || document.querySelector('[data-control-kind="choice"][data-control-id="' + id + '"]');
                 if (root) root.dataset.options = JSON.stringify(normalized);
-                if (!state) return false;
+                if (!state) {
+                    // 未構築でも現在値表示だけは更新する（画面切替直後の空白表示防止）。
+                    const input = document.getElementById(id);
+                    const valueNode = root ? root.querySelector('.tenmei-choice__value') : null;
+                    const selected = normalized.find((option) => option.value === (input ? input.value : '')) || normalized[0];
+                    if (valueNode && selected) {
+                        valueNode.textContent = selected.detail ? `${selected.symbol ? `${selected.symbol} ` : ''}${selected.label} (${selected.detail})` : `${selected.symbol ? `${selected.symbol} ` : ''}${selected.label}`;
+                        const trigger = root.querySelector('.tenmei-choice__trigger');
+                        if (trigger && root.dataset.controlLabel) trigger.setAttribute('aria-label', `${root.dataset.controlLabel}。現在の選択は${valueNode.textContent}`);
+                    }
+                    return false;
+                }
                 state.options = normalized;
                 state.listbox.innerHTML = normalized.map((option, index) => `<button type="button" class="tenmei-choice__option" id="${id}-option-${index}" role="option" aria-selected="false" data-option-index="${index}"><span class="tenmei-choice__option-label">${escapeHTML(option.symbol ? `${option.symbol} ` : '')}${escapeHTML(option.label)}</span><span class="tenmei-choice__option-detail">${escapeHTML(option.detail || '')}</span><i class="bi bi-check2 tenmei-choice__option-check" aria-hidden="true" hidden></i></button>`).join('');
                 state.optionNodes = [...state.listbox.querySelectorAll('.tenmei-choice__option')];
@@ -18419,7 +18477,7 @@ ${getShareUrl()}`;
             const input=document.getElementById('worry-input'),btn=document.getElementById('worry-submit-btn'),area=document.getElementById('worry-response-area'),worry=(input?.value||'').trim();
             if(!worry){if(window.showToast)window.showToast('相談したい内容を入力してください。','warning','',{ history: false });return;}
             if(!currentState.lastResult){if(window.showToast)window.showToast('おみくじの結果が見つかりません。','error');return;}
-            btn.disabled=true;btn.innerHTML='<i class="bi bi-hourglass-split" aria-hidden="true"></i> 考え中...';showUnifiedAiLoading(area,'DIVINATION COMPANION');
+            btn.disabled=true;btn.innerHTML='<i class="bi bi-loader-circle tm-inline-loader" aria-hidden="true"></i> 考え中...';showUnifiedAiLoading(area,'DIVINATION COMPANION');
             const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),45000);
             try{const res=await fetch(`${API_BASE}/api/worry-consult`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({worry,omikujiType:currentState.lastResult.type}),signal:ctl.signal});const {finalData,accumulated}=await consumeUnifiedAiStream(res,area);clearTimeout(timeout);const responseTime=finalData.response_time_ms!=null?(finalData.response_time_ms/1000).toFixed(1):null;const modelUsed=finalData.model_used||'@cf/zai-org/glm-4.7-flash';setupUnifiedAiResponseControls(area,{kicker:'DIVINATION COMPANION',infoTitle:'AI悩み相談について',infoText:`<dl class="tenmei-ai-info-list"><div><dt>使用モデル</dt><dd>${escapeHtml(modelUsed)}</dd></div><div><dt>入力</dt><dd>今日のおみくじ「${escapeHtml(currentState.lastResult.type||'不明')}」と今回入力した相談内容（${escapeHtml(worry)}）</dd></div><div><dt>出力</dt><dd>120文字以内の短い一般的な助言</dd></div>${responseTime!==null?`<div><dt>応答時間</dt><dd>約${escapeHtml(responseTime)}秒</dd></div>`:''}<div><dt>保存</dt><dd>相談内容・AI回答はデータベースに保存されません。</dd></div><div><dt>注意</dt><dd>医療・法律・金融などの専門的判断や断定的な予言を行うものではありません。</dd></div></dl>`});renderUnifiedAiMarkdown(area.querySelector('[data-ai-response-text]'),finalData.advice||finalData.text||accumulated||'');area.classList.remove('hidden','is-loading');}
             catch(e){clearTimeout(timeout);console.error(e);area.classList.remove('is-loading');if(window.showToast)window.showToast(e.name==='AbortError'?'AIの応答に時間がかかりすぎたため中断しました。':(e.message||'相談中にエラーが発生しました。'),'error','',e.name==='AbortError'?{ history: false }:undefined);}
@@ -18436,7 +18494,7 @@ ${getShareUrl()}`;
             if(!dream){if(window.showToast)window.showToast('見た夢の内容を入力してください。','warning','',{ history: false });return;}
             if(dream.length>400){if(window.showToast)window.showToast('夢の内容は400文字以内で入力してください。','warning','',{ history: false });return;}
             if(!currentState.user){openMemberLoginDialog('dream',btn||document.activeElement);return;}
-            btn.disabled=true;btn.innerHTML='<i class="bi bi-hourglass-split" aria-hidden="true"></i> 読み解き中...';showUnifiedAiLoading(area,'DREAM INTERPRETATION');
+            btn.disabled=true;btn.innerHTML='<i class="bi bi-loader-circle tm-inline-loader" aria-hidden="true"></i> 読み解き中...';showUnifiedAiLoading(area,'DREAM INTERPRETATION');
             const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),45000);
             try{const res=await authFetch(`${API_BASE}/api/dream-fortune`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dream}),signal:ctl.signal});if(res.status===401)throw new Error('セッションが切れています。再度ログインしてください。');const {finalData,accumulated}=await consumeUnifiedAiStream(res,area);clearTimeout(timeout);const responseTime=finalData.response_time_ms!=null?(finalData.response_time_ms/1000).toFixed(1):null;const modelUsed=finalData.model_used||'@cf/zai-org/glm-4.7-flash';setupUnifiedAiResponseControls(area,{kicker:'DREAM INTERPRETATION',infoTitle:'AI夢占いについて',infoText:`<dl class="tenmei-ai-info-list"><div><dt>使用モデル</dt><dd>${escapeHtml(modelUsed)}</dd></div><div><dt>入力</dt><dd>今回入力した夢の内容（最大400文字）</dd></div><div><dt>出力</dt><dd>150文字以内の夢占い的な解釈</dd></div>${responseTime!==null?`<div><dt>応答時間</dt><dd>約${escapeHtml(responseTime)}秒</dd></div>`:''}<div><dt>保存</dt><dd>夢の本文・AIによる解釈・生成日時は会員向けの夢の記録として保存されます。</dd></div><div><dt>注意</dt><dd>夢占いは科学的に確立した診断や予言ではありません。夢の内容を振り返るための娯楽・内省向けの解釈です。</dd></div></dl>`});renderUnifiedAiMarkdown(area.querySelector('[data-ai-response-text]'),finalData.interpretation||finalData.text||accumulated||'');area.classList.remove('hidden','is-loading');if(input)input.value='';loadDreamHistory();}
             catch(e){clearTimeout(timeout);console.error(e);area.classList.remove('is-loading');if(window.showToast)window.showToast(e.name==='AbortError'?'AIの応答に時間がかかりすぎたため中断しました。':(e.message||'夢占い中にエラーが発生しました。'),'error','',e.name==='AbortError'?{ history: false }:undefined);}
@@ -18483,7 +18541,7 @@ ${getShareUrl()}`;
             btn.disabled = true;
             if (summarySection) { summarySection.setAttribute('aria-busy', 'true'); summarySection.classList.add('is-loading'); }
             const originalBtnHtml = btn.innerHTML;
-            btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i><span>要約中...</span>';
+            btn.innerHTML = '<i class="bi bi-loader-circle tm-inline-loader" aria-hidden="true"></i><span>要約中...</span>';
 
             // 他のAI機能と同じ共通レスポンスシェルを使い、生成中・回答・情報・評価の見た目を統一する。
             resultArea.classList.remove('hidden');
@@ -18786,7 +18844,7 @@ ${getShareUrl()}`;
             if (currentState.lastImageBlob && await tryNativeShare(fullText)) return;
             // PC/フォールバック: 画像保存 + 本文入りの投稿画面
             downloadShareImage();
-            const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(fullText)}`;
+            const intent = `https://x.com/intent/post?text=${encodeURIComponent(fullText)}`;
             window.open(intent, '_blank', 'noopener,noreferrer');
         }
 
@@ -18941,7 +18999,7 @@ ${getShareUrl()}`;
             const btn = document.getElementById('discord-share-btn');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="bi bi-hourglass-split" style="font-size:32px; margin-bottom:8px;" aria-hidden="true"></i><span>送信中...</span>';
+                btn.innerHTML = '<i class="bi bi-loader-circle tm-inline-loader" style="font-size:32px; margin-bottom:8px;" aria-hidden="true"></i><span>送信中...</span>';
             }
 
             try {
@@ -19283,7 +19341,7 @@ function handleOtpInput(el, index) {
         el.classList.add('filled');
         const boxes = getOtpBoxes();
         if (index < boxes.length - 1) {
-            boxes[index + 1].focus();
+            boxes[index + 1]?.focus();
         } else {
             el.blur(); // 最後の桁を入れたらキーボードを閉じる(モバイル)
         }
@@ -19295,14 +19353,14 @@ function handleOtpInput(el, index) {
 function handleOtpKeydown(e, index) {
     const boxes = getOtpBoxes();
     if (e.key === 'Backspace' && !e.target.value && index > 0) {
-        boxes[index - 1].focus();
+        boxes[index - 1]?.focus();
         boxes[index - 1].value = '';
         boxes[index - 1].classList.remove('filled');
         syncOtpHiddenValue();
     } else if (e.key === 'ArrowLeft' && index > 0) {
-        boxes[index - 1].focus();
+        boxes[index - 1]?.focus();
     } else if (e.key === 'ArrowRight' && index < boxes.length - 1) {
-        boxes[index + 1].focus();
+        boxes[index + 1]?.focus();
     }
 }
 function handleOtpPaste(e) {
@@ -20016,7 +20074,7 @@ async function logout() {
             if (me.totalScore === maxTotal) marks.push('<i class="bi bi-star-fill text-yellow-500" title="総合1位" aria-hidden="true"></i>');
             if (me.love.score === maxLove) marks.push('<i class="bi bi-heart-fill text-pink-500" title="恋愛1位" aria-hidden="true"></i>');
             if (me.money.score === maxMoney) marks.push('<i class="bi bi-currency-yen text-yellow-600" title="金運1位" aria-hidden="true"></i>');
-            if (me.work.score === maxWork) marks.push('<i class="bi bi-pencil-fill text-blue-500" title="仕事1位" aria-hidden="true"></i>');
+            if (me.work.score === maxWork) marks.push('<i class="bi bi-briefcase text-blue-500" title="仕事1位" aria-hidden="true"></i>');
 
             calendarDays.push({ 
                 month: month,
@@ -20149,9 +20207,10 @@ function createCardHTML(data) {
                     <div class="zodiac-rank-badge ${badgeClass}">${data.rank}</div>
                     <div>
                         <div class="flex items-center gap-1 mb-1">
-                            <span class="text-2xl">${data.sign.icon}</span>
+                            <span class="text-2xl" aria-hidden="true">${data.sign.icon}</span>
                             <button class="fav-star-btn ${isFav ? 'active' : ''}" 
                                     onclick="toggleFavorite('${data.sign.id}', '${data.blood}')"
+                                    aria-pressed="${isFav ? 'true' : 'false'}"
                                     aria-label="${data.sign.name} ${data.blood}型をお気に入り${isFav ? 'から外す' : 'に登録する'}">
                                 <i class="bi bi-star${isFav ? '-fill' : ''}" aria-hidden="true"></i>
                             </button>
@@ -20173,21 +20232,21 @@ function createCardHTML(data) {
                                 総合: ${data.totalScore}点
                             </span>
                             <span style="display:inline-flex;align-items:center;gap:2px;">
-                                <span class="lucky-icon-btn" data-tip="ラッキーNo.${data.luckyNum}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)">
+                                <button type="button" class="lucky-icon-btn" data-tip="ラッキーNo.${data.luckyNum}" aria-label="ラッキーNo.${data.luckyNum}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" onfocus="_gTipShow(this)" onblur="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)">
                                     <i class="bi bi-hash" style="color:#aaa;" aria-hidden="true"></i>
-                                </span>
+                                </button>
                                 <span style="color:#aaa;font-size:0.8rem;">${data.luckyNum}</span>
                             </span>
                             <span style="display:inline-flex;align-items:center;gap:2px;">
-                                <span class="lucky-icon-btn" data-tip="ラッキーアイテム：${data.item}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)">
+                                <button type="button" class="lucky-icon-btn" data-tip="ラッキーアイテム：${data.item}" aria-label="ラッキーアイテム：${data.item}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" onfocus="_gTipShow(this)" onblur="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)">
                                     <i class="bi bi-stars" style="color:#eab308;" aria-hidden="true"></i>
-                                </span>
+                                </button>
                                 <span style="color:#eab308;font-size:0.8rem;">${data.item}</span>
                             </span>
                             <span style="display:inline-flex;align-items:center;gap:2px;">
-                                <span class="lucky-icon-btn" data-tip="ラッキーカラー：${data.color}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)">
+                                <button type="button" class="lucky-icon-btn" data-tip="ラッキーカラー：${data.color}" aria-label="ラッキーカラー：${data.color}" onmouseenter="_gTipShow(this)" onmouseleave="_gTipHide()" onfocus="_gTipShow(this)" onblur="_gTipHide()" ontouchstart="_gTipShow(this)" ontouchend="setTimeout(_gTipHide,1200)">
                                     <i class="bi bi-palette" style="color:#ec4899;" aria-hidden="true"></i>
-                                </span>
+                                </button>
                                 <span style="color:#ec4899;font-size:0.8rem;">${data.color}</span>
                             </span>
                         </div>
@@ -20221,7 +20280,7 @@ function createCardHTML(data) {
                     </div>
                     <div>
                         <div class="flex justify-between text-sm font-bold mb-0.5">
-                            <span class="flex items-center gap-1"><i class="bi bi-book-fill text-blue-500" aria-hidden="true"></i> 仕事</span>
+                            <span class="flex items-center gap-1"><i class="bi bi-briefcase text-blue-500" aria-hidden="true"></i> 仕事</span>
                             <span>${data.work.score}</span>
                         </div>
                         <div style="height:4px; background:#eee; border-radius:2px; overflow:hidden;">
@@ -20509,8 +20568,15 @@ function renderServerPagination(currentPage, totalItems, perPage) {
         });
     }
     function closeMobileNavSheets() {
+        // シート内にフォーカスがあるまま閉じる場合は、対応するタブへ戻す。
+        const focusedSheet = document.activeElement && document.activeElement.closest
+            ? document.activeElement.closest('.tm-mobile-sheet') : null;
         document.querySelectorAll('.tm-mobile-sheet').forEach(sheet => { sheet.hidden = true; });
         document.querySelectorAll('.mobile-tab-btn[aria-controls]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+        if (focusedSheet) {
+            const tab = document.querySelector('.mobile-tab-btn[aria-controls="' + focusedSheet.id + '"]');
+            if (tab) tab.focus?.();
+        }
     }
     function toggleMobileNavSheet(category) {
         const sheet = document.getElementById('mobile-sheet-' + category);
@@ -20520,7 +20586,14 @@ function renderServerPagination(currentPage, totalItems, perPage) {
         sheet.hidden = !willOpen;
         const btn = document.querySelector('.mobile-tab-btn[data-mobile-nav="' + category + '"]');
         if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) sheet.querySelector('button, a')?.focus();
+        else if (btn) btn.focus?.();
     }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const openSheet = document.querySelector('.tm-mobile-sheet:not([hidden])');
+        if (openSheet) { event.preventDefault(); closeMobileNavSheets(); }
+    });
     const originalShowView = window.showView; // 既存の関数を退避（または直接書き換え）
     
     // ==========================================
@@ -20631,6 +20704,8 @@ function renderServerPagination(currentPage, totalItems, perPage) {
         }
         if(viewId === 'omamori' && typeof OmamoriSystem !== 'undefined') OmamoriSystem.reset(true);
 
+        // 画面切替（active付与）後に、その画面の選択コントロールを構築して現在値を表示する。
+        if (window.TenmeiCustomControls && typeof window.TenmeiCustomControls.buildVisible === 'function') window.TenmeiCustomControls.buildVisible();
         if(viewId === 'stats') {
             const lock = document.getElementById('stats-lock');
             const wrapper = document.getElementById('stats-content-wrapper');
@@ -20713,7 +20788,7 @@ function calculateMemberRank(stats) {
     return { name: "一般参拝者", class: "rank-normal", icon: "bi-person" };
 }
 
-const googleBrandMark = "<img class=\"google-brand-mark\" src=\"https://developers.google.com/static/identity/images/g-logo.png\" alt=\"\" aria-hidden=\"true\" width=\"22\" height=\"22\">";
+const googleBrandMark = "<img class=\"google-brand-mark\" src=\"assets/brand/google-g.png\" alt=\"\" aria-hidden=\"true\" width=\"20\" height=\"20\">";
 
 // ログイン画面・アカウント設定・更新の軌跡で、Google公式の最新Gアイコンを共通使用する。
 document.querySelectorAll('[data-google-brand-mark]').forEach((node) => {
@@ -20729,7 +20804,7 @@ async function renderSettingsDashboard() {
     const user = currentState.user;
     const safeEmail = escapeHtml(user.email || '');
     const safeName = escapeHtml(user.username || '参拝者');
-    let rankInfo = { name: '確認中...', class: 'rank-normal', icon: 'bi-hourglass' };
+    let rankInfo = { name: '確認中...', class: 'rank-normal', icon: 'bi-loader-circle' };
 
     try {
         const res = await authFetch(`${API_BASE}/api/user/profile?username=${encodeURIComponent(user.username)}`, { method: 'GET' });
@@ -20799,7 +20874,7 @@ async function renderSettingsDashboard() {
             .account-settings-v2-row { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:24px 0; border-top:1px solid var(--tm-border); box-sizing:border-box; }
             .account-settings-v2-row-main { display:flex; align-items:center; gap:12px; min-width:0; }
             .account-settings-v2-icon { display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border-radius:0; background:transparent; border:0; color:var(--tm-gold-text); font-size:var(--tm-icon-size); }
-            .account-settings-v2-secondary .google-brand-mark { width:22px; height:22px; flex-basis:22px; }
+            .account-settings-v2-secondary .google-brand-mark { width:20px; height:20px; flex-basis:20px; }
             .account-settings-v2-status.is-connected { background:color-mix(in srgb,#16a34a 12%,transparent); color:#16803d; }
             .account-settings-v2-status.is-unconnected { background:color-mix(in srgb,var(--text-sub) 10%,transparent); color:var(--text-sub); }
             .account-settings-v2-row h4 { margin:0; font-family:var(--tm-font-heading); font-size:20px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
@@ -20844,7 +20919,7 @@ async function renderSettingsDashboard() {
             </header>
             <section class="account-settings-v2-profile" aria-label="アカウント概要">
                 <span class="account-settings-v2-avatar" aria-hidden="true"><i class="bi bi-person-fill" aria-hidden="true"></i></span>
-                <div class="account-settings-v2-profile-main"><div class="tm-help-heading-row tm-help-heading-row--rank"><span class="rank-badge-base ${rankInfo.class}"><i class="bi ${rankInfo.icon}" aria-hidden="true"></i> ${rankInfo.name}</span><button class="tm-help-trigger" type="button" data-tm-help="rank" aria-label="「称号」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「称号」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><h3>${safeName}</h3><p>${safeEmail}</p></div>
+                <div class="account-settings-v2-profile-main"><div class="tm-help-heading-row tm-help-heading-row--rank"><span class="rank-badge-base ${rankInfo.class}"><i class="bi ${rankInfo.icon}" aria-hidden="true"></i> ${rankInfo.name}</span><button class="tm-help-trigger" type="button" data-tm-help="rank" aria-label="「称号」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button></div><h3>${safeName}</h3><p>${safeEmail}</p></div>
             </section>
             <section class="account-settings-v2-section" aria-labelledby="account-details-heading">
                 <div class="account-settings-v2-section-head"><div><p class="account-settings-v2-kicker"><i class="bi bi-person-vcard" aria-hidden="true"></i> ACCOUNT DETAILS</p><h3 id="account-details-heading">登録情報</h3></div><p class="account-settings-v2-section-note">ユーザー名やパスワードを変更できます。</p></div>
@@ -20871,19 +20946,19 @@ async function renderSettingsDashboard() {
                 <div class="account-settings-v2-section-head"><div><p class="account-settings-v2-kicker"><i class="bi bi-grid-1x2" aria-hidden="true"></i> SHORTCUTS</p><h3 id="account-shortcuts-heading">ショートカット</h3></div><p class="account-settings-v2-section-note">参拝履歴・参拝の記録・表示設定へすばやくアクセスできます。</p></div>
                 <div class="account-settings-v2-shortcuts">
                     <button type="button" class="account-settings-v2-shortcut" onclick="showView('history')">
-                        <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                        <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-history" aria-hidden="true"></i></span>
                         <span class="account-settings-v2-shortcut-copy"><strong>おみくじの轍</strong><small>これまでの参拝履歴や運勢の記録を確認します。</small></span>
-                        <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
+                        <i class="bi bi-arrow-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
                     </button>
                     <button type="button" class="account-settings-v2-shortcut" onclick="showView('stats')">
                         <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i></span>
                         <span class="account-settings-v2-shortcut-copy"><strong>参拝の記録</strong><small>参拝数や運勢の傾向を確認します。</small></span>
-                        <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
+                        <i class="bi bi-arrow-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
                     </button>
                     <button type="button" class="account-settings-v2-shortcut" onclick="showView('settings')">
                         <span class="account-settings-v2-shortcut-icon" aria-hidden="true"><i class="bi bi-sliders2" aria-hidden="true"></i></span>
                         <span class="account-settings-v2-shortcut-copy"><strong>環境・表示設定</strong><small>テーマや表示方法を変更します。</small></span>
-                        <i class="bi bi-arrow-up-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
+                        <i class="bi bi-arrow-right account-settings-v2-shortcut-arrow" aria-hidden="true"></i>
                     </button>
                 </div>
             </section>
@@ -21015,7 +21090,20 @@ async function renderSettingsDashboard() {
     // --- プロフィール編集関連 ---
 
     // 編集モーダルを開く
+    let editProfileReturnFocus = null;
+    function closeEditProfileModal() {
+        const modal = document.getElementById('edit-profile-modal');
+        if (modal) modal.style.display = 'none';
+        if (editProfileReturnFocus && document.contains(editProfileReturnFocus)) editProfileReturnFocus.focus?.();
+        editProfileReturnFocus = null;
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const modal = document.getElementById('edit-profile-modal');
+        if (modal && modal.style.display === 'flex') { event.preventDefault(); closeEditProfileModal(); }
+    });
     function openEditProfileModal(bio, title, icon, color) {
+        editProfileReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         const bioInput = document.getElementById('edit-bio');
         const titleInput = document.getElementById('edit-title');
         
@@ -21031,6 +21119,7 @@ async function renderSettingsDashboard() {
         
         const modal = document.getElementById('edit-profile-modal');
         if(modal) modal.style.display = 'flex';
+        document.getElementById('edit-title')?.focus();
     }
 
 // アイコン・色データ
@@ -21054,7 +21143,7 @@ async function renderSettingsDashboard() {
             'bi-heart': 'ハート',
             'bi-moon-stars': '月と星',
             'bi-sun': '太陽',
-            'bi-sun-fill': '太陽（塗りつぶし）',
+            'bi-sun-fill': '太陽（やわらかい光）',
             'bi-tree': '木',
             'bi-cloud': '雲',
             'bi-droplet': 'しずく',
@@ -21087,8 +21176,9 @@ async function renderSettingsDashboard() {
         function renderColorSelector() {
             const container = document.getElementById('color-selector');
             const colorMap = { 'gray':'#9ca3af', 'red':'#ef4444', 'blue':'#3b82f6', 'green':'#10b981', 'yellow':'#eab308', 'purple':'#a855f7', 'pink':'#ec4899', 'black':'#1f2937' };
+            const colorLabels = { 'gray':'グレー', 'red':'赤', 'blue':'青', 'green':'緑', 'yellow':'黄', 'purple':'紫', 'pink':'ピンク', 'black':'黒' };
             container.innerHTML = profileColors.map(c => `
-                <div class="color-option ${c === selectedColor ? 'selected' : ''}" style="background-color: ${colorMap[c]}" onclick="selectedColor='${c}'; renderColorSelector()"></div>
+                <button type="button" class="color-option ${c === selectedColor ? 'selected' : ''}" style="background-color: ${colorMap[c]}" aria-label="アイコンの色：${colorLabels[c] || c}" aria-pressed="${c === selectedColor ? 'true' : 'false'}" title="${colorLabels[c] || c}" onclick="selectedColor='${c}'; renderColorSelector()"></button>
             `).join('');
         }
 
@@ -21123,7 +21213,7 @@ async function renderSettingsDashboard() {
                 });
                 if (res.ok) {
                     showToast("プロフィールを更新しました", "success", '', { history: true });
-                    document.getElementById('edit-profile-modal').style.display = 'none';
+                    closeEditProfileModal();
                     loadUserProfile(currentState.user.username);
                 } else {
                     showToast("更新に失敗しました", "error");
@@ -21511,13 +21601,13 @@ function renderTurnstileForMode(mode) {
         // validateAuthField は表示の更新と同時に true/false を返すため、ここで結果を必ず確認する
         const emailValid = validateAuthField(emailEl, false);
         if (!emailValid) {
-            emailEl.focus();
+            emailEl?.focus();
             return showToast("メールアドレスの形式が正しくありません", "warning", '', { history: false });
         }
         if (mode === 'register') {
             const passValid = validateAuthField(passEl, false);
             if (!passValid) {
-                passEl.focus();
+                passEl?.focus();
                 return showToast("パスワードは8文字以上で入力してください", "warning", '', { history: false });
             }
         }
@@ -22327,7 +22417,7 @@ changes: [
 {
 icon: 'bi-translate', title: '多言語表示の翻訳を完了',
 changes: [
-{ type: 'change', text: '日本語以外の11言語の静的な翻訳辞書は、Ver.4.4時点では原文3,895件に対して翻訳2,273件で未完了でした。Ver.5.0で原文全件に訳を収録し、その後の追加後も原文4,293件のすべてに11言語の訳があります。辞書は言語別のファイルへ分割しています。', sourceIds: [93]}
+{ type: 'change', text: '日本語以外の11言語の静的な翻訳辞書は、Ver.4.4時点では原文3,895件に対して翻訳2,273件で未完了でした。Ver.5.0で原文全件に訳を収録し、その後の追加後も原文4,297件のすべてに11言語の訳があります。辞書は言語別のファイルへ分割しています。', sourceIds: [93]}
 ]
 },
 {
@@ -22338,12 +22428,21 @@ changes: [
 ]
 },
 {
-icon: 'bi-shield-check', title: 'プライバシーポリシー第39版・第40版へ改定',
+icon: 'bi-shield-check', title: 'プライバシーポリシー第39版・第40版・第41版・第42版、当サイトについて第31版へ改定',
 changes: [
 { type: 'change', text: '2026年12月25日付でプライバシーポリシーを第39版へ改定しました。第5条のAI夢占いについて、夢の記録の閲覧場所の表記を、存在しない「マイページ」から現行の「AI夢占い」画面の「夢の記録」に合わせて正確化しました。'},
+{ type: 'change', text: '2027年1月1日付でプライバシーポリシーを第40版へ改定しました。第7条に通知履歴の保存仕様を追記し、重要なお知らせや警告、ログイン完了などの通知が端末のブラウザ内（localStorage）に最大100件まで保存されること、サーバーへ送信されないこと、メールアドレスを履歴に残さないこと、通知履歴画面からの個別削除・全削除とログアウト時・アカウント削除時の消去を明記しました。'},
 { type: 'change', text: '2027年1月1日付でプライバシーポリシーを第41版、当サイトについてを第31版へ改定しました。公式Discord参拝所で感想・不具合・改善提案を受け付けている実態に合わせて連絡窓口の記載を統一し、外部サービス・localStorage保存項目・削除対象の記載を実態に合わせて是正しました。'},
-{ type: 'change', text: '2027年1月1日付でプライバシーポリシーを第42版へ改定しました。第7条のセッション有効期間の説明を実装（発行から30日の絶対期限で、ログイン状態の確認では延長されず、期限切れ記録は照合時に削除）に合わせて是正し、第5条の特記事項を、通常アイコンは同一オリジン配信のLucide SVGであること、Discord・GitHub等のブランドマークも同一オリジンから配信することに合わせて是正しました。' },
-{ type: 'change', text: '2027年1月1日付でプライバシーポリシーを第40版へ改定しました。第7条に通知履歴の保存仕様を追記し、重要なお知らせや警告、ログイン完了などの通知が端末のブラウザ内（localStorage）に最大100件まで保存されること、サーバーへ送信されないこと、メールアドレスを履歴に残さないこと、通知履歴画面からの個別削除・全削除とログアウト時・アカウント削除時の消去を明記しました。'}
+{ type: 'change', text: '2027年1月1日付でプライバシーポリシーを第42版へ改定しました。第7条のセッション有効期間の説明を実装（発行から30日の絶対期限で、ログイン状態の確認では延長されず、期限切れ記録は照合時に削除）に合わせて是正し、第5条の特記事項を、通常アイコンは同一オリジン配信のLucide SVGであること、Discord・GitHub等のブランドマークも同一オリジンから配信することに合わせて是正しました。'}
+]
+},
+{
+icon: 'bi-stars', title: '2027年1月2日の全体改善（UI・ブランドアイコン・文章の見直し）',
+changes: [
+{ type: 'change', text: '2027年1月2日に、通知の表示位置と自動通知の排他、選択コントロールの現在値表示、AI案内パネルのモバイル全面化、モーダル・シートのキーボード操作、タップ領域など、UIの細部を全体的に改善しました。アイコンは用途ごとに字形を分けて統一し、コラム記事のアイコンもすべて表示されるようにしました。' },
+{ type: 'change', text: 'ブランドアイコンを公式形状・公式色の素材へ差し替え、Google・LINEのマークを同一オリジン配信にしました。OGP画像とPWAのマスク対応アイコンも整えています。' },
+{ type: 'change', text: '文章の全見直しを行い、プライバシーポリシーを第43版、当サイトについてを第32版へ改定しました。解析の同意は利用状況の解析のみを許可し、広告用ストレージは常に拒否するよう実装を公開文に合わせています。記事分析ダッシュボードの数値・説明も現行値へ統一しました。' },
+{ type: 'note', text: '翻訳は11言語すべてに追随し（generation 96・原文4,297件）、AI案内知識はversion 21へ更新しています。おみくじの抽選・確率や保存データなど、機能の仕組み自体は変更していません。' }
 ]
 }
 ]
@@ -23391,7 +23490,7 @@ changes: [
         document.getElementById('ver-history-panel').classList.remove('active');
         document.body.style.overflow = '';
         if (verHistoryReturnFocus && document.contains(verHistoryReturnFocus)) {
-            window.setTimeout(function() { verHistoryReturnFocus.focus(); }, 0);
+            window.setTimeout(function() { verHistoryReturnFocus?.focus(); }, 0);
         }
         verHistoryReturnFocus = null;
     }
@@ -23934,7 +24033,7 @@ changes: [
                 <p class="ver-panel-eyebrow">UPDATE ARCHIVE</p>
                 <div class="ver-panel-title-row">
                     <h2 class="ver-panel-title">更新の軌跡</h2>
-                    <button class="tm-help-trigger" type="button" data-tm-help="ver-history" aria-label="「更新の軌跡」の解説" aria-expanded="false" aria-controls="tm-help-popover"><span class="sr-only" aria-hidden="true">「更新の軌跡」の解説</span><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button>
+                    <button class="tm-help-trigger" type="button" data-tm-help="ver-history" aria-label="「更新の軌跡」の解説" aria-expanded="false" aria-controls="tm-help-popover"><i class="bi bi-question-circle tm-help-trigger__mark" aria-hidden="true"></i></button>
                 </div>
             </div>
             <button class="ver-panel-close" type="button" onclick="closeVerHistory()" aria-label="更新の軌跡を閉じる">
@@ -23947,7 +24046,7 @@ changes: [
             <div class="ver-panel-intro">
                 <p class="ver-panel-summary">天命乃杜の歩みを、公開順に静かに辿ります。</p>
                 <p class="ver-panel-meta"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span class="ver-panel-meta-text">全<span id="ver-history-count">0</span>件の更新記録</span></p>
-                <a class="ver-panel-history-link" onclick="closeVerHistory();showView('site-history')"><i class="bi bi-clock-history" aria-hidden="true"></i>天命乃杜の変遷 ― UIと機能の歩み</a>
+                <a class="ver-panel-history-link" onclick="closeVerHistory();showView('site-history')"><i class="bi bi-history" aria-hidden="true"></i>天命乃杜の変遷 ― UIと機能の歩み</a>
             </div>
             <div class="ver-timeline">
                                 <div class="ver-timeline-item is-current" onclick="openVerDetail('v50')">
@@ -24583,8 +24682,8 @@ changes: [
                 操作に迷ったら、画面右下のAI案内も使えます。質問文・直近最大10件の会話に加え、ページタイトル、見えている見出し（最大8件）、操作ラベルと位置区分（最大12件）が送信されます。画面全体や入力欄の値は送信されません。個人情報は入力しないでください。
             </p>
             <div class="tutorial-feature-actions">
-                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('zodiac','tutorial_explore_cta'); showView('zodiac')"><i class="bi bi-stars" aria-hidden="true"></i>12星座占い</button>
-                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('omamori','tutorial_explore_cta'); showView('omamori')"><i class="bi bi-gem" aria-hidden="true"></i>デジタル御守</button>
+                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('zodiac','tutorial_explore_cta'); showView('zodiac')"><i class="bi bi-star" aria-hidden="true"></i>12星座占い</button>
+                <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('omamori','tutorial_explore_cta'); showView('omamori')"><i class="bi bi-shield-check" aria-hidden="true"></i>デジタル御守</button>
                 <button type="button" class="tutorial-feature-action" onclick="window.__tenmeiTutorialCloseReason='dismiss'; closeTutorial(); trackFeatureDiscovery('column','tutorial_explore_cta'); showView('column')"><i class="bi bi-book-half" aria-hidden="true"></i>神籤草子</button>
             </div>
         </section>
@@ -24658,7 +24757,7 @@ changes: [
         }
         try { localStorage.setItem('tenmei_tutorial_shown', '1'); } catch(e) {}
         if (lastTrigger && document.contains(lastTrigger) && typeof lastTrigger.focus === 'function') {
-            window.setTimeout(function() { lastTrigger.focus(); }, 0);
+            window.setTimeout(function() { lastTrigger?.focus(); }, 0);
         }
     };
 
@@ -24861,12 +24960,12 @@ try {
     Object.keys(eggs).forEach(function (word) { aliases[word] = word; });
     function resolveSecretWord(value) { var key = normalizeSecretWord(value); return aliases[key] || null; }
     window.__tenmeiHiddenEffectsSuppressed = false;
-    function showToast(message, type, title) {
+    function showToast(message, type, title, options) {
         if (window.__tenmeiHiddenEffectsSuppressed) return;
         try {
             if (typeof window.showToast === 'function') {
                 // 第3引数はタイトル文字列。絵文字をタイトルにしない（アイコンは種別で決まる）。
-                window.showToast(message, type || 'info', title || '');
+                window.showToast(message, type || 'info', title || '', options);
                 var container = document.getElementById('toast-container');
                 var latest = container && container.firstElementChild;
                 if (latest && latest.classList.contains('toast-notification')) latest.dataset.tenmeiHiddenEffectToast = 'true';
@@ -25139,7 +25238,7 @@ try {
                 '12/31':'今年も一年、ありがとうございました。良いお年をお迎えください。'
             };
             if(md==='1/2'&&parseInt(jstParts.year,10)>=2027){var annivYears=parseInt(jstParts.year,10)-2026;seasonal[md]=annivYears===1?'天命乃杜は本日、正式公開から一周年を迎えました。最初の一年をともに見守ってくださり、ありがとうございます。':'天命乃杜は本日、正式公開から'+annivYears+'周年を迎えました。これまでの歩みをともに見守ってくださり、ありがとうございます。';}
-            if(seasonal[md])window.addEventListener('load',function(){window.setTimeout(function(){showToast(seasonal[md],'info','🎍');},1500);try{localStorage.setItem(seasonalKey,'1');}catch(_){}},{once:true});
+            if(seasonal[md])window.addEventListener('load',function(){window.setTimeout(function(){showToast(seasonal[md],'info','🎍',{auto:true});},1500);try{localStorage.setItem(seasonalKey,'1');}catch(_){}},{once:true});
         }
     } catch (_) {}
     try {
@@ -25147,7 +25246,7 @@ try {
             try{
                 var visitKey='tenmei_visit_count',count=parseInt(localStorage.getItem(visitKey)||'0',10)+1;localStorage.setItem(visitKey,String(count));
                 var milestones={7:'これで7回目の参拝です。続けることも、立派なご縁です。',30:'30回目の参拝、おめでとうございます。日々の積み重ねに天命も応えていることでしょう。',100:'100回目の参拝です。長くお付き合いいただき、ありがとうございます。'};
-                if(milestones[count])window.setTimeout(function(){showToast(milestones[count],'success','⛩️');},2200);
+                if(milestones[count])window.setTimeout(function(){showToast(milestones[count],'success','⛩️',{auto:true});},2200);
             }catch(_){}
         },{once:true});
     } catch (_) {}
@@ -25164,14 +25263,14 @@ try {
     } catch (_) {}
     try {
         var fridayKey='tenmei_friday13_'+dateKey;
-        if(!localStorage.getItem(fridayKey)){var n=new Date();if(n.getDate()===13&&n.getDay()===5)window.addEventListener('load',function(){window.setTimeout(function(){showToast('今日は13日の金曜日。普段より少しだけ、足元にお気をつけて。','info','🔮');},1500);try{localStorage.setItem(fridayKey,'1');}catch(_){}},{once:true});}
+        if(!localStorage.getItem(fridayKey)){var n=new Date();if(n.getDate()===13&&n.getDay()===5)window.addEventListener('load',function(){window.setTimeout(function(){showToast('今日は13日の金曜日。普段より少しだけ、足元にお気をつけて。','info','🔮',{auto:true});},1500);try{localStorage.setItem(fridayKey,'1');}catch(_){}},{once:true});}
     } catch (_) {}
     try {
         var idleShown=false,idleTimer=null,lastActivityAt=0,idleMessages=['迷っているなら、まずはおみくじを一枚。','ゆっくりでも構いません。天命は、待ってくれています。','少し休憩がてら、今日の運勢を覗いてみませんか。'];
         function resetIdleTimer(){
             if(idleTimer!==null){window.clearTimeout(idleTimer);idleTimer=null;}
             if(idleShown||window.__tenmeiHiddenEffectsSuppressed)return;
-            idleTimer=window.setTimeout(function(){idleTimer=null;if(!idleShown&&!document.hidden&&!window.__tenmeiHiddenEffectsSuppressed){idleShown=true;showToast(idleMessages[Math.floor(Math.random()*idleMessages.length)],'info','🕯️');}},4*60*1000);
+            idleTimer=window.setTimeout(function(){idleTimer=null;if(!idleShown&&!document.hidden&&!window.__tenmeiHiddenEffectsSuppressed){idleShown=true;showToast(idleMessages[Math.floor(Math.random()*idleMessages.length)],'info','🕯️',{auto:true});}},4*60*1000);
         }
         function onIdleActivity(){var now=Date.now();if(now-lastActivityAt<750)return;lastActivityAt=now;resetIdleTimer();}
         var idleEvents=['mousemove','keydown','touchstart','scroll'];
@@ -26574,7 +26673,7 @@ html.public-document-reading-body-font-custom:not(.public-document-reading-disab
 (function(){
 'use strict';
 const ARCHIVE_URL='/assets/data/public-document-history.json';
-const CURRENT={about:{edition:'31',date:'2027/01/01'},privacy:{edition:'41',date:'2027/01/01'}};
+const CURRENT={about:{edition:'32',date:'2027/01/02'},privacy:{edition:'43',date:'2027/01/02'}};
 function escapeHtml(value){return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function render(documentKey,edition,archive){
   const node=document.getElementById(documentKey+'-revision-description');
@@ -27963,7 +28062,7 @@ window.addEventListener('hashchange',function(){setTimeout(buildAboutArticleTOC,
 
 
 /* Googleブランドマーク：認証・アカウント設定・更新履歴で共通使用 */
-.google-brand-mark { display:inline-block; width:22px; height:22px; flex:0 0 auto; object-fit:contain; vertical-align:middle; background:#fff; border-radius:2px; }
+.google-brand-mark { display:inline-block; width:20px; height:20px; flex:0 0 auto; object-fit:contain; vertical-align:middle; }
 .ver-detail-section h4 .google-brand-mark { width:1.1em; height:1.1em; margin-right:.4em; vertical-align:-.16em; }
 </style>
 

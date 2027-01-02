@@ -37,7 +37,7 @@ assert.ok(historyJson.documents?.about?.versions || historyJson.about?.versions,
 const aboutVersions = historyJson.documents?.about?.versions || historyJson.about?.versions;
 const aboutCurrent = historyJson.documents?.about?.current;
 const aboutEdition26 = aboutVersions.find(v => v.edition === 26);
-assert.equal(aboutCurrent?.edition, 31, 'about 現行版が第31版でない');
+assert.equal(aboutCurrent?.edition, 32, 'about 現行版が第32版でない');
 assert.ok(aboutEdition26, 'about 第26版が手動アーカイブに存在しない');
 assert.equal(aboutEdition26.availability, 'full', 'about 第26版の本文スナップショットがfullではない');
 assert.ok(typeof aboutEdition26.html === 'string' && aboutEdition26.html.length > 0, 'about 第26版の本文スナップショットが空です');
@@ -78,7 +78,7 @@ const hasManualEntries = [...aboutVersions, ...privacyVersions].some((version) =
 );
 assert.ok(hasManualEntries, '手動管理アーカイブに改定内容を持つエントリがありません');
 console.log(`✓ privacy 最新版: 第${latestPrivacy.edition}版`);
-assert.equal(latestPrivacy.edition, 41, 'privacy 最新版が第41版でない');
+assert.equal(latestPrivacy.edition, 43, 'privacy 最新版が第43版でない');
 const privacyEdition33 = privacyVersions.find(v => v.edition === 33);
 assert.ok(privacyEdition33, 'privacy 第33版が手動アーカイブに存在しない');
 assert.equal(privacyEdition33.availability, 'full', 'privacy 第33版の本文スナップショットが full ではない');

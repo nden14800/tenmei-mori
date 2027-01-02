@@ -46,8 +46,8 @@
 - **AI 案内** — サイトの使い方・機能を案内する独自 AI チャット。フルスクリーン表示にも対応（詳細は下記「独自 AI 案内」）
 - **解説ボタン（15件）** — 世界観のある名称や初見では分かりにくい表示に、その場で読める解説を添付
 - **アイコン** — 通常アイコンは同一オリジン配信のLucide SVG（セルフホストスプライト）を使用し、Bootstrap Iconsのアイコンフォント依存はありません（旧`bi-*`クラス名はLucideへ変換）。ブランドマークは各社の公式素材・公式形状を同一オリジンから配信します
-- **翻訳（11 言語）** — 原文 4,200 件超（2027-01-01 時点で 4,293 件）を対象に翻訳。英語・韓国語・中国語（簡体字／繁体字）・フランス語・ドイツ語・スペイン語・ポルトガル語・ベトナム語・インドネシア語・タイ語に対応。ChatGPTが作成した文脈対応の静的翻訳辞書のみを使用し、未収録の項目は日本語のまま表示します。旧機械翻訳辞書や翻訳APIによる補完は行わず、閲覧者の端末に翻訳モデルをダウンロードさせません。
-- **ログイン** — メールアドレス(認証コード／マジックリンクログイン)または Google アカウントに対応
+- **翻訳（11 言語）** — 原文 4,200 件超（2027-01-02 時点で 4,297 件、generation 96）を対象に翻訳。英語・韓国語・中国語（簡体字／繁体字）・フランス語・ドイツ語・スペイン語・ポルトガル語・ベトナム語・インドネシア語・タイ語に対応。ChatGPTが作成した文脈対応の静的翻訳辞書のみを使用し、静的辞書の対象として抽出した原文すべてに11言語の訳を収録しています。ただし、数値・名前・日付などを含む動的な表示文の一部は、辞書と完全一致しない場合に日本語のまま表示されることがあります。旧機械翻訳辞書や翻訳APIによる補完は行わず、閲覧者の端末に翻訳モデルをダウンロードさせません。
+- **ログイン** — メールアドレス＋パスワード＋認証コード／マジックリンク、または Google アカウントに対応
 
 ## 🧩 開発者・AI エージェント向け公開リソース
 
@@ -60,10 +60,10 @@
 
 - **ホスティング**: Cloudflare Pages
 - **バックエンド**: Cloudflare Workers
-- **データベース**: Turso(LibSQL / SQLite 互換のエッジデータベース)
+- **データベース**: Turso(LibSQL / SQLite 互換のエッジデータベース。2026年10月からSupabaseの一部として提供)
 - **AI 機能基盤**: Cloudflare Workers AI
 - **AI 案内**: 独自実装（Cloudflare Workers AI の GLM-4.7-Flash）。Cookie 設定でサポートチャットを許可した場合のみ読み込み、会話履歴はサイトのデータベース・アカウント・ブラウザー内ストレージに保存しません。
-- **翻訳**: 同一サイト配信の静的JSON辞書。ChatGPT作成の翻訳だけを表示し、未収録の項目は日本語のまま表示します。ブラウザー側の翻訳エンジン・モデル取得は不要です。
+- **翻訳**: 同一サイト配信の静的JSON辞書。ChatGPT作成の翻訳だけを表示し、数値・名前・日付などを含む動的な表示文の一部は、辞書と完全一致しない場合に日本語のまま表示されることがあります。ブラウザー側の翻訳エンジン・モデル取得は不要です。
 - **アクセス解析**: Google Analytics / Microsoft Clarity（Cookie 設定で「利用状況の解析」を許可した場合のみ）
 - **メール送信**: Maileroo
 
@@ -102,7 +102,7 @@ AI の指示文やサイト仕様を更新した場合は、`tests/ai-help-desk-
 
 本番サイトは Cloudflare Pages の GitHub 連携で `main` ブランチを監視しており、`main` への push を契機に本番デプロイされます。Cloudflare Pages の Git 連携では、production branch 以外はプレビュー環境として扱われます（実際のプレビュー作成はブランチ制御設定に従います）。詳しくは [Cloudflare Pages の Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) を参照してください。
 
-GitHub Actions の `Deploy Cloudflare Pages` ワークフローは、現在の Cloudflare Pages Git 連携による自動デプロイとは別系統です。通常の本番更新では、変更を `main` に取り込み、Cloudflare Pages のデプロイ完了を確認してください。
+GitHub Actions の `Deploy Cloudflare Pages` ワークフローは通常使いません。pagefind検索索引の生成を含む Cloudflare Pages Git 連携が本番デプロイの正本であり、別系統デプロイを有効化すると索引生成を迂回して本番を上書きする危険があります。通常の本番更新では、変更を `main` に取り込み、Cloudflare Pages のデプロイ完了を確認してください。
 
 `work` などの作業ブランチへのコミットだけでは本番デプロイは実行されません。変更を `main` に取り込んでから本番サイトを確認してください。
 
@@ -112,14 +112,14 @@ GitHub Actions の `Deploy Cloudflare Pages` ワークフローは、現在の C
 
 「読書設定」ではフォントサイズ、行間、本文フォント、コンテンツ幅などの読みやすさを調整でき、さらに「当サイトについて」「プライバシーポリシー」「使い方」への適用も切り替えられます。
 
-Cookie 設定では、AI 案内、利用状況の解析などの外部サービスを個別に許可・拒否できます。解析を OFF にするとアクセス解析用の同意状態も拒否へ戻ります。
+Cookie 設定では、利用状況の解析（Google AnalyticsとMicrosoft Clarityをまとめて）と、AI 案内を別々に許可・拒否できます。解析を OFF にするとアクセス解析用の同意状態も拒否へ戻ります。
 
 ## 🔗 関連リポジトリ・公開リソース
 
 天命乃杜関連の公開リポジトリは、次の 2 件です（サービス状況は本体リポジトリ配下で管理）。
 
 - **本体（本リポジトリ）** — [nden14800/tenmei-mori](https://github.com/nden14800/tenmei-mori) / 公式サイト https://tenmei-mori.pages.dev/
-- **記事分析ダッシュボード** — [nden14800/tenmei-mori-article-analysis-dashboard](https://github.com/nden14800/tenmei-mori-article-analysis-dashboard) / https://tenmei-mori-article-analysis-dashboard.pages.dev/ 。本体 `main` を基準に5分間隔で自動同期し、社務所だより・神籤草子の記事を分析・可視化します。
+- **記事分析ダッシュボード** — [nden14800/tenmei-mori-article-analysis-dashboard](https://github.com/nden14800/tenmei-mori-article-analysis-dashboard) / https://tenmei-mori-article-analysis-dashboard.pages.dev/ 。本体 `main` を基準に5分間隔の設計で自動同期し（GitHub Actionsのscheduleは遅延・破棄される場合があります）、社務所だより・神籤草子の記事を分析・可視化します。
 - **サービス状況（status）** — 独立したリポジトリではなく、本リポジトリの [`status/`](./status/) 配下で管理しています。
 
 ## 📄 お問い合わせについて

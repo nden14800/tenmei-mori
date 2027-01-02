@@ -14,6 +14,8 @@ const requiredFaviconFiles = [
   'site.webmanifest',
   'web-app-manifest-192x192.png',
   'web-app-manifest-512x512.png',
+  'maskable-192x192.png',
+  'maskable-512x512.png',
 ];
 
 assert.equal(
@@ -24,11 +26,11 @@ assert.equal(
 
 [
   '<link rel="icon" type="image/png" href="favicon/favicon-96x96.png?v=20261229" sizes="96x96" />',
-  '<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg?v=20261229" />',
+  '<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg?v=20270101" />',
   '<link rel="shortcut icon" type="image/x-icon" href="favicon/favicon.ico?v=20261229" />',
   '<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png?v=20261229" />',
-  '<link rel="manifest" href="favicon/site.webmanifest?v=20261229" />',
-  '<img src="favicon/favicon.svg?v=20261231" alt="" aria-hidden="true" width="64" height="64">',
+  '<link rel="manifest" href="favicon/site.webmanifest?v=20270102" />',
+  '<img src="favicon/favicon.svg?v=20270101" alt="" aria-hidden="true" width="64" height="64">',
 ].forEach((reference) => {
   assert(html.includes(reference), `配信先非依存のアイコン参照がありません: ${reference}`);
 });
@@ -41,6 +43,10 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'favicon', 'site.web
 assert.equal(manifest.name, '天命乃杜', 'Manifestのサイト名が天命乃杜と一致しません。');
 assert(manifest.icons.some((icon) => icon.src === 'web-app-manifest-192x192.png' && icon.sizes === '192x192'), '192pxのManifestアイコン参照が不正です。');
 assert(manifest.icons.some((icon) => icon.src === 'web-app-manifest-512x512.png' && icon.sizes === '512x512'), '512pxのManifestアイコン参照が不正です。');
+assert(manifest.icons.some((icon) => icon.purpose === 'any'), 'Manifestにpurpose=anyのアイコンがありません。');
+assert(manifest.icons.some((icon) => icon.src === 'maskable-512x512.png' && icon.purpose === 'maskable'), '余白付きmaskableアイコン参照が不正です。');
+assert(html.includes('property="og:image" content="https://tenmei-mori.pages.dev/assets/og-image.png"'), 'OGP専用画像参照がありません。');
+assert(fs.existsSync(path.join(root, 'assets', 'og-image.png')), 'OGP専用画像がありません。');
 
 assert(fs.existsSync(visualScriptPath), '記事ネイティブビジュアルの共通スクリプトがありません。');
 assert(fs.existsSync(imageAssetDirectory), '記事資料画像ディレクトリがありません。');

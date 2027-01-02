@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react'
+import { TriangleAlert, CircleCheck, Info, CircleX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Language } from '../i18n/translations'
 import type { MonitorStatus } from '../lib/status'
@@ -119,7 +119,7 @@ export default function BrowserHealthNotice({
     // 「正常」なのか区別できないため、小さな1行だけ常時表示する。
     return (
       <p role="status" aria-live="polite" className="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-500" aria-hidden="true" />
+        <CircleCheck className="h-4 w-4 shrink-0 text-green-600 dark:text-green-500" aria-hidden="true" />
         <span>
           {ja
             ? `実ブラウザ監視：正常（最終確認 ${timeLabel ?? '—'}${elapsedLabel ? `・${elapsedLabel}` : ''}）`
@@ -140,7 +140,7 @@ export default function BrowserHealthNotice({
         : isMaintenance
           ? (ja ? 'メンテナンス中' : 'Maintenance is in progress')
           : (ja ? 'ブラウザ監視の状態を確認できません' : 'Browser monitor status is unavailable')
-  const Icon = isOutage ? XCircle : isMaintenance ? Info : AlertTriangle
+  const Icon = isOutage ? CircleX : isMaintenance ? Info : TriangleAlert
   const colorClass = isUnknown
     ? 'border-gray-300 bg-gray-50 text-gray-900 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-100'
     : isOutage

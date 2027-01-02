@@ -61,6 +61,17 @@ assert.deepEqual(
 );
 assert.ok(statusManifest.icons.some((icon) => icon.src === 'logo-192.png' && icon.sizes === '192x192'), 'Status manifest must retain its branded 192px PWA icon.');
 assert.ok(statusManifest.icons.some((icon) => icon.src === 'logo-512.png' && icon.sizes === '512x512'), 'Status manifest must retain its branded 512px PWA icon.');
+assert.equal(statusManifest.theme_color, '#f5f4f0', 'Status manifest theme must match the main site.');
+assert.equal(statusManifest.background_color, '#f5f4f0', 'Status manifest background must match the main site.');
+assert.ok(statusManifest.icons.some((icon) => icon.purpose === 'maskable'), 'Status manifest needs a padded maskable icon.');
+assert.ok(statusIndexHtml.includes('%BASE_URL%apple-touch-icon.png'), 'Status page needs an apple-touch-icon.');
+assert.ok(statusIndexHtml.includes('property="og:image" content="https://tenmei-mori-status.pages.dev/og-image.png"'), 'Status page needs its own OGP image.');
+assert.ok(fs.existsSync(path.join(root, 'status/public/og-image.png')), 'Status OGP image must be published from public assets.');
+assert.ok(!fs.existsSync(path.join(root, 'status/logo-192.png')) && !fs.existsSync(path.join(root, 'status/logo-512.png')), 'Inherited root-level status logos must stay removed (public/ copies are the published ones).');
+const statusFooter = read('status/src/components/Footer.tsx');
+assert.ok(statusFooter.includes('brand/github-mark-black.svg') && statusFooter.includes('brand/github-mark-white.svg'), 'Status footer must use the official GitHub Invertocat, not a Lucide outline.');
+assert.doesNotMatch(statusFooter, /buymeacoffee|Buy me a coffee/, 'The dead Buy me a coffee footer action must stay removed.');
+assert.doesNotMatch(read('status/404.html') + read('status/service-worker-index.html'), /upptime-icon/, 'Legacy status pages must not reference the Upptime logo.');
 
 
 assert.ok(!fs.existsSync(path.join(root, 'status/js/static-translation.js')), 'The retired Bergamot translator must not remain alongside the current bilingual status app.');

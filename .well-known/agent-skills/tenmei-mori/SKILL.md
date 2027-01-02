@@ -7,7 +7,7 @@ description: Discover Tenmei Mori public resources, query its read-only MCP tool
 
 ## Public resources
 - Official site: https://tenmei-mori.pages.dev/
-- Status page: https://tenmei-mori.pages.dev/status/
+- Status page: https://tenmei-mori-status.pages.dev/
 - API guide: https://tenmei-mori.pages.dev/docs/agents/api.md
 - API catalog: https://tenmei-mori.pages.dev/.well-known/api-catalog
 - OpenAPI: https://tenmei-mori.pages.dev/openapi.json

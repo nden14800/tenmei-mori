@@ -5,7 +5,7 @@
 
   const resources = [
     { id: "home", name: "Homepage", url: "https://tenmei-mori.pages.dev/", description: "Official website." },
-    { id: "status", name: "Service status", url: "https://tenmei-mori.pages.dev/status/", description: "Public service status." },
+    { id: "status", name: "Service status", url: "https://tenmei-mori-status.pages.dev/", description: "Public service status." },
     { id: "api-guide", name: "API guide", url: "https://tenmei-mori.pages.dev/docs/agents/api.md", description: "Read-only API documentation." },
     { id: "api-catalog", name: "API catalog", url: "https://tenmei-mori.pages.dev/.well-known/api-catalog", description: "Machine-readable API links." },
     { id: "mcp-card", name: "MCP Server Card", url: "https://tenmei-mori.pages.dev/.well-known/mcp/server-card.json", description: "Read-only MCP server metadata." }

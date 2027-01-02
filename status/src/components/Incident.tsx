@@ -1,4 +1,4 @@
-import { AlertCircle, Info, CheckCircle, AlertTriangle } from 'lucide-react'
+import { CircleAlert, Info, CircleCheckBig, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Language, getIntlLocale, getTranslations } from '../i18n/translations'
 
@@ -32,21 +32,21 @@ const incidentStyles = {
     icon: 'text-yellow-600 dark:text-yellow-500',
     title: 'text-yellow-900 dark:text-yellow-100',
     text: 'text-yellow-700 dark:text-yellow-300',
-    Icon: AlertTriangle,
+    Icon: TriangleAlert,
   },
   error: {
     container: 'bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900',
     icon: 'text-red-600 dark:text-red-400',
     title: 'text-red-900 dark:text-red-100',
     text: 'text-red-700 dark:text-red-300',
-    Icon: AlertCircle,
+    Icon: CircleAlert,
   },
   resolved: {
     container: 'bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900',
     icon: 'text-green-600 dark:text-green-400',
     title: 'text-green-900 dark:text-green-100',
     text: 'text-green-700 dark:text-green-300',
-    Icon: CheckCircle,
+    Icon: CircleCheckBig,
   },
 }
 

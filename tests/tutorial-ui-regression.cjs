@@ -85,7 +85,7 @@ assert.equal(
   "event.key === 'ArrowLeft'",
   "event.key === 'Home'",
   "event.key === 'End'",
-  "lastTrigger.focus();",
+  "lastTrigger?.focus();",
   "if (!overlay || overlay.classList.contains('active')) return;",
 ].forEach((text) => {
   assert(tutorialScript.includes(text), `ウォークスルーの既存操作またはアクセシビリティ契約が不足しています: ${text}`);

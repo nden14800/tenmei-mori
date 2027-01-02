@@ -33,7 +33,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-border bg-background hover:bg-accent transition-colors"
+      className="inline-flex items-center justify-center w-12 h-12 rounded-md border border-border bg-background hover:bg-accent transition-colors"
       aria-label="Toggle theme"
     >
       {theme === 'light' ? (

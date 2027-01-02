@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { CheckCircle2, AlertTriangle, XCircle, Wrench, HelpCircle } from 'lucide-react'
+import { CircleCheck, TriangleAlert, CircleX, Wrench, CircleQuestionMark } from 'lucide-react'
 import { Language, getTranslations } from '../i18n/translations'
 import { type StatusLike } from '../lib/status'
 
@@ -36,14 +36,14 @@ export default function MonitorStatusHeader({
 
   // Icône large par statut (modèle UptimeFlare : lecture immédiate du statut global)
   const StatusIcon = isOperational
-    ? CheckCircle2
+    ? CircleCheck
     : isMaintenance
       ? Wrench
       : isDegraded
-        ? AlertTriangle
+        ? TriangleAlert
         : isDown
-          ? XCircle
-          : HelpCircle
+          ? CircleX
+          : CircleQuestionMark
 
   const lastUpdateMs = lastUpdate ? Date.parse(lastUpdate) : Number.NaN
   const elapsedMinutes = Number.isFinite(lastUpdateMs)

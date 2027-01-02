@@ -12,10 +12,12 @@ const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const middleware = read('functions/_middleware.js');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
-const lineIcon = read('assets/brand/line-brand-icon.svg');
+const lineIcon = fs.readFileSync(path.join(root, 'assets/brand/line-brand-icon.png'));
 
 assert.doesNotMatch(middleware, /cdn\.prod\.website-files\.com|github\.githubassets\.com/, 'brand marks are same-origin; external brand image hosts must not remain in the CSP');
-assert.match(lineIcon, /<svg[^>]*viewBox="0 0 1001 1000"/, 'LINE brand icon must be the official distributed artwork');
+assert.equal(lineIcon.toString('ascii', 1, 4), 'PNG', 'LINE brand icon must be the official distributed artwork as a right-sized PNG');
+assert.ok(lineIcon.length < 20000, 'LINE brand icon must not embed the 1001px source (30KB) for a 28-40px display');
+assert.ok(!fs.existsSync(path.join(root, 'assets/brand/line-brand-icon.svg')), 'the PNG-embedded LINE SVG must stay removed');
 assert.match(index, /assets\/brand\/discord-symbol-(white|blurple)\.svg/, 'Discord brand marks must use the same-origin official symbol asset');
 const helpTriggers = [...index.matchAll(/<button class="tm-help-trigger"[\s\S]*?<\/button>/g)]
   .map(([markup]) => markup);
@@ -31,7 +33,7 @@ const backend = read('workers/tenmei-mori-backend.js');
 
 assert.ok(script.includes("'mtab-fortune': { inactive: 'bi-box-seam-fill', active: 'bi-box-seam-fill' }"), 'mobile Fortune tab must match the footer and desktop category icon');
 assert.ok(script.includes("'mtab-other': { inactive: 'bi-list', active: 'bi-list' }"), 'mobile Other tab must match the footer and desktop category icon');
-assert.ok(script.includes("'ホーム': 'bi-house-door-fill',\n    '占う': 'bi-box-seam-fill',\n    '読む': 'bi-journal-text',\n    '記録': 'bi-clock-history',\n    'その他': 'bi-list'"), 'all five desktop category headings must share the footer icon assignments');
+assert.ok(script.includes("'ホーム': 'bi-house-door-fill',\n    '占う': 'bi-box-seam-fill',\n    '読む': 'bi-journal-text',\n    '記録': 'bi-history',\n    'その他': 'bi-list'"), 'all five desktop category headings must share the footer icon assignments');
 const desktopLabNav = index.slice(index.indexOf('id="nav-lab"'), index.indexOf('</button>', index.indexOf('id="nav-lab"')));
 const mobileLabNav = index.slice(index.indexOf('id="mnav-lab"'), index.indexOf('</button>', index.indexOf('id="mnav-lab"')));
 assert.ok(desktopLabNav.includes('<i class="bi bi-flask" aria-hidden="true"></i>'), 'desktop Labs navigation must use the shared Lucide flask icon');
@@ -102,7 +104,7 @@ const mobileCategoryIcons = {
   'mtab-home': 'bi-house-door-fill',
   'mtab-fortune': 'bi-box-seam-fill',
   'mtab-read': 'bi-journal-text',
-  'mtab-record': 'bi-clock-history',
+  'mtab-record': 'bi-history',
   'mtab-other': 'bi-list'
 };
 for (const [id, iconClass] of Object.entries(mobileCategoryIcons)) {
@@ -121,9 +123,9 @@ assert.match(script, /record\.type === 'childList'/, 'sidebar title text replace
 assert.match(script, /function syncNavigationGroupTitle\(title\)/, 'sidebar category icon synchronization must be idempotent for individual headings');
 assert.ok(mapBlock[1].includes("'bi-clock-fill': 'clock'"), 'desktop active history icon must resolve to Lucide');
 assert.ok(mapBlock[1].includes("'bi-grid-fill': 'grid-3x3'"), 'mobile active other icon must resolve to Lucide');
-assert.ok(mapBlock[1].includes("'bi-shield-exclamation': 'triangle-alert'"), 'account deletion warning must use an alert-shaped icon');
-assert.ok(mapBlock[1].includes("'bi-exclamation-circle-fill': 'triangle-alert'"), 'important/error notices must not be represented by a neutral info icon');
-assert.ok(mapBlock[1].includes("'bi-person-plus-fill': 'user-round'"), 'new account registration must use a person icon rather than a group icon');
+assert.ok(mapBlock[1].includes("'bi-shield-exclamation': 'shield-alert'"), 'account deletion warning must use an alert-shaped icon');
+assert.ok(mapBlock[1].includes("'bi-exclamation-circle-fill': 'circle-alert'"), 'important/error notices must not be represented by a neutral info icon');
+assert.ok(mapBlock[1].includes("'bi-person-plus-fill': 'user-round-plus'"), 'new account registration must use a person icon rather than a group icon');
 
 
 const symbolIds = [...sprite.matchAll(/<symbol id="tm-icon-([^"]+)"/g)].map((match) => match[1]);
@@ -252,34 +254,43 @@ assert.ok(index.includes('<img class="tm-brand-mark tm-brand-mark--instagram-dar
   'Instagram dark theme must use the official white glyph');
 assert.match(index, /result-v4-instagram-action \{ display:flex; justify-content:center; \}/,
   'the standalone Instagram action must be centered rather than left-aligned');
-assert.match(index, /result-v4-action-group--share \.action-card-btn:not\(\.grid-span-full\) \{[\s\S]*?min-height:84px[\s\S]*?flex-direction:column/s,
+assert.match(index, /result-v4-action-group--share \.action-card-btn:not\(\.grid-span-full\) \{[\s\S]*?min-height:92px[\s\S]*?flex-direction:column/s,
   'share cards must share consistent centered vertical geometry');
 assert.doesNotMatch(index, /filter:\\s*brightness\\(0\\) invert\\(1\\)/,
   'official Meta marks must not be recolored with CSS filters');
-assert.match(index, /@media \(max-width:767px\)[\s\S]*?action-card-btn:not\(\.grid-span-full\)[\s\S]*?min-height:96px[\s\S]*?width:40px !important; height:40px !important/s,
-  'all social share cards must use the same 40px icon and 96px minimum height on mobile, matching LINE minimum sizing');
+assert.match(index, /@media \(max-width:767px\)[\s\S]*?action-card-btn:not\(\.grid-span-full\)[\s\S]*?min-height:104px[\s\S]*?width:40px !important; height:40px !important/s,
+  'all social share cards must use the same 40px icon and 104px minimum height on mobile, matching LINE minimum sizing and clear space');
 assert.match(index, /lineit\/share\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&text=\$\{encodeURIComponent\(fullText\)\}/, 'LINE Social Plugins share action must provide both the page URL and share text');
-for (const [platform, handler] of [
-  ['TikTok', 'shareToTikTok'], ['Bluesky', 'shareToBluesky'], ['Reddit', 'shareToReddit']
-]) {
-  const button = index.match(new RegExp('<button[^>]*onclick="' + handler + '\\(\\)"[^>]*>([\\s\\S]*?)<\\/button>'));
-  assert.ok(button, platform + ' share action must remain present');
+{
+  // TikTok's brand guidelines require prior written permission for logo use, so it stays neutral.
+  const button = index.match(/<button[^>]*onclick="shareToTikTok\(\)"[^>]*>([\s\S]*?)<\/button>/);
+  assert.ok(button, 'TikTok share action must remain present');
   assert.ok(button[1].includes('<i class="bi bi-share" aria-hidden="true"></i>'),
-    platform + ' share action must retain the neutral generic share icon while its official sharing use remains unverified');
-  assert.doesNotMatch(button[1], /tm-brand-mark|bi-(?:facebook|instagram|threads|tiktok|bluesky|twitter-x|line)/i,
-    platform + ' share action must not use an unverified third-party brand mark');
+    'TikTok share action must retain the neutral generic share icon');
+  assert.doesNotMatch(button[1], /tm-brand-mark/i, 'TikTok share action must not use its logo without permission');
 }
+assert.ok(index.includes('<img class="tm-brand-mark tm-brand-mark--bluesky" src="assets/brand/bluesky-butterfly.svg"'),
+  'Bluesky share action must use the official butterfly symbol');
+assert.ok(index.includes('<img class="tm-brand-mark tm-brand-mark--reddit" src="assets/brand/reddit-snoo.svg"'),
+  'Reddit share action must use the official Snoo symbol');
+assert.ok(index.includes('https://x.com/intent/post?text='), 'X sharing must use the current x.com intent endpoint');
+assert.ok(!index.includes('twitter.com/intent'), 'the retired twitter.com intent endpoint must not remain');
 assert.match(index, /function shareToReddit\(\)[\s\S]*?https:\/\/www\.reddit\.com\/submit\?url=\$\{encodeURIComponent\(getShareUrl\(\)\)\}&title=\$\{encodeURIComponent\(title\)\}/,
   'Reddit sharing must submit the current fortune URL with a prefilled title');
 for (const asset of [
   'assets/brand/facebook-logo-primary.svg',
-  'assets/brand/threads-logo-wordmark-black.svg',
-  'assets/brand/threads-logo-wordmark-white.svg',
+  'assets/brand/threads-logo-black.svg',
+  'assets/brand/threads-logo-white.svg',
+  'assets/brand/bluesky-butterfly.svg',
+  'assets/brand/reddit-snoo.svg',
+  'assets/brand/google-g.png',
+  'assets/brand/line-brand-icon.png',
   'assets/brand/instagram-glyph-black.svg',
   'assets/brand/instagram-glyph-white.svg'
 ]) {
   assert.ok(fs.existsSync(path.join(root, asset)), 'official Meta brand asset must be committed: ' + asset);
 }
+assert.ok(!fs.existsSync(path.join(root, 'assets/brand/threads-logo-wordmark-black.svg')) && !fs.existsSync(path.join(root, 'assets/brand/threads-logo-wordmark-white.svg')), 'unused Threads wordmark assets must stay removed');
 assert.doesNotMatch(index, /filter:\s*brightness\(0\) invert\(1\)/,
   'official Meta marks must not be recolored with CSS filters');
 const xShareButton = index.match(/<button onclick="shareToX\(\)"[\s\S]*?<\/button>/);
@@ -288,7 +299,7 @@ assert.match(xShareButton[0], /<svg class="tm-brand-mark tm-brand-mark--x" viewB
   'X share action must use the official X mark in the share button');
 assert.match(xShareButton[0], /<span>X<\/span>/, 'X share action label must be the current brand name only');
 assert.doesNotMatch(xShareButton[0], /Twitter/, 'X share action must not retain the former brand name');
-assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/brand/line-brand-icon.svg" alt="" aria-hidden="true"><span>LINEで送る</span></button>'), 'LINE share button must use the official distributed brand icon');
+assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/brand/line-brand-icon.png" alt="" aria-hidden="true"><span>LINEで送る</span></button>'), 'LINE share button must use the official distributed brand icon');
 assert.match(index, /btn-line \.tm-brand-mark--line \{[^}]*width:28px[^}]*height:28px/s, 'LINE share icon must have an explicit desktop size');
 assert.match(index, /max-width: 767px[^}]*btn-line \.tm-brand-mark--line \{[^}]*width:40px/s, 'LINE share icon must meet the 40px mobile minimum');
 assert.doesNotMatch(index, /assets\/icons\/line\.svg/, 'the redrawn LINE path asset must stay removed');
@@ -358,7 +369,7 @@ for (const iconPath of [
   'favicon/apple-touch-icon.png',
   'favicon/site.webmanifest'
 ]) {
-  assert.ok(faviconBlock.includes(iconPath + (iconPath.endsWith('.svg') ? '?v=20270101' : '?v=20261229')),
+  assert.ok(faviconBlock.includes(iconPath + (iconPath.endsWith('.svg') ? '?v=20270101' : iconPath.endsWith('.webmanifest') ? '?v=20270102' : '?v=20261229')),
     `favicon URL must be versioned to bypass stale browser favicon cache: ${iconPath}`);
 }
 assert.equal((index.match(/<!-- Favicon: declare before blocking inline scripts/g) || []).length, 1,

@@ -68,21 +68,21 @@ function shell(){
  if(root)return;
  installStyles();
  root=document.createElement('div');root.id='tenmei-mini-games';root.hidden=true;
- root.innerHTML='<div class="tmg-shell" role="dialog" aria-modal="true" aria-labelledby="tmg-title"><header class="tmg-top"><div class="tmg-brand"><span class="tmg-brand-mark" aria-hidden="true"><i class="bi bi-controller"></i></span><div><span class="tmg-eyebrow">A SECRET CORNER OF TENMEI MORI</span><strong class="tmg-title" id="tmg-title">杜のミニゲーム</strong></div></div><button type="button" class="tmg-close" data-tmg-close aria-label="ミニゲームを閉じる"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header><main class="tmg-content" id="tmg-content"></main></div>';
+ root.innerHTML='<div class="tmg-shell" role="dialog" aria-modal="true" aria-labelledby="tmg-title"><header class="tmg-top"><div class="tmg-brand"><span class="tmg-brand-mark" aria-hidden="true"><i class="bi bi-controller" aria-hidden="true"></i></span><div><span class="tmg-eyebrow">A SECRET CORNER OF TENMEI MORI</span><strong class="tmg-title" id="tmg-title">杜のミニゲーム</strong></div></div><button type="button" class="tmg-close" data-tmg-close aria-label="ミニゲームを閉じる"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header><main class="tmg-content" id="tmg-content"></main></div>';
  document.body.appendChild(root);
  root.addEventListener('click',onClick);
  root.addEventListener('keydown',onBoardKey);
 }
-function open(){shell();previousFocus=document.activeElement;root.hidden=false;document.body.dataset.tmgPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';showHome();$('[data-tmg-close]').focus();}
-function close(){if(!root||root.hidden)return;clearTimers();root.hidden=true;document.body.style.overflow=document.body.dataset.tmgPreviousOverflow||'';delete document.body.dataset.tmgPreviousOverflow;if(previousFocus&&previousFocus.isConnected)previousFocus.focus();game='home';}
+function open(){shell();previousFocus=document.activeElement;root.hidden=false;document.body.dataset.tmgPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';showHome();$('[data-tmg-close]')?.focus();}
+function close(){if(!root||root.hidden)return;clearTimers();root.hidden=true;document.body.style.overflow=document.body.dataset.tmgPreviousOverflow||'';delete document.body.dataset.tmgPreviousOverflow;if(previousFocus&&previousFocus.isConnected)previousFocus?.focus();game='home';}
 function homeCard(id,icon,title,desc,record){return '<button type="button" class="tmg-game-card" data-tmg-game="'+id+'"><span class="tmg-game-icon" aria-hidden="true">'+icon+'</span><h3>'+title+'</h3><p>'+desc+'</p><span class="tmg-game-meta"><span>プレイする <i class="bi bi-arrow-right" aria-hidden="true"></i></span><span>'+record+'</span></span></button>';}
 function showHome(){
  clearTimers();game='home';
  const memoryBest=best('memory'),puzzleBest=best('puzzle'),reactionBest=best('reaction');
  $('#tmg-content').innerHTML='<section class="tmg-hero"><div><h2>ひと休み、遊んでいきませんか。</h2><p>境内の片隅に、こっそり用意された小さな遊び場。記憶・ひらめき・反射神経の3つのゲームを楽しめます。</p></div><span class="tmg-secret-label">HIDDEN FEATURE · 01</span></section><div class="tmg-grid">'+
- homeCard('memory','<i class="bi bi-suit-spade"></i>','記憶の札','札をめくって、同じ絵柄の組み合わせを見つけよう。手数と時間を記録します。',memoryBest==null?'未プレイ':'最少 '+memoryBest+'手')+
- homeCard('puzzle','<i class="bi bi-lamp"></i>','灯籠の道','数字の札を順番に並べるスライドパズル。少ない手数で完成を目指そう。',puzzleBest==null?'未プレイ':'最少 '+puzzleBest+'手')+
- homeCard('reaction','<i class="bi bi-bell"></i>','鈴の反射','合図が変わった瞬間にタップ。全5回の平均反応時間に挑戦。',reactionBest==null?'未プレイ':'ベスト '+reactionBest+'ms')+
+ homeCard('memory','<i class="bi bi-suit-spade" aria-hidden="true"></i>','記憶の札','札をめくって、同じ絵柄の組み合わせを見つけよう。手数と時間を記録します。',memoryBest==null?'未プレイ':'最少 '+memoryBest+'手')+
+ homeCard('puzzle','<i class="bi bi-lamp" aria-hidden="true"></i>','灯籠の道','数字の札を順番に並べるスライドパズル。少ない手数で完成を目指そう。',puzzleBest==null?'未プレイ':'最少 '+puzzleBest+'手')+
+ homeCard('reaction','<i class="bi bi-bell" aria-hidden="true"></i>','鈴の反射','合図が変わった瞬間にタップ。全5回の平均反応時間に挑戦。',reactionBest==null?'未プレイ':'ベスト '+reactionBest+'ms')+
  '</div><p class="tmg-footnote">記録はこの端末のブラウザ内に保存されます。アカウント情報やサーバーには送信しません。音を出さなくても遊べます。</p>';
 }
 function gameHeader(title,desc,stats,back=true){return '<section class="tmg-hero"><div><h2>'+title+'</h2><p>'+desc+'</p></div><span class="tmg-secret-label">MINI GAME</span></section><div class="tmg-actions">'+(back?'<button class="tmg-btn" type="button" data-tmg-back><i class="bi bi-arrow-left" aria-hidden="true"></i> ゲーム一覧</button>':'')+'<button class="tmg-btn primary" type="button" data-tmg-restart><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> もう一度</button></div><div class="tmg-stats">'+stats+'</div>';}

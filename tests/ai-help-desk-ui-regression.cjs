@@ -63,7 +63,7 @@ for (const text of ['if (url.pathname === "/api/ai-guide" && method === "POST")'
 for (const text of ['var(--tm-border,#e2e2e2)','var(--tm-accent,#b91c1c)','transition:all .2s!important','.tenmei-ai-composer__input:focus','@media(max-width:768px)','prefers-reduced-motion:reduce','tenmei-ai-panel-enter','tenmei-ai-panel-exit','.tenmei-ai-info-panel[hidden]','Safe Markdown rendering for AI guide answers']) assert.ok(css.includes(text),'サイト共通UIとの統一が不足しています: '+text);
 // 2026-12-20: AI案内CSS側の表・コード規則はindex.html後段の統一層に上書きされる死に宣言だったため削除し、実効規則のあるindex.html側で検査する。
 for (const text of ['.tenmei-ai-md-table','.tenmei-ai-code-block pre']) assert.ok(html.includes(text),'AI Markdown表・コードの実効スタイルが不足しています: '+text);
-assert.ok(js.includes('createElementNS("http://www.w3.org/2000/svg","svg")'),'サイト共通SVGローダーを使用していません');
+assert.ok(js.includes('icon("bi-loader-circle")'),'サイト共通アイコンの loader-circle を使用していません');
 assert.ok(!/chatling|chtl-/i.test(html+js+css+worker+headers),'旧外部AIの実装参照が残っています');
 assert.ok(!/localStorage\.setItem|sessionStorage/.test(js),'会話履歴をブラウザーへ保存してはいけません');
 assert.ok(!/innerHTML/.test(js),'AI応答はinnerHTMLで描画してはいけません');
