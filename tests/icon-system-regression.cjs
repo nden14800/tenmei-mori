@@ -12,13 +12,11 @@ const css = read('assets/css/tenmei-icon-system.css');
 const sprite = read('assets/icons/lucide-sprite.svg');
 const middleware = read('functions/_middleware.js');
 const license = read('assets/icons/LUCIDE-LICENSE.txt');
-const lineIcon = read('assets/icons/line.svg');
+const lineIcon = read('assets/brand/line-brand-icon.svg');
 
-assert.match(middleware, /img-src[^;]*https:\/\/cdn\.prod\.website-files\.com/, 'Discord official brand SVG host must be allowed by the document image CSP');
-assert.match(middleware, /img-src[^;]*https:\/\/github\.githubassets\.com/, 'GitHub official brand mark host must be allowed by the document image CSP');
-assert.match(lineIcon, /<svg[^>]*viewBox="0 0 24 24"/);
-assert.match(lineIcon, /fill="#06C755"/i, 'local LINE share icon must use the official LINE green');
-assert.match(index, /cdn\.prod\.website-files\.com\/6257adef93867e50d84d30e2\/66e3d7f4ef6498ac018f2c55_Symbol\.svg/, 'Discord brand marks must reference the official Discord-hosted SVG asset');
+assert.doesNotMatch(middleware, /cdn\.prod\.website-files\.com|github\.githubassets\.com/, 'brand marks are same-origin; external brand image hosts must not remain in the CSP');
+assert.match(lineIcon, /<svg[^>]*viewBox="0 0 1001 1000"/, 'LINE brand icon must be the official distributed artwork');
+assert.match(index, /assets\/brand\/discord-symbol-(white|blurple)\.svg/, 'Discord brand marks must use the same-origin official symbol asset');
 const helpTriggers = [...index.matchAll(/<button class="tm-help-trigger"[\s\S]*?<\/button>/g)]
   .map(([markup]) => markup);
 assert.equal(helpTriggers.length, 15, 'all 15 contextual help buttons must remain present');
@@ -148,16 +146,16 @@ for (const [, id] of navBlock[1].matchAll(/'([^']+)':\s*\{\s*inactive:/g)) {
 
 assert.equal((index.match(/assets\/css\/tenmei-icon-system\.css/g) || []).length, 1);
 assert.equal((index.match(/assets\/js\/tenmei-icon-system\.js/g) || []).length, 1);
-assert.match(index, /bootstrap-icons@1\.13\.1/, 'Bootstrap fallback must remain during migration');
+assert.doesNotMatch(index, /bootstrap-icons@/, 'Bootstrap Icons font dependency must stay removed; Lucide SVG is the only icon system');
 assert.doesNotMatch(index, /font-family:\s*['"]bootstrap-icons['"]/, 'desktop category labels must not use Bootstrap icon-font pseudo-elements');
 assert.match(css, /img\.tm-brand-mark\s*\{[^}]*width:\s*20px;[^}]*height:\s*20px;[^}]*flex:\s*0 0 20px/s,
   'official brand marks must use fixed 20px dimensions independent of inherited font size');
 assert.match(css, /img\.tm-brand-mark--large\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*flex-basis:\s*32px/s,
   'large Discord brand marks must remain fixed at 32px');
-assert.match(css, /img\.tm-brand-mark--facebook\s*\{[^}]*width:\s*28px;[^}]*height:\s*28px;[^}]*flex-basis:\s*28px/s,
-  'Facebook official SVG artboard whitespace must be compensated so the visible mark matches adjacent 20px marks');
-assert.match(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#5865f2;/s,
-  'white Discord symbol must sit on the official Discord blurple backing, not a white tile');
+assert.match(css, /img\.tm-brand-mark--facebook\s*\{[^}]*width:\s*37px;[^}]*height:\s*37px;[^}]*flex-basis:\s*37px/s,
+  'Facebook official SVG artboard whitespace must be compensated so the visible mark matches adjacent marks');
+assert.doesNotMatch(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:/s,
+  'Discord symbol must not gain an added tile background (no double-tile framing)');
 assert.doesNotMatch(css, /\.tm-brand-mark\s*\{[^}]*width:\s*1\.25em/s,
   'brand mark dimensions must not scale with oversized parent font-size');
 assert.match(css, /nav-group-title \.tm-nav-group-icon/, 'desktop sidebar Lucide icons must have dedicated sizing');
@@ -166,18 +164,18 @@ assert.match(resultShareCss, /\.action-card-btn svg\s*\{[^}]*width:\s*24px !impo
   'converted Lucide share icons must be constrained to a consistent 24px box with no inherited oversized spacing');
 assert.match(resultShareCss, /\.action-card-btn i\s*\{[^}]*color:inherit !important/s,
   'remaining brand-font share glyphs must inherit the themed button foreground');
-assert.match(resultShareCss, /\.action-card-btn\.btn-x\s*\{[^}]*color:var\(--tm-text\) !important/s,
-  'X share glyph must use readable theme text color rather than fixed light text in light mode');
+assert.match(index, /\.action-card-btn\.btn-x \{ color:#000000 !important; \}/, 'X mark must be official black in light mode');
+assert.match(index, /html\.dark [^{]*\.action-card-btn\.btn-x \{ color:#ffffff !important; \}/, 'X mark must be official white in dark mode');
 const shareSectionStart = index.indexOf('<section class="result-v4-action-group result-v4-action-group--share"');
 const shareSectionEnd = index.indexOf('<section class="result-v4-action-group result-v4-action-group--instagram"', shareSectionStart);
 const shareSection = index.slice(shareSectionStart, shareSectionEnd);
-assert.match(shareSection, /<img class="tm-brand-mark tm-brand-mark--discord" src="https:\/\/cdn\.prod\.website-files\.com\//, 'Discord share composer action must use the official Discord symbol asset');
+assert.match(shareSection, /<img class="tm-brand-mark tm-brand-mark--discord" src="assets\/brand\/discord-symbol-blurple\.svg"/, 'Discord share composer action must use the official Discord symbol asset');
 assert.match(shareSection, /<span>参拝記録チャンネルへ<\/span><small>Discordで分かち合う<\/small>/, 'Discord share composer action must keep its explicit destination and brand labels');
 const discordShareRecoveryMarkup = [...index.matchAll(/btn\.innerHTML = '([^']*参拝記録チャンネルへ[^']*)';/g)]
   .map((match) => match[1]);
 assert.equal(discordShareRecoveryMarkup.length, 2, 'Discord share button must have both success-reset and error-reset states');
 for (const markup of discordShareRecoveryMarkup) {
-  assert.match(markup, /<img class="tm-brand-mark tm-brand-mark--discord" src="https:\/\/cdn\.prod\.website-files\.com\//,
+  assert.match(markup, /<img class="tm-brand-mark tm-brand-mark--discord" src="assets\/brand\/discord-symbol-blurple\.svg"/,
     'Discord share button reset states must restore the official Discord symbol and destination label');
   assert.match(markup, /<span>参拝記録チャンネルへ<\/span>/,
     'Discord share button reset states must preserve the destination label');
@@ -222,16 +220,12 @@ for (const brand of ['bi-youtube', 'bi-instagram', 'bi-discord', 'bi-bluesky', '
   assert.doesNotMatch(index, new RegExp('\\b' + brand + '\\b'), 'obsolete Bootstrap brand glyph must be removed from index.html: ' + brand);
   assert.ok(!mapBlock[1].includes("'" + brand + "'"), 'brand marks must not be mapped to generic Lucide approximations: ' + brand);
 }
-assert.match(index, /tm-brand-mark--discord[^>]*src="https:\/\/cdn\.prod\.website-files\.com\//,
-  'Discord links/actions must use the official Discord-hosted symbol asset');
-assert.match(index, /tm-brand-mark--github[^>]*src="https:\/\/github\.githubassets\.com\//,
-  'GitHub links must use the official GitHub-hosted Invertocat asset');
-assert.match(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#5865f2;[^}]*\}/s,
-  'official white Discord symbol must sit on its dedicated official Blurple backing');
-assert.doesNotMatch(css, /img\.tm-brand-mark--discord\s*\{[^}]*background:\s*#fff;/s,
-  'Discord symbol must not inherit the neutral GitHub mark background');
-assert.match(css, /\.tm-brand-mark--github[\s\S]*?background:\s*#fff;/,
-  'official GitHub mark must remain unmodified on a neutral background');
+assert.match(index, /tm-brand-mark--discord[^>]*src="assets\/brand\/discord-symbol-(white|blurple)\.svg"/,
+  'Discord links/actions must use the same-origin official symbol asset');
+assert.match(index, /tm-brand-mark--github[^>]*src="assets\/brand\/github-mark-(black|white)\.svg"/,
+  'GitHub links must use the same-origin Invertocat asset');
+assert.doesNotMatch(css, /img\.tm-brand-mark--(discord|github)\s*\{[^}]*(background|padding):/s,
+  'brand marks must not gain added tiles or padding (no double-tile framing)');
 
 assert.ok(index.includes('<button type="button" onclick="shareToFB()" class="action-card-btn btn-fb" aria-label="Facebookで共有" title="Facebookで共有"><img class="tm-brand-mark tm-brand-mark--facebook" src="assets/brand/facebook-logo-primary.svg"'),
   'Facebook share control must use the supplied official Primary Logo');
@@ -292,14 +286,16 @@ const xShareButton = index.match(/<button onclick="shareToX\(\)"[\s\S]*?<\/butto
 assert.ok(xShareButton, 'X share action must remain present');
 assert.match(xShareButton[0], /<svg class="tm-brand-mark tm-brand-mark--x" viewBox="0 0 24 24"/,
   'X share action must use the official X mark in the share button');
-assert.match(xShareButton[0], /X \(Twitter\)/, 'X share action must retain its recognizable label');
-assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><svg class="tm-brand-mark tm-brand-mark--line" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><path fill="#06C755" d="' + lineIcon.match(/<path[^>]*d="([^"]+)"/)[1] + '"></path></svg><span>LINEで送る</span></button>'), 'LINE Social Plugins custom button must inline its LINE mark so preview hosts cannot break the image path');
+assert.match(xShareButton[0], /<span>X<\/span>/, 'X share action label must be the current brand name only');
+assert.doesNotMatch(xShareButton[0], /Twitter/, 'X share action must not retain the former brand name');
+assert.ok(index.includes('<button type="button" onclick="shareToLine()" class="action-card-btn btn-line" aria-label="LINEで送る"><img class="tm-brand-mark tm-brand-mark--line" src="assets/brand/line-brand-icon.svg" alt="" aria-hidden="true"><span>LINEで送る</span></button>'), 'LINE share button must use the official distributed brand icon');
 assert.match(index, /btn-line \.tm-brand-mark--line \{[^}]*width:28px[^}]*height:28px/s, 'LINE share icon must have an explicit desktop size');
 assert.match(index, /max-width: 767px[^}]*btn-line \.tm-brand-mark--line \{[^}]*width:40px/s, 'LINE share icon must meet the 40px mobile minimum');
-assert.doesNotMatch(index, /src=["'](?:\.\/)?assets\/icons\/line\.svg/, 'LINE share icon must not depend on a separately resolved image URL');
+assert.doesNotMatch(index, /assets\/icons\/line\.svg/, 'the redrawn LINE path asset must stay removed');
 assert.ok(index.includes('#view-result:not(.printing) .action-card-btn.btn-line span { color:#06c755; }'), 'LINE custom share button must retain the official LINE green accent');
 assert.doesNotMatch(index, /<i class="bi bi-facebook"/, 'standalone Facebook f mark must not be rendered');
-assert.match(index, /footer-v5-social-youtube:hover\{color:#fff;\}/, 'branded footer glyphs must retain their white foreground on hover');
+assert.match(index, /footer-v5-social-youtube\{background:var\(--tm-surface\)/, 'YouTube footer link must not add a red tile behind the official icon');
+assert.ok(index.includes('src="assets/brand/youtube-icon.svg"'), 'YouTube links must use the official icon shape asset');
 assert.ok(index.includes('<i class="bi bi-link-45deg" aria-hidden="true"></i>'),
   'version-history reference links must use the mapped Lucide link icon');
 assert.ok(index.split('<i class="bi bi-chevron-down" aria-hidden="true"></i>').length - 1 >= 2,
@@ -308,7 +304,7 @@ assert.ok(!index.includes('<svg xmlns="http://www.w3.org/2000/svg" width="13"') 
   !index.includes('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">'),
   'legacy Bootstrap-style inline SVG glyphs must not bypass the Lucide icon system');
 
-assert.equal((index.match(/class="bi bi-chevron-down howto-guide-faq-chevron"/g) || []).length, 15,
+assert.equal((index.match(/class="bi bi-chevron-down howto-guide-faq-chevron"/g) || []).length, 16,
   'all FAQ questions must retain the shared Lucide chevron-down icon');
 assert.match(index, /\.howto-guide-faq-chevron\s*\{[^}]*width:\s*20px; height:\s*20px;[^}]*background:\s*transparent;[^}]*font-size:\s*20px/s,
   'FAQ chevrons must use the unboxed 20px Lucide icon treatment');
@@ -324,7 +320,7 @@ assert.ok(iconPreload > 0 && iconPreload < bodyStart,
 assert.ok(iconCssLink > 0 && iconPendingBootstrap > iconCssLink && iconPendingBootstrap < bodyStart,
   'legacy icon placeholders must be hidden synchronously before body markup can paint');
 assert.ok(css.includes("html.tm-icons-pending i.bi {\n  visibility: hidden !important;"),
-  'legacy Bootstrap glyphs must stay hidden while the Lucide sprite is loading');
+  'legacy icon placeholders must stay hidden while the Lucide sprite is loading');
 const initialRefresh = script.indexOf("refresh(document);\n      // Reveal icons only after every initial legacy glyph has been converted.");
 const initialReveal = script.indexOf("document.documentElement.classList.remove('tm-icons-pending');", initialRefresh);
 assert.ok(initialRefresh >= 0 && initialReveal > initialRefresh,
@@ -332,7 +328,7 @@ assert.ok(initialRefresh >= 0 && initialReveal > initialRefresh,
 const spriteFailure = script.indexOf("}).catch(function (error) {", initialReveal);
 const fallbackReveal = script.indexOf("document.documentElement.classList.remove('tm-icons-pending');", spriteFailure);
 assert.ok(spriteFailure > initialReveal && fallbackReveal > spriteFailure,
-  'Bootstrap fallback icons must become visible if the Lucide sprite fails');
+  'icon placeholders must become visible if the Lucide sprite fails');
 
 
 const faviconSvgPath = 'favicon/favicon.svg';
@@ -362,7 +358,7 @@ for (const iconPath of [
   'favicon/apple-touch-icon.png',
   'favicon/site.webmanifest'
 ]) {
-  assert.ok(faviconBlock.includes(iconPath + '?v=20261229'),
+  assert.ok(faviconBlock.includes(iconPath + (iconPath.endsWith('.svg') ? '?v=20270101' : '?v=20261229')),
     `favicon URL must be versioned to bypass stale browser favicon cache: ${iconPath}`);
 }
 assert.equal((index.match(/<!-- Favicon: declare before blocking inline scripts/g) || []).length, 1,
@@ -376,8 +372,8 @@ assert.match(index, /function resetMindsetSkipPreference\(\)[\s\S]*?showView\('o
   'the draw screen must provide a direct way to restore the guide');
 assert.match(index, /class="omikuji-draw-v4-show-guide" onclick="resetMindsetSkipPreference\(\)"/,
   'the guide reset action must remain accessible from the draw screen');
-assert.match(css, /\.action-card-btn\.btn-fb > img\.tm-brand-mark--facebook\s*\{[^}]*width:\s*40px !important;[^}]*height:\s*40px !important;[^}]*\}/s,
-  'Facebook artwork must override the more-specific generic share-image sizing rule');
+assert.match(index, /\.action-card-btn\.btn-fb > img\.tm-brand-mark--facebook \{[^}]*width:56px !important; height:56px !important;/s,
+  'Facebook artwork box must be enlarged so its visible mark matches peer share icons');
 console.log(`Icon system regression passed: ${mappings.length} mappings, ${symbolIds.length} SVG symbols, profile compatibility and official brand asset compliance.`);
 
 // Icon migration replaces legacy <i> elements with SVGElement instances.

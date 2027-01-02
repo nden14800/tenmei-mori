@@ -18,7 +18,7 @@ function forbidText(text, message) {
 }
 
 requireText(
-  '制定: 2026/01/02 ・ 改定: 2027/01/01 (第41版) ・ 運営: nden148',
+  '制定: 2026/01/02 ・ 改定: 2027/01/01 (第42版) ・ 運営: nden148',
   'プライバシーポリシーの現行版と最終改定日がありません。'
 );
 requireText(
@@ -58,7 +58,7 @@ requireText(
   '認証セッションCookieのHttpOnly属性が第7条に明示されていません。'
 );
 requireText(
-  '現行版：第41版（最終改定日：2027年1月1日）',
+  '現行版：第42版（最終改定日：2027年1月1日）',
   '第9条に現行版・最終改定日がありません。'
 );
 requireText(
@@ -104,7 +104,7 @@ forbidText(
 
 console.log('公開文書の整合性回帰テストに合格しました。');
 console.log(JSON.stringify({
-  privacyVersion: '第41版',
+  privacyVersion: '第42版',
   guestServerStorageDisclosed: true,
   googleDisplayNameDisclosed: true,
   claritySessionTrackingDisclosed: true,

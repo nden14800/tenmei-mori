@@ -9,7 +9,7 @@ This guide documents existing public, read-only endpoints only. It is not an SLA
 Returns the configured maintenance state. Fields: `active` (boolean), `title`, `message`, `scheduleLabel` (strings), and `retryAfterSeconds` (integer). This reports the maintenance gate, not the health of every dependency.
 
 ## GET /api/counter
-Returns public aggregate counters with `count` and `user_count` fields.
+Returns public aggregate counters with `count` and `userCount` fields.
 
 ## Status page
 - Status page: https://tenmei-mori-status.pages.dev/
@@ -19,7 +19,7 @@ Returns public aggregate counters with `count` and `user_count` fields.
 
 Returns the public service-monitor snapshot used by the status page and the read-only MCP `get_service_status` tool. No visitor session or API key is required.
 
-- Main-site route: `https://tenmei-mori-status.pages.dev/api/monitors/status`
+- Main-site route: `https://tenmei-mori.pages.dev/status/api/monitors/status`
 - Standalone status-page route: `https://tenmei-mori-status.pages.dev/api/monitors/status`
 - Methods: `GET` and CORS preflight `OPTIONS`; all write methods are rejected.
 - CORS: public read-only access (`Access-Control-Allow-Origin: *`); credentials are not accepted.

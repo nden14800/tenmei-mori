@@ -3,7 +3,7 @@ const STATUS_URL = SITE + "/status/api/monitors/status";
 const SERVER_CARD = {"$schema":"https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json","version":"1.0","protocolVersion":"2025-06-18","serverInfo":{"name":"tenmei-mori-mcp","title":"運勢・天命乃杜 — Public MCP","version":"1.0.0"},"description":"Read-only discovery tools for the public Tenmei Mori website. No visitor account, OAuth token, personal data, write operation, or AI-generation endpoint is exposed.","documentationUrl":"https://tenmei-mori.pages.dev/docs/agents/api.md","transport":{"type":"streamable-http","endpoint":"https://tenmei-mori-mcp.nden14800.workers.dev/mcp"},"capabilities":{"tools":{"listChanged":false}},"authentication":{"required":false,"schemes":[]},"tools":"dynamic"};
 const RESOURCE_LIST = [
   { id: "home", name: "Homepage", url: SITE + "/", description: "Official Tenmei Mori website." },
-  { id: "status", name: "Service status", url: SITE + "/status/", description: "Public service status page." },
+  { id: "status", name: "Service status", url: "https://tenmei-mori-status.pages.dev/", description: "Public service status page." },
   { id: "api-guide", name: "Public API guide", url: SITE + "/docs/agents/api.md", description: "Read-only API documentation." },
   { id: "api-catalog", name: "API catalog", url: SITE + "/.well-known/api-catalog", description: "Machine-readable API links." },
   { id: "openapi", name: "OpenAPI", url: SITE + "/openapi.json", description: "Public read-only API specification." },

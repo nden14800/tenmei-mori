@@ -1787,6 +1787,9 @@ export default {
         }
 
         if (url.pathname === "/api/user/search" && method === "GET") {
+            // Disabled 2027-01-01: the frontend does not use this endpoint and it
+            // allowed unauthenticated enumeration of registered usernames.
+            return new Response(JSON.stringify({ error: "Not Found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
             try {
                 // 【Fix⑦】ユーザー名の総当たり列挙を抑止するためのレート制限
                 const searchRate = await checkRateLimit(clientIP, "user_search", 30, 60); // 1分間30回まで

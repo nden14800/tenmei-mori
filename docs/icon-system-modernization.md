@@ -8,7 +8,7 @@
 
 - デザイン方向: modern
 - 2026-12-29の動的テンプレート監査で見つかった6クラス（`bi-eye-slash-fill` / `bi-clipboard` / `bi-fullscreen` / `bi-fullscreen-exit` / `bi-suit-spade` / `bi-lamp`）をLucideへ追加対応（`eye-off` / `clipboard` / `maximize` / `minimize` / `spade` / `lamp`）
-- Bootstrap CSS / レイアウト: 維持
+- Bootstrap CSSフレームワーク: 不使用（Tailwind系output.css＋独自CSS）。Bootstrap Icons CSSは互換用に維持していたが、2027-01-01に依存を除去しLucide SVGへ統一
 - 対象範囲: サイト全体
 - 基本アイコン: Lucide SVG
 - 基本スタイル: 24px viewBox、2px stroke、round cap / join
@@ -22,14 +22,14 @@
 - ライセンスを `assets/icons/LUCIDE-LICENSE.txt` に保存
 - `assets/js/tenmei-icon-system.js` がBootstrap Iconsの旧クラスからLucideへの対応を行う
 - `assets/css/tenmei-icon-system.css` が線幅・サイズ継承・控えめな操作反応を定義
-- Bootstrap Icons CSSは既存の選択状態filled表示と後方互換用途のため維持。ブランドグリフ用途では使用しない。
+- Bootstrap Icons CSSは2027-01-01に読み込みを廃止（現行UIのbi-*クラスは全てLucide変換対象のため）。ブランドグリフ用途では使用しない。
 - 互換マップは261クラス、SVG spriteは174シンボル。index.htmlの静的なbi-*トークン253種類・913回を再集計し、243種類をLucideへ変換。旧ブランドグリフはサイトHTMLから除去し、Discord/GitHubの公式リンクは各社公式素材、SNS投稿アクションはLucide汎用共有アイコンへ移行。261マッピングの参照先シンボル欠落は0件。
 - PCナビ・モバイル5タブはactive状態に応じて既存の塗りつぶしアイコンへ切替。Lucideのみの状態は線幅を少し強める
 - 新しい外部CDN依存は追加せず、SVG spriteを同一オリジンから配信
 - 動的に挿入されたアイコンもMutationObserverと `viewchange` で更新
 - プロフィール編集の15種類のアイコン選択肢を、キーボード操作可能なbuttonへ変更。aria-label / title / aria-pressedを追加し、Lucideのアイコン表示・hover・focus-visible・選択状態を統一
 - プロフィール保存値は従来の `bi-*` IDを維持。塗りつぶし版の `bi-sun-fill` / `bi-clipboard-check-fill` は識別性を保つため既存グリフを維持
-- ブランドアイコンは各社の公式素材と用途条件に従う。Discordリンク・共有アクションは公式Discord Symbol SVGを使用し、ブランド名を明示して素材を改変しない。GitHubリンクは公式GitHub-Mark PNGを使用する。SNS共有アクションのロゴ可否はサービスごとに判断し、公式素材の配布だけを利用許諾とみなさない。Facebookは現行の完全なロゴのみを使用し、単独の「f」への切り出しやロゴと「Facebook」文字の接続をしない。Blueskyの許可不要の蝶アイコン利用はプロフィールへのリンクが条件のため、投稿Composerを開く共有アクションには使わない。TikTok for Developersの現行ガイドは連携アプリでのロゴ・アイコン使用に事前の書面許可を要求するため、許可を確認できない現行共有アクションでは汎用アイコンを維持する。LINEは公式Share Buttonとカスタムアイコン方式を提供するが、Social Pluginsガイドラインへの同意・適合を確認してから採用する。
+- ブランドアイコンは各社の公式素材と用途条件に従う。Discordリンク・共有アクションは公式Discord Symbol SVGをリポジトリ同梱で使用し、ブランド名を明示して素材を改変しない。GitHubリンクはInvertocat（黒／白）を同梱SVGで使用する。YouTubeリンクは公式アイコン形状（#FF0033の角丸長方形＋白三角）を使用する。SNS共有アクションのロゴ可否はサービスごとに判断し、公式素材の配布だけを利用許諾とみなさない。Facebookは現行の完全なロゴのみを使用し、単独の「f」への切り出しやロゴと「Facebook」文字の接続をしない。Blueskyの許可不要の蝶アイコン利用はプロフィールへのリンクが条件のため、投稿Composerを開く共有アクションには使わない。TikTok for Developersの現行ガイドは連携アプリでのロゴ・アイコン使用に事前の書面許可を要求するため、許可を確認できない現行共有アクションでは汎用アイコンを維持する。LINEは公式ブランドアイコン配布ファイル（PNG）をそのまま同梱して使用する（2027-01-01、再描画パスから差し替え）。
 - 御神籤棒の「天」印（`.stick-icon .bi-flower1`）は変換対象外
 
 ## 代表的な対応表（全261クラスの対応はJSマップを正本とする）
@@ -91,7 +91,7 @@
 2. 既存の `bi-*-fill`、特殊な独自アイコン、未対応名はBootstrap Iconsで表示する。SNSブランドは公式画像アセットまたは汎用共有アイコンを使う。
 3. 過去の更新履歴・保存文書・スクリーンショットの記録は変更しない。
 4. ID、関数名、文言、翻訳キー、抽選・認証・保存の挙動を変更しない。
-5. Bootstrap Iconsの読み込みは、全アイコンの移行と回帰確認が完了するまで残す。
+5. Bootstrap Iconsの読み込みは2027-01-01に廃止済み。スプライト取得失敗時はプレースホルダ表示に戻る。
 
 ## 残作業
 
