@@ -770,7 +770,7 @@
 - 確認済み: Node.js 22での構文チェックと `node tests/icon-system-regression.cjs` はGitHub Actionsで成功。未確認: 実ブラウザー表示、PC/スマホ各幅、ライト/ダークのスクリーンショット、動的テンプレートの実動作。表示確認完了まではmainへ反映しない。
 
 - 第2段階: プロフィール編集の15アイコン選択肢をアクセシブルなbuttonへ変更。aria-label / title / aria-pressed、キーボードフォーカス、hover / selectedの表示を追加。保存する旧 `bi-*` 値は変更せず、Worker許可リストにも変更なし。
-- ブランドマークは一般Lucideアイコンへ置き換えず、Bootstrap Iconsの専用ブランドグリフ（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）を維持。公式配布素材への変更は各社ガイドラインの個別確認後に判断する。
+- ブランドマークは一般Lucideアイコンへ置き換えず、Bootstrap Iconsの専用ブランドグリフ（YouTube / Instagram / Facebook / X / Threads / TikTok / Bluesky / Discord / LINE / GitHub）を維持。公式配布素材への変更は各社ガイドラインの個別確認後に判断する。（※2026-12-29に公式素材／汎用アイコンへ移行済み。2027-01-01にBootstrap Icons依存自体を除去）
 - 回帰テストにプロフィールのアクセシブルな選択状態、Workerの旧アイコン値互換、ブランドグリフのマッピング除外を追加。
 
 - 第3段階: index.htmlのアイコン参照253種類・913回を監査。198種類・716回をLucide変換対象、55種類・197回をブランド・塗りつぶし・専用意匠の明示的Bootstrapフォールバックとしてテストで固定。今後未知のクラスが追加されると回帰テストが失敗するようにした。
@@ -969,7 +969,7 @@ Telegramは公式Press InfoからロゴZIPを配布し、「forward to Telegram�
 
 - 社務所だよりID2「『運勢・天命乃杜』を公開いたしました。」の公開日時（2026/1/2 16:00）を一次情報として確認。1周年の到達時刻は2027/1/2 16:00 JST（2027-01-02T07:00:00Z）とする。元日0時・1月2日0時を周年時刻として扱わない。
 - 社務所だより最新ID93「Ver.5.0『紙面の杜』」とAGENTS.mdの規則を確認。既存ホームのhome-v4-section-card / home-v4-section-head構造、V5トークン、明朝数字、本文17px・補助14px、モバイル2列を再利用し、カード面・影・グラデーション・新規英字装飾は追加しない。
-- ホームの既存新年カウントダウン直後に周年セクションを配置。2026/12/26 00:00 JSTから2027/1/5 00:00 JSTまで表示し、周年到達前は残り時間、到達後は1周年の案内へ切り替える。
+- ホームの既存新年カウントダウン直後に周年セクションを配置。2026/12/26 00:00 JSTから2027/1/5 00:00 JSTまで表示し（※現行コード・AI案内は2027/1/4 00:00 JSTまで。2027-01-01監査で確認）、周年到達前は残り時間、到達後は1周年の案内へ切り替える。
 - 周年の到達時刻は公開日時から定まる絶対時刻として固定し、選択タイムゾーンによって変えない。残り時間は実時刻との差から毎回計算し、表示タイムゾーン名・UTCオフセットはサイト共通設定に追随。タブ復帰時・タイムゾーン変更時も再計算。
 - 実装ファイル: index.html、assets/js/anniversary-countdown.js、assets/css/anniversary-countdown.css。回帰テスト: tests/anniversary-countdown-regression.cjs（公開日時、表示期間、周年到達、異なるタイムゾーン、V5共通意匠を検査）。
 - Web調査: MDNのバックグラウンドタブでのタイマー遅延、Page Visibility API、Intl.DateTimeFormatのIANAタイムゾーン・UTCオフセット仕様を参照。

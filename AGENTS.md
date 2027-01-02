@@ -47,7 +47,7 @@ websearch が失敗したら、2回で打ち切り、webfetch で次を直接読
 - 色（ダーク）: 背景 #0d0d0d / 面 #111 / 文字 #f3ede6 / 補助文字 #c9bbb2 / 主色(朱) #b83b42 / 差し色(金) #e2bd68。見本5の実装値を正本とする（2026-12-19決定）。ダークの罫線色は見本5画面の罫色 rgba(226,189,104,.22) を正本とする（2026-12-19 共通部品統一で実測して確定）
 - 色は CSS 変数にまとめる。コントラストは本文 4.5:1 以上。土台トークン（`--tm-*`）は2026-12-19の共通部品統一で見本5の正本値へ移行済み。段階3R画面の `--s3r-*` / `--home-*` も `--tm-*` 参照に寄せ、二重管理を解消した（金文字用の `--s3r-goldt` と主要ボタンの `--s3r-btn` は用途が異なるため個別値を維持）
 - 文字: 本文 17px（スマホも 16px 以上）、補助 14px 以上、14px 未満は使わない。見出しは clamp() で大きく。行間は本文 1.8
-- 書体は3つまで（見出し: Shippori Mincho、本文: Zen Kaku Gothic New、記事本文・一部見出し: Zen Old Mincho）。Zen Old Minchoは記事本文（`--article-font-family: 'Zen Old Mincho', 'Shippori Mincho', serif`）と刷新前の見出し指定（index.html・`assets/css/tenmei-ai-agent.css`・`assets/js/tenmei-mini-games.js`・`mobile-responsive.css`等）で使う現行の使い方を正式とする（2026-12-19決定）。新しい書体は増やさず、使うウェイトも絞る
+- 書体は3つまで（見出し: Shippori Mincho、本文: Zen Kaku Gothic New、記事本文・一部見出し: Zen Old Mincho）。Zen Old Minchoは記事本文（`--article-font-family: 'Zen Old Mincho', 'Shippori Mincho', serif`）と刷新前の見出し指定（index.html・`assets/css/tenmei-ai-agent.css`・`assets/js/tenmei-mini-games.js`等）で使う現行の使い方を正式とする（2026-12-19決定）。新しい書体は増やさず、使うウェイトも絞る
 - ボタン・入力欄の高さは 48px 以上
 - 余白は 8px の倍数。角丸は2種類まで
 
